@@ -20,7 +20,7 @@ export function Field({ label, value, children }: { label: string; value?: strin
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between">
-        <span className="font-cn text-[15px] text-mute">{label}</span>
+        <span className="text-[15px] font-bold text-mute">{label}</span>
         {value && <span className="num text-lg text-gold">{value}</span>}
       </div>
       {children}

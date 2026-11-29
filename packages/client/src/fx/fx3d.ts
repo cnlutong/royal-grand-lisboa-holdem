@@ -9,6 +9,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
+  getBillGeometry,
+  getBillMaterial,
   getCardGeometry,
   getCardMaterials,
   getChipGeometry,
@@ -47,6 +49,8 @@ const _q = new THREE.Quaternion();
 const _p = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const _e = new THREE.Euler();
+/** Tilt first, then lean in screen space (separate instance: Euler.set keeps the previous order). */
+const _eZYX = new THREE.Euler(0, 0, 0, 'ZYX');
 const _c = new THREE.Color();
 const WHITE = new THREE.Color('#ffffff');
 const AXIS_Z = new THREE.Vector3(0, 0, 1);
@@ -159,6 +163,25 @@ void main() {
   float v = (rays * 0.85 + rays2 * 0.65) * fall * shimmer + core * 0.9;
   vec3 col = mix(uColor, uHot, clamp(core + rays * 0.25, 0.0, 1.0));
   gl_FragColor = vec4(col, v * uAlpha);
+  #include <colorspace_fragment>
+}`;
+
+const PILLAR_FRAG = /* glsl */ `
+uniform float uAlpha;
+uniform float uTime;
+uniform vec3 uColor;
+uniform vec3 uHot;
+varying vec2 vUv;
+void main() {
+  float x = abs(vUv.x * 2.0 - 1.0);
+  float beam = pow(max(0.0, 1.0 - x), 3.0);
+  float core = pow(max(0.0, 1.0 - x * 3.2), 2.0);
+  float v = vUv.y;
+  float vf = smoothstep(0.0, 0.06, v) * pow(1.0 - v, 0.7);
+  float flick = 0.78 + 0.22 * sin(v * 42.0 - uTime * 34.0) * sin(v * 13.0 + uTime * 7.0);
+  float a = (beam * 0.75 + core * 1.2) * vf * flick * uAlpha;
+  vec3 col = mix(uColor, uHot, clamp(core + beam * 0.35, 0.0, 1.0));
+  gl_FragColor = vec4(col, a);
   #include <colorspace_fragment>
 }`;
 
@@ -586,7 +609,13 @@ class ImpactFx extends Fx {
     this.flash = new Glow(this.group, c, tone, 80 * u, 260 * u, 0.24, 1.2, 2.2);
     this.own(this.flash.sprite);
 
-    const nStreak = eng.n(30);
+    const boost = clamp(scale, 1, 2.6);
+    if (scale > 1.25) {
+      const extra = new Ring(this.group, c, 'white', 320 * u, 0.8, -1.25, 0.04, 0.1, 0.5);
+      this.rings.push(extra);
+      this.own(extra.sprite);
+    }
+    const nStreak = eng.n(Math.round(30 * boost));
     this.streaks = this.own(new StreakBatch(nStreak));
     this.group.add(this.streaks.mesh);
     const hot = toneColor(tone, 'hot');
@@ -607,7 +636,7 @@ class ImpactFx extends Fx {
       });
     }
 
-    const nSpark = eng.n(34);
+    const nSpark = eng.n(Math.round(34 * boost));
     this.sparks = this.own(new PointBatch(eng, nSpark, 'add', 1.4, 0.8));
     this.group.add(this.sparks.obj);
     for (let i = 0; i < nSpark; i++) {
@@ -659,7 +688,16 @@ interface Body {
   age: number;
   delay: number;
   life: number;
-  bounced: boolean;
+  hits: number;
+}
+
+interface BodyBounds {
+  floorY?: number;
+  minX?: number;
+  maxX?: number;
+  /** Max floor bounces before a body falls through */
+  bounces: number;
+  rest: [number, number];
 }
 
 function makeBody(p: Partial<Body> & Pick<Body, 'x' | 'y' | 'life'>): Body {
@@ -679,7 +717,7 @@ function makeBody(p: Partial<Body> & Pick<Body, 'x' | 'y' | 'life'>): Body {
     sz: 1,
     age: 0,
     delay: 0,
-    bounced: false,
+    hits: 0,
     ...p,
   };
 }
@@ -688,6 +726,7 @@ function makeBody(p: Partial<Body> & Pick<Body, 'x' | 'y' | 'life'>): Body {
 class BodyBatch implements Disposable {
   readonly mesh: THREE.InstancedMesh;
   readonly bodies: Body[] = [];
+  private readonly bounds: BodyBounds | null;
 
   constructor(
     geo: THREE.BufferGeometry,
@@ -696,8 +735,9 @@ class BodyBatch implements Disposable {
     private readonly grav: number,
     private readonly drag = 0,
     private readonly shrinkFrac = 0.3,
-    private readonly floorY: number | null = null,
+    floor: number | BodyBounds | null = null,
   ) {
+    this.bounds = floor === null ? null : typeof floor === 'number' ? { floorY: floor, bounces: 1, rest: [0.35, 0.55] } : floor;
     this.mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, cap));
     this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -728,13 +768,26 @@ class BodyBatch implements Disposable {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.z += b.vz * dt;
-      if (this.floorY !== null && !b.bounced && b.vy < 0 && b.y - b.sx < this.floorY) {
-        b.y = this.floorY + b.sx;
-        b.vy = -b.vy * rand(0.35, 0.55);
-        b.vx *= 0.7;
-        b.wx *= 0.6;
-        b.wy *= 0.6;
-        b.bounced = true;
+      const bd = this.bounds;
+      if (bd) {
+        if (bd.floorY !== undefined && b.hits < bd.bounces && b.vy < 0 && b.y - b.sx < bd.floorY) {
+          b.y = bd.floorY + b.sx;
+          b.vy = -b.vy * rand(bd.rest[0], bd.rest[1]);
+          b.vx *= 0.72;
+          b.wx *= 0.6;
+          b.wy *= 0.6;
+          b.hits++;
+        }
+        if (bd.minX !== undefined && b.vx < 0 && b.x - b.sx < bd.minX) {
+          b.x = bd.minX + b.sx;
+          b.vx = -b.vx * 0.6;
+          b.wz = -b.wz;
+        }
+        if (bd.maxX !== undefined && b.vx > 0 && b.x + b.sx > bd.maxX) {
+          b.x = bd.maxX - b.sx;
+          b.vx = -b.vx * 0.6;
+          b.wz = -b.wz;
+        }
       }
       b.rx += b.wx * dt;
       b.ry += b.wy * dt;
@@ -754,8 +807,87 @@ class BodyBatch implements Disposable {
     return alive;
   }
 
+  /** A random body currently on screen (for glints), or null. */
+  pickLive(): Body | null {
+    const { bodies } = this;
+    if (!bodies.length) return null;
+    for (let tries = 0; tries < 5; tries++) {
+      const b = bodies[(Math.random() * bodies.length) | 0];
+      const t = b.age - b.delay;
+      if (t > 0.05 && t < b.life * 0.85) return b;
+    }
+    return null;
+  }
+
   dispose(): void {
     this.mesh.dispose();
+  }
+}
+
+/** Specular twinkles: bright point + optional 4-ray star. */
+class Glints implements Disposable {
+  readonly points: PointBatch;
+  readonly rays: StreakBatch;
+
+  constructor(
+    eng: Engine,
+    cap: number,
+    private readonly u: number,
+  ) {
+    this.points = new PointBatch(eng, cap, 'add', 1.1, 1);
+    this.rays = new StreakBatch(cap * 4);
+  }
+
+  attach(g: THREE.Object3D): void {
+    g.add(this.points.obj, this.rays.mesh);
+  }
+
+  spark(x: number, y: number, big = false): void {
+    const u = this.u;
+    const k = big ? 1.7 : 1;
+    this.points.add({
+      x,
+      y,
+      z: 300,
+      life: rand(0.14, 0.26) * k,
+      s0: rand(14, 24) * u * k,
+      s1: 2,
+      c0: WHITE,
+      c1: toneColor('gold', 'hot'),
+    });
+    if (big || Math.random() < 0.4) {
+      const len = rand(14, 26) * u * k;
+      const rot = Math.random() < 0.5 ? 0 : Math.PI / 4;
+      for (let i = 0; i < 4; i++) {
+        const a = rot + (i * Math.PI) / 2;
+        this.rays.add({
+          x: x + Math.cos(a) * len,
+          y: y + Math.sin(a) * len,
+          vx: Math.cos(a),
+          vy: Math.sin(a),
+          life: 0.2 * k,
+          len,
+          width: 3.2 * u * k,
+          c: WHITE,
+          drag: 0,
+          grav: 0,
+        });
+      }
+    }
+  }
+
+  get count(): number {
+    return this.points.count + this.rays.count;
+  }
+
+  step(dt: number): void {
+    this.points.step(dt);
+    this.rays.step(dt);
+  }
+
+  dispose(): void {
+    this.points.dispose();
+    this.rays.dispose();
   }
 }
 
@@ -831,56 +963,73 @@ class RevealBurstFx extends Fx {
 class CoinFountainFx extends Fx {
   private coins: BodyBatch;
   private sparkles: PointBatch;
+  private glints: Glints;
   private flash: Glow;
-  private ring: Ring;
+  private rings: Ring[];
   private c: THREE.Vector3;
   private spawnLeft: number;
   private spawnRate: number;
   private spawnAcc = 0;
+  private glintAcc = 0;
   private u: number;
 
   constructor(eng: Engine, at: FxPoint, private readonly intensity: 1 | 2 | 3) {
     super(eng);
     const u = (this.u = eng.unit);
     const c = (this.c = eng.world(at, 0));
-    const count = eng.n([40, 90, 180][intensity - 1]);
+    const total = eng.n([60, 150, 320][intensity - 1]);
     this.coins = this.own(
-      new BodyBatch(getCoinGeometry(), getCoinMaterial(), count, -2100 * u, 0, 0.22, -eng.height),
+      new BodyBatch(getCoinGeometry(), getCoinMaterial(), total, -2100 * u, 0, 0.16, {
+        floorY: -eng.height,
+        minX: 0,
+        maxX: eng.width,
+        bounces: intensity + 1,
+        rest: [0.3, 0.55],
+      }),
     );
     this.group.add(this.coins.mesh);
-    const spread = 260 + intensity * 130;
-    const burst = 0.22 + 0.16 * intensity;
-    for (let i = 0; i < count; i++) {
-      const r = rand(11, 17) * u * (intensity === 3 ? 1.15 : 1);
+    const wave1 = Math.max(1, Math.round(total * 0.65));
+    const spread = 300 + intensity * 170;
+    const sizeK = [1, 1.12, 1.28][intensity - 1];
+    for (let i = 0; i < total; i++) {
+      const second = i >= wave1;
+      const k = second ? (i - wave1) / Math.max(1, total - wave1) : i / wave1;
+      const r = rand(11, 17) * u * sizeK;
       this.coins.bodies.push(
         makeBody({
-          x: c.x + rand(-14, 14) * u,
+          x: c.x + rand(-16, 16) * u,
           y: c.y,
-          z: rand(-60, 160),
-          vx: rand(-1, 1) * spread * u,
-          vy: rand(760, 1150 + intensity * 160) * u,
+          z: rand(-60, 200),
+          vx: rand(-1, 1) * spread * u * (second ? 1.25 : 1),
+          vy: rand(780, 1150 + intensity * 230) * u * (second ? 0.88 : 1),
           vz: rand(-300, 300),
-          wx: rand(-16, 16),
-          wy: rand(-10, 10),
-          wz: rand(-4, 4),
+          wx: rand(-18, 18),
+          wy: rand(-12, 12),
+          wz: rand(-5, 5),
           sx: r,
           sy: r,
           sz: r,
-          delay: (i / count) * burst,
-          life: rand(1.6, 2.3),
+          delay: second ? 0.42 + k * 0.3 : k * (0.2 + 0.12 * intensity),
+          life: rand(2.0, 2.6 + 0.3 * intensity),
         }),
       );
     }
 
-    this.spawnLeft = eng.n(50 * intensity);
-    this.spawnRate = this.spawnLeft / (burst + 0.2);
+    this.spawnLeft = eng.n(60 * intensity);
+    this.spawnRate = this.spawnLeft / 0.75;
     this.sparkles = this.own(new PointBatch(eng, this.spawnLeft, 'add', 1.5, 0.9));
     this.group.add(this.sparkles.obj);
+    this.glints = this.own(new Glints(eng, eng.n(40 + 30 * intensity), u));
+    this.glints.attach(this.group);
 
-    this.flash = new Glow(this.group, eng.world(at, 20), 'gold', 90 * u, (220 + intensity * 60) * u, 0.32, 1.1, 2.2);
+    const top = eng.world(at, 20);
+    this.flash = new Glow(this.group, top, 'gold', 100 * u, (240 + intensity * 110) * u, 0.34, 1.2, 2.2);
     this.own(this.flash.sprite);
-    this.ring = new Ring(this.group, eng.world(at, 20), 'gold', (160 + intensity * 40) * u, 0.6, -1.15, 0.08);
-    this.own(this.ring.sprite);
+    this.rings = [
+      new Ring(this.group, top, 'gold', (180 + intensity * 70) * u, 0.6, -1.15, 0.08),
+      new Ring(this.group, top, 'white', (140 + intensity * 50) * u, 0.5, -1.2, 0.06, 0.42, 0.7),
+    ];
+    for (const r of this.rings) this.own(r.sprite);
   }
 
   update(dt: number): boolean {
@@ -895,10 +1044,10 @@ class CoinFountainFx extends Fx {
           x: this.c.x + rand(-30, 30) * u,
           y: this.c.y + rand(-10, 10) * u,
           z: 50,
-          vx: rand(-1, 1) * (180 + this.intensity * 80) * u,
-          vy: rand(220, 900) * u,
-          life: rand(0.6, 1.25),
-          s0: rand(5, 12) * u,
+          vx: rand(-1, 1) * (180 + this.intensity * 110) * u,
+          vy: rand(220, 1000) * u,
+          life: rand(0.6, 1.3),
+          s0: rand(5, 13) * u,
           s1: 1.5,
           c0: toneColor('gold', 'hot'),
           c1: toneColor('gold', 'base'),
@@ -909,11 +1058,18 @@ class CoinFountainFx extends Fx {
         });
       }
     }
+    this.glintAcc += dt * (16 + this.intensity * 18) * this.eng.q;
+    while (this.glintAcc >= 1) {
+      this.glintAcc -= 1;
+      const b = this.coins.pickLive();
+      if (b) this.glints.spark(b.x, b.y, Math.random() < 0.12);
+    }
     const a = this.coins.step(dt);
     this.sparkles.step(dt);
-    const b = this.flash.update(dt);
-    const c = this.ring.update(dt);
-    return a || b || c || this.spawnLeft > 0 || this.sparkles.count > 0;
+    this.glints.step(dt);
+    let fx = this.flash.update(dt);
+    for (const r of this.rings) fx = r.update(dt) || fx;
+    return a || fx || this.spawnLeft > 0 || this.sparkles.count > 0 || this.glints.count > 0;
   }
 }
 
@@ -932,7 +1088,7 @@ class WinAuraFx extends Fx {
     this.tone = tone;
     const u = eng.unit;
     this.c = eng.world(at, -20);
-    this.R = 270 * u;
+    this.R = 270 * u * clamp(1 + (duration - 2.4) * 0.18, 1, 1.6);
     const mk = (count: number, size: number, tilt: number, z: number) => {
       const s = new ShaderSprite(RAYS_FRAG, {
         uTime: { value: rand(0, 10) },
@@ -1459,11 +1615,879 @@ class DealCardsFx extends Fx {
   }
 }
 
+/* ---------- exaggerated chip storm ---------- */
+
+interface StormChip {
+  p0x: number;
+  p0y: number;
+  p1x: number;
+  p1y: number;
+  p2x: number;
+  p2y: number;
+  p3x: number;
+  p3y: number;
+  delay: number;
+  dur: number;
+  spin: number;
+  tumble: number;
+  lift: number;
+  rzEnd: number;
+  mesh: number;
+  landed: boolean;
+  px: number;
+  py: number;
+}
+
+/** Chip lying flat on the felt with its top face tilted toward the camera. */
+const CHIP_FLAT = Math.PI / 2 + 0.38;
+
+const bez = (a: number, b: number, c: number, d: number, t: number) => {
+  const it = 1 - t;
+  return it * it * it * a + 3 * it * it * t * b + 3 * it * t * t * c + t * t * t * d;
+};
+
+class ChipStormFx extends Fx {
+  private meshes: THREE.InstancedMesh[] = [];
+  private counts: number[] = [];
+  private chips: StormChip[] = [];
+  private streaks: StreakBatch;
+  private puffs: PointBatch;
+  private glow: Glow;
+  private ring: Ring;
+  private readonly r: number;
+  private readonly holdEnd: number;
+  private readonly hot: THREE.Color;
+
+  constructor(eng: Engine, from: FxPoint, to: FxPoint, count: number, tone: FxTone, intensity: 1 | 2 | 3) {
+    super(eng);
+    const u = eng.unit;
+    this.r = 11 * u * (intensity === 3 ? 1.12 : 1);
+    this.hot = toneColor(tone, 'hot');
+    const a = eng.world(from, 0);
+    const b = eng.world(to, 0);
+    const raw = intensity === 1 ? clamp(count, 8, 20) : intensity === 2 ? clamp(count * 2, 24, 40) : clamp(count * 3, 40, 60);
+    const n = eng.n(raw);
+    const palette: FxTone[] = tone === 'gold' ? ['gold', 'red', 'cyan', 'purple'] : [tone, 'gold'];
+    const tones = palette.slice(0, intensity === 1 ? 1 : palette.length);
+    for (const t of tones) {
+      const m = new THREE.InstancedMesh(getChipGeometry(), getChipMaterials(t), n);
+      m.frustumCulled = false;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.count = 0;
+      this.own(m);
+      this.group.add(m);
+      this.meshes.push(m);
+      this.counts.push(0);
+    }
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const piles = intensity;
+    const stagger = Math.min(0.5, n * 0.012) / Math.max(1, n);
+    let maxEnd = 0;
+    let firstLand = Infinity;
+    for (let i = 0; i < n; i++) {
+      const ang = rand(0, Math.PI * 2);
+      const sc = rand(40, 120) * u * (0.6 + 0.3 * intensity);
+      const pile = i % piles;
+      const h = Math.floor(i / piles);
+      const p0x = a.x + rand(-10, 10) * u;
+      const p0y = a.y + rand(-10, 10) * u;
+      const p3x = b.x + (pile - (piles - 1) / 2) * this.r * 2.3 + rand(-2, 2) * u;
+      const p3y = b.y + h * this.r * 0.22;
+      const delay = i * stagger;
+      const dur = rand(0.5, 0.64);
+      maxEnd = Math.max(maxEnd, delay + dur);
+      firstLand = Math.min(firstLand, delay + dur);
+      this.chips.push({
+        p0x,
+        p0y,
+        p1x: p0x + Math.cos(ang) * sc,
+        p1y: p0y + Math.abs(Math.sin(ang)) * sc * 0.8 + 50 * u,
+        p2x: p3x + rand(-0.25, 0.25) * dist,
+        p2y: p3y + dist * 0.35 + 70 * u,
+        p3x,
+        p3y,
+        delay,
+        dur,
+        spin: rand(1.5, 3) * Math.PI * 2 * (Math.random() < 0.5 ? -1 : 1),
+        tumble: rand(1, 2.5) * Math.PI * 2,
+        lift: rand(150, 320),
+        rzEnd: rand(-0.3, 0.3),
+        mesh: i % tones.length,
+        landed: false,
+        px: p0x,
+        py: p0y,
+      });
+    }
+    this.holdEnd = maxEnd + 0.35;
+    this.streaks = this.own(new StreakBatch(eng.n(n * 5)));
+    this.group.add(this.streaks.mesh);
+    this.puffs = this.own(new PointBatch(eng, eng.n(n * 3) + 4, 'add', 1.5, 0.8));
+    this.group.add(this.puffs.obj);
+    const land = eng.world(to, 30);
+    this.glow = new Glow(this.group, land, tone, 60 * u, (150 + intensity * 70) * u, 0.5, 0.9, 2.2, firstLand);
+    this.own(this.glow.sprite);
+    this.ring = new Ring(this.group, land, tone, (110 + 45 * intensity) * u, 0.55, -1.15, 0.08, firstLand);
+    this.own(this.ring.sprite);
+  }
+
+  update(dt: number): boolean {
+    this.age += dt;
+    const u = this.eng.unit;
+    const counts = this.counts;
+    counts.fill(0);
+    for (const c of this.chips) {
+      const t = this.age - c.delay;
+      if (t < 0) continue;
+      let x: number;
+      let y: number;
+      let z: number;
+      let rx: number;
+      let rz: number;
+      let s = this.r;
+      if (t < c.dur) {
+        const e = easeInOutSine(t / c.dur);
+        x = bez(c.p0x, c.p1x, c.p2x, c.p3x, e);
+        y = bez(c.p0y, c.p1y, c.p2y, c.p3y, e);
+        const bump = Math.sin(Math.PI * e);
+        z = bump * c.lift;
+        s *= 1 + 0.45 * bump;
+        rx = CHIP_FLAT + c.tumble * (1 - e);
+        rz = c.rzEnd + c.spin * (1 - e);
+        if (dt > 0) {
+          const vx = (x - c.px) / dt;
+          const vy = (y - c.py) / dt;
+          const sp = Math.hypot(vx, vy);
+          if (sp > 260 * u && Math.random() < 0.55 * this.eng.q) {
+            this.streaks.add({
+              x,
+              y,
+              vx: vx * 0.2,
+              vy: vy * 0.2,
+              life: 0.16,
+              len: clamp(sp * 0.06, 14 * u, 80 * u),
+              width: 4.5 * u,
+              c: this.hot,
+              drag: 6,
+              grav: 0,
+            });
+          }
+        }
+      } else {
+        const lt = t - c.dur;
+        if (!c.landed) {
+          c.landed = true;
+          const k = Math.max(1, Math.round(3 * this.eng.q));
+          for (let i = 0; i < k; i++) {
+            const a = rand(Math.PI * 0.1, Math.PI * 0.9);
+            const sp = rand(120, 360) * u;
+            this.puffs.add({
+              x: c.p3x,
+              y: c.p3y,
+              z: 200,
+              vx: Math.cos(a) * sp * (Math.random() < 0.5 ? -1 : 1),
+              vy: Math.sin(a) * sp,
+              life: rand(0.25, 0.45),
+              s0: rand(6, 12) * u,
+              s1: 1,
+              c0: WHITE,
+              c1: this.hot,
+              grav: -900 * u,
+              drag: 2,
+            });
+          }
+        }
+        x = c.p3x;
+        y = c.p3y + Math.abs(Math.sin((lt * Math.PI) / 0.09)) * 7 * u * Math.exp(-lt * 12);
+        z = 0;
+        rx = CHIP_FLAT + Math.sin(lt * 38) * 0.22 * Math.exp(-lt * 9);
+        rz = c.rzEnd;
+        if (this.age > this.holdEnd) s *= Math.max(0.0001, 1 - (this.age - this.holdEnd) / 0.22);
+      }
+      c.px = x;
+      c.py = y;
+      _p.set(x, y, z + 50);
+      _q.setFromEuler(_e.set(rx, 0, rz));
+      _s.set(s, s, s);
+      _m.compose(_p, _q, _s);
+      this.meshes[c.mesh].setMatrixAt(counts[c.mesh]++, _m);
+    }
+    this.meshes.forEach((m, i) => {
+      m.count = counts[i];
+      m.instanceMatrix.needsUpdate = true;
+    });
+    this.streaks.step(dt);
+    this.puffs.step(dt);
+    const g = this.glow.update(dt);
+    const r = this.ring.update(dt);
+    return this.age < this.holdEnd + 0.22 || g || r || this.streaks.count > 0 || this.puffs.count > 0;
+  }
+}
+
+/* ---------- fluttering banknotes ---------- */
+
+interface Bill {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  rx: number;
+  ry: number;
+  rz: number;
+  wz: number;
+  tilt: number;
+  fA: number;
+  fF: number;
+  phase: number;
+  side: number;
+  size: number;
+  age: number;
+  delay: number;
+  life: number;
+  landed: boolean;
+  landRx: number;
+}
+
+class BillBatch implements Disposable {
+  readonly mesh: THREE.InstancedMesh;
+  private readonly bills: Bill[] = [];
+  private readonly bins = new Map<number, number>();
+  private readonly binW: number;
+  private readonly maxPile: number;
+
+  constructor(
+    eng: Engine,
+    cap: number,
+    private readonly floorY: number,
+    private readonly grav: number,
+  ) {
+    this.mesh = new THREE.InstancedMesh(getBillGeometry(), getBillMaterial(), Math.max(1, cap));
+    this.mesh.frustumCulled = false;
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.count = 0;
+    this.binW = 42 * eng.unit;
+    this.maxPile = 70 * eng.unit;
+  }
+
+  add(p: Partial<Bill> & Pick<Bill, 'x' | 'y' | 'size' | 'life'>): void {
+    this.bills.push({
+      z: rand(40, 240),
+      vx: 0,
+      vy: 0,
+      rx: rand(0, Math.PI * 2),
+      ry: 0,
+      rz: rand(-Math.PI, Math.PI),
+      wz: rand(-1.6, 1.6),
+      tilt: rand(-0.4, 0.4),
+      fA: rand(0.8, 1.5),
+      fF: rand(4, 8.5),
+      phase: rand(0, Math.PI * 2),
+      side: rand(60, 170),
+      age: 0,
+      delay: 0,
+      landed: false,
+      landRx: 0,
+      ...p,
+    });
+  }
+
+  step(dt: number): boolean {
+    let n = 0;
+    let alive = false;
+    const { mesh } = this;
+    for (const b of this.bills) {
+      b.age += dt;
+      const t = b.age - b.delay;
+      if (t < 0) {
+        alive = true;
+        continue;
+      }
+      if (t >= b.life) continue;
+      alive = true;
+      if (!b.landed) {
+        // face-on bills catch more air than edge-on ones
+        const face = Math.abs(Math.cos(b.rx));
+        const d = Math.exp(-(1.0 + 2.4 * face) * dt);
+        b.vx *= d;
+        b.vy = b.vy * d + this.grav * dt;
+        b.vx += Math.sin(b.phase + t * b.fF * 0.5) * b.side * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rx = b.tilt + Math.sin(b.phase + t * b.fF) * b.fA;
+        b.ry = Math.sin(b.phase * 1.3 + t * b.fF * 0.7) * 0.5;
+        b.rz += b.wz * dt;
+        const bin = Math.floor(b.x / this.binW);
+        const h = this.bins.get(bin) ?? 0;
+        if (b.vy < 0 && b.y - b.size * 0.16 <= this.floorY + h) {
+          b.landed = true;
+          b.y = this.floorY + h + b.size * 0.08;
+          this.bins.set(bin, Math.min(this.maxPile, h + b.size * 0.07));
+          b.vy = 0;
+          b.vx *= 0.35;
+          b.landRx = rand(1.0, 1.35) * (Math.random() < 0.5 ? -1 : 1);
+        }
+      } else {
+        b.vx *= Math.exp(-5 * dt);
+        b.x += b.vx * dt;
+        b.rx += (b.landRx - b.rx) * Math.min(1, dt * 10);
+        b.ry *= Math.exp(-8 * dt);
+      }
+      const k = t / b.life;
+      const shrink = k > 0.86 ? 1 - (k - 0.86) / 0.14 : 1;
+      const grow = Math.min(1, t / 0.08);
+      const sc = Math.max(0.0001, b.size * shrink * grow);
+      _p.set(b.x, b.y, b.z);
+      _q.setFromEuler(_e.set(b.rx, b.ry, b.rz));
+      _s.set(sc, sc, sc);
+      _m.compose(_p, _q, _s);
+      mesh.setMatrixAt(n++, _m);
+    }
+    mesh.count = n;
+    mesh.instanceMatrix.needsUpdate = true;
+    return alive;
+  }
+
+  dispose(): void {
+    this.mesh.dispose();
+  }
+}
+
+/* ---------- full-screen money rain ---------- */
+
+class MoneyRainFx extends Fx {
+  private bills: BillBatch;
+  private coins: BodyBatch;
+  private glints: Glints;
+  private glitter: PointBatch;
+  private glintAcc = 0;
+  private glitterAcc = 0;
+  private readonly glitterRate: number;
+
+  constructor(eng: Engine, private readonly intensity: 1 | 2 | 3, private readonly duration: number) {
+    super(eng);
+    const u = eng.unit;
+    const W = eng.width;
+    const H = eng.height;
+    const total = eng.n([60, 150, 320][intensity - 1]);
+    const nb = Math.max(1, Math.round(total * 0.45));
+    const nc = Math.max(1, total - nb);
+    const spawnWindow = duration * 0.72;
+    const when = () => Math.pow(Math.random(), 1.25) * spawnWindow;
+
+    this.bills = this.own(new BillBatch(eng, nb, -H, -900 * u));
+    this.group.add(this.bills.mesh);
+    const billK = intensity === 3 ? 1.15 : 1;
+    for (let i = 0; i < nb; i++) {
+      const delay = when();
+      this.bills.add({
+        x: rand(-0.05, 1.05) * W,
+        y: rand(40, 180) * u,
+        vx: rand(-60, 60) * u,
+        vy: rand(-150, -380) * u,
+        size: rand(58, 96) * u * billK,
+        delay,
+        life: Math.max(1.2, duration + 0.9 - delay),
+      });
+    }
+
+    this.coins = this.own(
+      new BodyBatch(getCoinGeometry(), getCoinMaterial(), nc, -1800 * u, 0, 0.14, {
+        floorY: -H,
+        bounces: 2,
+        rest: [0.25, 0.45],
+      }),
+    );
+    this.group.add(this.coins.mesh);
+    for (let i = 0; i < nc; i++) {
+      const r = rand(10, 16) * u;
+      this.coins.bodies.push(
+        makeBody({
+          x: rand(0, W),
+          y: rand(30, 160) * u,
+          z: rand(-40, 220),
+          vx: rand(-80, 80) * u,
+          vy: rand(-200, -650) * u,
+          wx: rand(-16, 16),
+          wy: rand(-10, 10),
+          wz: rand(-4, 4),
+          sx: r,
+          sy: r,
+          sz: r,
+          delay: when(),
+          life: rand(1.7, 2.3),
+        }),
+      );
+    }
+
+    this.glints = this.own(new Glints(eng, eng.n(30 + 25 * intensity), u));
+    this.glints.attach(this.group);
+    const gcap = eng.n(Math.round(50 * intensity * duration));
+    this.glitterRate = gcap / Math.max(0.5, spawnWindow);
+    this.glitter = this.own(new PointBatch(eng, gcap, 'add', 1.4, 0.9));
+    this.group.add(this.glitter.obj);
+  }
+
+  update(dt: number): boolean {
+    this.age += dt;
+    const u = this.eng.unit;
+    if (this.age < this.duration * 0.75) {
+      this.glitterAcc += this.glitterRate * dt;
+      while (this.glitterAcc >= 1) {
+        this.glitterAcc -= 1;
+        this.glitter.add({
+          x: rand(0, this.eng.width),
+          y: rand(-this.eng.height * 0.2, 20 * u),
+          z: 260,
+          vx: rand(-30, 30) * u,
+          vy: rand(-60, -220) * u,
+          life: rand(0.8, 1.6),
+          s0: rand(4, 10) * u,
+          s1: 1,
+          c0: toneColor('gold', 'hot'),
+          c1: toneColor('gold', 'base'),
+          sway: rand(4, 14) * u,
+          swayF: rand(3, 7),
+        });
+      }
+    }
+    this.glintAcc += dt * (14 + this.intensity * 14) * this.eng.q;
+    while (this.glintAcc >= 1) {
+      this.glintAcc -= 1;
+      const b = this.coins.pickLive();
+      if (b) this.glints.spark(b.x, b.y, Math.random() < 0.1);
+    }
+    const a = this.bills.step(dt);
+    const c = this.coins.step(dt);
+    this.glints.step(dt);
+    this.glitter.step(dt);
+    return a || c || this.glints.count > 0 || this.glitter.count > 0 || this.age < this.duration;
+  }
+}
+
+/* ---------- jackpot explosion ---------- */
+
+class JackpotBurstFx extends Fx {
+  private pillar: ShaderSprite;
+  private pillarW: number;
+  private rings: Ring[];
+  private flashes: Glow[];
+  private coins: BodyBatch;
+  private chips: BodyBatch[];
+  private bills: BillBatch;
+  private sparks: PointBatch;
+  private streaks: StreakBatch;
+  private glitter: PointBatch;
+  private glints: Glints;
+  private c: THREE.Vector3;
+  private glitterAcc = 0;
+  private glintAcc = 0;
+
+  constructor(eng: Engine, at: FxPoint, private readonly I: 1 | 2 | 3) {
+    super(eng);
+    const u = eng.unit;
+    const H = eng.height;
+    const c = (this.c = eng.world(at, 0));
+    const fx = eng.world(at, 20);
+
+    this.pillarW = 150 * u * (0.8 + 0.3 * I);
+    this.pillar = this.own(
+      new ShaderSprite(PILLAR_FRAG, {
+        uAlpha: { value: 0 },
+        uTime: { value: 0 },
+        uColor: { value: toneColor('gold', 'base') },
+        uHot: { value: toneColor('gold', 'hot') },
+      }),
+    );
+    const ph = H * 1.6;
+    this.pillar.mesh.scale.set(this.pillarW, ph, 1);
+    this.pillar.mesh.position.set(c.x, c.y + ph / 2 - ph * 0.04, -30);
+    this.group.add(this.pillar.mesh);
+
+    this.rings = [
+      new Ring(this.group, fx, 'gold', (220 + 60 * I) * u, 0.7, 0, 0.07),
+      new Ring(this.group, fx, 'white', (150 + 40 * I) * u, 0.45, -1.1, 0.09),
+      new Ring(this.group, fx, 'gold', (320 + 90 * I) * u, 0.9, -1.2, 0.05, 0.18, 0.7),
+      new Ring(this.group, fx, 'magenta', (260 + 70 * I) * u, 0.8, -0.5, 0.04, 0.3, 0.45),
+    ];
+    for (const r of this.rings) this.own(r.sprite);
+    this.flashes = [
+      new Glow(this.group, fx, 'gold', 120 * u, (380 + 120 * I) * u, 0.38, 1.3, 2.0),
+      new Glow(this.group, fx, 'white', 60 * u, (160 + 40 * I) * u, 0.2, 1.2, 3.0),
+    ];
+    for (const g of this.flashes) this.own(g.sprite);
+
+    const bounds: BodyBounds = { floorY: -H, minX: 0, maxX: eng.width, bounces: 2, rest: [0.3, 0.5] };
+    const burst = (b: BodyBatch, n: number, size: [number, number], spMax: number) => {
+      for (let i = 0; i < n; i++) {
+        const a = rand(0, Math.PI * 2);
+        const sp = rand(400, spMax) * u;
+        const r = rand(size[0], size[1]) * u;
+        b.bodies.push(
+          makeBody({
+            x: c.x + rand(-14, 14) * u,
+            y: c.y + rand(-10, 10) * u,
+            z: rand(-80, 260),
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp * 0.8 + rand(300, 750) * u,
+            vz: rand(-400, 400),
+            wx: rand(-18, 18),
+            wy: rand(-12, 12),
+            wz: rand(-6, 6),
+            sx: r,
+            sy: r,
+            sz: r,
+            delay: rand(0, 0.12),
+            life: rand(1.8, 2.5),
+          }),
+        );
+      }
+    };
+    const nCoins = eng.n([70, 140, 240][I - 1]);
+    this.coins = this.own(new BodyBatch(getCoinGeometry(), getCoinMaterial(), nCoins, -2000 * u, 0, 0.16, bounds));
+    this.group.add(this.coins.mesh);
+    burst(this.coins, nCoins, [11, 18], 1100 + 220 * I);
+
+    const nChips = eng.n([20, 40, 70][I - 1]);
+    this.chips = (['gold', 'red', 'cyan'] as FxTone[]).map((t) => {
+      const b = this.own(new BodyBatch(getChipGeometry(), getChipMaterials(t), Math.ceil(nChips / 3), -2000 * u, 0, 0.16, bounds));
+      this.group.add(b.mesh);
+      burst(b, Math.ceil(nChips / 3), [10, 15], 900 + 200 * I);
+      return b;
+    });
+
+    const nBills = eng.n([16, 36, 70][I - 1]);
+    this.bills = this.own(new BillBatch(eng, nBills, -H, -800 * u));
+    this.group.add(this.bills.mesh);
+    for (let i = 0; i < nBills; i++) {
+      const a = rand(0, Math.PI * 2);
+      const sp = rand(500, 1400) * u;
+      this.bills.add({
+        x: c.x + rand(-20, 20) * u,
+        y: c.y + rand(-10, 10) * u,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp * 0.7 + rand(200, 600) * u,
+        size: rand(70, 115) * u,
+        delay: rand(0, 0.1),
+        life: rand(2.0, 2.6),
+      });
+    }
+
+    const nSparks = eng.n(80 + 60 * I);
+    this.sparks = this.own(new PointBatch(eng, nSparks, 'add', 1.4, 0.9));
+    this.group.add(this.sparks.obj);
+    for (let i = 0; i < nSparks; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = rand(200, 1300) * u;
+      this.sparks.add({
+        x: c.x,
+        y: c.y,
+        z: 200,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp + 160 * u,
+        life: rand(0.4, 1.0),
+        s0: rand(6, 14) * u,
+        s1: 1,
+        c0: i % 4 === 0 ? WHITE : toneColor('gold', 'hot'),
+        c1: toneColor('gold', 'base'),
+        grav: -700 * u,
+        drag: 2,
+      });
+    }
+    const nStreak = eng.n(30 + 15 * I);
+    this.streaks = this.own(new StreakBatch(nStreak));
+    this.group.add(this.streaks.mesh);
+    for (let i = 0; i < nStreak; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = rand(900, 2000) * u;
+      this.streaks.add({
+        x: c.x,
+        y: c.y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: rand(0.25, 0.5),
+        len: rand(70, 150) * u,
+        width: rand(3, 7) * u,
+        c: i % 3 === 0 ? WHITE : toneColor('gold', 'hot'),
+        drag: 4,
+        grav: 0,
+      });
+    }
+    this.glitter = this.own(new PointBatch(eng, eng.n(90 * I), 'add', 1.3, 1));
+    this.group.add(this.glitter.obj);
+    this.glints = this.own(new Glints(eng, eng.n(40 + 25 * I), u));
+    this.glints.attach(this.group);
+  }
+
+  update(dt: number): boolean {
+    this.age += dt;
+    const t = this.age;
+    const u = this.eng.unit;
+    const env = Math.min(1, t / 0.08) * (t < 1.5 ? 1 : clamp01(1 - (t - 1.5) / 0.6));
+    const p = this.pillar;
+    p.u('uTime').value += dt;
+    p.u('uAlpha').value = env * 1.5;
+    const w = this.pillarW * (1 + 0.8 * Math.exp(-t * 6)) * (0.88 + 0.12 * Math.sin(t * 30));
+    p.mesh.scale.x = w;
+
+    if (t < 1.8) {
+      this.glitterAcc += dt * 55 * this.I * this.eng.q;
+      while (this.glitterAcc >= 1) {
+        this.glitterAcc -= 1;
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * 260 * u;
+        this.glitter.add({
+          x: this.c.x + Math.cos(a) * r,
+          y: this.c.y + Math.sin(a) * r * 0.8 + 60 * u,
+          z: 260,
+          vx: rand(-20, 20) * u,
+          vy: rand(-30, -120) * u,
+          life: rand(0.5, 1.1),
+          s0: rand(5, 13) * u,
+          s1: 1,
+          c0: WHITE,
+          c1: toneColor('gold', 'hot'),
+          sway: rand(3, 10) * u,
+          swayF: rand(4, 9),
+        });
+      }
+    }
+    this.glintAcc += dt * 40 * this.eng.q;
+    while (this.glintAcc >= 1) {
+      this.glintAcc -= 1;
+      const b = this.coins.pickLive();
+      if (b) this.glints.spark(b.x, b.y, Math.random() < 0.15);
+    }
+
+    let alive = t < 2.1;
+    for (const r of this.rings) alive = r.update(dt) || alive;
+    for (const g of this.flashes) alive = g.update(dt) || alive;
+    alive = this.coins.step(dt) || alive;
+    for (const b of this.chips) alive = b.step(dt) || alive;
+    alive = this.bills.step(dt) || alive;
+    this.sparks.step(dt);
+    this.streaks.step(dt);
+    this.glitter.step(dt);
+    this.glints.step(dt);
+    return alive || this.sparks.count > 0 || this.glitter.count > 0 || this.glints.count > 0;
+  }
+}
+
+/* ---------- chip tower that topples into coins ---------- */
+
+interface TowerChip {
+  mesh: number;
+  dropDelay: number;
+  slotY: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rx: number;
+  rz: number;
+  wx: number;
+  wz: number;
+}
+
+class ChipTowerFx extends Fx {
+  private meshes: THREE.InstancedMesh[] = [];
+  private counts: number[] = [];
+  private chips: TowerChip[] = [];
+  private coins: BodyBatch;
+  private glints: Glints;
+  private puffs: PointBatch;
+  private flash: Glow;
+  private ring: Ring;
+  private readonly r: number;
+  private readonly spacing: number;
+  private readonly buildDur: number;
+  private readonly explodeT: number;
+  private readonly leanDir: number;
+  private exploded = false;
+  private c: THREE.Vector3;
+  private glintAcc = 0;
+
+  constructor(eng: Engine, at: FxPoint, amount: number, unit: number) {
+    super(eng);
+    const u = eng.unit;
+    const c = (this.c = eng.world(at, 0));
+    const n = clamp(Math.round(Math.log2(Math.max(1, amount / Math.max(1, unit))) * 2.6) + 4, 4, 24);
+    this.r = 22 * u;
+    this.spacing = this.r * 0.22;
+    this.buildDur = clamp(n * 0.03, 0.25, 0.6);
+    this.explodeT = this.buildDur + 0.42;
+    this.leanDir = Math.random() < 0.5 ? -1 : 1;
+    const tones: FxTone[] = ['gold', 'red', 'cyan'];
+    for (const t of tones) {
+      const m = new THREE.InstancedMesh(getChipGeometry(), getChipMaterials(t), n);
+      m.frustumCulled = false;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.count = 0;
+      this.own(m);
+      this.group.add(m);
+      this.meshes.push(m);
+      this.counts.push(0);
+    }
+    for (let i = 0; i < n; i++) {
+      this.chips.push({
+        mesh: i % tones.length,
+        dropDelay: (i / n) * this.buildDur,
+        slotY: c.y + i * this.spacing,
+        x: c.x,
+        y: c.y,
+        vx: 0,
+        vy: 0,
+        rx: CHIP_FLAT,
+        rz: 0,
+        wx: 0,
+        wz: 0,
+      });
+    }
+    const nc = eng.n(50 + n * 6);
+    this.coins = this.own(
+      new BodyBatch(getCoinGeometry(), getCoinMaterial(), nc, -2000 * u, 0, 0.2, {
+        floorY: -eng.height,
+        minX: 0,
+        maxX: eng.width,
+        bounces: 2,
+        rest: [0.3, 0.5],
+      }),
+    );
+    this.group.add(this.coins.mesh);
+    const towerH = n * this.spacing;
+    for (let i = 0; i < nc; i++) {
+      const r = rand(10, 15) * u;
+      this.coins.bodies.push(
+        makeBody({
+          x: c.x + rand(-10, 10) * u,
+          y: c.y + rand(0, towerH),
+          z: rand(-40, 200),
+          vx: (rand(-1, 1) * 600 + this.leanDir * 160) * u,
+          vy: rand(300, 1050) * u,
+          vz: rand(-300, 300),
+          wx: rand(-18, 18),
+          wy: rand(-12, 12),
+          wz: rand(-5, 5),
+          sx: r,
+          sy: r,
+          sz: r,
+          delay: this.explodeT + rand(0, 0.06),
+          life: rand(1.3, 1.8),
+        }),
+      );
+    }
+    this.glints = this.own(new Glints(eng, eng.n(50), u));
+    this.glints.attach(this.group);
+    this.puffs = this.own(new PointBatch(eng, eng.n(n * 2 + 30), 'add', 1.5, 0.8));
+    this.group.add(this.puffs.obj);
+    const mid = eng.world({ x: at.x, y: at.y - towerH / 2 }, 30);
+    this.flash = new Glow(this.group, mid, 'gold', 80 * u, 300 * u, 0.35, 1.2, 2.2, this.explodeT);
+    this.own(this.flash.sprite);
+    this.ring = new Ring(this.group, mid, 'gold', 220 * u, 0.6, -1.1, 0.08, this.explodeT);
+    this.own(this.ring.sprite);
+  }
+
+  update(dt: number): boolean {
+    this.age += dt;
+    const t = this.age;
+    const u = this.eng.unit;
+    const counts = this.counts;
+    counts.fill(0);
+    if (!this.exploded && t >= this.explodeT) {
+      this.exploded = true;
+      for (const ch of this.chips) {
+        ch.vx = (rand(-1, 1) * 520 + this.leanDir * 260) * u;
+        ch.vy = rand(250, 950) * u;
+        ch.wx = rand(-14, 14);
+        ch.wz = rand(-10, 10);
+      }
+      for (let i = 0; i < Math.round(30 * this.eng.q); i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = rand(200, 800) * u;
+        this.puffs.add({
+          x: this.c.x,
+          y: this.c.y + rand(0, this.chips.length * this.spacing),
+          z: 200,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: rand(0.3, 0.7),
+          s0: rand(8, 16) * u,
+          s1: 1,
+          c0: WHITE,
+          c1: toneColor('gold', 'hot'),
+          drag: 2.5,
+        });
+      }
+    }
+    const wob = t > this.buildDur && !this.exploded ? (t - this.buildDur) / (this.explodeT - this.buildDur) : 0;
+    const lean = Math.sin(t * 24) * 0.06 * wob + wob * wob * 0.28 * this.leanDir;
+    for (let i = 0; i < this.chips.length; i++) {
+      const ch = this.chips[i];
+      let s = this.r;
+      if (!this.exploded) {
+        const td = t - ch.dropDelay;
+        if (td < 0) continue;
+        const k = clamp01(td / 0.12);
+        const h = ch.slotY - this.c.y;
+        const land = k >= 1 ? Math.abs(Math.sin(((td - 0.12) * Math.PI) / 0.07)) * 3 * u * Math.exp(-(td - 0.12) * 20) : 0;
+        if (k >= 1 && td - dt < 0.12) {
+          this.puffs.add({
+            x: this.c.x + rand(-this.r, this.r),
+            y: ch.slotY,
+            z: 200,
+            vx: rand(-120, 120) * u,
+            vy: rand(20, 120) * u,
+            life: 0.25,
+            s0: 7 * u,
+            s1: 1,
+            c0: toneColor('gold', 'hot'),
+            drag: 3,
+          });
+        }
+        ch.x = this.c.x - Math.sin(lean) * h;
+        ch.y = this.c.y + Math.cos(lean) * h + (1 - easeOutCubic(k)) * 110 * u + land;
+        ch.rz = -lean;
+      } else {
+        const te = t - this.explodeT;
+        if (te > 0.65) continue;
+        ch.vy += -2000 * u * dt;
+        ch.x += ch.vx * dt;
+        ch.y += ch.vy * dt;
+        ch.rx += ch.wx * dt;
+        ch.rz += ch.wz * dt;
+        s *= Math.max(0.0001, 1 - Math.max(0, te - 0.35) / 0.3);
+      }
+      _p.set(ch.x, ch.y, 60);
+      _q.setFromEuler(_eZYX.set(ch.rx, 0, ch.rz));
+      _s.set(s, s, s);
+      _m.compose(_p, _q, _s);
+      this.meshes[ch.mesh].setMatrixAt(counts[ch.mesh]++, _m);
+    }
+    this.meshes.forEach((m, i) => {
+      m.count = counts[i];
+      m.instanceMatrix.needsUpdate = true;
+    });
+    if (this.exploded) {
+      this.glintAcc += dt * 30 * this.eng.q;
+      while (this.glintAcc >= 1) {
+        this.glintAcc -= 1;
+        const b = this.coins.pickLive();
+        if (b) this.glints.spark(b.x, b.y, Math.random() < 0.12);
+      }
+    }
+    const a = this.coins.step(dt);
+    this.glints.step(dt);
+    this.puffs.step(dt);
+    const f = this.flash.update(dt);
+    const r = this.ring.update(dt);
+    return t < this.explodeT + 0.7 || a || f || r || this.glints.count > 0 || this.puffs.count > 0;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Engine                                                              */
 /* ------------------------------------------------------------------ */
 
-const MAX_EFFECTS = 28;
+const MAX_EFFECTS = 40;
 
 class Engine {
   readonly scene = new THREE.Scene();
@@ -1719,8 +2743,27 @@ export const fx3d = {
   shatter(at: FxPoint, opts?: { tone?: FxTone }): void {
     engine.add(() => new ShatterFx(engine, at, opts?.tone ?? 'purple'));
   },
-  chipsFly(from: FxPoint, to: FxPoint, opts?: { count?: number; tone?: FxTone }): void {
-    engine.add(() => new ChipsFlyFx(engine, from, to, opts?.count ?? 6, opts?.tone ?? 'gold'));
+  /** Without `intensity` this is the classic small arc; with it, an exaggerated chip storm. */
+  chipsFly(from: FxPoint, to: FxPoint, opts?: { count?: number; tone?: FxTone; intensity?: 1 | 2 | 3 }): void {
+    const tone = opts?.tone ?? 'gold';
+    const count = opts?.count ?? 6;
+    if (opts?.intensity) {
+      const intensity = opts.intensity;
+      engine.add(() => new ChipStormFx(engine, from, to, count, tone, intensity));
+    } else {
+      engine.add(() => new ChipsFlyFx(engine, from, to, count, tone));
+    }
+  },
+  moneyRain(opts?: { intensity?: 1 | 2 | 3; duration?: number }): void {
+    const intensity = opts?.intensity ?? 2;
+    const duration = opts?.duration ?? [2.2, 3, 4][intensity - 1];
+    engine.add(() => new MoneyRainFx(engine, intensity, duration));
+  },
+  jackpotBurst(at: FxPoint, opts?: { intensity?: 1 | 2 | 3 }): void {
+    engine.add(() => new JackpotBurstFx(engine, at, opts?.intensity ?? 2));
+  },
+  chipTower(at: FxPoint, opts?: { amount?: number; unit?: number }): void {
+    engine.add(() => new ChipTowerFx(engine, at, opts?.amount ?? 1000, opts?.unit ?? 20));
   },
   clear(): void {
     engine.clearEffects();

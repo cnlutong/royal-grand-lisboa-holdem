@@ -3,13 +3,15 @@ import { Armchair, Menu, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
+import { cutIn } from '../../fx/bridge.js';
+import { DealerStage } from '../../fx/heroesBinding.js';
 import { fx3d } from '../../fx/fx3d.js';
 import { manga } from '../../fx/manga/bus.js';
 import { MangaLayer } from '../../fx/manga/MangaLayer.js';
 import { A, anchorRef } from '../../utils/anchors.js';
 import { updateSettings, useSettings } from '../../utils/settings.js';
 import { BuyChipsSheet } from '../BuyChipsSheet.js';
-import { ActionDock } from './ActionDock.js';
+import { ActionDock, dockHeight } from './ActionDock.js';
 import { computeGeo, modeFor } from './layout.js';
 import { type MenuTab, MenuSheet } from './MenuSheet.js';
 import { SeatPod } from './SeatPod.js';
@@ -26,6 +28,7 @@ interface PokerTableViewProps {
   onBuyChips: (amount: number) => void;
   onShowCards: () => void;
   onLeaveRoom: () => void;
+  onSetCharacter: (id: number) => void;
 }
 
 function useSize<T extends HTMLElement>() {
@@ -54,6 +57,7 @@ export function PokerTableView({
   onBuyChips,
   onShowCards,
   onLeaveRoom,
+  onSetCharacter,
 }: PokerTableViewProps) {
   const settings = useSettings();
   const [stageRef, stage] = useSize<HTMLDivElement>();
@@ -74,7 +78,10 @@ export function PokerTableView({
     if (!fxHostRef.current) return;
     return fx3d.mount(fxHostRef.current);
   }, []);
-  useEffect(() => fx3d.setQuality(settings.fx), [settings.fx]);
+  useEffect(() => {
+    fx3d.setQuality(settings.fx);
+    cutIn.setQuality(settings.fx);
+  }, [settings.fx]);
 
   // Screen shake
   useEffect(
@@ -146,16 +153,16 @@ export function PokerTableView({
   const dramatic = isDramatic(snapshot);
   const pad = Math.max(8, geo.ry * 0.08);
 
-  const dockH = mode === 'compact' ? 62 : mode === 'portrait' ? 88 : 84;
+  const dockH = dockHeight(mode);
 
   return (
     <div
       ref={rootRef}
-      className="scene-bg relative flex h-[100dvh] w-full flex-col overflow-hidden"
+      className="room-bg relative flex h-[100dvh] w-full flex-col overflow-hidden"
       style={{ paddingTop: 'var(--safe-top)', paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}
       onPointerDown={() => soundEngine.unlock()}
     >
-      <div className="halftone halftone-fade pointer-events-none absolute inset-0 text-violet/25" />
+      <Ambience />
       <div ref={fxHostRef} className="pointer-events-none fixed inset-0 z-50" />
       <MangaLayer />
       {danger && <div className="danger-vignette pointer-events-none fixed inset-0 z-40" />}
@@ -209,9 +216,21 @@ export function PokerTableView({
       <main ref={stageRef} className="relative min-h-0 flex-1">
         {stage.w > 0 && (
           <>
+            {/* Dealer stands behind the top rail; the rail (drawn next) hides her waist */}
+            <div
+              className="pointer-events-none absolute"
+              style={{
+                left: geo.dealer.x - geo.dealer.w / 2,
+                top: geo.dealer.y,
+                width: geo.dealer.w,
+                height: geo.dealer.h,
+              }}
+            >
+              <DealerSlot width={geo.dealer.w} height={geo.dealer.h} />
+            </div>
             <div
               ref={anchorRef(A.stage)}
-              className="table-rail absolute rounded-[9999px]"
+              className={`table-rail absolute rounded-[9999px] ${isMyTurn ? 'turn-glow' : ''}`}
               style={{
                 left: geo.cx - geo.rx - pad,
                 top: geo.cy - geo.ry - pad,
@@ -220,15 +239,10 @@ export function PokerTableView({
                 padding: pad,
               }}
             >
-              <div className="table-felt relative h-full w-full rounded-[9999px]">
-                {mode !== 'compact' && (
-                  <div
-                    className="num pointer-events-none absolute inset-x-0 text-center tracking-[0.5em] text-gold/20"
-                    style={{ top: '13%', fontSize: Math.max(10, geo.ry * 0.07) }}
-                  >
-                    ROYAL GRAND LISBOA
-                  </div>
-                )}
+              <div className="rail-stitch" />
+              <div className="table-felt relative h-full w-full overflow-hidden rounded-[9999px]">
+                <div className="lamp pointer-events-none absolute inset-0" />
+                <FeltEmblem width={Math.min(geo.rx * 1.7, geo.ry * 3.6)} mode={mode} />
               </div>
             </div>
 
@@ -294,7 +308,7 @@ export function PokerTableView({
 
       {/* Dock */}
       <footer
-        className="relative z-40 flex shrink-0 items-center px-3 sm:px-6"
+        className="relative z-40 flex shrink-0 items-stretch px-3 pb-2 sm:px-6"
         style={{ height: dockH, paddingBottom: 'var(--safe-bottom)', boxSizing: 'content-box' }}
       >
         <div className="w-full">
@@ -333,6 +347,10 @@ export function PokerTableView({
           onStandUp();
         }}
         onLeave={onLeaveRoom}
+        characterId={
+          mySeat?.characterId ?? snapshot.spectators.find((p) => p.id === snapshot.myPlayerId)?.characterId ?? 0
+        }
+        onSetCharacter={onSetCharacter}
       />
 
       <BuyChipsSheet
@@ -360,5 +378,92 @@ export function PokerTableView({
         }}
       />
     </div>
+  );
+}
+
+const BOKEH = [
+  { l: '6%', t: '12%', s: 120, c: '#ff2fd0', o: 0.22, d: 13 },
+  { l: '88%', t: '8%', s: 160, c: '#29e6ff', o: 0.16, d: 17 },
+  { l: '78%', t: '78%', s: 140, c: '#f6c544', o: 0.18, d: 15 },
+  { l: '14%', t: '70%', s: 180, c: '#8a3cff', o: 0.22, d: 19 },
+  { l: '50%', t: '-6%', s: 260, c: '#ffd8a0', o: 0.12, d: 21 },
+];
+const MOTES = Array.from({ length: 14 }, (_, i) => ({
+  l: `${12 + ((i * 53) % 76)}%`,
+  t: `${30 + ((i * 37) % 50)}%`,
+  d: `${7 + (i % 5) * 1.6}s`,
+  delay: `${-(i * 0.9)}s`,
+  dx: `${((i % 3) - 1) * 26}px`,
+}));
+
+/** Casino room mood: blurred bokeh lights, overhead lamp haze and drifting dust. */
+function Ambience() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {BOKEH.map((b, i) => (
+        <div
+          key={i}
+          className="bokeh"
+          style={
+            {
+              left: b.l,
+              top: b.t,
+              width: b.s,
+              height: b.s,
+              background: b.c,
+              '--o': b.o,
+              '--d': `${b.d}s`,
+              '--dx': `${(i % 2 ? -1 : 1) * 30}px`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+      <div className="lamp absolute inset-x-0 top-0 h-[70%]" />
+      {MOTES.map((m, i) => (
+        <span
+          key={i}
+          className="mote"
+          style={{ left: m.l, top: m.t, '--d': m.d, '--delay': m.delay, '--dx': m.dx } as React.CSSProperties}
+        />
+      ))}
+      <div className="halftone halftone-fade absolute inset-0 text-crimson/20" />
+    </div>
+  );
+}
+
+/** Faint gold crest printed into the felt under the board. */
+function FeltEmblem({ width, mode }: { width: number; mode: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.13]">
+      <svg width={width} height={width / 2.2} viewBox="0 0 440 200" fill="none">
+        <ellipse cx="220" cy="100" rx="210" ry="92" stroke="#f6c544" strokeWidth="3" />
+        <ellipse cx="220" cy="100" rx="196" ry="80" stroke="#f6c544" strokeWidth="1.2" strokeDasharray="4 6" />
+        {mode !== 'compact' && (
+          <>
+            <text x="220" y="40" textAnchor="middle" fontFamily="Anton, sans-serif" fontSize="16" letterSpacing="9" fill="#f6c544">
+              ROYAL GRAND LISBOA
+            </text>
+            <text x="220" y="176" textAnchor="middle" fontFamily="Anton, sans-serif" fontSize="13" letterSpacing="12" fill="#f6c544">
+              HOLD&apos;EM · SINCE 2026
+            </text>
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+/** The house dealer, standing in a warm spotlight behind the top rail. */
+function DealerSlot({ width, height }: { width: number; height: number }) {
+  return (
+    <>
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(${width * 0.5}px ${height * 0.6}px at 50% 60%, rgba(255,214,150,.18), transparent 70%)`,
+        }}
+      />
+      <DealerStage width={width} height={height} className="absolute inset-0" />
+    </>
   );
 }

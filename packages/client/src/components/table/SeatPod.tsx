@@ -1,7 +1,7 @@
 import type { SeatPlayerView, Street } from '@poker/shared';
 import { Crown, Plus, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DEAL_FLIGHT, DEAL_STAGGER } from '../../fx/timing.js';
 import { A, anchorRef } from '../../utils/anchors.js';
 import { getAvatar } from '../../utils/avatars.js';
@@ -103,6 +103,24 @@ function TimerRing({ size, deadline, duration }: { size: number; deadline: numbe
         }
       />
     </svg>
+  );
+}
+
+/** Big countdown digits over the avatar during the last 10 seconds. */
+function SecondsLeft({ deadline, size }: { deadline: number; size: number }) {
+  const [secs, setSecs] = useState(() => Math.ceil((deadline - Date.now()) / 1000));
+  useEffect(() => {
+    const t = setInterval(() => setSecs(Math.ceil((deadline - Date.now()) / 1000)), 200);
+    return () => clearInterval(t);
+  }, [deadline]);
+  if (secs > 10 || secs < 0) return null;
+  return (
+    <div
+      className="num pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black/55"
+      style={{ fontSize: size * 0.52, color: secs <= 5 ? '#ff3b4e' : '#fff' }}
+    >
+      {secs}
+    </div>
   );
 }
 
@@ -229,6 +247,7 @@ export function SeatPod(props: SeatPodProps) {
         />
       )}
       <Avatar id={player.avatarId} size={avatar} dim={folded || sittingOut || !player.connected} />
+      {acting && turnDeadline ? <SecondsLeft deadline={turnDeadline} size={avatar} /> : null}
       {player.isHost && (
         <span className="absolute -top-1 -left-1 flex h-[38%] w-[38%] items-center justify-center rounded-full border-2 border-ink bg-gold text-ink">
           <Crown className="h-[62%] w-[62%]" strokeWidth={2.6} />
@@ -255,18 +274,18 @@ export function SeatPod(props: SeatPodProps) {
             : 'border-ink bg-[#120c1f]/95 text-bone'
       }`}
       style={{
-        minWidth: avatar * 1.55,
+        minWidth: avatar * 1.8,
         marginTop: -avatar * 0.16,
         boxShadow: winner ? '0 3px 0 #6b4106' : '0 3px 0 #000',
       }}
     >
       <span
-        className="max-w-[7.5em] truncate font-medium"
-        style={{ fontSize: Math.max(10, avatar * 0.22), opacity: winner ? 0.8 : 0.75 }}
+        className="max-w-[8em] truncate font-bold"
+        style={{ fontSize: Math.max(12, avatar * 0.22), opacity: winner ? 0.85 : 0.82 }}
       >
         {player.name}
       </span>
-      <span className="num" style={{ fontSize: Math.max(13, avatar * 0.32), color: winner ? '#1b1003' : '#f6c544' }}>
+      <span className="num mt-[2px]" style={{ fontSize: Math.max(16, avatar * 0.34), color: winner ? '#1b1003' : '#f6c544' }}>
         {fmt(player.chips)}
         {player.pendingRebuy > 0 && (
           <span className="ml-1 text-jade" style={{ fontSize: '0.7em' }}>
@@ -286,9 +305,9 @@ export function SeatPod(props: SeatPodProps) {
           animate={{ scale: 1, opacity: folded || sittingOut ? 0.75 : 1, y: 0 }}
           exit={{ scale: 0.6, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 700, damping: 22 }}
-          className={`pointer-events-none absolute z-20 rounded-md border-2 border-ink px-1.5 py-[2px] font-cn leading-none whitespace-nowrap ${BUBBLE_TONE[bubble.tone]}`}
+          className={`pointer-events-none absolute z-20 rounded-md border-2 border-ink px-2 py-[3px] font-extrabold leading-none whitespace-nowrap ${BUBBLE_TONE[bubble.tone]}`}
           style={{
-            fontSize: Math.max(11, avatar * 0.24),
+            fontSize: Math.max(13, avatar * 0.24),
             boxShadow: '0 2px 0 #000',
             ...(hero ? { right: '100%', top: avatar * 0.5, translate: '-6px -50%' } : { left: '50%', top: -4, translate: '-50% -100%' }),
             rotate: bubble.tone === 'allin' ? '-4deg' : undefined,
@@ -306,10 +325,10 @@ export function SeatPod(props: SeatPodProps) {
         initial={{ scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 600, damping: 20, delay: 0.4 }}
-        className={`mt-1 rounded border-2 border-ink px-1.5 py-[2px] font-cn leading-none whitespace-nowrap ${
+        className={`mt-1 rounded border-2 border-ink px-2 py-[3px] font-extrabold leading-none whitespace-nowrap ${
           winner ? 'bg-gold text-ink' : 'bg-[#2a2238] text-bone'
         }`}
-        style={{ fontSize: Math.max(11, avatar * 0.24), boxShadow: '0 2px 0 #000' }}
+        style={{ fontSize: Math.max(13, avatar * 0.25), boxShadow: '0 2px 0 #000' }}
       >
         {player.evaluatedHand.categoryName}
       </motion.div>
@@ -353,8 +372,8 @@ export function SeatPod(props: SeatPodProps) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className={`absolute -top-1 left-1/2 z-20 -translate-x-1/2 -translate-y-full rounded-md border-2 border-ink px-2 py-[3px] font-cn leading-none whitespace-nowrap ${
-                  winner ? 'bg-gold text-ink' : 'bg-violet text-white'
+                className={`absolute -top-1 left-1/2 z-20 -translate-x-1/2 -translate-y-full rounded-md border-2 border-ink px-2 py-[3px] font-extrabold leading-none whitespace-nowrap ${
+                  winner ? 'bg-gold text-ink' : 'bg-crimson text-white'
                 }`}
                 style={{ fontSize: Math.max(12, cardW * 0.2), boxShadow: '0 2px 0 #000' }}
               >

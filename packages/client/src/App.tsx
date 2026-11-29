@@ -91,12 +91,12 @@ export function App() {
     };
   }, []);
 
-  const handleCreateRoom = (playerName: string, avatarId: number, config: RoomConfig) => {
+  const handleCreateRoom = (playerName: string, avatarId: number, characterId: number, config: RoomConfig) => {
     setBusy(true);
     setErrorMsg(null);
-    saveProfile(playerName, avatarId);
+    saveProfile(playerName, avatarId, characterId);
 
-    const payload: CreateRoomPayload = { playerName, avatarId, config };
+    const payload: CreateRoomPayload = { playerName, avatarId, characterId, config };
     request('room:create', payload, (res) => {
       setBusy(false);
       if (!res.ok || !res.snapshot || !res.roomCode || !res.playerId || !res.reconnectToken) {
@@ -116,10 +116,10 @@ export function App() {
     });
   };
 
-  const handleJoinRoom = (roomCode: string, playerName: string, avatarId: number) => {
+  const handleJoinRoom = (roomCode: string, playerName: string, avatarId: number, characterId: number) => {
     setBusy(true);
     setErrorMsg(null);
-    saveProfile(playerName, avatarId);
+    saveProfile(playerName, avatarId, characterId);
 
     const saved = loadSession();
     const reconnectToken =
@@ -127,7 +127,7 @@ export function App() {
 
     request(
       'room:join',
-      { roomCode, playerName, avatarId, reconnectToken },
+      { roomCode, playerName, avatarId, characterId, reconnectToken },
       (res) => {
         setBusy(false);
         if (!res.ok || !res.snapshot || !res.roomCode || !res.playerId || !res.reconnectToken) {
@@ -200,6 +200,14 @@ export function App() {
     });
   };
 
+  const handleSetCharacter = (characterId: number) => {
+    const prof = loadProfile();
+    saveProfile(prof.playerName, prof.avatarId, characterId);
+    getSocket().emit('room:setCharacter', { characterId }, (res: ActionAck) => {
+      if (!res.ok && res.error) showToast(res.error);
+    });
+  };
+
   const handleShowCards = () => {
     getSocket().emit('room:showCards', (res: ActionAck) => {
       if (!res.ok && res.error) showToast(res.error);
@@ -236,6 +244,7 @@ export function App() {
           initialRoomCode={initialUrlRoom}
           initialName={initialProfile.playerName}
           initialAvatar={initialProfile.avatarId}
+          initialCharacter={initialProfile.characterId}
           recentSession={recentSession}
           serverInfo={serverInfo}
           errorMsg={errorMsg}
@@ -254,6 +263,7 @@ export function App() {
           onStandUp={handleStandUp}
           onBuyChips={handleBuyChips}
           onShowCards={handleShowCards}
+          onSetCharacter={handleSetCharacter}
           onLeaveRoom={handleLeaveRoom}
         />
       )}

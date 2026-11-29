@@ -80,7 +80,7 @@ export function TableCenter({
               style={{ boxShadow: '0 3px 0 #000, inset 0 0 0 1px rgba(246,197,68,.35)' }}
             >
               <div ref={anchorRef(A.pot)}>
-                <ChipStack amount={snapshot.totalPot} unit={bb} size={Math.max(16, w * 0.3)} />
+                <ChipStack amount={snapshot.totalPot} unit={bb} size={Math.max(18, w * 0.34)} />
               </div>
               <motion.span
                 key={snapshot.totalPot}
@@ -88,7 +88,7 @@ export function TableCenter({
                 animate={{ scale: 1, color: '#f6c544' }}
                 transition={{ type: 'spring', stiffness: 600, damping: 20 }}
                 className="num leading-none"
-                style={{ fontSize: Math.max(18, w * 0.38) }}
+                style={{ fontSize: Math.max(22, w * 0.44) }}
               >
                 {fmt(snapshot.totalPot)}
               </motion.span>

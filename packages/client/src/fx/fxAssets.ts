@@ -75,11 +75,11 @@ export function getCardBackTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#f4efe6';
   ctx.fillRect(0, 0, W, H);
 
-  // deep navy / purple field
+  // oxblood field
   const field = ctx.createLinearGradient(0, 0, W, H);
-  field.addColorStop(0, '#1d1458');
-  field.addColorStop(0.5, '#2c0f4f');
-  field.addColorStop(1, '#0d1338');
+  field.addColorStop(0, '#7a0f1c');
+  field.addColorStop(0.5, '#4a0710');
+  field.addColorStop(1, '#2a0308');
   roundRectPath(ctx, 10, 10, W - 20, H - 20, 16);
   ctx.fillStyle = field;
   ctx.fill();
@@ -110,8 +110,8 @@ export function getCardBackTexture(): THREE.CanvasTexture {
   }
   // inner vignette
   const vig = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, H * 0.7);
-  vig.addColorStop(0, 'rgba(138, 60, 255, 0.25)');
-  vig.addColorStop(1, 'rgba(5, 3, 20, 0.6)');
+  vig.addColorStop(0, 'rgba(200, 16, 46, 0.25)');
+  vig.addColorStop(1, 'rgba(20, 2, 4, 0.6)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
@@ -142,7 +142,7 @@ export function getCardBackTexture(): THREE.CanvasTexture {
   ctx.fillStyle = emb;
   ctx.fill();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = '#140a2e';
+  ctx.strokeStyle = '#1a0306';
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(cx, cy - 32);
@@ -150,7 +150,7 @@ export function getCardBackTexture(): THREE.CanvasTexture {
   ctx.lineTo(cx, cy + 32);
   ctx.lineTo(cx - 21, cy);
   ctx.closePath();
-  ctx.fillStyle = '#24104d';
+  ctx.fillStyle = '#5a0712';
   ctx.fill();
 
   cardBackTex = finishTexture(canvas);
@@ -366,11 +366,151 @@ export function getCoinMaterial(): THREE.MeshStandardMaterial {
   return (coinMat ??= new THREE.MeshStandardMaterial({
     color: '#ffc93c',
     metalness: 1,
-    roughness: 0.26,
+    roughness: 0.18,
     emissive: '#5a3400',
-    emissiveIntensity: 0.55,
-    envMapIntensity: 1.3,
+    emissiveIntensity: 0.6,
+    envMapIntensity: 1.7,
   }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Banknotes                                                           */
+/* ------------------------------------------------------------------ */
+
+let billTex: THREE.CanvasTexture | null = null;
+/** Ornate gold/jade banknote, 512×232. */
+export function getBillTexture(): THREE.CanvasTexture {
+  if (billTex) return billTex;
+  const W = 512;
+  const H = 232;
+  const [canvas, ctx] = makeCanvas(W, H);
+
+  // paper
+  const paper = ctx.createLinearGradient(0, 0, W, H);
+  paper.addColorStop(0, '#e9c45a');
+  paper.addColorStop(0.5, '#c79a2e');
+  paper.addColorStop(1, '#4f8a4a');
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, W, H);
+
+  // guilloche waves
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = '#1f3d1c';
+  ctx.lineWidth = 1.2;
+  for (let k = 0; k < 14; k++) {
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 4) {
+      const y = H / 2 + Math.sin(x / 22 + k * 0.6) * (H * 0.36) * Math.cos(x / 97 + k * 0.3);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // ornate frame
+  ctx.strokeStyle = '#3b2a08';
+  ctx.lineWidth = 6;
+  roundRectPath(ctx, 8, 8, W - 16, H - 16, 14);
+  ctx.stroke();
+  ctx.strokeStyle = '#b8861c';
+  ctx.lineWidth = 3;
+  roundRectPath(ctx, 18, 18, W - 36, H - 36, 10);
+  ctx.stroke();
+  ctx.setLineDash([3, 4]);
+  ctx.strokeStyle = '#2f5a2a';
+  ctx.lineWidth = 2;
+  roundRectPath(ctx, 26, 26, W - 52, H - 52, 6);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // corner rosettes + denomination
+  const corners: Array<[number, number]> = [
+    [54, 52],
+    [W - 54, 52],
+    [54, H - 52],
+    [W - 54, H - 52],
+  ];
+  for (const [x, y] of corners) {
+    ctx.beginPath();
+    ctx.arc(x, y, 24, 0, Math.PI * 2);
+    ctx.fillStyle = '#2f5a2a';
+    ctx.fill();
+    ctx.strokeStyle = '#ffe28a';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22);
+      ctx.stroke();
+    }
+  }
+  ctx.font = '900 28px Anton, Impact, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#2a1a02';
+  ctx.fillText('10000', 140, H - 40);
+  ctx.fillText('10000', W - 140, 42);
+
+  // central medallion
+  const cx = W / 2;
+  const cy = H / 2;
+  const med = ctx.createRadialGradient(cx - 12, cy - 14, 6, cx, cy, 70);
+  med.addColorStop(0, '#fff6cf');
+  med.addColorStop(0.55, '#e8b84a');
+  med.addColorStop(1, '#7a4f0c');
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 78, 70, 0, 0, Math.PI * 2);
+  ctx.fillStyle = med;
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#3b2a08';
+  ctx.stroke();
+  ctx.font = '900 92px "Dela Gothic One", serif';
+  ctx.fillStyle = '#3b2a08';
+  ctx.fillText('♛', cx, cy + 4);
+
+  ctx.font = '700 18px Anton, Impact, sans-serif';
+  ctx.fillStyle = '#2f5a2a';
+  ctx.fillText('ROYAL  GRAND  LISBOA', cx, 40);
+  ctx.fillText('¥ 10000', cx, H - 38);
+
+  billTex = finishTexture(canvas);
+  return billTex;
+}
+
+let billGeom: THREE.PlaneGeometry | null = null;
+/** Banknote, width 1 × height 0.46, slightly curved along its length. */
+export function getBillGeometry(): THREE.PlaneGeometry {
+  if (billGeom) return billGeom;
+  const g = new THREE.PlaneGeometry(1, 0.46, 8, 1);
+  const pos = g.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    pos.setZ(i, -0.07 * (2 * x) * (2 * x));
+  }
+  g.computeVertexNormals();
+  billGeom = g;
+  return g;
+}
+
+let billMat: THREE.MeshStandardMaterial | null = null;
+export function getBillMaterial(): THREE.MeshStandardMaterial {
+  if (billMat) return billMat;
+  const map = getBillTexture();
+  billMat = new THREE.MeshStandardMaterial({
+    map,
+    emissiveMap: map,
+    emissive: '#ffffff',
+    emissiveIntensity: 0.16,
+    roughness: 0.5,
+    metalness: 0.12,
+    side: THREE.DoubleSide,
+    envMapIntensity: 0.8,
+  });
+  return billMat;
 }
 
 let cardBackMat: THREE.MeshStandardMaterial | null = null;

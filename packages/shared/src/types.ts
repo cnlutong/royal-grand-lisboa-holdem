@@ -59,6 +59,8 @@ export interface SeatPlayerView {
   seatIndex: number;
   name: string;
   avatarId: number;
+  /** Chosen fighter for cut-in performances (0..3) */
+  characterId: number;
   chips: number;
   totalBuyIn: number;
   pendingRebuy: number;
@@ -111,6 +113,7 @@ export interface SpectatorView {
   id: string;
   name: string;
   avatarId: number;
+  characterId: number;
   connected: boolean;
   isHost: boolean;
 }
@@ -146,6 +149,7 @@ export interface RoomSnapshot {
 export interface CreateRoomPayload {
   playerName: string;
   avatarId: number;
+  characterId?: number;
   config: RoomConfig;
 }
 
@@ -153,6 +157,7 @@ export interface JoinRoomPayload {
   roomCode: string;
   playerName: string;
   avatarId: number;
+  characterId?: number;
   seatIndex?: number;
   buyInAmount?: number;
   reconnectToken?: string;
@@ -180,6 +185,10 @@ export interface ActionAck {
 export interface SitDownPayload {
   seatIndex: number;
   buyInAmount?: number;
+}
+
+export interface SetCharacterPayload {
+  characterId: number;
 }
 
 export interface BuyChipsPayload {

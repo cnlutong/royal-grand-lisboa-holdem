@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { soundEngine } from '../audio/soundEngine.js';
 import { A, anchorPoint, anchorRect, type Pt } from '../utils/anchors.js';
 import { fmt } from '../utils/format.js';
+import { cutIn, cutInDuration, dealer, tierForCategory } from './bridge.js';
 import { fx3d } from './fx3d.js';
 import { manga } from './manga/bus.js';
 import { DEAL_STAGGER, boardRevealDelay, streetForBoardIndex } from './timing.js';
@@ -52,6 +53,7 @@ function avatarSize(i: number): number {
 export function useTableDirector(s: RoomSnapshot): void {
   const prevRef = useRef<RoomSnapshot | null>(null);
   const timers = useRef<number[]>([]);
+  const genRef = useRef(0);
 
   useEffect(
     () => () => {
@@ -77,11 +79,16 @@ export function useTableDirector(s: RoomSnapshot): void {
       for (const t of timers.current) clearTimeout(t);
       timers.current = [];
       manga.reset();
+      cutIn.clear();
+      genRef.current++;
     }
+    const gen = genRef.current;
+    const alive = () => genRef.current === gen;
     if (s.handNumber !== p.handNumber && s.street !== 'waiting') {
       soundEngine.playShuffle();
       const order = dealOrder(s);
-      const from = anchorPoint(A.deck);
+      dealer.act('deal');
+      const from = dealer.handPoint() ?? anchorPoint(A.deck);
       const targets: Pt[] = [];
       let cardW = 0;
       for (let round = 0; round < 2; round++) {
@@ -129,7 +136,7 @@ export function useTableDirector(s: RoomSnapshot): void {
           break;
         case 'raise': {
           if (!mine) soundEngine.playChips(4);
-          if (bet) fx3d.chipsFly(at, bet, { count: 10 });
+          if (bet) fx3d.chipsFly(at, bet, { count: 10, intensity: 1 });
           const big = (la.amount ?? 0) >= Math.max(p.totalPot, s.config.bigBlind * 4) * 0.75;
           manga.emit({ kind: 'sfx', text: 'ドン', x: at.x - av * 0.8, y: at.y - av * 0.7, size: Math.max(22, av * 0.5), rotate: -12, tone: 'gold', duration: 850 });
           if (big) {
@@ -147,11 +154,17 @@ export function useTableDirector(s: RoomSnapshot): void {
           manga.emit({ kind: 'impact', mode: 'duo', frames: 3 });
           manga.shake('l');
           manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'magenta', duration: 1100 });
-          manga.emit({ kind: 'stamp', text: 'ALL IN!!', sub: q.name, tone: 'magenta', size: 'l', duration: 1500 });
+          dealer.act('gasp');
+          if (cutInDuration('allin', 3) > 0) {
+            void cutIn.play({ characterId: q.characterId, kind: 'allin', tier: 3, playerName: q.name, caption: 'ALL IN' });
+          } else {
+            manga.emit({ kind: 'stamp', text: 'ALL IN!!', sub: q.name, tone: 'magenta', size: 'l', duration: 1500 });
+          }
           manga.menace(at.x, at.y, { text: 'ド', tone: 'magenta', spread: av * 1.3, size: Math.max(26, av * 0.6), count: 3 });
-          fx3d.impact(at, { tone: 'magenta', scale: 1.5 });
+          fx3d.impact(at, { tone: 'red', scale: 1.6 });
+          manga.emit({ kind: 'ink', x: at.x + av * 1.4, y: at.y - av * 1.5, size: av * 3, color: '#7a0614' });
           fx3d.menacing(at, { duration: 2.2 });
-          if (bet) fx3d.chipsFly(at, bet, { count: 18, tone: 'magenta' });
+          if (bet) fx3d.chipsFly(at, bet, { count: 40, tone: 'red', intensity: 3 });
           break;
         }
       }
@@ -167,7 +180,10 @@ export function useTableDirector(s: RoomSnapshot): void {
         const from = anchorPoint(A.bet(i));
         if (from && pot) {
           later(60 + swept * 60, () =>
-            fx3d.chipsFly(from, pot, { count: Math.min(14, 4 + Math.round(pq.betThisStreet / s.config.bigBlind)) }),
+            fx3d.chipsFly(from, pot, {
+              count: Math.min(14, 4 + Math.round(pq.betThisStreet / s.config.bigBlind)),
+              intensity: pq.betThisStreet >= s.config.bigBlind * 20 ? 2 : 1,
+            }),
           );
           swept++;
         }
@@ -181,6 +197,7 @@ export function useTableDirector(s: RoomSnapshot): void {
 
     // ── Board reveals with suspense ─────────────────────────────
     if (s.communityCards.length > p.communityCards.length) {
+      dealer.act('reveal');
       const dramatic = isDramatic(s);
       const center = boardCenter();
       for (let i = p.communityCards.length; i < s.communityCards.length; i++) {
@@ -193,14 +210,14 @@ export function useTableDirector(s: RoomSnapshot): void {
           if (c) {
             const spread = (anchorRect(A.board(0))?.width ?? 60) * 1.4;
             if (street === 'river' || dramatic) {
-              manga.menace(c.x, c.y, { text: 'ゴ', tone: 'violet', spread, size: Math.max(28, spread * 0.42), duration: delay + 200 });
+              manga.menace(c.x, c.y, { text: 'ゴ', tone: 'crimson', spread, size: Math.max(28, spread * 0.42), duration: delay + 200 });
               fx3d.menacing(c, { duration: delay / 1000 + 0.3 });
             } else {
-              manga.emit({ kind: 'sfx', text: 'ゴゴゴ', x: c.x + spread * 0.9, y: c.y - spread * 0.55, rotate: 12, size: Math.max(24, spread * 0.36), tone: 'violet', duration: delay + 150 });
+              manga.emit({ kind: 'sfx', text: 'ゴゴゴ', x: c.x + spread * 0.9, y: c.y - spread * 0.55, rotate: 12, size: Math.max(24, spread * 0.36), tone: 'crimson', duration: delay + 150 });
             }
             soundEngine.playMenacing(delay / 1000 + 0.15);
             if (street === 'river' && dramatic) {
-              manga.emit({ kind: 'speedlines', x: c.x, y: c.y, tone: 'violet', duration: delay, density: 0.8 });
+              manga.emit({ kind: 'speedlines', x: c.x, y: c.y, tone: 'crimson', duration: delay, density: 0.8 });
             }
           }
         }
@@ -221,6 +238,7 @@ export function useTableDirector(s: RoomSnapshot): void {
           const av = anchorRect(A.board(i))?.width ?? 60;
           manga.emit({ kind: 'sfx', text: 'ドン!', x: c.x, y: c.y - av * 1.25, size: Math.max(26, av * 0.55), rotate: -8, tone: 'gold', duration: 800 });
           manga.shake(street === 'river' && dramatic ? 'l' : 's');
+          if (street === 'river') manga.emit({ kind: 'ink', x: c.x + av * 1.3, y: c.y - av * 1.1, size: av * 2.2, color: '#0a0506' });
           if (street === 'river' && dramatic) manga.emit({ kind: 'impact', mode: 'invert', frames: 2 });
         });
       }
@@ -228,13 +246,29 @@ export function useTableDirector(s: RoomSnapshot): void {
 
     // ── Showdown & settlement ───────────────────────────────────
     if (s.street === 'showdown' && p.street !== 'showdown' && s.showdownResults && s.showdownResults.length) {
-      settle(s, p, later);
+      settle(s, p, later, alive);
     }
 
     // ── My turn ─────────────────────────────────────────────────
     const myTurn = me !== null && s.actingSeat === me;
     const wasMyTurn = p.mySeatIndex !== null && p.actingSeat === p.mySeatIndex;
-    if (myTurn && !wasMyTurn) soundEngine.playTurnAlert();
+    if (myTurn && !wasMyTurn) {
+      soundEngine.playTurnAlert();
+      const mine = me !== null ? s.seats[me] : null;
+      const toCall = mine ? Math.max(0, s.currentHighestBet - mine.betThisStreet) : 0;
+      // Facing a heavy bet: the room murmurs (ざわ…ざわ…)
+      if (mine && toCall >= Math.max(s.config.bigBlind * 10, s.totalPot * 0.45)) {
+        const at = seatPt(me!);
+        if (at) {
+          const av = avatarSize(me!);
+          manga.emit({ kind: 'sfx', text: 'ざわ…', x: at.x - av * 1.6, y: at.y - av * 1.4, size: Math.max(24, av * 0.5), rotate: -10, tone: 'white', duration: 1900 });
+          later(350, () =>
+            manga.emit({ kind: 'sfx', text: 'ざわ…', x: at.x + av * 1.9, y: at.y - av * 1.7, size: Math.max(22, av * 0.44), rotate: 8, tone: 'white', duration: 1700 }),
+          );
+          soundEngine.playMenacing(1.2);
+        }
+      }
+    }
   }, [s]);
 }
 
@@ -247,7 +281,12 @@ function showdownOpen(s: RoomSnapshot, later: Later): void {
   manga.emit({ kind: 'impact', mode: 'invert', frames: 3 });
   manga.shake('l');
   manga.emit({ kind: 'speedlines', tone: 'white', duration: 1100 });
-  manga.emit({ kind: 'stamp', text: 'SHOWDOWN!!', sub: '开 牌', tone: 'gold', size: 'xl', duration: 1300 });
+  dealer.act('announce');
+  if (cutInDuration('dealer', 1) > 0) {
+    void cutIn.play({ characterId: 99, kind: 'dealer', tier: 1, playerName: '', caption: '开牌！' });
+  } else {
+    manga.emit({ kind: 'stamp', text: 'SHOWDOWN!!', sub: '开 牌', tone: 'gold', size: 'xl', duration: 1300 });
+  }
   const shown = s.seats.filter((q) => q && q.cards && q.status !== 'folded').length;
   s.seats.forEach((q, i) => {
     if (!q || !q.cards || q.status === 'folded') return;
@@ -258,7 +297,7 @@ function showdownOpen(s: RoomSnapshot, later: Later): void {
       fx3d.menacing(at, { duration: 2 });
       manga.menace(at.x, at.y, {
         text: 'ゴ',
-        tone: 'violet',
+        tone: 'crimson',
         spread: av * 1.25,
         size: Math.max(24, av * 0.55),
         duration: 1700,
@@ -268,7 +307,7 @@ function showdownOpen(s: RoomSnapshot, later: Later): void {
   });
 }
 
-function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later): void {
+function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boolean): void {
   const results = s.showdownResults ?? [];
   const me = s.mySeatIndex;
   const myId = s.myPlayerId;
@@ -283,95 +322,127 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later): void {
   }
 
   const main = results[0]?.winners[0];
+  const mainSeat = main ? s.seats[main.seatIndex] : null;
   const iWon = results.some((r) => r.winners.some((w) => w.playerId === myId));
   const mySeat: SeatPlayerView | null = me !== null ? s.seats[me] : null;
   const iLost =
     !iWon && revealed && mySeat !== null && mySeat.status !== 'folded' && Boolean(mySeat.cards) && me !== null;
   const intensity: 1 | 2 | 3 = potTotal < bb * 15 ? 1 : potTotal < bb * 50 ? 2 : 3;
+  const tier = revealed && main?.hand ? tierForCategory(main.hand.category) : 1;
+  const won = results.reduce((a, r) => a + r.winners.filter((w) => w.playerId === myId).reduce((x, w) => x + w.amount, 0), 0);
 
-  // Spotlight + hand-name stamp
-  if (main) {
-    later(base, () => {
-      const at = seatPt(main.seatIndex);
-      if (at) manga.emit({ kind: 'spot', x: at.x, y: at.y, r: avatarSize(main.seatIndex) * 2.2, duration: 1700 });
+  // 1 · Spotlight the winner and run their character cut-in
+  later(base, () => {
+    if (!main) return;
+    const at = seatPt(main.seatIndex);
+    if (at) manga.emit({ kind: 'spot', x: at.x, y: at.y, r: avatarSize(main.seatIndex) * 2.2, duration: 1700 });
+    const useCutIn = revealed && main.hand && cutInDuration('win', tier) > 0;
+    if (useCutIn) {
+      soundEngine.playStamp();
+      if (tier >= 3) {
+        soundEngine.playImpact(1.3);
+        manga.shake('l');
+      }
+      cutIn
+        .play({
+          characterId: mainSeat?.characterId ?? 0,
+          kind: 'win',
+          tier,
+          playerName: main.playerName,
+          caption: main.hand!.categoryName,
+          amount: main.amount,
+        })
+        .then(() => {
+          if (alive()) moneyPhase();
+        });
+    } else {
       if (revealed && main.hand) {
         const cat = main.hand.category;
         soundEngine.playStamp();
-        if (cat >= 4) {
-          // Straight or better deserves a full impact
-          soundEngine.playImpact(1.2);
-          manga.emit({ kind: 'impact', mode: 'duo', frames: 2 });
-          manga.shake('l');
-        }
         manga.emit({
           kind: 'stamp',
           text: main.hand.categoryName,
           sub: main.playerName,
           tone: cat >= 6 ? 'magenta' : 'gold',
           size: cat >= 4 ? 'xl' : cat >= 2 ? 'l' : 'm',
-          duration: 1500,
+          duration: 1400,
         });
+        later(900, moneyPhase);
+      } else {
+        later(150, moneyPhase);
       }
-    });
-  }
+    }
+  });
 
-  // Pot → winners
-  let k = 0;
-  for (const r of results) {
-    for (const w of r.winners) {
-      const delay = base + 450 + k * 260;
-      k++;
-      later(delay, () => {
-        const pot = potPt();
-        const at = seatPt(w.seatIndex);
+  // 2 · Money: pot streams to winners, then the hero's jackpot moment
+  function moneyPhase(): void {
+    let k = 0;
+    for (const r of results) {
+      for (const w of r.winners) {
+        const wInt: 1 | 2 | 3 = w.amount < bb * 15 ? 1 : w.amount < bb * 50 ? 2 : 3;
+        later(k * 240, () => {
+          const pot = potPt();
+          const at = seatPt(w.seatIndex);
+          if (!at) return;
+          if (pot) fx3d.chipsFly(pot, at, { count: 20, intensity: wInt });
+          soundEngine.playChips(6);
+          later(520, () => {
+            fx3d.coinFountain(at, { intensity: w.playerId === myId ? wInt : (Math.min(2, wInt) as 1 | 2) });
+            soundEngine.playCoins(10);
+          });
+        });
+        k++;
+      }
+    }
+    dealer.act(iWon && intensity === 1 ? 'wink' : 'celebrate');
+
+    if (iWon && me !== null) {
+      later(520, () => {
+        const at = seatPt(me);
         if (!at) return;
-        if (pot) fx3d.chipsFly(pot, at, { count: Math.min(24, 8 + Math.round(w.amount / bb / 3)) });
-        soundEngine.playChips(5);
-        later(480, () => {
-          fx3d.coinFountain(at, { intensity: w.playerId === myId ? intensity : 1 });
-          soundEngine.playCoins(8);
+        const av = avatarSize(me);
+        fx3d.winAura(at, { tone: 'gold', duration: 3 });
+        fx3d.jackpotBurst(at, { intensity });
+        if (intensity >= 2) fx3d.moneyRain({ intensity: intensity === 3 ? 3 : 2 });
+        if (intensity >= 2) {
+          manga.emit({ kind: 'impact', mode: 'duo', frames: 2 });
+          manga.shake('l');
+          soundEngine.playJackpot();
+        } else {
+          soundEngine.playWin(false);
+        }
+        manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'gold', duration: 1300 });
+        manga.menace(at.x, at.y, { text: 'ド', tone: 'gold', spread: av * 1.35, size: Math.max(28, av * 0.62), duration: 2000, count: 3 });
+        manga.emit({
+          kind: 'count',
+          amount: won,
+          label: intensity === 3 ? '大 满 贯' : '赢',
+          y: window.innerHeight * 0.36,
+          duration: 2600,
         });
       });
-    }
-  }
-
-  // Hero outcome
-  if (iWon && me !== null) {
-    later(base + 900, () => {
-      const at = seatPt(me);
-      if (!at) return;
-      const av = avatarSize(me);
-      const won = results.reduce((a, r) => a + r.winners.filter((w) => w.playerId === myId).reduce((x, w) => x + w.amount, 0), 0);
-      fx3d.winAura(at, { tone: 'gold', duration: 2.8 });
-      if (intensity >= 2) {
-        manga.emit({ kind: 'impact', mode: 'duo', frames: 2 });
-        manga.shake('l');
-        soundEngine.playJackpot();
-      } else {
-        soundEngine.playWin(false);
+      // The house congratulates big winners
+      if (intensity === 3 || tier >= 3) {
+        later(1700, () => {
+          if (alive() && cutInDuration('dealer', 1) > 0)
+            void cutIn.play({ characterId: 99, kind: 'dealer', tier: 1, playerName: '', caption: '恭喜发财' });
+        });
       }
-      manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'gold', duration: 1300 });
-      manga.menace(at.x, at.y, { text: 'ド', tone: 'gold', spread: av * 1.35, size: Math.max(28, av * 0.62), duration: 2000 });
-      later(revealed ? 700 : 100, () =>
-        manga.emit({
-          kind: 'stamp',
-          text: intensity === 3 ? 'JACKPOT!!' : 'WIN!!',
-          sub: `+${fmt(won)}`,
-          tone: 'gold',
-          size: intensity === 1 && !revealed ? 'm' : 'xl',
-          duration: 1700,
-          y: window.innerHeight * 0.38,
-        }),
-      );
-    });
-  } else if (iLost && me !== null) {
-    later(base + 800, () => {
-      const at = seatPt(me);
-      if (at) fx3d.shatter(at, { tone: 'purple' });
-      soundEngine.playLose();
-      manga.shake('s');
-      const busted = (mySeat?.chips ?? 0) === 0 && (mySeat?.pendingRebuy ?? 0) === 0;
-      later(260, () => manga.emit({ kind: 'freeze', text: busted ? '再起不能' : undefined, duration: 2600 }));
-    });
+    } else if (iLost && me !== null) {
+      later(300, () => {
+        const at = seatPt(me);
+        if (at) fx3d.shatter(at, { tone: 'purple' });
+        soundEngine.playLose();
+        manga.shake('s');
+        const busted = (mySeat?.chips ?? 0) === 0 && (mySeat?.pendingRebuy ?? 0) === 0;
+        later(260, () => manga.emit({ kind: 'freeze', text: busted ? '再起不能' : undefined, duration: 2600 }));
+      });
+    } else if (main && intensity >= 2) {
+      // Someone else scooped a big pot: a lighter shower on their seat
+      later(600, () => {
+        const at = seatPt(main.seatIndex);
+        if (at) fx3d.jackpotBurst(at, { intensity: 1 });
+      });
+    }
   }
 }

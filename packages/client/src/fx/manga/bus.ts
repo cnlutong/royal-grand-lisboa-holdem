@@ -1,4 +1,4 @@
-export type MangaTone = 'gold' | 'violet' | 'magenta' | 'cyan' | 'blood' | 'white';
+export type MangaTone = 'gold' | 'crimson' | 'magenta' | 'cyan' | 'blood' | 'white';
 
 export type MangaFx =
   | { kind: 'speedlines'; x?: number; y?: number; tone?: MangaTone; duration?: number; density?: number }
@@ -7,7 +7,9 @@ export type MangaFx =
   | { kind: 'stamp'; text: string; sub?: string; tone?: MangaTone; size?: 'm' | 'l' | 'xl'; duration?: number; y?: number }
   | { kind: 'freeze'; text?: string; duration?: number }
   | { kind: 'spot'; x: number; y: number; r?: number; duration?: number }
-  | { kind: 'flash'; color?: string; duration?: number };
+  | { kind: 'flash'; color?: string; duration?: number }
+  | { kind: 'ink'; x: number; y: number; size?: number; color?: string; duration?: number }
+  | { kind: 'count'; amount: number; x?: number; y?: number; size?: number; duration?: number; label?: string };
 
 export type MangaEntry = MangaFx & { id: number; born: number };
 
@@ -71,7 +73,7 @@ export const manga = {
         y: y + s.dy * spread,
         rotate: s.r,
         size: (opts.size ?? 34) * (i % 2 ? 0.85 : 1),
-        tone: opts.tone ?? 'violet',
+        tone: opts.tone ?? 'crimson',
         duration: opts.duration ?? 1800,
       });
     });

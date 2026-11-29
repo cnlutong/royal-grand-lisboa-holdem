@@ -7,6 +7,7 @@ import { soundEngine } from '../audio/soundEngine.js';
 import { AVATARS } from '../utils/avatars.js';
 import { fmt } from '../utils/format.js';
 import type { StoredSession } from '../utils/socket.js';
+import { FighterSelect } from './FighterSelect.js';
 import { Avatar } from './ui/Avatar.js';
 import { Field, Segmented } from './ui/Segmented.js';
 import { Sheet } from './ui/Sheet.js';
@@ -15,12 +16,13 @@ interface LobbyViewProps {
   initialRoomCode: string;
   initialName: string;
   initialAvatar: number;
+  initialCharacter: number;
   recentSession: StoredSession | null;
   serverInfo: ServerInfoResponse | null;
   errorMsg: string | null;
   busy: boolean;
-  onCreateRoom: (playerName: string, avatarId: number, config: RoomConfig) => void;
-  onJoinRoom: (roomCode: string, playerName: string, avatarId: number) => void;
+  onCreateRoom: (playerName: string, avatarId: number, characterId: number, config: RoomConfig) => void;
+  onJoinRoom: (roomCode: string, playerName: string, avatarId: number, characterId: number) => void;
   onResumeSession: (session: StoredSession) => void;
 }
 
@@ -49,6 +51,7 @@ export function LobbyView({
   initialRoomCode,
   initialName,
   initialAvatar,
+  initialCharacter,
   recentSession,
   serverInfo,
   errorMsg,
@@ -58,9 +61,11 @@ export function LobbyView({
   onResumeSession,
 }: LobbyViewProps) {
   const { w, h } = useWindowSize();
-  const wide = w > h * 1.15 && h < 640;
+  const wide = w > h * 1.1;
+  const short = h < 560;
   const [name, setName] = useState(initialName || '');
   const [avatarId, setAvatarId] = useState(initialAvatar);
+  const [characterId, setCharacterId] = useState(initialCharacter);
   const [sheet, setSheet] = useState<'create' | 'join' | 'avatar' | 'lan' | null>(initialRoomCode ? 'join' : null);
   const [code, setCode] = useState(initialRoomCode);
   const [avatarReturn, setAvatarReturn] = useState<'join' | null>(null);
@@ -83,7 +88,7 @@ export function LobbyView({
     soundEngine.unlock();
     soundEngine.playStamp();
     const b = BLINDS[blindIdx];
-    onCreateRoom(playerName(), avatarId, {
+    onCreateRoom(playerName(), avatarId, characterId, {
       maxPlayers: seats,
       initialChips: Math.max(b.bb * 5, chips),
       smallBlind: b.sb,
@@ -96,7 +101,7 @@ export function LobbyView({
   const join = (c: string) => {
     soundEngine.unlock();
     soundEngine.playStamp();
-    onJoinRoom(c, playerName(), avatarId);
+    onJoinRoom(c, playerName(), avatarId, characterId);
   };
 
   return (
@@ -104,30 +109,52 @@ export function LobbyView({
       <Backdrop />
 
       <div
-        className={`relative z-10 mx-auto flex h-full w-full max-w-5xl items-center justify-center gap-6 px-5 ${
-          wide ? 'flex-row' : 'flex-col'
+        className={`relative z-10 mx-auto flex h-full w-full max-w-6xl items-center justify-center px-4 sm:px-6 ${
+          wide ? 'flex-row gap-8' : 'flex-col gap-3'
         }`}
-        style={{ paddingTop: 'calc(var(--safe-top) + 12px)', paddingBottom: 'calc(var(--safe-bottom) + 12px)' }}
+        style={{ paddingTop: 'calc(var(--safe-top) + 10px)', paddingBottom: 'calc(var(--safe-bottom) + 10px)' }}
       >
-        <Logo compact={wide || h < 700} />
+        {!wide && <Logo compact />}
+
+        {wide && (
+          <motion.div
+            className="order-2 flex min-w-0 flex-1 justify-center"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.25, type: 'spring', stiffness: 220, damping: 26 }}
+          >
+            <FighterSelect
+              value={characterId}
+              onChange={setCharacterId}
+              stageHeight={Math.min(h - 120, 620)}
+              className="w-full max-w-[560px]"
+            />
+          </motion.div>
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, type: 'spring', stiffness: 260, damping: 26 }}
-          className={`flex w-full flex-col gap-3 ${wide ? 'max-w-[380px]' : 'max-w-[420px]'}`}
+          className={`flex w-full min-w-0 flex-col ${short ? 'gap-2' : 'gap-3'} ${wide ? 'order-1 max-w-[400px]' : 'max-w-[440px]'}`}
         >
+          {wide && <Logo compact={short || h < 760} />}
+
+          {!wide && (
+            <FighterSelect value={characterId} onChange={setCharacterId} stageHeight={Math.max(180, Math.min(h * 0.34, 340))} />
+          )}
+
           {/* Profile */}
-          <div className="panel panel-hard flex items-center gap-3 rounded-2xl p-2.5">
+          <div className="panel panel-hard flex items-center gap-3 rounded-2xl p-2">
             <button
               type="button"
               aria-label="更换头像"
               onClick={() => setSheet('avatar')}
               className="relative shrink-0 rounded-full transition active:scale-95"
             >
-              <Avatar id={avatarId} size={54} />
-              <span className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink bg-gold text-ink">
-                <Pencil className="h-3 w-3" strokeWidth={3} />
+              <Avatar id={avatarId} size={short ? 40 : 48} />
+              <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-gold text-ink">
+                <Pencil className="h-2.5 w-2.5" strokeWidth={3} />
               </span>
             </button>
             <input
@@ -135,7 +162,7 @@ export function LobbyView({
               maxLength={16}
               onChange={(e) => setName(e.target.value)}
               placeholder="昵称"
-              className="h-12 min-w-0 flex-1 rounded-xl border-2 border-ink bg-black/40 px-4 font-cn text-xl text-bone outline-none placeholder:text-mute/60 focus:border-gold"
+              className={`${short ? 'h-10' : 'h-12'} min-w-0 flex-1 rounded-xl border-2 border-ink bg-black/40 px-4 text-lg font-bold text-bone outline-none placeholder:text-mute/60 focus:border-gold`}
             />
           </div>
 
@@ -144,7 +171,7 @@ export function LobbyView({
               type="button"
               disabled={busy}
               onClick={() => onResumeSession(recentSession)}
-              className="btn btn-jade btn-skew h-14 w-full text-xl"
+              className={`btn btn-jade btn-skew w-full text-lg ${short ? 'h-11' : 'h-13'}`}
             >
               <span className="flex items-center gap-2">
                 <RotateCcw className="h-5 w-5" strokeWidth={2.6} />
@@ -153,22 +180,34 @@ export function LobbyView({
             </button>
           )}
 
-          <button type="button" disabled={busy} onClick={() => setSheet('create')} className="btn btn-gold btn-skew h-16 w-full text-2xl">
-            <span className="flex items-center gap-2">
-              <Sparkles className="h-6 w-6" strokeWidth={2.4} /> 创建牌桌
-            </span>
-          </button>
-          <button type="button" disabled={busy} onClick={() => setSheet('join')} className="btn btn-violet btn-skew h-16 w-full text-2xl">
-            <span className="flex items-center gap-2">
-              <DoorOpen className="h-6 w-6" strokeWidth={2.4} /> 加入牌桌
-            </span>
-          </button>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setSheet('create')}
+              className={`btn btn-gold btn-skew w-full text-xl ${short ? 'h-12' : 'h-16'}`}
+            >
+              <span className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5" strokeWidth={2.4} /> 创建
+              </span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setSheet('join')}
+              className={`btn btn-crimson btn-skew w-full text-xl ${short ? 'h-12' : 'h-16'}`}
+            >
+              <span className="flex items-center gap-2">
+                <DoorOpen className="h-5 w-5" strokeWidth={2.4} /> 加入
+              </span>
+            </button>
+          </div>
 
           {errorMsg && !sheet && (
             <motion.div
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-xl border-2 border-ink bg-blood/90 px-4 py-2 text-center font-cn text-[15px] text-white"
+              className="rounded-xl border-2 border-ink bg-blood/90 px-4 py-2 text-center text-[15px] font-bold text-white"
             >
               {errorMsg}
             </motion.div>
@@ -178,7 +217,7 @@ export function LobbyView({
             <button
               type="button"
               onClick={() => setSheet('lan')}
-              className="mx-auto mt-1 flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] text-mute transition hover:text-bone"
+              className="mx-auto flex items-center gap-2 rounded-full px-3 py-1 text-[13px] text-mute transition hover:text-bone"
             >
               <QrCode className="h-4 w-4" />
               <span className="num tracking-wider">{serverInfo.primaryUrl.replace(/^https?:\/\//, '')}</span>
@@ -248,7 +287,7 @@ export function LobbyView({
           type="button"
           disabled={busy || code.length < 6}
           onClick={() => join(code)}
-          className="btn btn-violet btn-skew mt-5 h-14 w-full text-xl"
+          className="btn btn-crimson btn-skew mt-5 h-14 w-full text-xl"
         >
           <span className="flex items-center gap-2">
             {busy ? '连接中' : '进入'} <ArrowRight className="h-5 w-5" strokeWidth={3} />
@@ -359,50 +398,38 @@ function LanQr({ url, others }: { url: string; others: string[] }) {
 }
 
 function Logo({ compact }: { compact: boolean }) {
-  const size = compact ? 'clamp(40px, 9vw, 64px)' : 'clamp(48px, 13vw, 96px)';
+  const size = compact ? 'clamp(54px, 13vw, 92px)' : 'clamp(64px, 15vw, 120px)';
   return (
     <motion.div
       className="relative flex shrink-0 flex-col items-center select-none"
-      initial={{ scale: 2.4, opacity: 0, rotate: -8 }}
-      animate={{ scale: 1, opacity: 1, rotate: -4 }}
-      transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+      initial={{ scale: 2.2, opacity: 0, rotate: -6 }}
+      animate={{ scale: 1, opacity: 1, rotate: -3 }}
+      transition={{ type: 'spring', stiffness: 480, damping: 22 }}
     >
-      <div className="relative leading-none" style={{ fontSize: size }}>
+      <div className="neon-red flicker num mb-1 tracking-[0.6em]" style={{ fontSize: `calc(${size} * 0.24)` }}>
+        MACAU · 澳門
+      </div>
+      <div className="brush-gold relative leading-none whitespace-nowrap" style={{ fontSize: size }}>
+        皇家新葡京
         <span
-          className="absolute inset-0 whitespace-nowrap"
-          style={{ fontFamily: 'var(--font-cn)', color: '#ff2fd0', WebkitTextStroke: '0.12em #000', transform: 'translate(0.06em,0.08em)' }}
+          className="glint absolute inset-0 text-transparent"
+          style={{ fontFamily: 'var(--font-brush)', textShadow: 'none', WebkitTextStroke: '0.035em transparent' }}
         >
-          皇家新葡京
-        </span>
-        <span
-          className="relative whitespace-nowrap"
-          style={{ fontFamily: 'var(--font-cn)', color: '#ffe14d', WebkitTextStroke: '0.035em #000' }}
-        >
-          皇家新葡京
-        </span>
-        <span className="glint absolute inset-0 whitespace-nowrap text-transparent" style={{ fontFamily: 'var(--font-cn)' }}>
           皇家新葡京
         </span>
       </div>
-      <div className="mt-[0.18em] flex items-center gap-3" style={{ fontSize: `calc(${size} * 0.52)` }}>
-        <span className="manga-text whitespace-nowrap text-white" style={{ fontFamily: 'var(--font-cn)' }}>
+      <div className="mt-1 flex items-center gap-3" style={{ fontSize: `calc(${size} * 0.36)` }}>
+        <span className="h-[2px] w-[1.6em] bg-gradient-to-r from-transparent to-gold" />
+        <span className="brush text-bone" style={{ textShadow: '0.06em 0.08em 0 #000' }}>
           德州扑克
         </span>
-      </div>
-      <div className="num mt-2 tracking-[0.42em] text-gold/70" style={{ fontSize: `calc(${size} * 0.17)` }}>
-        ROYAL GRAND LISBOA HOLD&apos;EM
+        <span className="h-[2px] w-[1.6em] bg-gradient-to-l from-transparent to-gold" />
       </div>
       <span
-        className="manga-text jitter pointer-events-none absolute -top-[0.7em] -right-[1.1em] text-violet"
-        style={{ fontSize: `calc(${size} * 0.5)`, ['--rot' as string]: '14deg', color: '#c49bff' }}
+        className="manga-text jitter pointer-events-none absolute -top-[0.5em] -right-[1.1em] text-crimson"
+        style={{ fontSize: `calc(${size} * 0.42)`, ['--rot' as string]: '14deg', color: '#ff5a6e' }}
       >
-        ゴゴ
-      </span>
-      <span
-        className="manga-text jitter pointer-events-none absolute -bottom-[0.2em] -left-[0.9em] text-violet"
-        style={{ fontSize: `calc(${size} * 0.42)`, ['--rot' as string]: '-12deg', color: '#c49bff', animationDelay: '80ms' }}
-      >
-        ゴゴ
+        ザワ…
       </span>
     </motion.div>
   );
@@ -412,17 +439,73 @@ function Backdrop() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
-        className="spin-slow absolute top-1/2 left-1/2 h-[220vmax] w-[220vmax] -translate-x-1/2 -translate-y-1/2 opacity-[0.13]"
+        className="spin-slow absolute top-1/2 left-1/2 h-[220vmax] w-[220vmax] -translate-x-1/2 -translate-y-1/2 opacity-[0.1]"
         style={{
-          background: 'repeating-conic-gradient(from 0deg, #f6c544 0deg 6deg, transparent 6deg 18deg)',
+          background: 'repeating-conic-gradient(from 0deg, #c8102e 0deg 6deg, transparent 6deg 18deg)',
           maskImage: 'radial-gradient(circle, #000 0%, transparent 55%)',
           WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 55%)',
         }}
       />
-      <div className="halftone halftone-fade absolute inset-0 text-violet/40" />
+      <Skyline />
+      <div className="smoke" />
+      <div className="halftone halftone-fade absolute inset-0 text-crimson/30" />
       <div className="grain absolute inset-0" />
       <FloatingCards />
     </div>
+  );
+}
+
+/** Neon-lit Macau night skyline silhouette along the bottom edge. */
+function Skyline() {
+  const towers = [
+    { x: 0, w: 60, h: 120 },
+    { x: 55, w: 40, h: 190 },
+    { x: 92, w: 70, h: 140 },
+    { x: 160, w: 34, h: 240 },
+    { x: 192, w: 80, h: 170 },
+    { x: 270, w: 46, h: 300 },
+    { x: 314, w: 90, h: 150 },
+    { x: 400, w: 52, h: 220 },
+    { x: 450, w: 70, h: 130 },
+    { x: 518, w: 40, h: 260 },
+    { x: 556, w: 84, h: 160 },
+    { x: 638, w: 48, h: 210 },
+    { x: 684, w: 116, h: 120 },
+  ];
+  return (
+    <svg className="absolute bottom-0 left-0 h-[34vh] w-full" viewBox="0 0 800 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sky-glow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c8102e" stopOpacity="0" />
+          <stop offset="1" stopColor="#c8102e" stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="800" height="320" fill="url(#sky-glow)" />
+      {towers.map((t, i) => (
+        <g key={i}>
+          <rect x={t.x} y={320 - t.h} width={t.w} height={t.h} fill="#0a0405" />
+          {Array.from({ length: Math.floor(t.h / 22) }).map((_, r) =>
+            Array.from({ length: Math.max(1, Math.floor(t.w / 14)) }).map((__, c) =>
+              (r * 7 + c * 3 + i) % 4 === 0 ? (
+                <rect
+                  key={`${r}-${c}`}
+                  x={t.x + 5 + c * 14}
+                  y={320 - t.h + 10 + r * 22}
+                  width="5"
+                  height="8"
+                  fill={(r + i) % 3 === 0 ? '#ff4d6d' : '#ffd36b'}
+                  opacity="0.55"
+                />
+              ) : null,
+            ),
+          )}
+        </g>
+      ))}
+      {/* lotus-crown tower */}
+      <path d="M352 320 V120 Q372 60 392 120 V320 Z" fill="#0a0405" />
+      <path d="M340 128 Q372 40 404 128" stroke="#e8b84a" strokeWidth="2" fill="none" opacity="0.8" />
+      <path d="M346 112 Q372 20 398 112" stroke="#ff4d6d" strokeWidth="1.5" fill="none" opacity="0.7" />
+    </svg>
   );
 }
 
@@ -438,7 +521,7 @@ function FloatingCards() {
       {cards.map((c, i) => (
         <motion.div
           key={i}
-          className="card-face card-back absolute opacity-40"
+          className="card-face card-back absolute opacity-35"
           style={{ left: c.l, top: c.t, width: 70 * c.s, height: 98 * c.s, transform: 'none', rotate: `${c.r}deg` }}
           animate={{ y: [0, -14, 0], rotate: [c.r, c.r + 4, c.r] }}
           transition={{ duration: 6 + i, repeat: Infinity, ease: 'easeInOut', delay: c.d }}

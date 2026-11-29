@@ -110,7 +110,7 @@ export function PlayingCard({
               <div className="absolute inset-0 flex items-center justify-center">
                 <span
                   className="manga-text-thin"
-                  style={{ fontFamily: 'var(--font-display)', fontSize: '0.34em', color: '#f6c544' }}
+                  style={{ fontFamily: 'var(--font-brush)', fontSize: '0.46em', color: '#ffd97a' }}
                 >
                   皇
                 </span>

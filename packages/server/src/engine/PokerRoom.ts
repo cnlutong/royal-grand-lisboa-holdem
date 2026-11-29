@@ -24,6 +24,7 @@ export interface InternalPlayer {
   id: string;
   name: string;
   avatarId: number;
+  characterId: number;
   reconnectToken: string;
   seatIndex: number | null;
   chips: number;
@@ -52,8 +53,14 @@ export interface PokerRoomOptions {
 }
 
 const DEFAULT_RUNOUT_STEP_MS = 2200;
-const DEFAULT_NEXT_HAND_DELAY_MS = 7500;
+const DEFAULT_NEXT_HAND_DELAY_MS = 8500;
 const MAX_ACTION_LOG = 30;
+const CHARACTER_COUNT = 4;
+
+function clampCharacter(id: unknown): number {
+  const n = Math.floor(Number(id));
+  return Number.isFinite(n) && n >= 0 && n < CHARACTER_COUNT ? n : 0;
+}
 
 export class PokerRoom {
   public readonly roomCode: string;
@@ -153,6 +160,7 @@ export class PokerRoom {
   public addPlayer(params: {
     name: string;
     avatarId: number;
+    characterId?: number;
     seatIndex?: number;
     buyInAmount?: number;
     isHost?: boolean;
@@ -185,6 +193,7 @@ export class PokerRoom {
       id: playerId,
       name: cleanName,
       avatarId: Math.max(0, Math.min(11, Math.floor(params.avatarId || 0))),
+      characterId: clampCharacter(params.characterId),
       reconnectToken,
       seatIndex: targetSeat,
       chips: targetSeat !== null ? buyIn : 0,
@@ -388,6 +397,14 @@ export class PokerRoom {
       this.addLog(`${player.name} 预约购买 ${cleanAmount} 筹码（下局生效）`, 'gold');
     }
 
+    this.onBroadcast();
+    return { ok: true };
+  }
+
+  public setCharacter(playerId: string, characterId: number): { ok: boolean; error?: string } {
+    const p = this.playersById.get(playerId);
+    if (!p) return { ok: false, error: '玩家不存在' };
+    p.characterId = clampCharacter(characterId);
     this.onBroadcast();
     return { ok: true };
   }
@@ -1168,6 +1185,7 @@ export class PokerRoom {
         seatIndex: p.seatIndex!,
         name: p.name,
         avatarId: p.avatarId,
+        characterId: p.characterId,
         chips: p.chips,
         totalBuyIn: p.totalBuyIn,
         pendingRebuy: p.pendingRebuy,
@@ -1192,6 +1210,7 @@ export class PokerRoom {
           id: p.id,
           name: p.name,
           avatarId: p.avatarId,
+          characterId: p.characterId,
           connected: p.connected,
           isHost: p.id === this.hostId,
         });

@@ -4,10 +4,11 @@ import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { fmt } from '../../utils/format.js';
 import { updateSettings, useSettings } from '../../utils/settings.js';
+import { FighterSelect } from '../FighterSelect.js';
 import { Avatar } from '../ui/Avatar.js';
 import { Sheet } from '../ui/Sheet.js';
 
-export type MenuTab = 'invite' | 'ledger' | 'log' | 'settings';
+export type MenuTab = 'invite' | 'ledger' | 'fighter' | 'log' | 'settings';
 
 interface MenuSheetProps {
   open: boolean;
@@ -20,17 +21,20 @@ interface MenuSheetProps {
   onBuy: () => void;
   onStand: () => void;
   onLeave: () => void;
+  characterId: number;
+  onSetCharacter: (id: number) => void;
 }
 
 const TABS: Array<{ id: MenuTab; label: string }> = [
   { id: 'invite', label: '邀请' },
   { id: 'ledger', label: '战绩' },
+  { id: 'fighter', label: '角色' },
   { id: 'log', label: '记录' },
   { id: 'settings', label: '设置' },
 ];
 
 export function MenuSheet(props: MenuSheetProps) {
-  const { open, tab, onTab, onClose, snapshot, serverInfo, seated, onBuy, onStand, onLeave } = props;
+  const { open, tab, onTab, onClose, snapshot, serverInfo, seated, onBuy, onStand, onLeave, characterId, onSetCharacter } = props;
   return (
     <Sheet open={open} onClose={onClose} variant="side" title={<span className="num tracking-widest">#{snapshot.roomCode}</span>}>
       <div className="seg mb-4">
@@ -44,6 +48,7 @@ export function MenuSheet(props: MenuSheetProps) {
       <div className="min-h-[300px]">
         {tab === 'invite' && <InviteTab snapshot={snapshot} serverInfo={serverInfo} />}
         {tab === 'ledger' && <LedgerTab snapshot={snapshot} />}
+        {tab === 'fighter' && <FighterSelect value={characterId} onChange={onSetCharacter} stageHeight={300} />}
         {tab === 'log' && <LogTab snapshot={snapshot} />}
         {tab === 'settings' && <SettingsTab />}
       </div>

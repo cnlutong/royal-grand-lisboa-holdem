@@ -12,6 +12,7 @@ import type {
   PlayerActionPayload,
   ReconnectPayload,
   ServerInfoResponse,
+  SetCharacterPayload,
   SitDownPayload,
 } from '@poker/shared';
 import Fastify from 'fastify';
@@ -105,6 +106,7 @@ export async function createPokerServer(port = PORT) {
         const host = room.addPlayer({
           name: payload.playerName,
           avatarId: payload.avatarId,
+          characterId: payload.characterId,
           seatIndex: 0,
           buyInAmount: room.config.initialChips,
           isHost: true,
@@ -147,6 +149,7 @@ export async function createPokerServer(port = PORT) {
       const player = room.addPlayer({
         name: payload.playerName,
         avatarId: payload.avatarId,
+        characterId: payload.characterId,
         seatIndex: payload.seatIndex,
         buyInAmount: payload.buyInAmount ?? room.config.initialChips,
       });
@@ -212,6 +215,14 @@ export async function createPokerServer(port = PORT) {
       const room = roomManager.getRoom(session.roomCode);
       if (!room) return ack?.({ ok: false, error: '房间不存在' });
       ack?.(room.buyChips(session.playerId, payload.amount));
+    });
+
+    socket.on('room:setCharacter', (payload: SetCharacterPayload, ack?: (res: ActionAck) => void) => {
+      const session = socketSessions.get(socket.id);
+      if (!session) return ack?.({ ok: false, error: '未加入房间' });
+      const room = roomManager.getRoom(session.roomCode);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      ack?.(room.setCharacter(session.playerId, payload?.characterId));
     });
 
     socket.on('room:showCards', (ack?: (res: ActionAck) => void) => {

@@ -3,22 +3,25 @@
 @theme {
   --font-display: "Dela Gothic One", "ZCOOL QingKe HuangYou", "PingFang SC", sans-serif;
   --font-cn: "ZCOOL QingKe HuangYou", "Dela Gothic One", "PingFang SC", sans-serif;
+  --font-brush: "Ma Shan Zheng", "ZCOOL QingKe HuangYou", "PingFang SC", serif;
   --font-num: "Anton", "Dela Gothic One", ui-sans-serif, sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
 
-  --color-ink: #0b0712;
-  --color-bg0: #07050c;
-  --color-bg1: #120c1f;
-  --color-bg2: #1b1330;
-  --color-gold: #f6c544;
-  --color-gold-hi: #fff0b3;
-  --color-gold-lo: #a8741a;
-  --color-magenta: #ff2fd0;
-  --color-violet: #8a3cff;
-  --color-cyan: #29e6ff;
-  --color-blood: #ff3b4e;
-  --color-jade: #19c39a;
-  --color-bone: #f4efe6;
-  --color-mute: #9b93ad;
+  /* Macau night: black lacquer, blood crimson, aged gold, neon */
+  --color-ink: #0a0506;
+  --color-bg0: #070405;
+  --color-bg1: #140709;
+  --color-bg2: #220c11;
+  --color-gold: #e8b84a;
+  --color-gold-hi: #fff1c4;
+  --color-gold-lo: #8a5a12;
+  --color-crimson: #c8102e;
+  --color-magenta: #ff2a6d;
+  --color-cyan: #2de2ff;
+  --color-blood: #ff3344;
+  --color-jade: #13b886;
+  --color-bone: #f4ece2;
+  --color-mute: #a8979a;
 }
 
 @layer base {
@@ -74,10 +77,10 @@
 
 .scene-bg {
   background:
-    radial-gradient(120% 80% at 50% 40%, rgba(138, 60, 255, 0.16) 0%, transparent 55%),
-    radial-gradient(70% 60% at 85% 100%, rgba(255, 47, 208, 0.12) 0%, transparent 60%),
-    radial-gradient(60% 50% at 10% 0%, rgba(41, 230, 255, 0.08) 0%, transparent 60%),
-    linear-gradient(180deg, #0d0918 0%, #07050c 100%);
+    radial-gradient(90% 60% at 50% 110%, rgba(200, 16, 46, 0.32) 0%, transparent 60%),
+    radial-gradient(60% 45% at 85% 5%, rgba(255, 42, 109, 0.16) 0%, transparent 60%),
+    radial-gradient(55% 40% at 8% 10%, rgba(232, 184, 74, 0.14) 0%, transparent 60%),
+    linear-gradient(180deg, #13070a 0%, #070405 100%);
 }
 
 .halftone {
@@ -160,7 +163,9 @@
     box-shadow 0.08s ease,
     filter 0.15s ease,
     opacity 0.15s ease;
-  font-family: var(--font-cn);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
@@ -198,10 +203,10 @@
 }
 
 .btn-gold {
-  --btn-bg: linear-gradient(180deg, #ffe58f 0%, #f6c544 45%, #d18f1d 100%);
-  --btn-fg: #1b1003;
-  --btn-edge: #6b4106;
-  --btn-glow: rgba(246, 197, 68, 0.35);
+  --btn-bg: linear-gradient(180deg, #fff0b8 0%, #e8b84a 45%, #a8701a 100%);
+  --btn-fg: #1a0d02;
+  --btn-edge: #5a3505;
+  --btn-glow: rgba(232, 184, 74, 0.35);
 }
 
 .btn-jade {
@@ -218,11 +223,18 @@
   --btn-glow: rgba(255, 59, 78, 0.3);
 }
 
-.btn-violet {
-  --btn-bg: linear-gradient(180deg, #c49bff 0%, #8a3cff 50%, #5313c2 100%);
+.btn-crimson {
+  --btn-bg: linear-gradient(180deg, #ff5a6e 0%, #c8102e 50%, #6e0414 100%);
   --btn-fg: #fff;
-  --btn-edge: #2b0a6b;
-  --btn-glow: rgba(138, 60, 255, 0.38);
+  --btn-edge: #3a0108;
+  --btn-glow: rgba(200, 16, 46, 0.45);
+}
+
+.btn-ash {
+  --btn-bg: linear-gradient(180deg, #4a3f42 0%, #2a2224 50%, #151012 100%);
+  --btn-fg: #f4ece2;
+  --btn-edge: #000;
+  --btn-glow: rgba(0, 0, 0, 0.4);
 }
 
 .btn-ghost {
@@ -262,20 +274,19 @@
 .seg > button[aria-pressed="true"] {
   color: #1b1003;
   border-color: var(--color-ink);
-  background: linear-gradient(180deg, #ffe58f, #f6c544 55%, #d8971f);
-  box-shadow: 0 3px 0 #6b4106;
+  background: linear-gradient(180deg, #fff0b8, #e8b84a 55%, #a8701a);
+  box-shadow: 0 3px 0 #5a3505;
   transform: translateY(-1px);
 }
 
 /* ───────────────────────── Panels / sheets ───────────────────────── */
 
 .panel {
-  background:
-    linear-gradient(180deg, rgba(34, 24, 56, 0.96) 0%, rgba(16, 11, 28, 0.97) 100%);
+  background: linear-gradient(180deg, rgba(40, 16, 20, 0.97) 0%, rgba(14, 6, 8, 0.98) 100%);
   border: 2px solid var(--color-ink);
   box-shadow:
-    0 0 0 1px rgba(246, 197, 68, 0.18) inset,
-    0 18px 60px rgba(0, 0, 0, 0.7);
+    0 0 0 1px rgba(232, 184, 74, 0.22) inset,
+    0 18px 60px rgba(0, 0, 0, 0.75);
 }
 
 .panel-hard {
@@ -302,24 +313,25 @@
 
 .table-rail {
   background:
-    radial-gradient(120% 140% at 50% 0%, #3a2a4f 0%, #1b1229 45%, #0b0714 100%);
+    radial-gradient(120% 140% at 50% 0%, #3a1a1c 0%, #170709 45%, #070203 100%);
   box-shadow:
-    0 40px 90px rgba(0, 0, 0, 0.75),
+    0 40px 90px rgba(0, 0, 0, 0.8),
     0 0 0 2px #000,
-    0 0 0 4px rgba(246, 197, 68, 0.55),
+    0 0 0 4px rgba(232, 184, 74, 0.7),
     0 0 0 6px #000,
-    inset 0 3px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -10px 24px rgba(0, 0, 0, 0.8);
+    0 0 60px rgba(200, 16, 46, 0.25),
+    inset 0 3px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.85);
 }
 
 .table-felt {
   background:
-    radial-gradient(60% 55% at 50% 45%, rgba(255, 255, 255, 0.09) 0%, transparent 70%),
-    radial-gradient(85% 80% at 50% 50%, #14806a 0%, #0c5a4b 48%, #06352d 82%, #031c18 100%);
+    radial-gradient(55% 50% at 50% 42%, rgba(255, 210, 160, 0.12) 0%, transparent 70%),
+    radial-gradient(85% 80% at 50% 50%, #7a1420 0%, #520b15 45%, #2c050b 80%, #160205 100%);
   box-shadow:
-    inset 0 0 0 2px rgba(0, 0, 0, 0.8),
-    inset 0 0 0 4px rgba(246, 197, 68, 0.28),
-    inset 0 0 80px rgba(0, 0, 0, 0.65);
+    inset 0 0 0 2px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 4px rgba(232, 184, 74, 0.35),
+    inset 0 0 90px rgba(0, 0, 0, 0.7);
 }
 
 .table-felt::before {
@@ -339,7 +351,7 @@
   position: absolute;
   inset: 7%;
   border-radius: inherit;
-  border: 1.5px dashed rgba(246, 197, 68, 0.16);
+  border: 1.5px solid rgba(232, 184, 74, 0.18);
   pointer-events: none;
 }
 
@@ -347,6 +359,96 @@
   border-radius: 10%/7%;
   border: 1.5px dashed rgba(255, 255, 255, 0.14);
   background: rgba(0, 0, 0, 0.16);
+}
+
+/* ───────────────────────── Table atmosphere ───────────────────────── */
+
+.room-bg {
+  background:
+    radial-gradient(70% 55% at 50% 40%, rgba(255, 190, 110, 0.12) 0%, transparent 60%),
+    radial-gradient(120% 80% at 50% 125%, rgba(200, 16, 46, 0.35) 0%, transparent 60%),
+    radial-gradient(50% 40% at 0% 0%, rgba(255, 42, 109, 0.12) 0%, transparent 60%),
+    radial-gradient(50% 40% at 100% 0%, rgba(232, 184, 74, 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #160809 0%, #070405 70%);
+}
+
+.bokeh {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  mix-blend-mode: screen;
+  animation: bokeh-drift var(--d, 14s) ease-in-out infinite alternate;
+}
+
+@keyframes bokeh-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: var(--o, 0.35);
+  }
+  to {
+    transform: translate(var(--dx, 20px), var(--dy, -16px)) scale(1.15);
+    opacity: calc(var(--o, 0.35) * 0.45);
+  }
+}
+
+.lamp {
+  background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255, 226, 160, 0.16) 0%, rgba(255, 226, 160, 0.05) 45%, transparent 75%);
+}
+
+.mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 236, 190, 0.7);
+  box-shadow: 0 0 6px rgba(255, 220, 150, 0.8);
+  animation: mote-float var(--d, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes mote-float {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(var(--dx, 30px), -140px);
+    opacity: 0;
+  }
+}
+
+.rail-stitch {
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  border: 1.5px dashed rgba(246, 197, 68, 0.28);
+  pointer-events: none;
+}
+
+@keyframes turn-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px #000,
+      0 0 0 4px rgba(246, 197, 68, 0.9),
+      0 0 40px 6px rgba(246, 197, 68, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px #000,
+      0 0 0 4px rgba(255, 240, 179, 1),
+      0 0 70px 14px rgba(246, 197, 68, 0.55);
+  }
+}
+
+.turn-glow {
+  animation: turn-glow 1.4s ease-in-out infinite;
 }
 
 /* ───────────────────────── Cards ───────────────────────── */
@@ -368,15 +470,15 @@
 
 .card-back {
   border: 1.5px solid #000;
-  background-color: #2a0f4a;
+  background-color: #4a0710;
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(246, 197, 68, 0.35) 0 14%, transparent 15%),
-    repeating-linear-gradient(45deg, rgba(246, 197, 68, 0.22) 0 1.5px, transparent 1.5px 7px),
-    repeating-linear-gradient(-45deg, rgba(255, 47, 208, 0.18) 0 1.5px, transparent 1.5px 7px),
-    linear-gradient(160deg, #3a1468 0%, #1d0b38 100%);
+    radial-gradient(circle at 50% 50%, rgba(232, 184, 74, 0.35) 0 15%, transparent 16%),
+    repeating-linear-gradient(45deg, rgba(232, 184, 74, 0.28) 0 1.5px, transparent 1.5px 6px),
+    repeating-linear-gradient(-45deg, rgba(232, 184, 74, 0.18) 0 1.5px, transparent 1.5px 6px),
+    linear-gradient(160deg, #7a0f1c 0%, #2a0308 100%);
   box-shadow:
-    inset 0 0 0 3px #1d0b38,
-    inset 0 0 0 4.5px rgba(246, 197, 68, 0.6),
+    inset 0 0 0 3px #2a0308,
+    inset 0 0 0 4.5px rgba(232, 184, 74, 0.7),
     0 0.25em 0.6em rgba(0, 0, 0, 0.5);
 }
 
@@ -627,4 +729,80 @@ input[type="range"].bet-slider::-moz-range-thumb {
   .pulse-ring {
     animation: none;
   }
+}
+
+/* ───────────────────────── Gangster / Macau extras ───────────────────────── */
+
+.brush {
+  font-family: var(--font-brush);
+  letter-spacing: 0.02em;
+}
+
+.brush-gold {
+  font-family: var(--font-brush);
+  color: #ffd97a;
+  /* brush strokes are thin: thicken with a same-colour stroke, outline via shadows */
+  -webkit-text-stroke: 0.035em #ffd97a;
+  text-shadow:
+    0.03em 0 0 #000,
+    -0.03em 0 0 #000,
+    0 0.03em 0 #000,
+    0 -0.03em 0 #000,
+    0.06em 0.08em 0 #c8102e,
+    0.1em 0.13em 0 #000,
+    0 0 0.4em rgba(232, 184, 74, 0.35);
+}
+
+.smoke {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 25% at 30% 70%, rgba(255, 255, 255, 0.06), transparent 70%),
+    radial-gradient(35% 22% at 70% 40%, rgba(255, 255, 255, 0.05), transparent 70%),
+    radial-gradient(45% 30% at 55% 85%, rgba(255, 220, 220, 0.05), transparent 70%);
+  filter: blur(14px);
+  animation: smoke-drift 26s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes smoke-drift {
+  from {
+    transform: translate(-4%, 2%) scale(1);
+  }
+  to {
+    transform: translate(5%, -3%) scale(1.12);
+  }
+}
+
+.neon-red {
+  color: #ff4d6d;
+  text-shadow:
+    0 0 4px #ff4d6d,
+    0 0 12px #ff1744,
+    0 0 28px #c8102e;
+}
+
+.neon-gold {
+  color: #ffe08a;
+  text-shadow:
+    0 0 4px #ffd36b,
+    0 0 12px #e8b84a,
+    0 0 26px #a8701a;
+}
+
+@keyframes neon-flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% {
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    opacity: 0.45;
+  }
+}
+
+.flicker {
+  animation: neon-flicker 5s linear infinite;
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(-35deg, currentColor 0 1px, transparent 1px 5px);
 }

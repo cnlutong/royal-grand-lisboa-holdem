@@ -3,12 +3,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { type MangaEntry, type MangaTone, manga } from './bus.js';
 
 const TONES: Record<MangaTone, { fill: string; back: string; line: string }> = {
-  gold: { fill: '#ffe14d', back: '#ff2fd0', line: '#fff3b0' },
-  violet: { fill: '#d2b0ff', back: '#3b0a8f', line: '#c49bff' },
-  magenta: { fill: '#ff8be9', back: '#5a0670', line: '#ff9cf0' },
-  cyan: { fill: '#9ff8ff', back: '#08408c', line: '#b8fbff' },
-  blood: { fill: '#ff6676', back: '#2a0008', line: '#ff9aa4' },
-  white: { fill: '#ffffff', back: '#8a3cff', line: '#ffffff' },
+  gold: { fill: '#ffd97a', back: '#c8102e', line: '#fff1c4' },
+  crimson: { fill: '#ff5a6e', back: '#1a0003', line: '#ff8a9a' },
+  magenta: { fill: '#ff7aa8', back: '#3a0018', line: '#ff9cc0' },
+  cyan: { fill: '#9ff3ff', back: '#08304a', line: '#b8fbff' },
+  blood: { fill: '#ff3344', back: '#000000', line: '#ff6a77' },
+  white: { fill: '#ffffff', back: '#c8102e', line: '#ffffff' },
 };
 
 const DEFAULT_DURATION: Record<MangaEntry['kind'], number> = {
@@ -19,6 +19,8 @@ const DEFAULT_DURATION: Record<MangaEntry['kind'], number> = {
   freeze: 2600,
   spot: 1800,
   flash: 260,
+  count: 2600,
+  ink: 1400,
 };
 
 function durationOf(fx: MangaEntry): number {
@@ -58,6 +60,10 @@ export function MangaLayer() {
               return <Spot key={fx.id} fx={fx} />;
             case 'flash':
               return <Flash key={fx.id} fx={fx} />;
+            case 'ink':
+              return <Ink key={fx.id} fx={fx} />;
+            case 'count':
+              return <CountUp key={fx.id} fx={fx} />;
             default:
               return null;
           }
@@ -131,7 +137,7 @@ function SpeedLines({ fx }: { fx: Extract<MangaEntry, { kind: 'speedlines' }> })
 /* ───────────── Onomatopoeia (ゴゴゴ / ドドド / ドン) ───────────── */
 
 function Sfx({ fx }: { fx: Extract<MangaEntry, { kind: 'sfx' }> }) {
-  const tone = TONES[fx.tone ?? 'violet'];
+  const tone = TONES[fx.tone ?? 'crimson'];
   const size = fx.size ?? 40;
   const chars = Array.from(fx.text);
   return (
@@ -198,7 +204,10 @@ function stampSize(text: string, size: 'm' | 'l' | 'xl'): string {
   return `${Math.round(Math.min(fit, want))}px`;
 }
 
+const CJK = /[\u4e00-\u9fff]/;
+
 function Stamp({ fx }: { fx: Extract<MangaEntry, { kind: 'stamp' }> }) {
+  const face = CJK.test(fx.text) ? 'var(--font-brush)' : 'var(--font-display)';
   const tone = TONES[fx.tone ?? 'gold'];
   const size = stampSize(fx.text, fx.size ?? 'l');
   return (
@@ -232,7 +241,7 @@ function Stamp({ fx }: { fx: Extract<MangaEntry, { kind: 'stamp' }> }) {
         <span
           className="absolute inset-0 whitespace-nowrap"
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: face,
             color: tone.back,
             WebkitTextStroke: '0.12em #000',
             transform: 'translate(0.07em, 0.09em)',
@@ -244,7 +253,7 @@ function Stamp({ fx }: { fx: Extract<MangaEntry, { kind: 'stamp' }> }) {
         <span
           className="relative whitespace-nowrap"
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: face,
             color: tone.fill,
             WebkitTextStroke: '0.035em #000',
             lineHeight: 1,
@@ -255,7 +264,7 @@ function Stamp({ fx }: { fx: Extract<MangaEntry, { kind: 'stamp' }> }) {
         </span>
         <span
           className="glint absolute inset-0 whitespace-nowrap text-transparent"
-          style={{ fontFamily: 'var(--font-display)', lineHeight: 1 }}
+          style={{ fontFamily: face, lineHeight: 1 }}
         >
           {fx.text}
         </span>
@@ -264,8 +273,8 @@ function Stamp({ fx }: { fx: Extract<MangaEntry, { kind: 'stamp' }> }) {
         <motion.div
           className="manga-text relative mt-[0.4em] whitespace-nowrap"
           style={{
-            fontFamily: 'var(--font-cn)',
-            fontSize: `calc(${size} * 0.32)`,
+            fontFamily: 'var(--font-brush)',
+            fontSize: `calc(${size} * 0.36)`,
             color: '#fff',
             rotate: '-6deg',
           }}
@@ -305,7 +314,7 @@ function Freeze({ fx }: { fx: Extract<MangaEntry, { kind: 'freeze' }> }) {
       {fx.text && (
         <motion.div
           className="manga-text absolute inset-x-0 top-[36%] text-center"
-          style={{ fontFamily: 'var(--font-cn)', fontSize: 'clamp(40px, 10vw, 110px)', color: '#e9d6ae' }}
+          style={{ fontFamily: 'var(--font-brush)', fontSize: 'clamp(48px, 12vw, 130px)', color: '#e9d6ae' }}
           initial={{ scale: 1.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 600, damping: 24, delay: 0.25 }}
@@ -373,5 +382,105 @@ function Flash({ fx }: { fx: Extract<MangaEntry, { kind: 'flash' }> }) {
       animate={{ opacity: 0 }}
       transition={{ duration: (fx.duration ?? 260) / 1000 }}
     />
+  );
+}
+
+/* ───────────── Win amount roll-up ───────────── */
+
+function CountUp({ fx }: { fx: Extract<MangaEntry, { kind: 'count' }> }) {
+  const [v, setV] = useState(0);
+  const total = fx.duration ?? 2600;
+  useEffect(() => {
+    const start = performance.now();
+    const roll = Math.min(1300, total * 0.5);
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / roll);
+      setV(Math.round(fx.amount * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [fx.amount, total]);
+  const size = fx.size ?? Math.min(150, Math.max(54, window.innerWidth * 0.11));
+  return (
+    <motion.div
+      className="absolute flex flex-col items-center"
+      style={{ left: fx.x ?? '50%', top: fx.y ?? '46%', translate: '-50% -50%' }}
+      initial={{ scale: 0.3, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      exit={{ scale: 1.4, opacity: 0, transition: { duration: 0.3 } }}
+      transition={{ type: 'spring', stiffness: 520, damping: 18 }}
+    >
+      {fx.label && (
+        <span className="brush-gold mb-1" style={{ fontSize: size * 0.4 }}>
+          {fx.label}
+        </span>
+      )}
+      <span className="relative leading-none" style={{ fontFamily: 'var(--font-num)', fontSize: size }}>
+        <span
+          className="absolute inset-0"
+          style={{ color: '#ff2fd0', WebkitTextStroke: '0.1em #000', transform: 'translate(0.05em, 0.07em)' }}
+        >
+          +{v.toLocaleString('en-US')}
+        </span>
+        <span
+          className="relative"
+          style={{
+            background: 'linear-gradient(180deg, #fff6cf 0%, #ffd75a 40%, #e09a1c 65%, #ffe28a 100%)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+            filter: 'drop-shadow(0 0 0.2em rgba(255,211,77,.6))',
+          }}
+        >
+          +{v.toLocaleString('en-US')}
+        </span>
+      </span>
+    </motion.div>
+  );
+}
+
+/* ───────────── Ink splatter ───────────── */
+
+function Ink({ fx }: { fx: Extract<MangaEntry, { kind: 'ink' }> }) {
+  const size = fx.size ?? 220;
+  const blots = useMemo(() => {
+    let seed = fx.id * 7919 + 13;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    const list: Array<{ cx: number; cy: number; r: number }> = [{ cx: 100, cy: 100, r: 34 }];
+    for (let i = 0; i < 26; i++) {
+      const a = rnd() * Math.PI * 2;
+      const d = 30 + rnd() * 70;
+      list.push({ cx: 100 + Math.cos(a) * d, cy: 100 + Math.sin(a) * d, r: 2 + rnd() * (d < 60 ? 16 : 7) });
+    }
+    const streaks = Array.from({ length: 7 }, () => {
+      const a = rnd() * Math.PI * 2;
+      const l = 60 + rnd() * 40;
+      return { x2: 100 + Math.cos(a) * l, y2: 100 + Math.sin(a) * l, w: 3 + rnd() * 6 };
+    });
+    return { list, streaks };
+  }, [fx.id]);
+  const color = fx.color ?? '#0a0506';
+  return (
+    <motion.svg
+      className="absolute"
+      viewBox="0 0 200 200"
+      style={{ left: fx.x - size / 2, top: fx.y - size / 2, width: size, height: size }}
+      initial={{ scale: 0.2, opacity: 0.95, rotate: (fx.id % 7) * 40 }}
+      animate={{ scale: 1, opacity: 0.9 }}
+      exit={{ opacity: 0, transition: { duration: 0.5 } }}
+      transition={{ type: 'spring', stiffness: 900, damping: 28 }}
+    >
+      {blots.streaks.map((st, i) => (
+        <line key={`s${i}`} x1="100" y1="100" x2={st.x2} y2={st.y2} stroke={color} strokeWidth={st.w} strokeLinecap="round" />
+      ))}
+      {blots.list.map((b, i) => (
+        <circle key={i} cx={b.cx} cy={b.cy} r={b.r} fill={color} />
+      ))}
+    </motion.svg>
   );
 }

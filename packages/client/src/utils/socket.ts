@@ -52,20 +52,23 @@ export function clearSession(): void {
   }
 }
 
-export function saveProfile(playerName: string, avatarId: number): void {
+export function saveProfile(playerName: string, avatarId: number, characterId = 0): void {
   try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify({ playerName, avatarId }));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ playerName, avatarId, characterId }));
   } catch {
     // ignore
   }
 }
 
-export function loadProfile(): { playerName: string; avatarId: number } {
+export function loadProfile(): { playerName: string; avatarId: number; characterId: number } {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const p = JSON.parse(raw) as { playerName?: string; avatarId?: number; characterId?: number };
+      return { playerName: p.playerName ?? '', avatarId: p.avatarId ?? 0, characterId: p.characterId ?? 0 };
+    }
   } catch {
     // ignore
   }
-  return { playerName: '', avatarId: Math.floor(Math.random() * 12) };
+  return { playerName: '', avatarId: Math.floor(Math.random() * 12), characterId: Math.floor(Math.random() * 4) };
 }

@@ -1,6 +1,7 @@
 import '@fontsource/dela-gothic-one/400.css';
 import '@fontsource/zcool-qingke-huangyou/400.css';
 import '@fontsource/anton/400.css';
+import '@fontsource/ma-shan-zheng/400.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';

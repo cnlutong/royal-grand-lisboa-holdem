@@ -24,6 +24,8 @@ export interface TableGeo {
   boardCardW: number;
   heroCardW: number;
   seats: SeatGeo[]; // by visual index (0 = hero / bottom)
+  /** Dealer stage box (stage px): bottom edge tucks behind the top rail */
+  dealer: { x: number; y: number; w: number; h: number };
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -34,16 +36,27 @@ export function modeFor(w: number, h: number): LayoutMode {
   return 'landscape';
 }
 
-function seatAngles(n: number, gapDeg: number): number[] {
+/**
+ * Hero sits at 90° (bottom). The dealer stands at 270° (top centre), so the
+ * remaining seats are spread over the two side arcs, leaving gaps at both ends.
+ */
+function seatAngles(n: number, gapDeg: number, dealerGap: number): number[] {
   const out = [90];
   const others = n - 1;
   if (others <= 0) return out;
-  if (others === 1) return [90, 270];
-  const maxStep = (360 - 2 * gapDeg) / (others - 1);
-  const step = Math.min(maxStep, (360 / n) * 1.25);
-  const span = step * (others - 1);
-  const start = 270 - span / 2;
-  for (let i = 0; i < others; i++) out.push(start + i * step);
+  if (others === 1) return [90, 270 - dealerGap - 12];
+  if (others === 2) return [90, 270 - dealerGap - 8, 270 + dealerGap + 8];
+  const arc = 180 - gapDeg - dealerGap; // usable degrees on each side
+  const span = arc * 2;
+  const step = Math.min(span / (others - 1), (360 / n) * 1.3);
+  const used = step * (others - 1);
+  // Walk clockwise from the hero's left; skip over the dealer gap.
+  const start = 90 + gapDeg + (span - used) / 2;
+  for (let i = 0; i < others; i++) {
+    let t = start + i * step;
+    if (t > 270 - dealerGap) t += dealerGap * 2;
+    out.push(t);
+  }
   return out;
 }
 
@@ -59,25 +72,26 @@ export function computeGeo(w: number, h: number, mode: LayoutMode, totalSeats: n
   let heroCardW: number;
 
   if (mode === 'portrait') {
-    rx = w * 0.36;
-    ry = Math.min(h * 0.37, rx * 1.9);
-    cy = h * 0.45;
-    avatar = clamp(w * 0.12, 36, 60);
-    oppCardW = clamp(w * 0.06, 20, 34);
-    boardCardW = clamp(w * 0.125, 38, 66);
-    heroCardW = clamp(w * 0.17, 54, 86);
+    rx = w * 0.37;
+    ry = Math.min(h * 0.34, rx * 1.9);
+    cy = h * 0.56;
+    avatar = clamp(w * 0.135, 40, 66);
+    oppCardW = clamp(w * 0.066, 22, 38);
+    boardCardW = clamp(Math.min(w * 0.13, rx * 0.36), 40, 76);
+    heroCardW = clamp(w * 0.19, 60, 96);
   } else {
-    ry = h * (mode === 'compact' ? 0.34 : 0.35);
-    rx = Math.min(w * 0.39, ry * (mode === 'compact' ? 3.3 : 2.6));
-    cy = h * (mode === 'compact' ? 0.44 : 0.45);
-    avatar = clamp(u * 0.95, 34, 64);
-    oppCardW = clamp(u * 0.52, 20, 40);
-    boardCardW = clamp(Math.min(u * 1.05, rx * 0.16), 36, 80);
-    heroCardW = clamp(u * 1.2, 44, 96);
+    // Flatter, lower table leaves the upper band for the dealer
+    ry = h * (mode === 'compact' ? 0.3 : 0.31);
+    rx = Math.min(w * 0.41, ry * (mode === 'compact' ? 3.6 : 3.0));
+    cy = h * (mode === 'compact' ? 0.58 : 0.585);
+    avatar = clamp(u * 1.05, 38, 78);
+    oppCardW = clamp(u * 0.56, 22, 46);
+    boardCardW = clamp(Math.min(u * 1.15, rx * 0.17), 40, 96);
+    heroCardW = clamp(u * 1.32, 50, 112);
   }
 
-  const gap = mode === 'portrait' ? 50 : 40;
-  const angles = seatAngles(totalSeats, gap);
+  const gap = mode === 'portrait' ? 46 : 36;
+  const angles = seatAngles(totalSeats, gap, mode === 'portrait' ? 26 : 16);
   const seats: SeatGeo[] = angles.map((a, i) => {
     const rad = (a * Math.PI) / 180;
     const c = Math.cos(rad);
@@ -96,5 +110,12 @@ export function computeGeo(w: number, h: number, mode: LayoutMode, totalSeats: n
     };
   });
 
-  return { mode, w, h, cx, cy, rx, ry, avatar, oppCardW, boardCardW, heroCardW, seats };
+  const railTop = cy - ry;
+  // Dealer box: from above the stage top (HUD overlaps her hair) down past the rail
+  const below = ry * 0.3;
+  // She may rise into the HUD strip (its centre is empty); landscape gets extra headroom
+  const dh = Math.max(130, railTop + below + (mode === 'portrait' ? 60 : 110));
+  const dealer = { x: cx, y: railTop + below - dh, w: Math.min(w * 0.8, dh * 1.05), h: dh };
+
+  return { mode, w, h, cx, cy, rx, ry, avatar, oppCardW, boardCardW, heroCardW, seats, dealer };
 }
