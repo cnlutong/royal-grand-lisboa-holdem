@@ -59,11 +59,11 @@ export function DealerStage({ width, height, className = '' }: DealerStageProps)
       renderer.setSize(Math.max(1, w), Math.max(1, h), false);
       cam.aspect = w / Math.max(1, h);
       // The table rail covers the bottom ~25% of the box, so the top 75% must hold
-      // crown → waistcoat. Frame y 1.06..2.14 (model is 2.0 tall incl. ponytail),
+      // crown → waistcoat. Frame y ..2.2 (model is 2.0 tall incl. ponytail),
       // widening the view on narrow boxes so the shoulders never crop.
       const aspect = w / Math.max(1, h);
       const visH = Math.max(1.08, 0.78 / Math.max(0.4, aspect));
-      const top = 2.14;
+      const top = 2.2;
       const half = Math.tan((cam.fov / 2) * (Math.PI / 180));
       const cy = top - visH / 2;
       cam.position.set(0, cy + 0.04, visH / (2 * half));
@@ -161,8 +161,13 @@ export function DealerStage({ width, height, className = '' }: DealerStageProps)
       }
       setEyes(model, Math.max(0, shut));
       if (action?.a === 'wink') setEyes(model, clamp01(1 - Math.abs(local - 0.45) / 0.3), 'right');
-      if (action?.a === 'gasp') for (const e of model.eyes) e.scale.set(1.25, 1.35, 1);
-      for (const g of model.eyeGlows) g.material.opacity = 0.35 + Math.max(0, Math.sin(t * 1.7)) * 0.4;
+      if (action?.a === 'gasp') {
+        for (const e of model.eyes) {
+          const base = (e.userData.baseScale as [number, number] | undefined) ?? [1, 1];
+          e.scale.set(base[0] * 1.12, base[1] * 1.22, 1);
+        }
+      }
+      for (const g of model.eyeGlows) g.material.opacity = 0.15 + Math.max(0, Math.sin(t * 1.7)) * 0.2;
       void dt;
       renderer.render(scene, cam);
     };

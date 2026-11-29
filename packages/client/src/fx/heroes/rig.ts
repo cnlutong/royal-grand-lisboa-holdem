@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { outlineMaterial, spiritMaterial, toon } from './toon.js';
+import { type ToonOpts, outlineMaterial, spiritMaterial, toon } from './toon.js';
 
 export const JOINTS = [
   'root',
@@ -72,6 +72,22 @@ export interface Chain {
 
 export type BuildMode = 'toon' | 'spirit';
 
+export interface Follower {
+  src: THREE.Object3D;
+  dst: THREE.Object3D;
+  k: number;
+  /** +1 when a negative z rotation curls (left side), -1 for the right side */
+  sgn: number;
+}
+
+/** Copy finger curl from driver joints to their sub-joints (curl direction only). */
+export function updateFollowers(list: Follower[]): void {
+  for (const f of list) {
+    const curl = Math.max(0, -f.src.rotation.z * f.sgn);
+    f.dst.rotation.z = -f.sgn * curl * f.k;
+  }
+}
+
 /**
  * Small helper that attaches meshes to joints and automatically adds an
  * inverted-hull outline (toon mode) or swaps everything to the spirit
@@ -82,22 +98,28 @@ export class Builder {
   readonly spirit: THREE.ShaderMaterial | null;
   readonly outline: THREE.ShaderMaterial | null;
   readonly chains: Chain[] = [];
+  /** finger sub-joints that copy (a fraction of) their driver's curl */
+  readonly followers: Follower[] = [];
+
+  readonly rimColor: string;
 
   constructor(
     readonly mode: BuildMode,
     spiritColor: string,
     outlineThick = 0.55,
   ) {
+    this.rimColor = '#' + new THREE.Color(spiritColor).lerp(new THREE.Color('#fff4e6'), 0.55).getHexString();
     this.spirit = mode === 'spirit' ? spiritMaterial(spiritColor) : null;
     this.outline = mode === 'toon' ? outlineMaterial(outlineThick) : null;
   }
 
-  mat(color: string, opts: { emissive?: string; side?: THREE.Side; map?: THREE.Texture } = {}): THREE.Material {
+  mat(color: string, opts: Omit<ToonOpts, 'emissive'> & { emissive?: string } = {}): THREE.Material {
     if (this.spirit) return this.spirit;
-    const key = `${color}|${opts.emissive ?? ''}|${opts.side ?? 0}|${opts.map?.uuid ?? ''}`;
+    const { map, ...rest } = opts;
+    const key = `${color}|${map?.uuid ?? ''}|${JSON.stringify(rest)}`;
     let m = this.materials.get(key);
     if (!m) {
-      m = toon(color, opts);
+      m = toon(color, { rim: 0.3, rimColor: this.rimColor, ...opts });
       this.materials.set(key, m);
     }
     return m;
@@ -202,12 +224,21 @@ export function updateChains(chains: Chain[], t: number, whip: number): void {
 /* ───────────────────────── geometry helpers ───────────────────────── */
 
 /** Tapered limb hanging down from its joint: top radius r0 at y=0, bottom radius r1 at y=-len. */
-export function limb(len: number, r0: number, r1: number, radial = 12): THREE.BufferGeometry {
+export function limb(len: number, r0: number, r1: number, radial = 20, bulge = 0): THREE.BufferGeometry {
   const pts: THREE.Vector2[] = [];
   const n = 5;
   for (let i = 0; i <= n; i++) {
     const a = -Math.PI / 2 + (i / n) * (Math.PI / 2);
     pts.push(new THREE.Vector2(Math.max(0.0001, r1 * Math.cos(a)), -len + r1 * Math.sin(a)));
+  }
+  if (bulge > 0) {
+    // muscle belly between the joints
+    const m = 7;
+    for (let i = 1; i < m; i++) {
+      const t = i / m; // 0 bottom .. 1 top
+      const r = r1 + (r0 - r1) * t + bulge * Math.sin(Math.PI * Math.pow(t, 0.8)) * (r0 + r1) * 0.5;
+      pts.push(new THREE.Vector2(r, -len + len * t));
+    }
   }
   for (let i = 1; i <= n; i++) {
     const a = (i / n) * (Math.PI / 2);
@@ -216,7 +247,7 @@ export function limb(len: number, r0: number, r1: number, radial = 12): THREE.Bu
   return new THREE.LatheGeometry(pts, radial);
 }
 
-export function ellipsoid(rx: number, ry: number, rz: number, w = 18, h = 14): THREE.BufferGeometry {
+export function ellipsoid(rx: number, ry: number, rz: number, w = 30, h = 22): THREE.BufferGeometry {
   const g = new THREE.SphereGeometry(1, w, h);
   g.scale(rx, ry, rz);
   return g;

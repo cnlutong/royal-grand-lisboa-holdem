@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isFaceTexture } from './face.js';
 import { isSharedTexture } from './textures.js';
 
 /**
@@ -7,6 +8,31 @@ import { isSharedTexture } from './textures.js';
  */
 
 let gradient: THREE.DataTexture | null = null;
+
+const softGrads = new Map<number, THREE.DataTexture>();
+
+/** Smooth ramp for faces: gentle modelling instead of hard cel blocks. `floor` = shadow level. */
+export function softGradient(floor = 0.7, a = 0.2, b = 0.6): THREE.DataTexture {
+  const key = floor * 1e6 + a * 1e3 + b;
+  let softGrad = softGrads.get(key);
+  if (!softGrad) {
+    const n = 32;
+    const data = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const k = Math.min(1, Math.max(0, (t - a) / (b - a)));
+      const v = Math.round(255 * (floor + (1 - floor) * k * k * (3 - 2 * k)));
+      data.set([v, v, v, 255], i * 4);
+    }
+    softGrad = new THREE.DataTexture(data, n, 1, THREE.RGBAFormat);
+    softGrad.minFilter = THREE.LinearFilter;
+    softGrad.magFilter = THREE.LinearFilter;
+    softGrad.generateMipmaps = false;
+    softGrad.needsUpdate = true;
+    softGrads.set(key, softGrad);
+  }
+  return softGrad;
+}
 
 export function toonGradient(): THREE.DataTexture {
   if (!gradient) {
@@ -32,29 +58,86 @@ const HATCH = /* glsl */ `
   float h2 = step(0.62, fract((fc.x - fc.y) / 5.0));
   float dots = step(0.55, length(fract(fc / 4.0) - 0.5) * 2.0);
   float k = 1.0;
-  if (shade < 0.95) k *= mix(1.0, 0.62, h1);
-  if (shade < 0.55) k *= mix(1.0, 0.55, h2);
-  if (shade >= 0.95 && shade < 1.25) k *= mix(1.0, 0.9, 1.0 - dots);
+  if (shade < 0.95) k *= mix(1.0, mix(0.62, 1.0, uSoft), h1);
+  if (shade < 0.55) k *= mix(1.0, mix(0.55, 1.0, uSoft), h2);
+  if (shade >= 0.95 && shade < 1.25) k *= mix(1.0, 0.9, (1.0 - dots) * (1.0 - uSoft));
   gl_FragColor.rgb *= k;
+  if (uFlat > 0.5) {
+    // anime skin: two fixed tones picked by the key light, independent of light intensity
+    float dl = dot(reflectedLight.directDiffuse, vec3(0.3333)) / base;
+    float lt = smoothstep(0.3, 0.55, dl);
+    gl_FragColor.rgb = mix(diffuseColor.rgb * uShadowTint, diffuseColor.rgb * 1.03, lt);
+  }
+  vec3 Vd = normalize(vViewPosition);
+  vec3 Nn = normalize(normal);
+  // warm subsurface tint along the light/shadow terminator (skin)
+  gl_FragColor.rgb += uSss * diffuseColor.rgb * vec3(0.55, 0.12, 0.06) * smoothstep(0.45, 0.75, shade) * (1.0 - smoothstep(0.75, 1.05, shade));
+#if NUM_DIR_LIGHTS > 0
+  if (uGloss > 0.0) {
+    vec3 Hh = normalize(directionalLights[0].direction + Vd);
+    float sp = pow(max(dot(Nn, Hh), 0.0), uShin);
+    gl_FragColor.rgb += uSpec * smoothstep(0.42, 0.5, sp) * uGloss;
+    gl_FragColor.rgb += uSpec * smoothstep(0.1, 0.5, sp) * uGloss * 0.18;
+  }
+#endif
+  // crisp anime rim light
+  float fr = 1.0 - max(dot(Nn, Vd), 0.0);
+  gl_FragColor.rgb += uRimColor * smoothstep(0.66, 0.74, fr) * uRim;
 }
 `;
 
-export function toon(
-  color: string | number,
-  opts: { emissive?: string | number; side?: THREE.Side; map?: THREE.Texture; hatch?: boolean } = {},
-): THREE.MeshToonMaterial {
+export interface ToonOpts {
+  emissive?: string | number;
+  side?: THREE.Side;
+  map?: THREE.Texture;
+  hatch?: boolean;
+  /** specular highlight strength (0 = matte) */
+  gloss?: number;
+  /** Blinn exponent (higher = tighter highlight) */
+  shin?: number;
+  spec?: string;
+  /** rim light strength */
+  rim?: number;
+  rimColor?: string;
+  /** soften the screentone (faces) */
+  soft?: number;
+  /** subsurface warmth at the terminator (skin) */
+  sss?: number;
+  /** custom ramp [shadow level, start, end] instead of the 3-band cel map */
+  ramp?: [number, number, number];
+  /** fixed two-tone anime colouring (skin) */
+  flat?: boolean;
+  shadowTint?: string;
+}
+
+export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({
     color: new THREE.Color(color),
-    gradientMap: toonGradient(),
+    gradientMap: opts.ramp ? softGradient(...opts.ramp) : toonGradient(),
     map: opts.map ?? null,
     emissive: opts.emissive !== undefined ? new THREE.Color(opts.emissive) : new THREE.Color(0x000000),
     side: opts.side ?? THREE.FrontSide,
   });
   if (opts.hatch !== false) {
-    m.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', HATCH);
+    const uniforms = {
+      uGloss: { value: opts.gloss ?? 0 },
+      uShin: { value: opts.shin ?? 60 },
+      uSpec: { value: new THREE.Color(opts.spec ?? '#ffffff') },
+      uRim: { value: opts.rim ?? 0.35 },
+      uRimColor: { value: new THREE.Color(opts.rimColor ?? '#fff1dc') },
+      uSoft: { value: opts.soft ?? 0 },
+      uSss: { value: opts.sss ?? 0 },
+      uFlat: { value: opts.flat ? 1 : 0 },
+      uShadowTint: { value: new THREE.Color(opts.shadowTint ?? '#d8a8a8') },
     };
-    m.customProgramCacheKey = () => 'toon-hatch';
+    m.userData.toonUniforms = uniforms;
+    m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.fragmentShader =
+        'uniform float uFlat;\nuniform vec3 uShadowTint;\nuniform float uGloss;\nuniform float uShin;\nuniform vec3 uSpec;\nuniform float uRim;\nuniform vec3 uRimColor;\nuniform float uSoft;\nuniform float uSss;\n' +
+        shader.fragmentShader.replace('#include <opaque_fragment>', HATCH);
+    };
+    m.customProgramCacheKey = () => 'toon-hatch-v2';
   }
   return m;
 }
@@ -175,7 +258,7 @@ export function glowSprite(color: string | number, size: number, opacity = 1): T
 
 /** Dispose every geometry / material / texture under a root (shared textures excluded). */
 export function disposeTree(root: THREE.Object3D): void {
-  const keep = new Set<THREE.Texture | null>([gradient, glowTex]);
+  const keep = new Set<THREE.Texture | null>([gradient, glowTex, ...softGrads.values()]);
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (mesh.geometry) mesh.geometry.dispose();
@@ -184,7 +267,7 @@ export function disposeTree(root: THREE.Object3D): void {
     const list = Array.isArray(mat) ? mat : [mat];
     for (const m of list) {
       for (const v of Object.values(m)) {
-        if (v instanceof THREE.Texture && !keep.has(v) && !isSharedTexture(v)) v.dispose();
+        if (v instanceof THREE.Texture && !keep.has(v) && !isSharedTexture(v) && !isFaceTexture(v)) v.dispose();
       }
       m.dispose();
     }

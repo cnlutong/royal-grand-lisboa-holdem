@@ -4,6 +4,7 @@ import {
   type BuildMode,
   Builder,
   type Chain,
+  type Follower,
   type Joints,
   type Pose,
   applyPose,
@@ -12,9 +13,13 @@ import {
   slab,
   spike,
   updateChains,
+  updateFollowers,
 } from './rig.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { comb, mergeStrands, scalpPoint, strandGeometry } from './hair.js';
+import { type HeadOut, buildHead, skinRamp, skinShadow, clumpGeometry, gathered, hairMaterials, sidePart, slickBack, wolfCut } from './heads.js';
 import { tattooTexture } from './textures.js';
-import { glowSprite } from './toon.js';
+import { glowSprite, softGradient } from './toon.js';
 
 export type PoseName = 'idle' | 'allin' | 'win' | 'win2';
 export type DealerPoseName = 'shuffle' | 'deal' | 'reveal' | 'gasp' | 'announce' | 'celebrate' | 'wink' | 'point';
@@ -24,6 +29,7 @@ export interface HeroModel {
   root: THREE.Group;
   joints: Joints;
   chains: Chain[];
+  followers: Follower[];
   /** Eye meshes (for blinks / winks); even index = left */
   eyes: THREE.Mesh[];
   eyeGlows: THREE.Sprite[];
@@ -61,6 +67,8 @@ interface Proportions {
   bust?: boolean;
   /** elegant slim hands & arms (dealer) */
   slim?: boolean;
+  /** nail polish colour */
+  nail?: string;
 }
 
 const SIDES: Array<[1 | -1, 'L' | 'R']> = [
@@ -84,6 +92,70 @@ interface Ctx {
   eyes: THREE.Mesh[];
   /** skin colours used (their shadow band gets lifted so faces don't go muddy) */
   skins: Set<string>;
+  skinFemale?: boolean;
+}
+
+/** Articulated hand. The palm faces the body; z-rotation of fingers/index/thumb curls them. */
+function buildHand(b: Builder, J: Joints, k: 'L' | 'R', s: 1 | -1, p: Proportions): void {
+  const hand = J[`hand${k}`];
+  const slim = !!p.slim;
+  const hs = slim ? 0.92 : p.female ? 0.86 : 1;
+  const palmLen = 0.078 * hs;
+  const palmW = (slim ? 0.06 : 0.072) * hs;
+  const palmT = (slim ? 0.021 : 0.027) * hs;
+  const fl = (slim ? 0.084 : 0.076) * hs;
+  const fr = (slim ? 0.0074 : 0.0098) * hs;
+  const m = b.mat(p.hand, { soft: 0.8, sss: 0.45 });
+  const palm = new RoundedBoxGeometry(palmT, palmLen, palmW, 3, Math.min(palmT, palmW) * 0.45);
+  {
+    const P = palm.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < P.count; i++) {
+      const t = (P.getY(i) + palmLen / 2) / palmLen; // 0 knuckles .. 1 wrist
+      P.setZ(i, P.getZ(i) * (1 - 0.2 * t));
+      P.setX(i, P.getX(i) * (1 - 0.15 * t) + (P.getX(i) * s < 0 ? 0 : s * 0.002 * Math.sin(Math.PI * (P.getZ(i) / palmW + 0.5))));
+    }
+    palm.computeVertexNormals();
+  }
+  const top = -0.004;
+  b.add(hand, palm, m, [0, top - palmLen / 2, 0.003]);
+  // thenar pad on the palm side
+  b.add(hand, ellipsoid(palmT * 0.42, palmLen * 0.34, palmW * 0.2, 16, 12), m, [-s * palmT * 0.22, top - palmLen * 0.55, palmW * 0.3], [0, 0, 0], { outline: false });
+  const kY = top - palmLen + 0.006;
+  const fingers = b.pivot(hand, [0, kY, 0]);
+  J[`fingers${k}`] = fingers;
+  const index = b.pivot(hand, [0, kY + 0.001, palmW * 0.36]);
+  J[`index${k}`] = index;
+  const nail = p.nail ? b.mat(p.nail, { gloss: 1, shin: 80 }) : null;
+  const finger = (parent: THREE.Object3D, driver: THREE.Object3D, pos: [number, number, number], len: number, r: number, spread: number) => {
+    let cur = b.pivot(parent, pos, [spread, 0, 0]);
+    const segs = [0.47, 0.29, 0.24];
+    for (let i = 0; i < 3; i++) {
+      const l = len * segs[i];
+      const r0 = r * (1 - 0.07 * i);
+      const r1 = r * (0.93 - 0.09 * i);
+      b.add(cur, limb(l, r0, r1, 12), m);
+      if (i === 2 && nail) b.add(cur, ellipsoid(r1 * 0.55, l * 0.42, r1 * 0.75, 10, 8), nail, [s * r1 * 0.62, -l * 0.62, 0], [0, 0, 0], { outline: false });
+      if (i < 2) {
+        const nx = b.pivot(cur, [0, -l, 0]);
+        b.followers.push({ src: driver, dst: nx, k: i === 0 ? 1.05 : 0.72, sgn: s });
+        cur = nx;
+      }
+    }
+  };
+  finger(index, index, [0, 0, 0], fl * 0.94, fr, 5);
+  finger(fingers, fingers, [0, 0, palmW * 0.12], fl, fr * 1.02, 0);
+  finger(fingers, fingers, [0, 0.001, -palmW * 0.12], fl * 0.95, fr * 0.97, -4);
+  finger(fingers, fingers, [0, 0.005, -palmW * 0.34], fl * 0.76, fr * 0.86, -9);
+  const thumb = b.pivot(hand, [-s * palmT * 0.15, top - palmLen * 0.28, palmW * 0.42], [-38, 0, 10 * s]);
+  J[`thumb${k}`] = thumb;
+  b.add(thumb, limb(0.03 * hs, fr * 1.35, fr * 1.2, 12), m);
+  const t2 = b.pivot(thumb, [0, -0.03 * hs, 0], [0, 0, 0]);
+  b.followers.push({ src: thumb, dst: t2, k: 0.8, sgn: s });
+  b.add(t2, limb(0.026 * hs, fr * 1.15, fr * 1.02, 12), m);
+  const t3 = b.pivot(t2, [0, -0.026 * hs, 0]);
+  b.followers.push({ src: thumb, dst: t3, k: 0.6, sgn: s });
+  b.add(t3, limb(0.022 * hs, fr * 1.02, fr * 0.9, 12), m);
+  if (nail) b.add(t3, ellipsoid(fr * 0.6, 0.009, fr * 0.8, 10, 8), nail, [s * fr * 0.7, -0.013, 0], [0, 0, 0], { outline: false });
 }
 
 /* ───────────────────────── base humanoid ───────────────────────── */
@@ -129,15 +201,10 @@ function humanoid(b: Builder, p: Proportions): Joints {
     for (const [s] of SIDES) b.add(J.chest, ellipsoid(0.085 * p.sh, 0.07, 0.06), chestMat() ?? b.mat(p.chest), [0.075 * s * p.sh, 0.17, 0.06]);
   }
   J.neck = b.pivot(J.chest, [0, 0.29, 0]);
-  b.add(J.neck, new THREE.CylinderGeometry(f ? 0.037 : 0.05, f ? 0.045 : 0.06, 0.12, 12), b.mat(p.skin), [0, 0.02, 0]);
-  J.head = b.pivot(J.neck, [0, 0.07, 0]);
-  b.add(J.head, ellipsoid(f ? 0.083 : 0.088, f ? 0.1 : 0.108, f ? 0.094 : 0.098), b.mat(p.skin), [0, 0.1, 0.005]);
-  if (f) {
-    b.add(J.head, ellipsoid(0.06, 0.058, 0.07), b.mat(p.skin), [0, 0.05, 0.022]);
-  } else {
-    b.add(J.head, ellipsoid(0.074, 0.06, 0.078), b.mat(p.skin), [0, 0.04, 0.02]);
-    b.add(J.head, ellipsoid(0.034, 0.03, 0.03), b.mat(p.skin), [0, 0.006, 0.072]);
-  }
+  b.add(J.neck, limb(0.13, f ? 0.034 : 0.047, f ? 0.04 : 0.057, 28), b.mat(p.skin), [0, 0.09, -0.004]);
+  J.head = b.pivot(J.neck, [0, f ? 0.062 : 0.064, 0]);
+  // slightly larger heads: anime adult proportions, faces read better in close-ups
+  J.head.scale.setScalar(f ? 1.1 : 1.06);
 
   for (const [s, k] of SIDES) {
     const clav = b.pivot(J.chest, [0.05 * s, 0.25, 0]);
@@ -149,42 +216,16 @@ function humanoid(b: Builder, p: Proportions): Joints {
       b.add(sh, limb(0.27, 0.039, 0.031), b.mat(p.upperArm));
     } else {
       b.add(sh, ellipsoid(0.068 * p.lim, 0.072 * p.lim, 0.068 * p.lim), b.mat(p.upperArm), [0, -0.01, 0]);
-      b.add(sh, limb(0.27, 0.058 * p.lim, 0.046 * p.lim), b.mat(p.upperArm));
+      b.add(sh, limb(0.27, 0.058 * p.lim, 0.046 * p.lim, 22, 0.1), b.mat(p.upperArm));
     }
     const el = b.pivot(sh, [0, -0.28, 0]);
     J[`elbow${k}`] = el;
     b.add(el, ellipsoid(0.047 * p.lim, 0.047 * p.lim, 0.047 * p.lim, 10, 8), b.mat(p.foreArm), [0, 0, 0], [0, 0, 0], { outline: false });
     if (p.slim) b.add(el, limb(0.24, 0.033, 0.022), b.mat(p.foreArm));
-    else b.add(el, limb(0.24, 0.046 * p.lim, 0.036 * p.lim), b.mat(p.foreArm));
+    else b.add(el, limb(0.24, 0.046 * p.lim, 0.034 * p.lim, 22, 0.12), b.mat(p.foreArm));
     const hand = b.pivot(el, [0, -0.255, 0]);
     J[`hand${k}`] = hand;
-    const hs = f ? 0.86 : 1;
-    if (p.slim) {
-      // long slender hand: narrow palm, separate index, 3-finger block, pinky, thumb
-      b.add(hand, ellipsoid(0.03, 0.044, 0.015), b.mat(p.hand), [0, -0.036, 0]);
-      const fingers = b.pivot(hand, [0.004 * s, -0.074, -0.003]);
-      J[`fingers${k}`] = fingers;
-      b.add(fingers, limb(0.062, 0.0105, 0.008, 8), b.mat(p.hand), [-0.004 * s, 0, 0]);
-      b.add(fingers, limb(0.056, 0.0098, 0.0075, 8), b.mat(p.hand), [0.012 * s, 0, -0.004]);
-      b.add(fingers, limb(0.046, 0.0088, 0.0068, 8), b.mat(p.hand), [0.026 * s, 0.006, -0.007]);
-      const index = b.pivot(hand, [-0.014 * s, -0.074, 0.008]);
-      J[`index${k}`] = index;
-      b.add(index, limb(0.064, 0.0102, 0.0078, 8), b.mat(p.hand));
-      const thumb = b.pivot(hand, [-0.022 * s, -0.022, 0.016], [-40, 0, 18 * s]);
-      J[`thumb${k}`] = thumb;
-      b.add(thumb, limb(0.046, 0.011, 0.0085, 8), b.mat(p.hand));
-    } else {
-      b.add(hand, ellipsoid(0.04 * hs, 0.05 * hs, 0.022 * hs), b.mat(p.hand), [0, -0.035, 0]);
-      const fingers = b.pivot(hand, [0, -0.075 * hs, -0.004]);
-      J[`fingers${k}`] = fingers;
-      b.add(fingers, ellipsoid(0.036 * hs, 0.044 * hs, 0.018 * hs), b.mat(p.hand), [0, -0.038 * hs, 0]);
-      const index = b.pivot(hand, [0, -0.07 * hs, 0.018 * hs]);
-      J[`index${k}`] = index;
-      b.add(index, limb(0.072 * hs, 0.013 * hs, 0.01 * hs, 8), b.mat(p.hand));
-      const thumb = b.pivot(hand, [-0.012 * s, -0.025, 0.028 * hs], [-35, 0, 0]);
-      J[`thumb${k}`] = thumb;
-      b.add(thumb, limb(0.05 * hs, 0.014 * hs, 0.011 * hs, 8), b.mat(p.hand));
-    }
+    buildHand(b, J, k, s, p);
 
     const th = b.pivot(J.hips, [(f ? 0.098 : 0.092) * s, -0.03, 0]);
     J[`thigh${k}`] = th;
@@ -204,95 +245,6 @@ function humanoid(b: Builder, p: Proportions): Joints {
   return J;
 }
 
-interface FaceOpts {
-  female: boolean;
-  eye: string;
-  skin: string;
-  glasses?: boolean;
-  lips?: string;
-  scar?: boolean;
-  brow?: string;
-  /** skip the dark eye-socket band (refined, bright face) */
-  noShade?: boolean;
-  /** eyeliner wings + lashes */
-  liner?: boolean;
-  /** lopsided smile */
-  smirk?: boolean;
-}
-
-/** Stylised gambling-manga face: shadowed sockets, sharp brows, glinting eyes, nose, mouth. */
-function face(c: Ctx, J: Joints, o: FaceOpts): void {
-  const { b } = c;
-  const f = o.female;
-  const ey = f ? 0.106 : 0.108;
-  const ez = f ? 0.093 : 0.097;
-  if (b.mode === 'toon' && !o.noShade) {
-    const band = new THREE.SphereGeometry(1, 28, 8, Math.PI / 2 - 1.05, 2.1, 1.18, 0.42);
-    band.scale(f ? 0.086 : 0.091, f ? 0.103 : 0.111, f ? 0.097 : 0.101);
-    b.add(J.head, band, b.basic('#1a0a12', f ? 0.26 : 0.4), [0, 0.1, 0.006], [0, 0, 0], { outline: false });
-  }
-  c.skins.add(o.skin.replace('#', '').toLowerCase());
-  const shadeSkin = '#' + new THREE.Color(o.skin).multiplyScalar(0.72).getHexString();
-  b.add(J.head, new THREE.ConeGeometry(f ? 0.011 : 0.015, f ? 0.036 : 0.048, 4), b.mat(o.skin), [0, f ? 0.083 : 0.084, f ? 0.098 : 0.104], [100, 45, 0], {
-    outline: !f,
-  });
-  // nose bridge, brow ridge and cheekbone planes give the face structure at small sizes
-  b.add(J.head, new THREE.BoxGeometry(f ? 0.008 : 0.012, f ? 0.034 : 0.044, 0.01), b.mat(o.skin), [0, ey - (f ? 0.017 : 0.02), ez + 0.004], [-14, 0, 0], { outline: false });
-  if (!f) b.add(J.head, ellipsoid(0.072, 0.012, 0.022, 14, 6), b.mat(shadeSkin), [0, ey + 0.016, ez - 0.006], [8, 0, 0], { outline: false });
-  for (const [s] of SIDES) {
-    b.add(J.head, ellipsoid(f ? 0.018 : 0.024, 0.009, 0.012, 8, 6), b.mat(shadeSkin), [0.052 * s, ey - (f ? 0.032 : 0.036), ez - 0.016], [0, 30 * s, -24 * s], { outline: false });
-    if (!f) b.add(J.head, slab(0.04, 0.004, 0.003, 0.004), b.mat(shadeSkin), [0.05 * s, ey - 0.045, ez - 0.012], [0, 30 * s, 160 * s], { outline: false });
-  }
-  for (const [s] of SIDES) {
-    b.add(J.head, slab(f ? 0.012 : 0.016, 0.045, f ? 0.02 : 0.03, 0.01), b.mat(o.brow ?? '#120a0c'), [0.036 * s, ey + 0.028, ez + 0.003], [0, 10 * s, (f ? 72 : 76) * s], {
-      outline: false,
-    });
-    if (!o.glasses) {
-      const eye = b.add(J.head, ellipsoid(f ? 0.019 : 0.02, f ? 0.009 : 0.0078, 0.005, 10, 6), b.basic('#fbf6ea'), [0.035 * s, ey, ez + 0.002], [0, 18 * s, -10 * s], {
-        outline: false,
-      });
-      b.add(eye, ellipsoid(0.0075, f ? 0.0075 : 0.0062, 0.003, 8, 6), b.basic(o.eye), [0.002 * s, 0, 0.003], [0, 0, 0], { outline: false }).renderOrder = 6;
-      eye.renderOrder = 5;
-      c.eyes.push(eye);
-      if (f) b.add(J.head, slab(0.006, 0.05, 0.03, 0.006), b.mat('#0c0608'), [0.036 * s, ey + 0.012, ez + 0.004], [0, 16 * s, 78 * s], { outline: false });
-      const g = glowSprite(f ? o.eye : '#ffffff', f ? 0.05 : 0.06, f ? 0.55 : 0.7);
-      g.position.set(0.034 * s, ey + 0.003, ez + 0.012);
-      J.head.add(g);
-      c.glows.push(g);
-    }
-  }
-  if (o.glasses) {
-    for (const [s] of SIDES) {
-      const lens = b.add(J.head, ellipsoid(0.032, 0.019, 0.008, 14, 8), b.basic('#06060c'), [0.036 * s, ey - 0.002, ez + 0.012], [0, 14 * s, 0]);
-      lens.renderOrder = 6;
-      c.eyes.push(lens);
-      b.add(J.head, new THREE.BoxGeometry(0.006, 0.006, 0.1), b.mat('#0b0b10'), [0.083 * s, ey + 0.004, ez - 0.04], [0, 0, 0], { outline: false });
-      const g = glowSprite('#ffffff', 0.05, 0.85);
-      g.position.set(0.045 * s, ey + 0.008, ez + 0.03);
-      J.head.add(g);
-      c.glows.push(g);
-    }
-    b.add(J.head, new THREE.BoxGeometry(0.02, 0.005, 0.006), b.mat('#0b0b10'), [0, ey + 0.005, ez + 0.018], [0, 0, 0], { outline: false });
-  }
-  if (o.liner) {
-    for (const [s] of SIDES) {
-      // eyeliner wing flicking up at the outer corner + lash line
-      b.add(J.head, slab(0.022, 0.0032, 0.0015, 0.004), b.mat('#07040a'), [0.054 * s, ey + 0.006, ez - 0.006], [0, 24 * s, 128 * s], { outline: false });
-      b.add(J.head, slab(0.038, 0.0042, 0.003, 0.004), b.mat('#07040a'), [0.017 * s, ey + 0.008, ez + 0.006], [0, 16 * s, 96 * s], { outline: false });
-    }
-  }
-  if (o.lips) {
-    b.add(J.head, ellipsoid(0.02, 0.0065, 0.008, 10, 6), b.mat(o.lips), [0.002, 0.05, 0.087], [0, 0, o.smirk ? -9 : -4], { outline: false });
-    b.add(J.head, ellipsoid(0.017, 0.0075, 0.008, 10, 6), b.mat(o.lips), [0.002, 0.043, 0.085], [0, 0, o.smirk ? -9 : -4], { outline: false });
-    if (o.smirk) b.add(J.head, slab(0.012, 0.003, 0.002, 0.003), b.mat('#6a0816'), [-0.02, 0.049, 0.083], [0, -20, -62], { outline: false });
-  } else {
-    b.add(J.head, slab(0.004, 0.036, 0.03, 0.004), b.mat('#2a1010'), [0.004, 0.048, 0.094], [0, 0, 95], { outline: false });
-  }
-  if (o.scar) {
-    b.add(J.head, slab(0.085, 0.006, 0.004, 0.004), b.mat('#a8142a'), [0.04, ey + 0.04, ez + 0.012], [0, 14, 22], { outline: false });
-  }
-}
-
 /* ───────────────────────── 0 龙哥 · Macau triad boss ───────────────────────── */
 
 function buildDragonBoss(c: Ctx): Built {
@@ -301,7 +253,7 @@ function buildDragonBoss(c: Ctx): Built {
   const shade = '#d9d1c0';
   const gold = '#ffcf3a';
   const red = '#c8102e';
-  const skin = '#e0a985';
+  const skin = '#e3ab8e';
   const J = humanoid(b, {
     female: false,
     sh: 1.26,
@@ -319,7 +271,13 @@ function buildDragonBoss(c: Ctx): Built {
     shin: white,
     shoe: '#1a1210',
   });
-  face(c, J, { female: false, eye: '#c8102e', skin, scar: true });
+  const h = buildHead(c, J, {
+    key: 'dragon',
+    spec: { female: false, jaw: 0.95, age: 0.6, nose: 1.12, brow: 1.25, width: 1.04 },
+    look: { skin, brow: '#1a1012', browStyle: 'angry', browThick: 1.15, stubble: 0.55, age: 0.6, scar: true },
+    eye: { female: false, iris: '#6a3412', narrow: 0.45 },
+    flare: '#ffcf3a',
+  });
 
   b.add(J.chest, ellipsoid(0.07, 0.15, 0.03), b.mat('#16080c'), [0, 0.17, 0.11]);
   b.add(J.chest, slab(0.24, 0.028, 0.05, 0.012), b.mat(red), [0, 0.3, 0.13], [-10, 0, 0]);
@@ -332,15 +290,11 @@ function buildDragonBoss(c: Ctx): Built {
   b.add(J.chest, new THREE.BoxGeometry(0.045, 0.025, 0.01), b.mat(red), [0.11, 0.2, 0.105], [0, 15, 0], { outline: false });
   b.add(J.chest, new THREE.TorusGeometry(0.09, 0.009, 6, 30), b.mat(gold), [0, 0.3, 0.035], [72, 0, 0]);
   b.add(J.chest, new THREE.CylinderGeometry(0.022, 0.022, 0.008, 14), b.mat(gold), [0, 0.215, 0.12], [80, 0, 0]);
-  for (const [, k] of SIDES) b.add(J[`fingers${k}`], new THREE.TorusGeometry(0.02, 0.006, 6, 12), b.mat(gold), [0, -0.012, 0], [90, 0, 0], { outline: false });
+  for (const [, k] of SIDES) b.add(J[`fingers${k}`], new THREE.TorusGeometry(0.0115, 0.0035, 8, 18), b.mat(gold, { gloss: 1.2, shin: 70, spec: '#fff6d0' }), [0, -0.012, -0.0086], [90, 0, 0], { outline: false });
   b.add(J.elbowL, new THREE.CylinderGeometry(0.044, 0.044, 0.03, 12), b.mat(gold), [0, -0.21, 0]);
-  const hair = '#100a0c';
-  b.add(J.head, ellipsoid(0.093, 0.082, 0.104), b.mat(hair), [0, 0.15, -0.03]);
-  for (let i = 0; i < 5; i++) {
-    const x = -0.06 + i * 0.03;
-    b.add(J.head, ellipsoid(0.02, 0.016, 0.085), b.mat(i === 4 ? '#5a5560' : hair), [x, 0.21 - Math.abs(x) * 0.25, -0.02], [-12, 0, 0], { outline: false });
-  }
-  const cigar = b.pivot(J.head, [0.028, 0.045, 0.09], [0, 25, 0]);
+  slickBack(b, J, h, hairMaterials(b, '#15100f', '#9aa4c0', '#8d8a94'));
+  const mouth = h.probe(0.009, h.L.mouthY - 0.001).p;
+  const cigar = b.pivot(J.head, [mouth.x, mouth.y, mouth.z - 0.012], [6, 25, 0]);
   b.add(cigar, new THREE.CylinderGeometry(0.011, 0.012, 0.11, 8), b.mat('#4a2a14'), [0, 0, 0.05], [90, 0, 0]);
   b.add(cigar, new THREE.CylinderGeometry(0.0125, 0.0125, 0.014, 8), b.mat(gold), [0, 0, 0.02], [90, 0, 0], { outline: false });
   const ember = b.pivot(cigar, [0, 0, 0.108]);
@@ -389,8 +343,8 @@ function buildDragonBoss(c: Ctx): Built {
       hips: [0, 6, 0],
       spine: [-9, 0, 0],
       chest: [-4, -8, 4],
-      neck: [-4, 0, 0],
-      head: [-14, 10, 8],
+      neck: [-2, 0, 0],
+      head: [-4, 8, 6],
       shoulderL: [-40, 0, 72],
       elbowL: [-28, 0, 0],
       fingersL: [0, 0, 10],
@@ -427,7 +381,7 @@ function buildBlade(c: Ctx): Built {
   const { b } = c;
   const black = '#0d0c12';
   const shirt = '#f2f0ea';
-  const skin = '#e6b493';
+  const skin = '#e2b090';
   const tat = b.mode === 'toon' ? tattooTexture() : undefined;
   const J = humanoid(b, {
     female: false,
@@ -447,7 +401,13 @@ function buildBlade(c: Ctx): Built {
     shoe: '#09080b',
     chestMap: tat,
   });
-  face(c, J, { female: false, eye: '#e0162f', skin, glasses: true });
+  const h = buildHead(c, J, {
+    key: 'blade',
+    spec: { female: false, jaw: 0.75, age: 0.15, nose: 1.0, brow: 1.1, width: 0.98 },
+    look: { skin, brow: '#0e0a0c', browStyle: 'angry', stubble: 0.3, age: 0.15 },
+    eye: { female: false, iris: '#2a1a14', narrow: 0.5 },
+    glasses: true,
+  });
   if (tat) {
     for (const [, k] of SIDES) b.add(J[`elbow${k}`], limb(0.2, 0.048 * 1.12, 0.04 * 1.12), b.mat('#ffffff', { map: tat }), [0, -0.02, 0]);
   }
@@ -476,13 +436,11 @@ function buildBlade(c: Ctx): Built {
       { amp: 0.12, freq: 2.6, phase: s * 2, axis: 'xz', whip: 1.6 },
     );
   }
-  const hair = '#0a0a0e';
-  b.add(J.head, ellipsoid(0.093, 0.09, 0.104), b.mat(hair), [0, 0.135, -0.012]);
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    b.add(J.head, spike(0.026, 0.07, 5), b.mat(hair), [Math.sin(a) * 0.05, 0.2, Math.cos(a) * 0.05 - 0.01], [Math.cos(a) * -35, 0, Math.sin(a) * 35]);
+  wolfCut(b, J, h, hairMaterials(b, '#0c0b10', '#7f8fb8'));
+  {
+    const m = h.probe(-0.008, h.L.mouthY).p;
+    b.add(J.head, new THREE.CylinderGeometry(0.0022, 0.0022, 0.07, 6), b.mat('#e7d3a0'), [m.x - 0.012, m.y - 0.003, m.z + 0.022], [80, -30, 0], { outline: false });
   }
-  b.add(J.head, new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 5), b.mat('#e7d3a0'), [-0.02, 0.046, 0.11], [80, -30, 0], { outline: false });
   const kn = b.pivot(J.handR, [0, -0.06, 0.012], [90, 0, 0]);
   b.add(kn, new THREE.CylinderGeometry(0.016, 0.016, 0.15, 8), b.mat('#e4d4b0'), [0, -0.01, 0]);
   b.add(kn, new THREE.BoxGeometry(0.01, 0.3, 0.03), b.mat('#eef2f8', { emissive: '#30384a' }), [0, 0.22, 0]);
@@ -532,8 +490,8 @@ function buildBlade(c: Ctx): Built {
       hips: [0, -20, 0],
       spine: [-10, 0, 0],
       chest: [-4, -32, 4],
-      neck: [-6, 18, 0],
-      head: [-14, 24, 8],
+      neck: [-2, 16, 0],
+      head: [-5, 18, 6],
       shoulderR: [-84, 24, 4],
       elbowR: [-6, 0, 0],
       handR: [-80, 0, 0],
@@ -590,7 +548,13 @@ function buildButterfly(c: Ctx): Built {
     shin: black,
     shoe: '#1a0a0e',
   });
-  face(c, J, { female: true, eye: '#c8102e', skin, lips: '#b80c26', brow: '#0a0608', liner: true, noShade: true, smirk: true });
+  const h = buildHead(c, J, {
+    key: 'butterfly',
+    spec: { female: true, jaw: 0.1, nose: 0.86, lips: 1.12, width: 0.98 },
+    look: { skin, brow: '#160a0c', browStyle: 'arched', browThick: 0.75, lips: '#a50a24', shadow: '#8a1030', blush: 0.22, smirk: true, mole: [-0.019, -0.052] },
+    eye: { female: true, iris: '#5a1a1c', liner: true, lashes: true, narrow: 0.25, irisSize: 1.08 },
+    flare: '#ff3a5a',
+  });
   const bod = new THREE.SphereGeometry(1, 26, 14, 0, Math.PI * 2, 1.05, 2.0);
   bod.scale(0.165, 0.2, 0.12);
   b.add(J.chest, bod, b.mat(black), [0, 0.13, 0]);
@@ -629,17 +593,52 @@ function buildButterfly(c: Ctx): Built {
       { amp: 0.12, freq: 2.4, phase: s, axis: 'xz', whip: 1.5 },
     );
   }
-  const hair = '#0b0709';
-  b.add(J.head, ellipsoid(0.092, 0.098, 0.104), b.mat(hair), [0, 0.125, -0.012]);
-  b.add(J.head, ellipsoid(0.07, 0.06, 0.06), b.mat(hair), [0, 0.22, -0.06]);
-  b.add(J.head, ellipsoid(0.05, 0.04, 0.05), b.mat(hair), [0, 0.27, -0.07]);
-  for (const [s] of SIDES) {
-    b.add(J.head, new THREE.CylinderGeometry(0.004, 0.004, 0.2, 6), b.mat(gold), [0.0, 0.23, -0.06], [0, 0, 60 * s], { outline: false });
-    b.add(J.head, slab(0.12, 0.026, 0.016, 0.014), b.mat(hair), [0.075 * s, 0.13, 0.04], [0, 0, 8 * s]);
-  }
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    b.add(J.head, ellipsoid(0.016, 0.016, 0.01, 8, 6), b.mat(red), [0.07 + Math.cos(a) * 0.016, 0.25 + Math.sin(a) * 0.016, -0.03], [0, 0, 0], { outline: false });
+  {
+    const hm = hairMaterials(b, '#0d080b', '#b28aa0');
+    const bunAt = scalpPoint(h.scalp, 180, 38).add(new THREE.Vector3(0, 0.01, -0.01));
+    gathered(b, J, h, hm, bunAt, {
+      hairline: [
+        [0, 36],
+        [40, 30],
+        [70, 17],
+        [95, 13],
+        [125, -8],
+        [180, -32],
+      ],
+      rows: 3,
+      seed: 9,
+    });
+    // coiled bun
+    b.add(J.head, ellipsoid(0.044, 0.036, 0.034), hm.strand, [bunAt.x, bunAt.y + 0.006, bunAt.z - 0.022]);
+    b.add(J.head, new THREE.TorusGeometry(0.036, 0.011, 12, 32), hm.strand, [bunAt.x, bunAt.y + 0.004, bunAt.z - 0.012], [-20, 0, 0]);
+    for (const [s] of SIDES) {
+      b.add(J.head, new THREE.CylinderGeometry(0.0028, 0.0028, 0.17, 8), b.mat(gold, { gloss: 1.2, shin: 70 }), [bunAt.x + 0.01 * s, bunAt.y + 0.02, bunAt.z - 0.02], [0, 0, 62 * s], { outline: false });
+      b.add(J.head, ellipsoid(0.007, 0.007, 0.007, 10, 8), b.mat(red), [bunAt.x + 0.083 * s, bunAt.y + 0.06, bunAt.z - 0.02], [0, 0, 0], { outline: false });
+    }
+    // red silk flower behind the left temple
+    const fl = scalpPoint(h.scalp, 60, 34);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      b.add(J.head, ellipsoid(0.015, 0.009, 0.004, 12, 8), b.mat(red, { gloss: 0.5 }), [fl.x + Math.cos(a) * 0.012, fl.y + Math.sin(a) * 0.012, fl.z + 0.004], [0, 50, (a * 180) / Math.PI], { outline: false });
+    }
+    b.add(J.head, ellipsoid(0.006, 0.006, 0.006, 10, 8), b.mat(gold), [fl.x, fl.y, fl.z + 0.008], [0, 0, 0], { outline: false });
+    // two loose locks framing the face
+    const locks: THREE.BufferGeometry[] = [];
+    for (const s of [1, -1]) {
+      for (let i = 0; i < 2; i++) {
+        const st = scalpPoint(h.scalp, s * (66 + i * 6), 26 - i * 4);
+        const pts = comb(h.scalp, st, {
+          steps: 12,
+          step: 0.013,
+          flow: () => new THREE.Vector3(0, -1, 0.2),
+          lift: () => 0.004,
+          freeBelow: h.scalp.c.y - 0.01,
+          fall: (_p, k) => new THREE.Vector3(Math.sin(k * 7 + i) * 0.35 * s, -1, 0.12),
+        });
+        locks.push(strandGeometry(pts, { width: 0.008, flat: 0.5, center: h.scalp.c.clone().setZ(h.scalp.c.z - 0.05) }));
+      }
+    }
+    b.add(J.head, mergeStrands(locks), hm.strand);
   }
   const pipe = b.pivot(J.handR, [0, -0.06, 0.012], [90, 0, 0]);
   b.add(pipe, new THREE.CylinderGeometry(0.0055, 0.0055, 0.42, 6), b.mat('#1a0a0e'), [0, 0.1, 0]);
@@ -671,8 +670,8 @@ function buildButterfly(c: Ctx): Built {
       hips: [0, -10, -7],
       spine: [-6, 0, 0],
       chest: [0, 22, 5],
-      neck: [-6, -8, 0],
-      head: [-20, -14, 4],
+      neck: [-3, -8, 0],
+      head: [-8, -12, 4],
       shoulderR: [-82, 10, 8],
       elbowR: [-10, 0, 0],
       handR: [-80, 0, 0],
@@ -689,8 +688,8 @@ function buildButterfly(c: Ctx): Built {
       hips: [0, 16, 8],
       spine: [-10, 0, 0],
       chest: [-6, -26, 0],
-      neck: [-10, 10, 0],
-      head: [-26, 20, 10],
+      neck: [-4, 10, 0],
+      head: [-6, 16, 8],
       shoulderR: [-120, 0, 26],
       elbowR: [-110, 0, 0],
       handR: [-20, 0, 0],
@@ -750,7 +749,13 @@ function buildRose(c: Ctx): Built {
     shin: skin,
     shoe: '#0c0608',
   });
-  face(c, J, { female: true, eye: '#ffd34d', skin, lips: '#d1001f', brow: '#2a0a0c', liner: true, noShade: true });
+  const h = buildHead(c, J, {
+    key: 'rose',
+    spec: { female: true, jaw: 0.15, nose: 0.84, lips: 1.25, width: 0.97 },
+    look: { skin, brow: '#3a1410', browStyle: 'arched', browThick: 0.7, lips: '#c8001e', shadow: '#9a4a24', blush: 0.24 },
+    eye: { female: true, iris: '#8a5216', liner: true, lashes: true, irisSize: 1.12 },
+    flare: '#ffd34d',
+  });
   b.add(J.chest, new THREE.CylinderGeometry(0.05, 0.06, 0.07, 16), b.mat(red), [0, 0.32, 0]);
   b.add(J.chest, new THREE.TorusGeometry(0.052, 0.006, 6, 20), b.mat(gold), [0, 0.355, 0], [90, 0, 0], { outline: false });
   for (let i = 0; i < 4; i++) {
@@ -777,10 +782,8 @@ function buildRose(c: Ctx): Built {
   for (const [, k] of SIDES) {
     b.add(J[`elbow${k}`], new THREE.TorusGeometry(0.036, 0.007, 6, 16), b.mat(gold), [0, -0.21, 0], [90, 0, 0], { outline: false });
   }
-  const hair = '#3a0810';
-  b.add(J.head, ellipsoid(0.093, 0.1, 0.106), b.mat(hair), [0, 0.123, -0.012]);
-  b.add(J.head, ellipsoid(0.06, 0.03, 0.05), b.mat(hair), [0.035, 0.19, 0.06], [0, 0, -24]);
-  b.add(J.head, slab(0.13, 0.05, 0.02, 0.018), b.mat(hair), [0.06, 0.18, 0.075], [-10, 0, 22]);
+  const hm = hairMaterials(b, '#4a0c14', '#ff9a7a');
+  sidePart(b, J, h, hm);
   for (let i = 0; i < 8; i++) {
     const t = i / 7 - 0.5;
     b.chain(
@@ -789,7 +792,7 @@ function buildRose(c: Ctx): Built {
       [12, 0, t * 34],
       6,
       0.1,
-      (k, jt) => b.add(jt, slab(0.105, 0.055, 0.05, 0.02), b.mat(hair), [Math.sin(k * 1.4) * 0.012, 0, 0], [0, 0, Math.sin(k * 1.6 + i) * 14]),
+      (k, jt) => b.add(jt, clumpGeometry(0.1, 0.05 - k * 0.004, i * 10 + k, 0.006), hm.strand, [Math.sin(k * 1.4) * 0.012, 0, 0], [0, 0, Math.sin(k * 1.6 + i) * 14]),
       { amp: 0.07, freq: 2.1, phase: i * 0.7, axis: 'xz', whip: 1.4, bend: 3 },
     );
   }
@@ -831,8 +834,8 @@ function buildRose(c: Ctx): Built {
       hips: [0, 18, -10],
       spine: [-8, 0, 0],
       chest: [-4, -20, 6],
-      neck: [-6, 10, 0],
-      head: [-14, 18, 10],
+      neck: [-2, 10, 0],
+      head: [-5, 14, 8],
       shoulderR: [-176, 0, 6],
       elbowR: [-10, 0, 0],
       fingersR: [0, 0, -100],
@@ -906,7 +909,7 @@ function buildDealer(c: Ctx): Built {
   const cuff = '#e4e0da';
   const red = '#c8102e';
   const gold = '#ffcf3a';
-  const skin = '#f2c3a2';
+  const skin = '#f3cdb2';
   const J = humanoid(b, {
     female: true,
     slim: true,
@@ -925,7 +928,13 @@ function buildDealer(c: Ctx): Built {
     shin: '#1c1720',
     shoe: '#0c0608',
   });
-  face(c, J, { female: true, eye: '#4a2010', skin, lips: '#c40a28', brow: '#1a0e0a', noShade: true, liner: true, smirk: true });
+  const h = buildHead(c, J, {
+    key: 'dealer',
+    spec: { female: true, jaw: 0.1, nose: 0.82, lips: 1.15, width: 0.96 },
+    look: { skin, brow: '#2a160e', browStyle: 'arched', browThick: 0.7, lips: '#b8082a', shadow: '#6a2a3c', blush: 0.2, smirk: true, mole: [0.034, -0.026] },
+    eye: { female: true, iris: '#4a2412', liner: true, lashes: true, irisSize: 1.12 },
+    flare: '#fff1b0',
+  });
 
   // fitted black waistcoat: deep V, satin lapels, gold buttons + badge
   b.add(J.chest, vestGeometry(0.158, 0.188, 0.122, -0.11, 0.62), b.mat(black, { side: THREE.DoubleSide }), [0, 0.12, 0]);
@@ -956,35 +965,44 @@ function buildDealer(c: Ctx): Built {
     24,
   );
   b.add(J.hips, sk, b.mat(black));
-  // glossy hair: sleek cap, swept fringe, high ponytail, gold hairpin
-  const hair = '#140b10';
-  const sheen = '#4a3040';
-  b.add(J.head, ellipsoid(0.091, 0.1, 0.103), b.mat(hair), [0, 0.124, -0.012]);
-  b.add(J.head, ellipsoid(0.055, 0.024, 0.05), b.mat(hair), [-0.028, 0.196, 0.058], [0, 0, 20]);
-  b.add(J.head, slab(0.07, 0.012, 0.004, 0.004), b.mat(sheen), [-0.02, 0.21, 0.07], [-20, 0, 70], { outline: false });
-  for (const [s] of SIDES) b.add(J.head, slab(0.1, 0.02, 0.012, 0.012), b.mat(hair), [0.079 * s, 0.13, 0.05], [0, 0, 6 * s]);
-  b.add(J.head, ellipsoid(0.04, 0.034, 0.036), b.mat(hair), [0, 0.215, -0.075]);
-  b.add(J.head, new THREE.CylinderGeometry(0.0045, 0.0045, 0.13, 6), b.mat(gold, { emissive: '#5a3a00' }), [0.0, 0.225, -0.075], [0, 0, 70], { outline: false });
-  b.add(J.head, ellipsoid(0.012, 0.012, 0.012, 8, 6), b.mat(red), [0.06, 0.247, -0.075], [0, 0, 0], { outline: false });
+  // sleek hair swept into a high ponytail, side fringe, gold hairpin
+  const hm = hairMaterials(b, '#160c12', '#c9a0b8');
+  const tie = scalpPoint(h.scalp, 180, 52);
+  gathered(b, J, h, hm, tie, {
+    hairline: [
+      [0, 37],
+      [40, 31],
+      [70, 18],
+      [95, 14],
+      [125, -8],
+      [180, -30],
+    ],
+    rows: 3,
+    seed: 21,
+    fringe: 'left',
+  });
+  b.add(J.head, new THREE.TorusGeometry(0.017, 0.007, 10, 24), b.mat(gold, { gloss: 1.2, shin: 70 }), [tie.x, tie.y - 0.004, tie.z - 0.01], [60, 0, 0]);
+  b.add(J.head, ellipsoid(0.008, 0.008, 0.008, 10, 8), b.mat(red, { gloss: 0.8 }), [tie.x + 0.016, tie.y + 0.006, tie.z - 0.006], [0, 0, 0], { outline: false });
   b.chain(
     J.head,
-    [0, 0.232, -0.09],
+    [tie.x, tie.y - 0.004, tie.z - 0.02],
     [146, 0, 0],
     8,
     0.078,
     (k, jt) => {
-      const r = 0.04 - k * 0.0035;
-      b.add(jt, ellipsoid(r, 0.06, r * 0.8, 12, 8), b.mat(hair), [0, -0.035, 0]);
-      if (k % 2 === 0) b.add(jt, slab(0.05, 0.006, 0.002, 0.002), b.mat(sheen), [0.01, -0.012, r * 0.75], [0, 0, 6], { outline: false });
+      b.add(jt, clumpGeometry(0.08, 0.06 - k * 0.005, 40 + k, 0.004), hm.strand, [0, 0, 0]);
     },
     { amp: 0.12, freq: 2.2, phase: 0.3, axis: 'xz', whip: 1.8, bend: -20 },
   );
   // drop earrings with glints
   for (const [s] of SIDES) {
-    b.add(J.head, ellipsoid(0.006, 0.016, 0.006, 8, 6), b.mat(gold, { emissive: '#5a3a00' }), [0.084 * s, 0.035, 0.0], [0, 0, 0], { outline: false });
+    const lobe = h.lobes[s > 0 ? 0 : 1];
+    b.add(J.head, ellipsoid(0.0035, 0.0035, 0.0035, 10, 8), b.mat(gold, { gloss: 1.2, shin: 70 }), [lobe.x, lobe.y, lobe.z], [0, 0, 0], { outline: false });
+    b.add(J.head, ellipsoid(0.005, 0.014, 0.005, 12, 10), b.mat(gold, { emissive: '#5a3a00', gloss: 1.2, shin: 70 }), [lobe.x, lobe.y - 0.018, lobe.z], [0, 0, 0], { outline: false });
     if (b.mode === 'toon') {
       const g = glowSprite('#fff1b0', 0.045, 0.75);
-      g.position.set(0.086 * s, 0.03, 0.01);
+      const lobe = h.lobes[s > 0 ? 0 : 1];
+      g.position.set(lobe.x, lobe.y - 0.02, lobe.z + 0.008);
       J.head.add(g);
       c.props.push(g);
     }
@@ -1103,7 +1121,7 @@ function buildDealer(c: Ctx): Built {
   for (const m of b.materials.values()) {
     const tm = m as THREE.MeshToonMaterial;
     if (tm.isMeshToonMaterial && tm.color.getHexString() === 'fbfaf6') tm.emissive.set('#45403c');
-    if (tm.isMeshToonMaterial && tm.color.getHexString() === 'f2c3a2') tm.emissive.set('#2a1410');
+    
   }
   return { J, tip, poses, height: 2.04 };
 }
@@ -1120,7 +1138,16 @@ export function buildHero(id: number, mode: BuildMode): HeroModel {
   r.J.hips.userData.baseY = r.J.hips.position.y;
   for (const m of b.materials.values()) {
     const tm = m as THREE.MeshToonMaterial;
-    if (tm.isMeshToonMaterial && c.skins.has(tm.color.getHexString()) && tm.emissive.getHex() === 0) tm.emissive.set('#2e1812');
+    if (!tm.isMeshToonMaterial || !c.skins.has(tm.color.getHexString())) continue;
+    // body skin shares the face's clean anime ramp (no screentone)
+    tm.gradientMap = softGradient(...skinRamp(!!c.skinFemale));
+    const u = tm.userData.toonUniforms as { uSoft: { value: number }; uFlat: { value: number }; uShadowTint: { value: THREE.Color }; uRim: { value: number } } | undefined;
+    if (u) {
+      u.uSoft.value = 1;
+      u.uFlat.value = 1;
+      u.uRim.value = 0.22;
+      u.uShadowTint.value.set(skinShadow(!!c.skinFemale));
+    }
   }
   const materials: THREE.Material[] = [...b.materials.values()];
   if (b.outline) materials.push(b.outline);
@@ -1130,6 +1157,7 @@ export function buildHero(id: number, mode: BuildMode): HeroModel {
     root,
     joints: r.J,
     chains: b.chains,
+    followers: b.followers,
     eyes: c.eyes,
     eyeGlows: c.glows,
     propGlows: c.props,
@@ -1154,6 +1182,7 @@ export function poseHero(m: HeroModel, from: Pose, to: Pose, k: number, t: numbe
   m.joints.head.rotation.x -= br * 0.012;
   m.joints.chest.scale.set(1 + br * 0.008, 1 + br * 0.012, 1 + br * 0.01);
   updateChains(m.chains, t, whip);
+  updateFollowers(m.followers);
 }
 
 /** Close eyes (0 open … 1 shut). Even-indexed eye meshes are the left eye. */
@@ -1161,6 +1190,7 @@ export function setEyes(m: HeroModel, shut: number, which: 'both' | 'left' | 'ri
   m.eyes.forEach((e, i) => {
     const isLeft = i % 2 === 0;
     const apply = which === 'both' || (which === 'left' ? isLeft : !isLeft);
-    e.scale.y = apply ? Math.max(0.08, 1 - shut) : 1;
+    const base = (e.userData.baseScale as [number, number] | undefined) ?? [e.scale.x, 1];
+    e.scale.y = base[1] * (apply ? Math.max(0.08, 1 - shut) : 1);
   });
 }

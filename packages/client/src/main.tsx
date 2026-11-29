@@ -11,11 +11,17 @@ import './styles/index.css';
 
 if (import.meta.env.DEV) {
   // Dev-only handle for triggering effects from the console
-  (window as unknown as { __fx: unknown }).__fx = { manga, fx3d };
+  (window as unknown as { __fx: unknown }).__fx = { manga, fx3d, heroes: () => import('./fx/heroes/index.js') };
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+if (import.meta.env.DEV && location.hash.startsWith('#lab')) {
+  // Dev-only character inspection page
+  void import('./fx/heroes/HeroLab.js').then(({ HeroLab }) => root.render(<HeroLab />));
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

@@ -341,9 +341,10 @@ class CutInDirector {
     cam.aspect = W / H;
     const half = Math.tan(((fov / 2) * Math.PI) / 180);
     // band panels only show the middle ~45-52% of the screen: frame waist→crown inside it
-    const visH = band ? (portrait ? 1.0 / 0.4 : 1.05 / 0.52) : 2.3 / (portrait ? 0.84 : 0.9);
+    // full panels frame thighs → crown so the face reads; band panels waist → crown
+    const visH = band ? (portrait ? 1.0 / 0.4 : 1.05 / 0.52) : (portrait ? 1.75 : 1.5) / (portrait ? 0.84 : 0.9);
     const dist = visH / (2 * half);
-    const targetY = band ? 1.58 : 1.08;
+    const targetY = band ? 1.58 : portrait ? 1.22 : 1.32;
     if (side !== 0) cam.setViewOffset(W, H, -side * 0.2 * W, 0, W, H);
     else cam.clearViewOffset();
     cam.updateProjectionMatrix();
@@ -495,7 +496,7 @@ class CutInDirector {
 
         // eye flash + lens streak
         const ef = clamp01(1 - Math.abs(t - 0.42) / 0.16);
-        for (const g of hero.eyeGlows) g.scale.setScalar(0.05 + ef * 0.22);
+        for (const g of hero.eyeGlows) g.scale.setScalar(0.02 + ef * 0.24);
         hero.joints.head.updateWorldMatrix(true, false);
         hero.joints.head.getWorldPosition(streak.position);
         streak.position.y += 0.2 * scaleTo;
