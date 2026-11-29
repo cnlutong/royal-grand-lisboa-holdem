@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { soundEngine } from '../audio/soundEngine.js';
+import { voice } from '../audio/voice.js';
+import { useEffect } from 'react';
 import { CharacterPreview } from '../fx/heroes/CharacterPreview.js';
 import { CHARACTERS, getCharacter } from '../fx/heroes/characters.js';
 
@@ -13,6 +15,7 @@ interface FighterSelectProps {
 
 /** Fighter showcase: live 3D model on a manga panel + four picker tiles. */
 export function FighterSelect({ value, onChange, stageHeight, className = '' }: FighterSelectProps) {
+  useEffect(() => voice.preload(CHARACTERS.map((c) => c.id), ['select']), []);
   const c = getCharacter(value);
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
@@ -74,6 +77,7 @@ export function FighterSelect({ value, onChange, stageHeight, className = '' }: 
               onClick={() => {
                 if (on) return;
                 soundEngine.playStamp();
+                voice.play(ch.id, 'select', { delay: 120 });
                 onChange(ch.id);
               }}
               className="relative flex h-14 flex-col items-center justify-center rounded-xl border-2 transition active:scale-95"

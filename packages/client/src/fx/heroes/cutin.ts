@@ -3,6 +3,7 @@ import { type Ability, type AbilityCtx, makeAbility } from './abilities.js';
 import { getCharacter } from './characters.js';
 import { addHeroLights } from './lights.js';
 import { sfx } from '../../audio/sfxKit.js';
+import { type FighterCue, voice } from '../../audio/voice.js';
 import { type HeroModel, buildHero, poseHero, setEyes } from './models.js';
 import type { Pose } from './rig.js';
 import { disposeTree, glowSprite, glowTexture } from './toon.js';
@@ -420,6 +421,17 @@ class CutInDirector {
 
     /* ── animate ── */
     sfx.cutInStart(id, kind, tier);
+    // character voice: battle cry on ALL IN; move-name shout on the title, then a gloat
+    if (kind === 'allin') voice.play(id, 'allin', { delay: 260 / job.speed });
+    else if (kind === 'win') {
+      const cue = `win${tier}` as FighterCue;
+      const tAt = (titleAt / job.speed) * 1000;
+      if (tier === 1) voice.play(id, cue, { delay: tAt });
+      else {
+        const d0 = voice.play(id, cue, { variant: 0, delay: tAt });
+        voice.play(id, cue, { variant: 1, delay: tAt + (d0 > 0 ? d0 : 1.3) * 1000 + 220, interrupt: false });
+      }
+    }
     return new Promise<void>((resolve) => {
       let flashed = false;
       let raf = 0;

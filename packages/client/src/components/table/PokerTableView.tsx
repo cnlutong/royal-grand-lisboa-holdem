@@ -2,6 +2,8 @@ import type { PlayerActionPayload, RoomSnapshot, ServerInfoResponse } from '@pok
 import { Armchair, Menu, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ambience } from '../../audio/sfxKit.js';
+import { CasinoHall } from './CasinoHall.js';
+import { DEALER_ID, voice } from '../../audio/voice.js';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
 import { cutIn } from '../../fx/bridge.js';
@@ -74,11 +76,20 @@ export function PokerTableView({
 
   useTableDirector(snapshot);
 
-  // Casino room tone while seated at the table
+  // Casino room tone while seated at the table; the dealer greets you
   useEffect(() => {
     ambience.start();
-    return () => ambience.stop();
+    voice.play(DEALER_ID, 'welcome', { delay: 1400 });
+    return () => {
+      ambience.stop();
+      voice.stopAll();
+    };
   }, []);
+  const castKey = snapshot.seats.map((q) => (q ? q.characterId : '-')).join(',');
+  useEffect(() => {
+    voice.preload([DEALER_ID, ...new Set(snapshot.seats.flatMap((q) => (q ? [q.characterId] : [])))]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [castKey]);
 
   // 3D effects host
   useEffect(() => {
@@ -118,6 +129,7 @@ export function PokerTableView({
       if (secs > 0 && secs <= 5 && secs !== last) {
         last = secs;
         soundEngine.playTick();
+        if (secs === 5) voice.play(DEALER_ID, 'hurry', { chance: 0.7, interrupt: false });
       }
     }, 200);
     return () => clearInterval(iv);
@@ -403,10 +415,11 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({
   dx: `${((i % 3) - 1) * 26}px`,
 }));
 
-/** Casino room mood: blurred bokeh lights, overhead lamp haze and drifting dust. */
+/** Casino room: the Macau hall backdrop, blurred bokeh lights, lamp haze and drifting dust. */
 function Ambience() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      <CasinoHall />
       {BOKEH.map((b, i) => (
         <div
           key={i}

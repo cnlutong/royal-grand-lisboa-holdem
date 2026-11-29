@@ -192,6 +192,7 @@ function SettingsTab() {
   return (
     <div className="space-y-2">
       {row('音效', s.sound, () => updateSettings({ sound: !s.sound }))}
+      {row('角色语音', s.voice, () => updateSettings({ voice: !s.voice }))}
       {row('震动', s.haptics, () => updateSettings({ haptics: !s.haptics }))}
       {row('四色牌', s.fourColor, () => updateSettings({ fourColor: !s.fourColor }))}
       {row('高画质特效', s.fx === 'high', () => updateSettings({ fx: s.fx === 'high' ? 'low' : 'high' }))}

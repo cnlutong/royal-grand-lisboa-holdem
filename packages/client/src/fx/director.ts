@@ -1,6 +1,7 @@
 import type { RoomSnapshot, SeatPlayerView } from '@poker/shared';
 import { useEffect, useRef } from 'react';
 import { sfx } from '../audio/sfxKit.js';
+import { DEALER_ID, voice } from '../audio/voice.js';
 import { soundEngine } from '../audio/soundEngine.js';
 import { A, anchorPoint, anchorRect, type Pt } from '../utils/anchors.js';
 import { fmt } from '../utils/format.js';
@@ -89,6 +90,7 @@ export function useTableDirector(s: RoomSnapshot): void {
       soundEngine.playShuffle();
       const order = dealOrder(s);
       dealer.act('deal');
+      voice.play(DEALER_ID, 'deal', { chance: 0.4, delay: 250 });
       const from = dealer.handPoint() ?? anchorPoint(A.deck);
       const targets: Pt[] = [];
       let cardW = 0;
@@ -126,19 +128,23 @@ export function useTableDirector(s: RoomSnapshot): void {
       switch (la.type) {
         case 'fold':
           if (!mine) soundEngine.playFold();
+          voice.bark(q.characterId, 'fold', 0.4);
           break;
         case 'check':
           if (!mine) soundEngine.playCheck();
+          voice.bark(q.characterId, 'check', 0.3);
           manga.emit({ kind: 'sfx', text: 'トン', x: at.x + av * 0.7, y: at.y - av * 0.6, size: Math.max(18, av * 0.4), rotate: 10, tone: 'cyan', duration: 650 });
           break;
         case 'call':
           if (!mine) soundEngine.playChips(2);
+          voice.bark(q.characterId, 'call', 0.45);
           if (bet) fx3d.chipsFly(at, bet, { count: 5 });
           break;
         case 'raise': {
           if (!mine) soundEngine.playChips(4);
           if (bet) fx3d.chipsFly(at, bet, { count: 10, intensity: 1 });
           const big = (la.amount ?? 0) >= Math.max(p.totalPot, s.config.bigBlind * 4) * 0.75;
+          voice.bark(q.characterId, big ? 'bigraise' : 'raise', big ? 0.9 : 0.7);
           manga.emit({ kind: 'sfx', text: 'ドン', x: at.x - av * 0.8, y: at.y - av * 0.7, size: Math.max(22, av * 0.5), rotate: -12, tone: 'gold', duration: 850 });
           if (big) {
             manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'gold', duration: 520, density: 0.7 });
@@ -156,6 +162,8 @@ export function useTableDirector(s: RoomSnapshot): void {
           manga.shake('l');
           manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'magenta', duration: 1100 });
           dealer.act('gasp');
+          voice.play(DEALER_ID, 'allin', { chance: 0.75, delay: cutInDuration('allin', 3) > 0 ? 2300 : 600, interrupt: false });
+          if (cutInDuration('allin', 3) === 0) voice.play(q.characterId, 'allin');
           if (cutInDuration('allin', 3) > 0) {
             void cutIn.play({ characterId: q.characterId, kind: 'allin', tier: 3, playerName: q.name, caption: 'ALL IN' });
           } else {
@@ -199,6 +207,10 @@ export function useTableDirector(s: RoomSnapshot): void {
     // ── Board reveals with suspense ─────────────────────────────
     if (s.communityCards.length > p.communityCards.length) {
       dealer.act('reveal');
+      {
+        const st = streetForBoardIndex(s.communityCards.length - 1);
+        if (!openNow) voice.play(DEALER_ID, st, { chance: st === 'flop' ? 0.55 : st === 'turn' ? 0.45 : 0.85, interrupt: false });
+      }
       const dramatic = isDramatic(s);
       const center = boardCenter();
       for (let i = p.communityCards.length; i < s.communityCards.length; i++) {
@@ -255,6 +267,7 @@ export function useTableDirector(s: RoomSnapshot): void {
     const wasMyTurn = p.mySeatIndex !== null && p.actingSeat === p.mySeatIndex;
     if (myTurn && !wasMyTurn) {
       soundEngine.playTurnAlert();
+      voice.play(DEALER_ID, 'yourturn', { chance: 0.3, delay: 200, interrupt: false });
       const mine = me !== null ? s.seats[me] : null;
       const toCall = mine ? Math.max(0, s.currentHighestBet - mine.betThisStreet) : 0;
       // Facing a heavy bet: the room murmurs (ざわ…ざわ…)
@@ -284,6 +297,7 @@ function showdownOpen(s: RoomSnapshot, later: Later): void {
   manga.shake('l');
   manga.emit({ kind: 'speedlines', tone: 'white', duration: 1100 });
   dealer.act('announce');
+  voice.play(DEALER_ID, 'showdown', { delay: 120 });
   if (cutInDuration('dealer', 1) > 0) {
     void cutIn.play({ characterId: 99, kind: 'dealer', tier: 1, playerName: '', caption: '开牌！' });
   } else {
@@ -399,6 +413,9 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
     dealer.act(iWon && intensity === 1 ? 'wink' : 'celebrate');
     if (iWon && intensity === 1) later(200, () => sfx.bell());
     else later(250, () => sfx.dealerClap());
+    const split = results.some((r) => r.winners.length > 1);
+    if (split) voice.play(DEALER_ID, 'split', { delay: 300, interrupt: false });
+    else if (iWon && !(intensity === 3 || tier >= 3)) voice.play(DEALER_ID, intensity === 1 ? 'wink' : 'win', { delay: 700, interrupt: false });
 
     if (iWon && me !== null) {
       later(520, () => {
@@ -430,6 +447,7 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
         later(1700, () => {
           if (!alive()) return;
           sfx.fortune();
+          voice.play(DEALER_ID, 'fortune', { delay: 150 });
           if (cutInDuration('dealer', 1) > 0) void cutIn.play({ characterId: 99, kind: 'dealer', tier: 1, playerName: '', caption: '恭喜发财' });
         });
       }
@@ -440,6 +458,8 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
         soundEngine.playLose();
         manga.shake('s');
         const busted = (mySeat?.chips ?? 0) === 0 && (mySeat?.pendingRebuy ?? 0) === 0;
+        const d = voice.play(mySeat?.characterId ?? 0, busted ? 'bust' : 'lose', { delay: 450 });
+        voice.play(DEALER_ID, 'consolation', { chance: 0.6, delay: 450 + Math.max(1.2, d) * 1000 + 300, interrupt: false });
         later(260, () => manga.emit({ kind: 'freeze', text: busted ? '再起不能' : undefined, duration: 2600 }));
       });
     } else if (main && intensity >= 2) {
