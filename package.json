@@ -1,0 +1,21 @@
+{
+  "name": "royal-grand-lisboa-holdem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "皇家新葡京德普 · Royal Grand Lisboa Hold'em — LAN multiplayer Texas Hold'em poker",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c gold,cyan \"npm run dev -w @poker/server\" \"npm run dev -w @poker/client\"",
+    "build": "npm run build -w @poker/shared && npm run build -w @poker/client && npm run build -w @poker/server",
+    "start": "npm run start -w @poker/server",
+    "test": "vitest run --configLoader native"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
