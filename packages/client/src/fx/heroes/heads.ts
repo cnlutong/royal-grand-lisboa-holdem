@@ -36,12 +36,12 @@ const SIDES: Array<1 | -1> = [1, -1];
 
 /** Anime skin: crisp terminator; each light only reaches its own side. */
 export function skinRamp(female: boolean): [number, number, number] {
-  return female ? [0.1, 0.38, 0.42] : [0.06, 0.4, 0.45];
+  return female ? [0.06, 0.33, 0.37] : [0.06, 0.34, 0.39];
 }
 
 /** Warm anime shadow tone (multiplies the skin colour). */
 export function skinShadow(female: boolean): string {
-  return female ? '#e6b4b0' : '#c99088';
+  return female ? '#e6b4b0' : '#d8a39a';
 }
 
 /** Constant skin-tinted lift so the shadow side stays clean and luminous. */
@@ -113,10 +113,15 @@ export function buildHead(c: HeadCtx, J: Joints, o: HeadOpts): HeadOut {
     const frame = b.mat('#101014', { gloss: 0.8, shin: 80 });
     for (const s of SIDES) {
       const pr = probe((L.eyeX + 0.002) * s, L.eyeY + 0.001);
-      const lens = b.add(J.head, ellipsoid(0.021, 0.0135, 0.004, 24, 14), lensMat, [pr.p.x, pr.p.y, pr.p.z + 0.013], [0, s * 16, s * -4]);
+      const lens = b.add(J.head, ellipsoid(0.0175, 0.0115, 0.004, 24, 14), lensMat, [pr.p.x, pr.p.y, pr.p.z + 0.011], [0, s * 14, s * -4]);
       lens.renderOrder = 6;
       c.eyes.push(lens);
-      b.add(J.head, new THREE.BoxGeometry(0.003, 0.004, 0.07), frame, [s * (L.rx - 0.001), L.eyeY + L.c.y + 0.004, L.c.z + 0.02], [0, s * -4, 0], { outline: false });
+      // temple arm: from the lens' outer edge back to just above the ear
+      const a = new THREE.Vector3(pr.p.x + s * 0.017, pr.p.y + 0.003, pr.p.z + 0.004);
+      const e = new THREE.Vector3(s * (L.rx + 0.003), L.c.y + L.eyeY + 0.006, L.c.z - 0.03);
+      const len = a.distanceTo(e);
+      const arm = b.add(J.head, new THREE.BoxGeometry(0.0028, 0.0035, len), frame, [(a.x + e.x) / 2, (a.y + e.y) / 2, (a.z + e.z) / 2], [0, 0, 0], { outline: false });
+      arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), e.clone().sub(a).normalize());
       if (toonMode) {
         const g = glowSprite('#ffffff', 0.04, 0.6);
         g.position.set(pr.p.x + s * 0.008, pr.p.y + 0.005, pr.p.z + 0.02);
@@ -167,10 +172,12 @@ export interface HairMats {
 }
 
 export function hairMaterials(b: Builder, color: string, sheen: string, accent?: string): HairMats {
+  // anime hair: flat two-tone with a crisp, wide highlight band
+  const shade = { shadowTint: '#5e5668', soft: 0.6 };
   return {
-    base: b.mat('#' + new THREE.Color(color).multiplyScalar(0.8).getHexString(), { soft: 0.4 }),
-    strand: b.mat(color, { gloss: 0.9, shin: 40, spec: sheen, rim: 0.45, soft: 0.3 }),
-    accent: accent ? b.mat(accent, { gloss: 0.9, shin: 40, spec: '#ffffff', rim: 0.45, soft: 0.3 }) : undefined,
+    base: b.mat('#' + new THREE.Color(color).multiplyScalar(0.8).getHexString(), { ...shade, rim: 0.1 }),
+    strand: b.mat(color, { gloss: 0.6, shin: 22, spec: sheen, rim: 0.16, ...shade }),
+    accent: accent ? b.mat(accent, { gloss: 0.6, shin: 22, spec: '#ffffff', rim: 0.16, ...shade }) : undefined,
   };
 }
 
@@ -242,7 +249,7 @@ export function wolfCut(b: Builder, J: Joints, h: HeadOut, m: HairMats): void {
   const r = rand(7);
   const crown = scalpPoint(s, 180, 62);
   const list: THREE.BufferGeometry[] = [];
-  const N = 46;
+  const N = 34;
   for (let i = 0; i < N; i++) {
     // golden-angle spread over the top of the head
     const a = i * 137.5;
@@ -262,7 +269,7 @@ export function wolfCut(b: Builder, J: Joints, h: HeadOut, m: HairMats): void {
     // keep bangs above the shades
     const cut = pts.filter((p) => p.y > h.L.c.y + h.L.browY + 0.002 || p.z < h.L.c.z);
     if (cut.length < 3) continue;
-    list.push(strandGeometry(cut, { width: 0.012 + r() * 0.006, flat: 0.5, center: s.c, profile: (t) => (t < 0.1 ? 0.7 + t * 3 : Math.max(0.03, 1 - Math.pow((t - 0.1) / 0.9, 1.1))) }));
+    list.push(strandGeometry(cut, { width: 0.017 + r() * 0.006, flat: 0.34, center: s.c, profile: (t) => (t < 0.1 ? 0.7 + t * 3 : Math.max(0.03, 1 - Math.pow((t - 0.1) / 0.9, 1.1))) }));
   }
   b.add(J.head, mergeStrands(list), m.strand);
 }

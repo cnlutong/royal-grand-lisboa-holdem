@@ -119,7 +119,8 @@ export class Builder {
     const key = `${color}|${map?.uuid ?? ''}|${JSON.stringify(rest)}`;
     let m = this.materials.get(key);
     if (!m) {
-      m = toon(color, { rim: 0.3, rimColor: this.rimColor, ...opts });
+      // anime two-tone by default; cool lilac shadows, screentone inside them
+      m = toon(color, { rim: 0.3, rimColor: this.rimColor, flat: true, shadowTint: '#a89cbc', soft: 0.4, ...opts });
       this.materials.set(key, m);
     }
     return m;

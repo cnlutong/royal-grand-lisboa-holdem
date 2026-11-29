@@ -273,8 +273,8 @@ function buildDragonBoss(c: Ctx): Built {
   });
   const h = buildHead(c, J, {
     key: 'dragon',
-    spec: { female: false, jaw: 0.95, age: 0.6, nose: 1.12, brow: 1.25, width: 1.04 },
-    look: { skin, brow: '#1a1012', browStyle: 'angry', browThick: 1.15, stubble: 0.55, age: 0.6, scar: true },
+    spec: { female: false, jaw: 0.95, age: 0.6, nose: 1.1, brow: 1.25, width: 1.0 },
+    look: { skin, brow: '#1a1012', browStyle: 'angry', browThick: 1.45, stubble: 0.55, age: 0.5, scar: true },
     eye: { female: false, iris: '#6a3412', narrow: 0.45 },
     flare: '#ffcf3a',
   });
@@ -292,7 +292,7 @@ function buildDragonBoss(c: Ctx): Built {
   b.add(J.chest, new THREE.CylinderGeometry(0.022, 0.022, 0.008, 14), b.mat(gold), [0, 0.215, 0.12], [80, 0, 0]);
   for (const [, k] of SIDES) b.add(J[`fingers${k}`], new THREE.TorusGeometry(0.0115, 0.0035, 8, 18), b.mat(gold, { gloss: 1.2, shin: 70, spec: '#fff6d0' }), [0, -0.012, -0.0086], [90, 0, 0], { outline: false });
   b.add(J.elbowL, new THREE.CylinderGeometry(0.044, 0.044, 0.03, 12), b.mat(gold), [0, -0.21, 0]);
-  slickBack(b, J, h, hairMaterials(b, '#15100f', '#9aa4c0', '#8d8a94'));
+  slickBack(b, J, h, hairMaterials(b, '#121318', '#8fa0c8', '#9a98a4'));
   const mouth = h.probe(0.009, h.L.mouthY - 0.001).p;
   const cigar = b.pivot(J.head, [mouth.x, mouth.y, mouth.z - 0.012], [6, 25, 0]);
   b.add(cigar, new THREE.CylinderGeometry(0.011, 0.012, 0.11, 8), b.mat('#4a2a14'), [0, 0, 0.05], [90, 0, 0]);
@@ -404,7 +404,7 @@ function buildBlade(c: Ctx): Built {
   const h = buildHead(c, J, {
     key: 'blade',
     spec: { female: false, jaw: 0.75, age: 0.15, nose: 1.0, brow: 1.1, width: 0.98 },
-    look: { skin, brow: '#0e0a0c', browStyle: 'angry', stubble: 0.3, age: 0.15 },
+    look: { skin, brow: '#0e0a0c', browStyle: 'angry', browThick: 1.35, stubble: 0.3, age: 0.15 },
     eye: { female: false, iris: '#2a1a14', narrow: 0.5 },
     glasses: true,
   });

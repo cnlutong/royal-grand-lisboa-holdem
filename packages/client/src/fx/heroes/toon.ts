@@ -57,16 +57,25 @@ const HATCH = /* glsl */ `
   float h1 = step(0.62, fract((fc.x + fc.y) / 5.0));
   float h2 = step(0.62, fract((fc.x - fc.y) / 5.0));
   float dots = step(0.55, length(fract(fc / 4.0) - 0.5) * 2.0);
-  float k = 1.0;
-  if (shade < 0.95) k *= mix(1.0, mix(0.62, 1.0, uSoft), h1);
-  if (shade < 0.55) k *= mix(1.0, mix(0.55, 1.0, uSoft), h2);
-  if (shade >= 0.95 && shade < 1.25) k *= mix(1.0, 0.9, (1.0 - dots) * (1.0 - uSoft));
-  gl_FragColor.rgb *= k;
   if (uFlat > 0.5) {
-    // anime skin: two fixed tones picked by the key light, independent of light intensity
+    // anime cel: two fixed tones picked by the lights, independent of light intensity
     float dl = dot(reflectedLight.directDiffuse, vec3(0.3333)) / base;
     float lt = smoothstep(0.3, 0.55, dl);
-    gl_FragColor.rgb = mix(diffuseColor.rgb * uShadowTint, diffuseColor.rgb * 1.03, lt);
+    // dark fabrics get a lifted lit tone so blacks still read as cloth
+    float mx = max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, 0.0005));
+    vec3 hue = mix(vec3(1.0), diffuseColor.rgb / mx, 0.75);
+    vec3 litCol = diffuseColor.rgb * 1.03 + hue * 0.08 * (1.0 - smoothstep(0.0, 0.25, base));
+    vec3 col = mix(diffuseColor.rgb * uShadowTint, litCol, lt) + totalEmissiveRadiance;
+    // manga screentone only inside the shadow tone (off for skin)
+    float tone = (1.0 - lt) * (1.0 - uSoft);
+    col *= mix(1.0, 0.8, h1 * tone);
+    gl_FragColor.rgb = col;
+  } else {
+    float k = 1.0;
+    if (shade < 0.95) k *= mix(1.0, mix(0.62, 1.0, uSoft), h1);
+    if (shade < 0.55) k *= mix(1.0, mix(0.55, 1.0, uSoft), h2);
+    if (shade >= 0.95 && shade < 1.25) k *= mix(1.0, 0.9, (1.0 - dots) * (1.0 - uSoft));
+    gl_FragColor.rgb *= k;
   }
   vec3 Vd = normalize(vViewPosition);
   vec3 Nn = normalize(normal);
@@ -113,7 +122,7 @@ export interface ToonOpts {
 export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({
     color: new THREE.Color(color),
-    gradientMap: opts.ramp ? softGradient(...opts.ramp) : toonGradient(),
+    gradientMap: opts.ramp ? softGradient(...opts.ramp) : opts.flat ? softGradient(0.04, 0.4, 0.46) : toonGradient(),
     map: opts.map ?? null,
     emissive: opts.emissive !== undefined ? new THREE.Color(opts.emissive) : new THREE.Color(0x000000),
     side: opts.side ?? THREE.FrontSide,

@@ -72,7 +72,7 @@ export function landmarks(spec: HeadSpec): Landmarks {
     c: new THREE.Vector3(0, ry * m, 0.004),
     eyeX: 0.031,
     eyeY: 0.004,
-    browY: 0.021,
+    browY: 0.0175,
     noseTop: 0.006,
     noseTipY: -0.035 * m,
     noseBaseY: -0.043 * m,
@@ -180,7 +180,7 @@ export function sculptHead(spec: HeadSpec, L = landmarks(spec)): THREE.BufferGeo
     const z = P.getZ(i) - L.c.z;
     e.set(x / (rx * rx), y / (ry * ry), z / (rz * rz)).normalize();
     n.fromBufferAttribute(N, i);
-    const w = 0.85 * smooth(-0.2, 0.35, e.z);
+    const w = (f ? 0.86 : 0.94) * smooth(-0.2, 0.35, e.z);
     n.lerp(e, w).normalize();
     N.setXYZ(i, n.x, n.y, n.z);
   }
@@ -318,7 +318,7 @@ export function faceTexture(key: string, spec: HeadSpec, look: FaceLook, L = lan
     // stubble: flat bluish anime tone over the jaw and upper lip
     if (look.stubble) {
       g.save();
-      g.fillStyle = `rgba(60,70,100,${0.16 * look.stubble})`;
+      g.fillStyle = `rgba(70,80,110,${0.1 * look.stubble})`;
       g.beginPath();
       g.moveTo(X(-0.05), Y(L.mouthY + 0.004));
       g.quadraticCurveTo(X(-0.036), Y(L.chinY - 0.006), X(0), Y(L.chinY - 0.008));
@@ -339,7 +339,7 @@ export function faceTexture(key: string, spec: HeadSpec, look: FaceLook, L = lan
     };
     for (const s of [1, -1]) {
       const b = browPts(s);
-      const thick = (look.browThick ?? (f ? 0.7 : 1)) * (f ? 0.0052 : 0.0068);
+      const thick = (look.browThick ?? (f ? 0.7 : 1)) * (f ? 0.0044 : 0.0068);
       const pt = (t: number, off: number) => {
         const u = 1 - t;
         const bx = u * u * b.inner[0] + 2 * u * t * b.peak[0] + t * t * b.outer[0];
@@ -347,9 +347,9 @@ export function faceTexture(key: string, spec: HeadSpec, look: FaceLook, L = lan
         return [X(bx), Y(by + off * thick * (1 - t * 0.8) * (t < 0.12 ? 0.6 + t * 3.3 : 1))] as const;
       };
       const grd = g.createLinearGradient(X(b.inner[0]), 0, X(b.outer[0]), 0);
-      grd.addColorStop(0, hexA(look.brow).replace('A', '0.45'));
-      grd.addColorStop(0.35, hexA(look.brow).replace('A', '0.9'));
-      grd.addColorStop(1, hexA(look.brow).replace('A', '0.8'));
+      grd.addColorStop(0, hexA(look.brow).replace('A', f ? '0.55' : '0.75'));
+      grd.addColorStop(0.3, hexA(look.brow).replace('A', '1'));
+      grd.addColorStop(1, hexA(look.brow).replace('A', '1'));
       g.fillStyle = grd;
       g.beginPath();
       for (let i = 0; i <= 24; i++) {
@@ -569,7 +569,7 @@ export interface EyeLook {
 }
 
 export function eyeTexture(key: string, o: EyeLook): THREE.CanvasTexture {
-  const W = 384;
+  const W = 512;
   const H = Math.round((W * EYE_H) / EYE_W);
   return canvasTex(`eye|${key}`, W, H, (g) => {
     const M = W / EYE_W;
@@ -659,34 +659,70 @@ export function eyeTexture(key: string, o: EyeLook): THREE.CanvasTexture {
     g.moveTo(X(-0.0095), Y(up * 0.55 + 0.0024));
     g.bezierCurveTo(X(-0.004), Y(up + 0.0034), X(0.006), Y(up + 0.0036), X(0.0125), Y(outer[1] + 0.0036));
     g.stroke();
-    // upper lash line (thick, tapering), wing for women
-    const lashW = (f ? 0.0022 : 0.0016 + n * 0.0004) * M;
-    g.strokeStyle = '#0e0507';
-    for (let pass = 0; pass < 3; pass++) {
-      g.lineWidth = lashW * (1 - pass * 0.3);
-      g.beginPath();
-      g.moveTo(X(inner[0] + 0.001 + pass * 0.0015), Y(inner[1] + 0.0006 + pass * 0.0008));
-      g.bezierCurveTo(X(-0.0075), Y(up - 0.0006), X(0.0045), Y(up + 0.0012), X(outer[0]), Y(outer[1]));
-      if (o.liner) g.quadraticCurveTo(X(outer[0] + 0.002), Y(outer[1] + 0.001), X(outer[0] + 0.0042), Y(outer[1] + 0.0034));
-      g.stroke();
+    // upper lid: one solid tapered anime stroke, clumped lashes + wing for women
+    const lashW = (f ? 0.0021 : 0.0017 + n * 0.0004) * M;
+    const c1: [number, number] = [-0.0075, up - 0.0006];
+    const c2: [number, number] = [0.0045, up + 0.0012];
+    const bez = (t: number): [number, number] => {
+      const u = 1 - t;
+      return [
+        u * u * u * inner[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * outer[0],
+        u * u * u * inner[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * outer[1],
+      ];
+    };
+    const top: Array<[number, number]> = [];
+    const bot: Array<[number, number]> = [];
+    const STEPS = 40;
+    for (let i = 0; i <= STEPS; i++) {
+      const t = i / STEPS;
+      const [x, y] = bez(t);
+      const [x2, y2] = bez(Math.min(1, t + 0.01));
+      const [x1, y1] = bez(Math.max(0, t - 0.01));
+      let nx = -(y2 - y1);
+      let ny = x2 - x1;
+      const nl = Math.hypot(nx, ny) || 1;
+      nx /= nl;
+      ny /= nl;
+      if (ny < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      const w = (lashW / M) * (0.25 + 0.75 * Math.min(1, t / 0.45)) * (f ? 1 : 0.9 + 0.2 * t);
+      top.push([x + nx * w, y + ny * w]);
+      bot.push([x - nx * w * 0.2, y - ny * w * 0.2]);
     }
+    g.fillStyle = '#0c0408';
+    g.beginPath();
+    g.moveTo(X(top[0][0]), Y(top[0][1]));
+    for (const p of top) g.lineTo(X(p[0]), Y(p[1]));
+    if (o.liner || f) {
+      // wing / flick past the outer corner
+      const [ox, oy] = top[top.length - 1];
+      g.lineTo(X(ox + (f ? 0.0046 : 0.0022)), Y(oy + (f ? 0.0018 : 0.0004)));
+      g.lineTo(X(outer[0] + 0.0008), Y(outer[1] - 0.0004));
+    }
+    for (let i = bot.length - 1; i >= 0; i--) g.lineTo(X(bot[i][0]), Y(bot[i][1]));
+    g.closePath();
+    g.fill();
     if (o.lashes) {
-      g.lineWidth = 2;
-      for (let i = 0; i < 9; i++) {
-        const t = 0.35 + (i / 8) * 0.62;
-        const u = 1 - t;
-        // point on the upper lid bezier
-        const bx = u * u * u * inner[0] + 3 * u * u * t * -0.0075 + 3 * u * t * t * 0.0045 + t * t * t * outer[0];
-        const by = u * u * u * inner[1] + 3 * u * u * t * (up - 0.0004) + 3 * u * t * t * (up + 0.0014) + t * t * t * outer[1];
+      // three clumped lash spikes on the outer half
+      for (const [t, len, ang] of [
+        [0.62, 0.0022, 0.6],
+        [0.78, 0.0028, 0.35],
+        [0.92, 0.0032, 0.15],
+      ] as const) {
+        const [bx, by] = top[Math.round(t * STEPS)];
         g.beginPath();
-        g.moveTo(X(bx), Y(by));
-        g.quadraticCurveTo(X(bx + 0.0008 + t * 0.001), Y(by + 0.0018), X(bx + 0.0016 + t * 0.0022), Y(by + 0.0024 - t * 0.0004));
-        g.stroke();
+        g.moveTo(X(bx - 0.0012), Y(by - 0.0004));
+        g.quadraticCurveTo(X(bx + len * 0.35), Y(by + len * 0.5), X(bx + Math.cos(ang) * len), Y(by + Math.sin(ang + 0.6) * len));
+        g.lineTo(X(bx + 0.0009), Y(by - 0.0004));
+        g.closePath();
+        g.fill();
       }
     }
     // lower lid
-    g.strokeStyle = f ? 'rgba(60,22,26,.6)' : 'rgba(60,22,22,.55)';
-    g.lineWidth = f ? 2.2 : 2;
+    g.strokeStyle = f ? 'rgba(50,16,22,.75)' : 'rgba(60,22,22,.55)';
+    g.lineWidth = f ? 2.6 : 2;
     g.beginPath();
     g.moveTo(X(-0.004), Y(-lo + 0.0002));
     g.bezierCurveTo(X(0.002), Y(-lo - 0.0004), X(0.008), Y(-lo + 0.0006), X(outer[0] - 0.0004), Y(outer[1] - 0.0004));
