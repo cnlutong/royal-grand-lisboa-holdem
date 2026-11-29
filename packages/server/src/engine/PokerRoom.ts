@@ -150,18 +150,6 @@ export class PokerRoom {
     return this.playersById.size;
   }
 
-  public getConnectedCount(): number {
-    let count = 0;
-    for (const p of this.playersById.values()) {
-      if (p.connected) count++;
-    }
-    return count;
-  }
-
-  public getPlayerById(playerId: string): InternalPlayer | undefined {
-    return this.playersById.get(playerId);
-  }
-
   public addPlayer(params: {
     name: string;
     avatarId: number;

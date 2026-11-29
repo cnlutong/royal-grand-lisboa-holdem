@@ -1,5 +1,5 @@
 import type { RoomSnapshot, SeatPlayerView } from '@poker/shared';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Crown, Plus, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getAvatar } from '../utils/avatars.js';

@@ -79,19 +79,6 @@ export function suitToSymbol(suit: Suit): string {
   }
 }
 
-export function suitToChinese(suit: Suit): string {
-  switch (suit) {
-    case 'spades':
-      return '黑桃';
-    case 'hearts':
-      return '红桃';
-    case 'diamonds':
-      return '方块';
-    case 'clubs':
-      return '梅花';
-  }
-}
-
 export function makeCard(rank: Rank, suit: Suit): Card {
   return {
     rank,

@@ -1,5 +1,5 @@
 import type { PlayerActionPayload, RoomSnapshot, ServerInfoResponse } from '@poker/shared';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import {
   Coins,
   LogOut,
@@ -425,7 +425,7 @@ export function PokerTableView({
               {!isCompactHeight && (
                 <div className="pointer-events-none absolute top-[12%] text-center opacity-25">
                   <div className="text-[10px] font-black tracking-[0.35em] text-amber-200 uppercase">
-                    ROYAL HOLD&apos;EM
+                    ROYAL GRAND LISBOA
                   </div>
                   <div className="text-[9px] tracking-[0.2em] text-emerald-100">
                     盲注 {snapshot.config.smallBlind}/{snapshot.config.bigBlind}

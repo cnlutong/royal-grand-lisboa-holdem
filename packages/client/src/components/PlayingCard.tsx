@@ -1,5 +1,5 @@
 import { type Card, rankToLabel, suitToSymbol } from '@poker/shared';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 interface PlayingCardProps {
   card?: Card | null;
