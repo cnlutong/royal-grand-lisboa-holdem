@@ -1,0 +1,195 @@
+import type { RoomSnapshot, ServerInfoResponse } from '@poker/shared';
+import { Check, Copy, Coins, LogOut, Armchair } from 'lucide-react';
+import QRCode from 'qrcode';
+import { useEffect, useState } from 'react';
+import { fmt } from '../../utils/format.js';
+import { updateSettings, useSettings } from '../../utils/settings.js';
+import { Avatar } from '../ui/Avatar.js';
+import { Sheet } from '../ui/Sheet.js';
+
+export type MenuTab = 'invite' | 'ledger' | 'log' | 'settings';
+
+interface MenuSheetProps {
+  open: boolean;
+  tab: MenuTab;
+  onTab: (t: MenuTab) => void;
+  onClose: () => void;
+  snapshot: RoomSnapshot;
+  serverInfo: ServerInfoResponse | null;
+  seated: boolean;
+  onBuy: () => void;
+  onStand: () => void;
+  onLeave: () => void;
+}
+
+const TABS: Array<{ id: MenuTab; label: string }> = [
+  { id: 'invite', label: '邀请' },
+  { id: 'ledger', label: '战绩' },
+  { id: 'log', label: '记录' },
+  { id: 'settings', label: '设置' },
+];
+
+export function MenuSheet(props: MenuSheetProps) {
+  const { open, tab, onTab, onClose, snapshot, serverInfo, seated, onBuy, onStand, onLeave } = props;
+  return (
+    <Sheet open={open} onClose={onClose} variant="side" title={<span className="num tracking-widest">#{snapshot.roomCode}</span>}>
+      <div className="seg mb-4">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => onTab(t.id)}>
+            <span className="font-cn">{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-[300px]">
+        {tab === 'invite' && <InviteTab snapshot={snapshot} serverInfo={serverInfo} />}
+        {tab === 'ledger' && <LedgerTab snapshot={snapshot} />}
+        {tab === 'log' && <LogTab snapshot={snapshot} />}
+        {tab === 'settings' && <SettingsTab />}
+      </div>
+
+      <div className="mt-5 grid grid-cols-3 gap-2">
+        <button type="button" disabled={!seated} onClick={onBuy} className="btn btn-jade h-12 text-[15px]">
+          <Coins className="h-4 w-4" /> 补码
+        </button>
+        <button type="button" disabled={!seated} onClick={onStand} className="btn btn-ghost h-12 text-[15px]">
+          <Armchair className="h-4 w-4" /> 站起
+        </button>
+        <button type="button" onClick={onLeave} className="btn btn-blood h-12 text-[15px]">
+          <LogOut className="h-4 w-4" /> 离开
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+function InviteTab({ snapshot, serverInfo }: { snapshot: RoomSnapshot; serverInfo: ServerInfoResponse | null }) {
+  const [qr, setQr] = useState('');
+  const [copied, setCopied] = useState<string | null>(null);
+  const base = serverInfo?.primaryUrl || window.location.origin;
+  const url = `${base}?room=${snapshot.roomCode}`;
+
+  useEffect(() => {
+    QRCode.toDataURL(url, { width: 320, margin: 1, color: { dark: '#0b0712', light: '#fffaf0' } })
+      .then(setQr)
+      .catch(() => {});
+  }, [url]);
+
+  const copy = async (text: string, k: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(k);
+      setTimeout(() => setCopied(null), 1400);
+    } catch {
+      // clipboard unavailable on plain-http LAN origins
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="rounded-2xl border-[3px] border-ink bg-[#fffaf0] p-2 shadow-[6px_6px_0_#000]">
+        {qr ? <img src={qr} alt="" className="h-52 w-52" /> : <div className="h-52 w-52" />}
+      </div>
+      <button
+        type="button"
+        onClick={() => copy(snapshot.roomCode, 'code')}
+        className="mt-5 flex items-center gap-3 rounded-xl border-2 border-ink bg-black/50 px-5 py-2"
+      >
+        <span className="num text-4xl tracking-[0.25em] text-gold">{snapshot.roomCode}</span>
+        {copied === 'code' ? <Check className="h-5 w-5 text-jade" /> : <Copy className="h-5 w-5 text-mute" />}
+      </button>
+      <button type="button" onClick={() => copy(url, 'url')} className="mt-3 flex max-w-full items-center gap-2 text-[13px] text-mute">
+        <span className="truncate">{url.replace(/^https?:\/\//, '')}</span>
+        {copied === 'url' ? <Check className="h-4 w-4 shrink-0 text-jade" /> : <Copy className="h-4 w-4 shrink-0" />}
+      </button>
+    </div>
+  );
+}
+
+function LedgerTab({ snapshot }: { snapshot: RoomSnapshot }) {
+  const rows = snapshot.seats
+    .filter((s): s is NonNullable<typeof s> => s !== null)
+    .map((p) => ({ p, net: p.chips + p.pendingRebuy - p.totalBuyIn }))
+    .sort((a, b) => b.net - a.net);
+  return (
+    <div className="space-y-2">
+      <div className="mb-1 flex justify-between px-1 font-cn text-[13px] text-mute">
+        <span>第 {snapshot.handNumber} 手</span>
+        <span className="num">
+          {snapshot.config.smallBlind}/{snapshot.config.bigBlind}
+          {snapshot.config.ante > 0 ? ` · A${snapshot.config.ante}` : ''}
+        </span>
+      </div>
+      {rows.map(({ p, net }, i) => (
+        <div key={p.id} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-black/35 px-3 py-2">
+          <span className={`num w-5 text-center text-lg ${i === 0 && net > 0 ? 'text-gold' : 'text-mute'}`}>{i + 1}</span>
+          <Avatar id={p.avatarId} size={34} />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[14px] font-semibold">{p.name}</div>
+            <div className="num text-[12px] text-mute">
+              {fmt(p.totalBuyIn)} → {fmt(p.chips + p.pendingRebuy)}
+            </div>
+          </div>
+          <span className={`num text-xl ${net > 0 ? 'text-jade' : net < 0 ? 'text-blood' : 'text-mute'}`}>
+            {net > 0 ? '+' : ''}
+            {fmt(net)}
+          </span>
+        </div>
+      ))}
+      {snapshot.spectators.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pt-2">
+          {snapshot.spectators.map((s) => (
+            <div key={s.id} className="flex items-center gap-1.5 rounded-full bg-white/5 py-1 pr-3 pl-1 text-[12px] text-mute">
+              <Avatar id={s.avatarId} size={22} />
+              {s.name}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LogTab({ snapshot }: { snapshot: RoomSnapshot }) {
+  const tone: Record<string, string> = {
+    win: 'text-gold',
+    danger: 'text-blood',
+    gold: 'text-cyan',
+    normal: 'text-bone/75',
+  };
+  return (
+    <div className="space-y-1">
+      {[...snapshot.actionLog].reverse().map((e) => (
+        <div key={e.id} className={`rounded-lg bg-white/[0.03] px-3 py-1.5 text-[13px] ${tone[e.tone ?? 'normal']}`}>
+          {e.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SettingsTab() {
+  const s = useSettings();
+  const row = (label: string, on: boolean, toggle: () => void) => (
+    <button
+      type="button"
+      onClick={toggle}
+      className="flex w-full items-center justify-between rounded-xl border-2 border-ink bg-black/35 px-4 py-3"
+    >
+      <span className="font-cn text-[17px]">{label}</span>
+      <span className={`relative h-7 w-12 rounded-full border-2 border-ink transition ${on ? 'bg-gold' : 'bg-white/10'}`}>
+        <span
+          className={`absolute top-0.5 h-5 w-5 rounded-full border-2 border-ink bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`}
+        />
+      </span>
+    </button>
+  );
+  return (
+    <div className="space-y-2">
+      {row('音效', s.sound, () => updateSettings({ sound: !s.sound }))}
+      {row('震动', s.haptics, () => updateSettings({ haptics: !s.haptics }))}
+      {row('四色牌', s.fourColor, () => updateSettings({ fourColor: !s.fourColor }))}
+      {row('高画质特效', s.fx === 'high', () => updateSettings({ fx: s.fx === 'high' ? 'low' : 'high' }))}
+    </div>
+  );
+}

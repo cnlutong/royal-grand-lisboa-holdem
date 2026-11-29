@@ -51,8 +51,8 @@ export interface PokerRoomOptions {
   nextHandDelayMs?: number;
 }
 
-const DEFAULT_RUNOUT_STEP_MS = 1250;
-const DEFAULT_NEXT_HAND_DELAY_MS = 5500;
+const DEFAULT_RUNOUT_STEP_MS = 2200;
+const DEFAULT_NEXT_HAND_DELAY_MS = 7500;
 const MAX_ACTION_LOG = 30;
 
 export class PokerRoom {
@@ -898,7 +898,8 @@ export class PokerRoom {
       this.showdownResults = [];
     }
 
-    this.scheduleNextHand();
+    // Uncontested pots need less ceremony than a real showdown
+    this.scheduleNextHand(Math.round(this.nextHandDelayMs * 0.55));
   }
 
   private resolveShowdown(): void {
@@ -981,14 +982,14 @@ export class PokerRoom {
     this.scheduleNextHand();
   }
 
-  private scheduleNextHand(): void {
+  private scheduleNextHand(delayMs = this.nextHandDelayMs): void {
     if (this.nextHandTimer) {
       clearTimeout(this.nextHandTimer);
     }
-    this.nextHandAt = Date.now() + this.nextHandDelayMs;
+    this.nextHandAt = Date.now() + delayMs;
     this.nextHandTimer = setTimeout(() => {
       this.startNextHand();
-    }, this.nextHandDelayMs);
+    }, delayMs);
   }
 
   private setActingSeat(seatIndex: number): void {

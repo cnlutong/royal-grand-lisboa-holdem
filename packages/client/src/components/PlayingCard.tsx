@@ -1,149 +1,155 @@
 import { type Card, rankToLabel, suitToSymbol } from '@poker/shared';
 import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 interface PlayingCardProps {
   card?: Card | null;
   faceDown?: boolean;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /** Card width in px; height is 1.4x */
+  w: number;
   fourColor?: boolean;
   highlight?: boolean;
   dimmed?: boolean;
+  /** Entry animation */
+  enter?: 'deal' | 'drop' | 'none';
   delay?: number;
+  /** Mount face-down then flip open after this many ms */
+  revealAfter?: number;
+  onRevealed?: () => void;
+  tilt?: number;
+  /** Tremble while waiting to be revealed */
+  suspense?: boolean;
   className?: string;
 }
 
-const SIZE_CLASSES: Record<NonNullable<PlayingCardProps['size']>, string> = {
-  xs: 'w-7 h-10 text-[10px] rounded-[5px]',
-  sm: 'w-8 h-[46px] text-[11px] rounded-md sm:w-9 sm:h-[52px] sm:text-xs',
-  md: 'w-11 h-[62px] text-xs rounded-lg sm:w-12 sm:h-[68px] sm:text-sm',
-  lg: 'w-[54px] h-[76px] text-sm rounded-[10px] sm:w-[58px] sm:h-[82px] sm:text-base',
-  xl: 'w-[68px] h-[96px] text-lg rounded-xl',
+const SUIT_COLORS: Record<Card['suit'], { two: string; four: string }> = {
+  spades: { two: '#141019', four: '#141019' },
+  hearts: { two: '#e0162f', four: '#e0162f' },
+  diamonds: { two: '#e0162f', four: '#1d5fe0' },
+  clubs: { two: '#141019', four: '#0f8a4e' },
 };
-
-function getSuitColorClass(suit: Card['suit'], fourColor: boolean): string {
-  if (fourColor) {
-    switch (suit) {
-      case 'spades':
-        return 'text-slate-900';
-      case 'hearts':
-        return 'text-rose-600';
-      case 'diamonds':
-        return 'text-blue-600';
-      case 'clubs':
-        return 'text-emerald-700';
-    }
-  }
-  return suit === 'hearts' || suit === 'diamonds' ? 'text-rose-600' : 'text-slate-900';
-}
 
 export function PlayingCard({
   card,
   faceDown = false,
-  size = 'md',
+  w,
   fourColor = false,
   highlight = false,
   dimmed = false,
+  enter = 'drop',
   delay = 0,
+  revealAfter,
+  onRevealed,
+  tilt = 0,
+  suspense = false,
   className = '',
 }: PlayingCardProps) {
-  const showBack = faceDown || !card;
-  const sizeCls = SIZE_CLASSES[size];
+  const [pending, setPending] = useState(revealAfter !== undefined && revealAfter > 0);
 
-  const rankStr = card ? rankToLabel(card.rank) : '';
-  const suitSym = card ? suitToSymbol(card.suit) : '';
-  const suitColor = card ? getSuitColorClass(card.suit, fourColor) : 'text-slate-900';
-  const isCourt = card ? card.rank >= 11 : false;
+  useEffect(() => {
+    if (revealAfter === undefined || revealAfter <= 0) {
+      setPending(false);
+      return;
+    }
+    setPending(true);
+    const t = setTimeout(() => {
+      setPending(false);
+      onRevealed?.();
+    }, revealAfter);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealAfter, card?.id]);
+
+  const down = faceDown || !card || pending;
+  // Only animate face changes after the first paint (mount uses the entry animation)
+  const flipped = useRef(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      flipped.current = true;
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  const h = Math.round(w * 1.4);
+  const color = card ? (fourColor ? SUIT_COLORS[card.suit].four : SUIT_COLORS[card.suit].two) : '#000';
+  const rank = card ? rankToLabel(card.rank) : '';
+  const suit = card ? suitToSymbol(card.suit) : '';
+  const isCourt = card ? card.rank >= 11 && card.rank <= 13 : false;
+
+  const initial =
+    enter === 'none'
+      ? false
+      : enter === 'deal'
+        ? { opacity: 0, y: -40, scale: 0.6, rotate: tilt - 25 }
+        : { opacity: 0, y: -12, scale: 1.15 };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -14, scale: 0.88 }}
+      initial={initial}
       animate={{
-        opacity: dimmed ? 0.45 : 1,
-        y: highlight ? -6 : 0,
-        scale: highlight ? 1.04 : 1,
+        opacity: dimmed ? 0.62 : 1,
+        y: highlight ? -Math.round(w * 0.14) : 0,
+        scale: 1,
+        rotate: tilt,
+        filter: dimmed ? 'grayscale(0.7) brightness(0.7)' : 'grayscale(0) brightness(1)',
       }}
-      transition={{ duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`card-perspective relative shrink-0 select-none ${sizeCls} ${className}`}
+      transition={{ type: 'spring', stiffness: 520, damping: 30, delay }}
+      className={`relative shrink-0 select-none ${className}`}
+      style={{ width: w, height: h, fontSize: w }}
     >
-      <div className={`card-inner-3d relative h-full w-full ${showBack ? 'is-flipped' : ''}`}>
-        {/* Front Face */}
-        <div
-          className={`card-face absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[inherit] border bg-gradient-to-br from-[#fffdf8] via-[#faf5ea] to-[#ede3cf] p-1 shadow-[0_6px_16px_rgba(0,0,0,0.48)] ${
-            highlight
-              ? 'border-amber-400 ring-2 ring-amber-400/90 shadow-[0_0_22px_rgba(245,196,81,0.75)]'
-              : 'border-amber-900/20'
-          }`}
+      <div className={`absolute inset-0 ${pending && suspense ? 'jitter' : ''}`}>
+        <motion.div
+          key={down ? 'back' : 'front'}
+          className="absolute inset-0"
+          // 2D flip only: persistent 3D transforms make Chromium paint cards above overlays
+          initial={flipped.current ? { scaleX: 0.04, skewY: down ? -6 : 6, scale: 1.08 } : false}
+          animate={{ scaleX: 1, skewY: 0, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 760, damping: 30 }}
         >
-          {card && (
-            <>
-              {/* Top-left corner rank & suit */}
-              <div className={`flex flex-col items-center self-start leading-none font-extrabold tracking-tight ${suitColor}`}>
-                <span className={size === 'xs' ? 'text-[10px]' : size === 'sm' ? 'text-[11px]' : size === 'md' ? 'text-xs' : 'text-sm'}>
-                  {rankStr}
-                </span>
-                <span className={size === 'xs' ? 'text-[9px]' : size === 'sm' ? 'text-[10px]' : 'text-xs'}>
-                  {suitSym}
+          {down ? (
+            <div className="card-face card-back">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span
+                  className="manga-text-thin"
+                  style={{ fontFamily: 'var(--font-display)', fontSize: '0.34em', color: '#f6c544' }}
+                >
+                  皇
                 </span>
               </div>
-
-              {/* Center emblem */}
-              <div className={`pointer-events-none flex items-center justify-center ${suitColor}`}>
-                {isCourt ? (
-                  <div className="relative flex items-center justify-center">
-                    <span
-                      className={`font-serif font-black drop-shadow-xs ${
-                        size === 'xs'
-                          ? 'text-sm'
-                          : size === 'sm'
-                            ? 'text-base'
-                            : size === 'md'
-                              ? 'text-xl'
-                              : size === 'lg'
-                                ? 'text-2xl'
-                                : 'text-3xl'
-                      }`}
-                    >
-                      {card.rank === 14 ? suitSym : rankStr}
+            </div>
+          ) : (
+            <div className={`card-face card-front ${highlight ? 'card-glow' : ''}`}>
+              {card && (
+                <>
+                  <div className="absolute flex flex-col items-center leading-none" style={{ left: '7%', top: '5%', color }}>
+                    <span className="num" style={{ fontSize: '0.44em', letterSpacing: rank === '10' ? '-0.06em' : 0 }}>
+                      {rank}
                     </span>
-                    {card.rank !== 14 && (
-                      <span className="ml-0.5 text-[0.58em] opacity-75">{suitSym}</span>
-                    )}
+                    <span style={{ fontSize: '0.3em', marginTop: '0.04em' }}>{suit}</span>
                   </div>
-                ) : (
-                  <span
-                    className={`${
-                      size === 'xs'
-                        ? 'text-base'
-                        : size === 'sm'
-                          ? 'text-lg'
-                          : size === 'md'
-                            ? 'text-2xl'
-                            : size === 'lg'
-                              ? 'text-3xl'
-                              : 'text-4xl'
-                    }`}
-                  >
-                    {suitSym}
-                  </span>
-                )}
-              </div>
-
-              {/* Bottom-right subtle corner */}
-              {size !== 'xs' && (
-                <div className={`flex rotate-180 flex-col items-center self-end leading-none font-extrabold opacity-80 ${suitColor}`}>
-                  <span className={size === 'sm' ? 'text-[9px]' : 'text-[10px]'}>{rankStr}</span>
-                </div>
+                  {isCourt ? (
+                    <span
+                      className="absolute leading-none"
+                      style={{
+                        right: '6%',
+                        bottom: '4%',
+                        color,
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '0.62em',
+                        WebkitTextStroke: '0.02em #000',
+                      }}
+                    >
+                      {rank}
+                    </span>
+                  ) : (
+                    <span className="absolute leading-none" style={{ right: '7%', bottom: '3%', fontSize: '0.66em', color }}>
+                      {suit}
+                    </span>
+                  )}
+                </>
               )}
-            </>
+            </div>
           )}
-        </div>
-
-        {/* Card Back Face */}
-        <div className="card-face card-face-back card-back-pattern absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] border border-amber-300/45 p-1 shadow-[0_6px_16px_rgba(0,0,0,0.55)]">
-          <div className="flex h-full w-full items-center justify-center rounded-[4px] border border-amber-400/35">
-            <span className="text-amber-300/65 text-xs">♠</span>
-          </div>
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );

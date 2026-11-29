@@ -1,0 +1,377 @@
+import type { RoomSnapshot, SeatPlayerView } from '@poker/shared';
+import { useEffect, useRef } from 'react';
+import { soundEngine } from '../audio/soundEngine.js';
+import { A, anchorPoint, anchorRect, type Pt } from '../utils/anchors.js';
+import { fmt } from '../utils/format.js';
+import { fx3d } from './fx3d.js';
+import { manga } from './manga/bus.js';
+import { DEAL_STAGGER, boardRevealDelay, streetForBoardIndex } from './timing.js';
+
+/** Seats that receive cards this hand, in deal order (left of dealer, clockwise). */
+export function dealOrder(s: RoomSnapshot): number[] {
+  const n = s.seats.length;
+  const start = s.dealerSeat ?? 0;
+  const out: number[] = [];
+  for (let k = 1; k <= n; k++) {
+    const i = (start + k) % n;
+    const p = s.seats[i];
+    if (p && (p.hasCards || p.cards) && p.status !== 'waiting_next_hand' && p.status !== 'busted') out.push(i);
+  }
+  return out;
+}
+
+function othersRevealed(s: RoomSnapshot): boolean {
+  if (s.street === 'waiting') return false;
+  return s.seats.some((q) => q && q.id !== s.myPlayerId && q.cards && q.status !== 'folded' && !q.hasShownCards);
+}
+
+export function isDramatic(s: RoomSnapshot): boolean {
+  const runout = s.actingSeat === null && s.street !== 'showdown' && othersRevealed(s);
+  return runout || s.totalPot >= s.config.bigBlind * 40;
+}
+
+function seatPt(i: number): Pt | null {
+  return anchorPoint(A.seat(i));
+}
+
+function boardCenter(): Pt | null {
+  const a = anchorPoint(A.board(0));
+  const b = anchorPoint(A.board(4));
+  if (!a || !b) return anchorPoint(A.deck);
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+function potPt(): Pt | null {
+  return anchorPoint(A.pot) ?? anchorPoint(A.deck);
+}
+
+function avatarSize(i: number): number {
+  return anchorRect(A.seat(i))?.width ?? 48;
+}
+
+export function useTableDirector(s: RoomSnapshot): void {
+  const prevRef = useRef<RoomSnapshot | null>(null);
+  const timers = useRef<number[]>([]);
+
+  useEffect(
+    () => () => {
+      for (const t of timers.current) clearTimeout(t);
+      timers.current = [];
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const p = prevRef.current;
+    prevRef.current = s;
+    if (!p) return;
+
+    const later = (ms: number, fn: () => void) => {
+      timers.current.push(window.setTimeout(fn, ms));
+      if (timers.current.length > 80) timers.current.splice(0, 40);
+    };
+    const me = s.mySeatIndex;
+
+    // ── New hand: shuffle & 3D deal ─────────────────────────────
+    if (s.handNumber !== p.handNumber) {
+      for (const t of timers.current) clearTimeout(t);
+      timers.current = [];
+      manga.reset();
+    }
+    if (s.handNumber !== p.handNumber && s.street !== 'waiting') {
+      soundEngine.playShuffle();
+      const order = dealOrder(s);
+      const from = anchorPoint(A.deck);
+      const targets: Pt[] = [];
+      let cardW = 0;
+      for (let round = 0; round < 2; round++) {
+        for (const i of order) {
+          const r = anchorRect(A.cards(i));
+          const t = r ? { x: r.left + (r.width * (round ? 3 : 1)) / 4, y: r.top + r.height / 2 } : seatPt(i);
+          if (r && i !== me) cardW = Math.max(cardW, r.width / 1.6);
+          if (t) targets.push(t);
+        }
+      }
+      if (from && targets.length) {
+        later(120, () => fx3d.dealCards(from, targets, { stagger: DEAL_STAGGER, cardW: cardW || undefined }));
+        targets.forEach((_, k) => later(120 + k * DEAL_STAGGER * 1000, () => soundEngine.playCardDeal()));
+      }
+      return;
+    }
+    if (s.handNumber !== p.handNumber) return;
+
+    // ── Seat actions ────────────────────────────────────────────
+    s.seats.forEach((q, i) => {
+      const pq = p.seats[i];
+      if (!q || !pq || q.id !== pq.id) return;
+      const la = q.lastAction;
+      const pla = pq.lastAction;
+      if (!la || la.handId !== s.handNumber) return;
+      if (pla && pla.type === la.type && pla.amount === la.amount && pla.handId === la.handId) return;
+      if (la.type === 'sb' || la.type === 'bb' || la.type === 'ante') return;
+      const mine = i === me;
+      const at = seatPt(i);
+      const bet = anchorPoint(A.bet(i));
+      const av = avatarSize(i);
+      if (!at) return;
+
+      switch (la.type) {
+        case 'fold':
+          if (!mine) soundEngine.playFold();
+          break;
+        case 'check':
+          if (!mine) soundEngine.playCheck();
+          manga.emit({ kind: 'sfx', text: 'トン', x: at.x + av * 0.7, y: at.y - av * 0.6, size: Math.max(18, av * 0.4), rotate: 10, tone: 'cyan', duration: 650 });
+          break;
+        case 'call':
+          if (!mine) soundEngine.playChips(2);
+          if (bet) fx3d.chipsFly(at, bet, { count: 5 });
+          break;
+        case 'raise': {
+          if (!mine) soundEngine.playChips(4);
+          if (bet) fx3d.chipsFly(at, bet, { count: 10 });
+          const big = (la.amount ?? 0) >= Math.max(p.totalPot, s.config.bigBlind * 4) * 0.75;
+          manga.emit({ kind: 'sfx', text: 'ドン', x: at.x - av * 0.8, y: at.y - av * 0.7, size: Math.max(22, av * 0.5), rotate: -12, tone: 'gold', duration: 850 });
+          if (big) {
+            manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'gold', duration: 520, density: 0.7 });
+            fx3d.impact(at, { tone: 'gold', scale: 0.9 });
+            soundEngine.playImpact(0.7);
+            manga.shake('s');
+          }
+          break;
+        }
+        case 'allin': {
+          if (!mine) soundEngine.playAllIn();
+          soundEngine.playImpact(1.4);
+          later(150, () => soundEngine.playMenacing(1.7));
+          manga.emit({ kind: 'impact', mode: 'duo', frames: 3 });
+          manga.shake('l');
+          manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'magenta', duration: 1100 });
+          manga.emit({ kind: 'stamp', text: 'ALL IN!!', sub: q.name, tone: 'magenta', size: 'l', duration: 1500 });
+          manga.menace(at.x, at.y, { text: 'ド', tone: 'magenta', spread: av * 1.3, size: Math.max(26, av * 0.6), count: 3 });
+          fx3d.impact(at, { tone: 'magenta', scale: 1.5 });
+          fx3d.menacing(at, { duration: 2.2 });
+          if (bet) fx3d.chipsFly(at, bet, { count: 18, tone: 'magenta' });
+          break;
+        }
+      }
+    });
+
+    // ── Bets swept to the pot ───────────────────────────────────
+    if (p.street !== s.street) {
+      const pot = potPt();
+      let swept = 0;
+      p.seats.forEach((pq, i) => {
+        const q = s.seats[i];
+        if (!pq || pq.betThisStreet <= 0 || (q && q.betThisStreet > 0)) return;
+        const from = anchorPoint(A.bet(i));
+        if (from && pot) {
+          later(60 + swept * 60, () =>
+            fx3d.chipsFly(from, pot, { count: Math.min(14, 4 + Math.round(pq.betThisStreet / s.config.bigBlind)) }),
+          );
+          swept++;
+        }
+      });
+      if (swept) later(80, () => soundEngine.playChips(3));
+    }
+
+    // ── "开牌" moment: hole cards turned over before showdown (all-in runout) ──
+    const openNow = othersRevealed(s) && !othersRevealed(p) && s.street !== 'showdown';
+    if (openNow) showdownOpen(s, later);
+
+    // ── Board reveals with suspense ─────────────────────────────
+    if (s.communityCards.length > p.communityCards.length) {
+      const dramatic = isDramatic(s);
+      const center = boardCenter();
+      for (let i = p.communityCards.length; i < s.communityCards.length; i++) {
+        const street = streetForBoardIndex(i);
+        const delay = boardRevealDelay(street, street === 'flop' ? i : 0, dramatic);
+        const cardPt = () => anchorPoint(A.board(i));
+
+        if (street !== 'flop' || (dramatic && i === 0)) {
+          const c = cardPt() ?? center;
+          if (c) {
+            const spread = (anchorRect(A.board(0))?.width ?? 60) * 1.4;
+            if (street === 'river' || dramatic) {
+              manga.menace(c.x, c.y, { text: 'ゴ', tone: 'violet', spread, size: Math.max(28, spread * 0.42), duration: delay + 200 });
+              fx3d.menacing(c, { duration: delay / 1000 + 0.3 });
+            } else {
+              manga.emit({ kind: 'sfx', text: 'ゴゴゴ', x: c.x + spread * 0.9, y: c.y - spread * 0.55, rotate: 12, size: Math.max(24, spread * 0.36), tone: 'violet', duration: delay + 150 });
+            }
+            soundEngine.playMenacing(delay / 1000 + 0.15);
+            if (street === 'river' && dramatic) {
+              manga.emit({ kind: 'speedlines', x: c.x, y: c.y, tone: 'violet', duration: delay, density: 0.8 });
+            }
+          }
+        }
+
+        later(delay + 30, () => {
+          const c = cardPt();
+          if (!c) return;
+          const tone = street === 'river' ? 'magenta' : street === 'turn' ? 'cyan' : 'gold';
+          fx3d.revealBurst(c, { tone });
+          if (street === 'flop') {
+            soundEngine.playCardFlip();
+            if (i === 0) soundEngine.playReveal(false);
+            return;
+          }
+          soundEngine.playReveal(true);
+          soundEngine.playImpact(street === 'river' ? 1.1 : 0.7);
+          fx3d.impact(c, { tone, scale: street === 'river' ? 1.3 : 1 });
+          const av = anchorRect(A.board(i))?.width ?? 60;
+          manga.emit({ kind: 'sfx', text: 'ドン!', x: c.x, y: c.y - av * 1.25, size: Math.max(26, av * 0.55), rotate: -8, tone: 'gold', duration: 800 });
+          manga.shake(street === 'river' && dramatic ? 'l' : 's');
+          if (street === 'river' && dramatic) manga.emit({ kind: 'impact', mode: 'invert', frames: 2 });
+        });
+      }
+    }
+
+    // ── Showdown & settlement ───────────────────────────────────
+    if (s.street === 'showdown' && p.street !== 'showdown' && s.showdownResults && s.showdownResults.length) {
+      settle(s, p, later);
+    }
+
+    // ── My turn ─────────────────────────────────────────────────
+    const myTurn = me !== null && s.actingSeat === me;
+    const wasMyTurn = p.mySeatIndex !== null && p.actingSeat === p.mySeatIndex;
+    if (myTurn && !wasMyTurn) soundEngine.playTurnAlert();
+  }, [s]);
+}
+
+type Later = (ms: number, fn: () => void) => void;
+
+function showdownOpen(s: RoomSnapshot, later: Later): void {
+  soundEngine.playImpact(1.5);
+  soundEngine.playStamp();
+  later(200, () => soundEngine.playMenacing(1.8));
+  manga.emit({ kind: 'impact', mode: 'invert', frames: 3 });
+  manga.shake('l');
+  manga.emit({ kind: 'speedlines', tone: 'white', duration: 1100 });
+  manga.emit({ kind: 'stamp', text: 'SHOWDOWN!!', sub: '开 牌', tone: 'gold', size: 'xl', duration: 1300 });
+  const shown = s.seats.filter((q) => q && q.cards && q.status !== 'folded').length;
+  s.seats.forEach((q, i) => {
+    if (!q || !q.cards || q.status === 'folded') return;
+    const at = seatPt(i);
+    if (!at) return;
+    const av = avatarSize(i);
+    later(250, () => {
+      fx3d.menacing(at, { duration: 2 });
+      manga.menace(at.x, at.y, {
+        text: 'ゴ',
+        tone: 'violet',
+        spread: av * 1.25,
+        size: Math.max(24, av * 0.55),
+        duration: 1700,
+        count: shown > 2 ? 1 : 2,
+      });
+    });
+  });
+}
+
+function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later): void {
+  const results = s.showdownResults ?? [];
+  const me = s.mySeatIndex;
+  const myId = s.myPlayerId;
+  const revealed = results.some((r) => r.winners.some((w) => w.hand));
+  const bb = s.config.bigBlind;
+  const potTotal = results.reduce((a, r) => a + r.potAmount, 0);
+
+  let base = 250;
+  if (revealed && !othersRevealed(p)) {
+    showdownOpen(s, later);
+    base = 1250;
+  }
+
+  const main = results[0]?.winners[0];
+  const iWon = results.some((r) => r.winners.some((w) => w.playerId === myId));
+  const mySeat: SeatPlayerView | null = me !== null ? s.seats[me] : null;
+  const iLost =
+    !iWon && revealed && mySeat !== null && mySeat.status !== 'folded' && Boolean(mySeat.cards) && me !== null;
+  const intensity: 1 | 2 | 3 = potTotal < bb * 15 ? 1 : potTotal < bb * 50 ? 2 : 3;
+
+  // Spotlight + hand-name stamp
+  if (main) {
+    later(base, () => {
+      const at = seatPt(main.seatIndex);
+      if (at) manga.emit({ kind: 'spot', x: at.x, y: at.y, r: avatarSize(main.seatIndex) * 2.2, duration: 1700 });
+      if (revealed && main.hand) {
+        const cat = main.hand.category;
+        soundEngine.playStamp();
+        if (cat >= 4) {
+          // Straight or better deserves a full impact
+          soundEngine.playImpact(1.2);
+          manga.emit({ kind: 'impact', mode: 'duo', frames: 2 });
+          manga.shake('l');
+        }
+        manga.emit({
+          kind: 'stamp',
+          text: main.hand.categoryName,
+          sub: main.playerName,
+          tone: cat >= 6 ? 'magenta' : 'gold',
+          size: cat >= 4 ? 'xl' : cat >= 2 ? 'l' : 'm',
+          duration: 1500,
+        });
+      }
+    });
+  }
+
+  // Pot → winners
+  let k = 0;
+  for (const r of results) {
+    for (const w of r.winners) {
+      const delay = base + 450 + k * 260;
+      k++;
+      later(delay, () => {
+        const pot = potPt();
+        const at = seatPt(w.seatIndex);
+        if (!at) return;
+        if (pot) fx3d.chipsFly(pot, at, { count: Math.min(24, 8 + Math.round(w.amount / bb / 3)) });
+        soundEngine.playChips(5);
+        later(480, () => {
+          fx3d.coinFountain(at, { intensity: w.playerId === myId ? intensity : 1 });
+          soundEngine.playCoins(8);
+        });
+      });
+    }
+  }
+
+  // Hero outcome
+  if (iWon && me !== null) {
+    later(base + 900, () => {
+      const at = seatPt(me);
+      if (!at) return;
+      const av = avatarSize(me);
+      const won = results.reduce((a, r) => a + r.winners.filter((w) => w.playerId === myId).reduce((x, w) => x + w.amount, 0), 0);
+      fx3d.winAura(at, { tone: 'gold', duration: 2.8 });
+      if (intensity >= 2) {
+        manga.emit({ kind: 'impact', mode: 'duo', frames: 2 });
+        manga.shake('l');
+        soundEngine.playJackpot();
+      } else {
+        soundEngine.playWin(false);
+      }
+      manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'gold', duration: 1300 });
+      manga.menace(at.x, at.y, { text: 'ド', tone: 'gold', spread: av * 1.35, size: Math.max(28, av * 0.62), duration: 2000 });
+      later(revealed ? 700 : 100, () =>
+        manga.emit({
+          kind: 'stamp',
+          text: intensity === 3 ? 'JACKPOT!!' : 'WIN!!',
+          sub: `+${fmt(won)}`,
+          tone: 'gold',
+          size: intensity === 1 && !revealed ? 'm' : 'xl',
+          duration: 1700,
+          y: window.innerHeight * 0.38,
+        }),
+      );
+    });
+  } else if (iLost && me !== null) {
+    later(base + 800, () => {
+      const at = seatPt(me);
+      if (at) fx3d.shatter(at, { tone: 'purple' });
+      soundEngine.playLose();
+      manga.shake('s');
+      const busted = (mySeat?.chips ?? 0) === 0 && (mySeat?.pendingRebuy ?? 0) === 0;
+      later(260, () => manga.emit({ kind: 'freeze', text: busted ? '再起不能' : undefined, duration: 2600 }));
+    });
+  }
+}

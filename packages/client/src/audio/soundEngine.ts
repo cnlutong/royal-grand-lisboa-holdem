@@ -6,6 +6,81 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
   private hapticsEnabled = true;
+  private master: AudioNode | null = null;
+  private noiseBuf: AudioBuffer | null = null;
+
+  private out(ctx: AudioContext): AudioNode {
+    if (!this.master) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 8;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.18;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.9;
+      comp.connect(gain);
+      gain.connect(ctx.destination);
+      this.master = comp;
+    }
+    return this.master;
+  }
+
+  private noise(ctx: AudioContext): AudioBuffer {
+    if (!this.noiseBuf) {
+      const len = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noiseBuf = buf;
+    }
+    return this.noiseBuf;
+  }
+
+  private env(ctx: AudioContext, start: number, peak: number, attack: number, decay: number): GainNode {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak, start + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + attack + decay);
+    return g;
+  }
+
+  private noiseHit(
+    ctx: AudioContext,
+    start: number,
+    opts: { type: BiquadFilterType; freq: number; freqTo?: number; q?: number; peak: number; attack?: number; decay: number },
+  ): void {
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = opts.type;
+    f.frequency.setValueAtTime(opts.freq, start);
+    if (opts.freqTo) f.frequency.exponentialRampToValueAtTime(opts.freqTo, start + (opts.attack ?? 0.005) + opts.decay);
+    f.Q.value = opts.q ?? 1;
+    const g = this.env(ctx, start, opts.peak, opts.attack ?? 0.005, opts.decay);
+    src.connect(f);
+    f.connect(g);
+    g.connect(this.out(ctx));
+    src.start(start, Math.random());
+    src.stop(start + (opts.attack ?? 0.005) + opts.decay + 0.05);
+  }
+
+  private tone(
+    ctx: AudioContext,
+    start: number,
+    opts: { type: OscillatorType; freq: number; freqTo?: number; peak: number; attack?: number; decay: number; detune?: number },
+  ): void {
+    const o = ctx.createOscillator();
+    o.type = opts.type;
+    o.frequency.setValueAtTime(opts.freq, start);
+    if (opts.detune) o.detune.value = opts.detune;
+    if (opts.freqTo) o.frequency.exponentialRampToValueAtTime(opts.freqTo, start + (opts.attack ?? 0.005) + opts.decay);
+    const g = this.env(ctx, start, opts.peak, opts.attack ?? 0.005, opts.decay);
+    o.connect(g);
+    g.connect(this.out(ctx));
+    o.start(start);
+    o.stop(start + (opts.attack ?? 0.005) + opts.decay + 0.05);
+  }
 
   private ensureContext(): AudioContext | null {
     if (this.muted || typeof window === 'undefined') return null;
@@ -77,7 +152,7 @@ class SoundEngine {
 
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.out(ctx));
     noise.start(now);
   }
 
@@ -96,7 +171,7 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.out(ctx));
     osc.start(now);
     osc.stop(now + 0.075);
   }
@@ -127,7 +202,7 @@ class SoundEngine {
 
       osc1.connect(gain);
       osc2.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.out(ctx));
 
       osc1.start(now);
       osc2.start(now);
@@ -154,7 +229,7 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.out(ctx));
       osc.start(now);
       osc.stop(now + 0.07);
     });
@@ -175,7 +250,7 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.out(ctx));
     osc.start(now);
     osc.stop(now + 0.125);
   }
@@ -195,7 +270,7 @@ class SoundEngine {
     subGain.gain.setValueAtTime(0.32, now);
     subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
     sub.connect(subGain);
-    subGain.connect(ctx.destination);
+    subGain.connect(this.out(ctx));
     sub.start(now);
     sub.stop(now + 0.5);
 
@@ -207,7 +282,7 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.08, now + idx * 0.03);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35 + idx * 0.03);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.out(ctx));
       osc.start(now + idx * 0.03);
       osc.stop(now + 0.4 + idx * 0.03);
     });
@@ -227,7 +302,7 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.11, now + i * 0.075);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.18);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.out(ctx));
       osc.start(now + i * 0.075);
       osc.stop(now + i * 0.075 + 0.19);
     });
@@ -245,7 +320,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.05, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.out(ctx));
     osc.start(now);
     osc.stop(now + 0.04);
   }
@@ -265,10 +340,133 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.14, start);
       gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.out(ctx));
       osc.start(start);
       osc.stop(start + 0.44);
     });
+  }
+
+  /** Manga "DON!" — sub boom + crack */
+  public playImpact(power = 1): void {
+    this.vibrate(power > 1 ? [40, 30, 60] : 35);
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    this.tone(ctx, t, { type: 'sine', freq: 160, freqTo: 34, peak: 0.55 * Math.min(1.4, power), decay: 0.55 + 0.2 * power });
+    this.tone(ctx, t, { type: 'triangle', freq: 90, freqTo: 40, peak: 0.25, decay: 0.3 });
+    this.noiseHit(ctx, t, { type: 'lowpass', freq: 2600, freqTo: 180, peak: 0.42, decay: 0.32 });
+    this.noiseHit(ctx, t, { type: 'highpass', freq: 4200, peak: 0.18, decay: 0.06 });
+  }
+
+  /** Low tremolo rumble — the "ゴゴゴゴ" */
+  public playMenacing(duration = 1.6): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(220, t);
+    lp.frequency.linearRampToValueAtTime(520, t + duration);
+    const trem = ctx.createGain();
+    trem.gain.value = 0.5;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 11;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.5;
+    lfo.connect(lfoGain);
+    lfoGain.connect(trem.gain);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.4, t + duration * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    [48, 49.5, 72].forEach((f) => {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + duration + 0.05);
+    });
+    lp.connect(trem);
+    trem.connect(g);
+    g.connect(this.out(ctx));
+    lfo.start(t);
+    lfo.stop(t + duration + 0.05);
+  }
+
+  public playWhoosh(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.noiseHit(ctx, ctx.currentTime, { type: 'bandpass', freq: 400, freqTo: 3800, q: 2.2, peak: 0.3, attack: 0.08, decay: 0.22 });
+  }
+
+  /** Title stamp slam */
+  public playStamp(): void {
+    this.vibrate(28);
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    this.noiseHit(ctx, t, { type: 'bandpass', freq: 1800, q: 0.8, peak: 0.45, decay: 0.12 });
+    this.tone(ctx, t, { type: 'square', freq: 220, freqTo: 70, peak: 0.18, decay: 0.18 });
+    this.tone(ctx, t + 0.01, { type: 'triangle', freq: 1760, peak: 0.06, decay: 0.3 });
+  }
+
+  public playShuffle(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    for (let i = 0; i < 9; i++) {
+      this.noiseHit(ctx, t + i * 0.028 + Math.random() * 0.01, { type: 'bandpass', freq: 3000 + Math.random() * 1500, q: 1.5, peak: 0.12, decay: 0.03 });
+    }
+  }
+
+  /** Card reveal with shimmer */
+  public playReveal(big = false): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    this.noiseHit(ctx, t, { type: 'highpass', freq: 2200, peak: 0.25, decay: 0.07 });
+    const notes = big ? [987.8, 1318.5, 1975.5] : [1318.5, 1975.5];
+    notes.forEach((f, i) => this.tone(ctx, t + 0.02 + i * 0.035, { type: 'sine', freq: f, peak: 0.07, decay: 0.5 }));
+  }
+
+  public playCoins(count = 14): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    for (let i = 0; i < count; i++) {
+      const st = t + i * 0.045 + Math.random() * 0.03;
+      const f = 2400 + Math.random() * 2200;
+      this.tone(ctx, st, { type: 'sine', freq: f, peak: 0.05, decay: 0.16 });
+      this.tone(ctx, st, { type: 'sine', freq: f * 1.51, peak: 0.025, decay: 0.1 });
+    }
+  }
+
+  /** Descending dread for a lost showdown */
+  public playLose(): void {
+    this.vibrate([60, 40, 90]);
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [392, 370, 311.1, 233.1].forEach((f, i) => {
+      this.tone(ctx, t + i * 0.16, { type: 'sawtooth', freq: f, freqTo: f * 0.97, peak: 0.07, attack: 0.02, decay: 0.38 });
+      this.tone(ctx, t + i * 0.16, { type: 'triangle', freq: f / 2, peak: 0.09, attack: 0.02, decay: 0.4 });
+    });
+    this.tone(ctx, t + 0.64, { type: 'sine', freq: 65, freqTo: 30, peak: 0.35, decay: 1.2 });
+  }
+
+  /** Grand fanfare for a big win */
+  public playJackpot(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const chord = [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, i) => {
+      this.tone(ctx, t + i * 0.06, { type: 'sawtooth', freq: f, peak: 0.05, attack: 0.01, decay: 0.9 });
+      this.tone(ctx, t + i * 0.06, { type: 'triangle', freq: f * 2, peak: 0.05, decay: 0.7 });
+    });
+    this.tone(ctx, t + 0.32, { type: 'triangle', freq: 1568, peak: 0.09, decay: 1.2 });
+    this.playCoins(22);
   }
 }
 

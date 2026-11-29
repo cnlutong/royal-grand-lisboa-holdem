@@ -7,9 +7,10 @@ import type {
   RoomSnapshot,
   ServerInfoResponse,
 } from '@poker/shared';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { LobbyView } from './components/LobbyView.js';
-import { PokerTableView } from './components/PokerTableView.js';
+import { PokerTableView } from './components/table/PokerTableView.js';
 import {
   type StoredSession,
   clearSession,
@@ -19,6 +20,15 @@ import {
   saveProfile,
   saveSession,
 } from './utils/socket.js';
+
+/** Lobby requests fail fast instead of leaving the UI busy when the server is unreachable. */
+function request(event: string, payload: unknown, cb: (res: JoinRoomAck) => void): void {
+  getSocket()
+    .timeout(8000)
+    .emit(event, payload, (err: Error | null, res: JoinRoomAck) => {
+      cb(err ? { ok: false, error: '连接超时' } : res);
+    });
+}
 
 export function App() {
   const initialProfile = loadProfile();
@@ -87,7 +97,7 @@ export function App() {
     saveProfile(playerName, avatarId);
 
     const payload: CreateRoomPayload = { playerName, avatarId, config };
-    getSocket().emit('room:create', payload, (res: JoinRoomAck) => {
+    request('room:create', payload, (res) => {
       setBusy(false);
       if (!res.ok || !res.snapshot || !res.roomCode || !res.playerId || !res.reconnectToken) {
         setErrorMsg(res.error ?? '创建房间失败');
@@ -115,10 +125,10 @@ export function App() {
     const reconnectToken =
       saved && saved.roomCode === roomCode ? saved.reconnectToken : undefined;
 
-    getSocket().emit(
+    request(
       'room:join',
       { roomCode, playerName, avatarId, reconnectToken },
-      (res: JoinRoomAck) => {
+      (res) => {
         setBusy(false);
         if (!res.ok || !res.snapshot || !res.roomCode || !res.playerId || !res.reconnectToken) {
           setErrorMsg(res.error ?? '加入房间失败');
@@ -141,15 +151,17 @@ export function App() {
   const handleResumeSession = (sess: StoredSession) => {
     setBusy(true);
     setErrorMsg(null);
-    getSocket().emit(
+    request(
       'room:reconnect',
       { roomCode: sess.roomCode, reconnectToken: sess.reconnectToken },
-      (res: JoinRoomAck) => {
+      (res) => {
         setBusy(false);
         if (!res.ok || !res.snapshot) {
-          clearSession();
-          setRecentSession(null);
-          setErrorMsg(res.error ?? '原房间已失效，请重新创建或加入');
+          if (res.error !== '连接超时') {
+            clearSession();
+            setRecentSession(null);
+          }
+          setErrorMsg(res.error ?? '牌桌已关闭');
           return;
         }
         setSnapshot(res.snapshot);
@@ -184,7 +196,7 @@ export function App() {
   const handleBuyChips = (amount: number) => {
     getSocket().emit('room:buyChips', { amount }, (res: ActionAck) => {
       if (!res.ok && res.error) showToast(res.error);
-      else showToast(`已申请购买 ${amount.toLocaleString()} 筹码`);
+      else showToast(`+${amount.toLocaleString('en-US')}`);
     });
   };
 
@@ -204,11 +216,20 @@ export function App() {
 
   return (
     <>
-      {toastMsg && (
-        <div className="fixed top-4 left-1/2 z-[100] -translate-x-1/2 rounded-full border border-amber-400/50 bg-[#0b131e]/95 px-4 py-2 text-xs font-bold text-amber-200 shadow-2xl">
-          {toastMsg}
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMsg && (
+          <motion.div
+            key={toastMsg}
+            initial={{ opacity: 0, y: -20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12 }}
+            className="fixed left-1/2 z-[100] -translate-x-1/2 rounded-xl border-2 border-ink bg-[#1b1330] px-4 py-2 font-cn text-[15px] text-gold shadow-[4px_4px_0_#000]"
+            style={{ top: 'calc(var(--safe-top) + 58px)' }}
+          >
+            {toastMsg}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {!snapshot ? (
         <LobbyView
