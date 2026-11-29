@@ -14,7 +14,8 @@
  *
  * Flags: --force regenerates every line (voices kept); --redesign also
  * redesigns the five voices; --repolish re-processes clips from the raw
- * masters in .masters/ without calling the API; --only=0,99; --concurrency=N.
+ * masters in .masters/ without calling the API; --only=0,99; --files=a.m4a,b.m4a
+ * regenerates just those clips; --concurrency=N.
  *
  * The API key is only read from the environment and never written anywhere.
  */
@@ -39,6 +40,8 @@ if (!KEY && !args.includes('--repolish')) {
   process.exit(1);
 }
 const force = args.includes('--force');
+/** --files=0/select-0.m4a,... regenerates exactly these clips (voices kept) */
+const onlyFiles = args.find((a) => a.startsWith('--files='))?.slice(8).split(',').filter(Boolean);
 const CONCURRENCY = Number(args.find((a) => a.startsWith('--concurrency='))?.slice(14) ?? 2);
 const only = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 
@@ -299,7 +302,9 @@ for (const [id, c] of Object.entries(script.characters)) {
       const prev = old.chars[id]?.[cue]?.find((x) => x.f === file);
       const entry = { f: file, d: prev?.d ?? 0, h: hash, t: text };
       manifest.chars[id][cue].push(entry);
-      if (!force && prev?.h === hash && fs.existsSync(path.join(outDir, file))) return;
+      if (onlyFiles) {
+        if (!onlyFiles.includes(file)) return;
+      } else if (!force && prev?.h === hash && fs.existsSync(path.join(outDir, file))) return;
       jobs.push({ id, c, cue, text, style, file, entry, refUri });
     });
   }
