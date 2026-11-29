@@ -1,4 +1,4 @@
-import { soundEngine } from './soundEngine.js';
+import { IS_MOBILE, soundEngine } from './soundEngine.js';
 
 /**
  * Synthesised cinematic SFX for the fighter cut-ins, the dealer and the
@@ -562,47 +562,7 @@ class Ambience {
     master.gain.exponentialRampToValueAtTime(1, t + 2.5);
     master.connect(b.out);
     this.gain = master;
-    // room tone
-    const rumble = ctx.createBufferSource();
-    rumble.buffer = b.noise;
-    rumble.loop = true;
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 260;
-    const rg = ctx.createGain();
-    rg.gain.value = 0.05;
-    rumble.connect(lp);
-    lp.connect(rg);
-    rg.connect(master);
-    rumble.start(t);
-    this.nodes.push(rumble);
-    // distant murmur: a few slowly breathing voice bands
-    for (let v = 0; v < 4; v++) {
-      const src = ctx.createBufferSource();
-      src.buffer = b.noise;
-      src.loop = true;
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 350 + v * 160;
-      bp.Q.value = 2.5;
-      const am = ctx.createGain();
-      am.gain.value = 0.012;
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.15 + v * 0.07;
-      const lg = ctx.createGain();
-      lg.gain.value = 0.008;
-      lfo.connect(lg);
-      lg.connect(am.gain);
-      const pan = ctx.createStereoPanner();
-      pan.pan.value = v % 2 ? 0.5 : -0.5;
-      src.connect(bp);
-      bp.connect(am);
-      am.connect(pan);
-      pan.connect(master);
-      src.start(t, v * 0.3);
-      lfo.start(t);
-      this.nodes.push(src, lfo);
-    }
+    if (!IS_MOBILE) this.roomTone(ctx, b, master, t);
     const tick = () => {
       if (!this.gain) return;
       const bb = soundEngine.bus();
@@ -622,6 +582,51 @@ class Ambience {
       this.timer = window.setTimeout(tick, rnd(2500, 6500));
     };
     this.timer = window.setTimeout(tick, 2000);
+  }
+
+  /** Low hall rumble + distant murmur (desktop only: phone speakers turn it into a buzz). */
+  private roomTone(ctx: AudioContext, b: Bus, master: GainNode, t: number): void {
+    // room tone
+    const rumble = ctx.createBufferSource();
+    rumble.buffer = b.noise;
+    rumble.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 170;
+    const rg = ctx.createGain();
+    rg.gain.value = 0.028;
+    rumble.connect(lp);
+    lp.connect(rg);
+    rg.connect(master);
+    rumble.start(t);
+    this.nodes.push(rumble);
+    // distant murmur: a few slowly breathing voice bands
+    for (let v = 0; v < 4; v++) {
+      const src = ctx.createBufferSource();
+      src.buffer = b.noise;
+      src.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 300 + v * 110;
+      bp.Q.value = 1.4;
+      const am = ctx.createGain();
+      am.gain.value = 0.006;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.15 + v * 0.07;
+      const lg = ctx.createGain();
+      lg.gain.value = 0.004;
+      lfo.connect(lg);
+      lg.connect(am.gain);
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = v % 2 ? 0.5 : -0.5;
+      src.connect(bp);
+      bp.connect(am);
+      am.connect(pan);
+      pan.connect(master);
+      src.start(t, v * 0.3);
+      lfo.start(t);
+      this.nodes.push(src, lfo);
+    }
   }
 
   private halt(): void {

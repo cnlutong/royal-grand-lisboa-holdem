@@ -84,14 +84,24 @@ class VoiceBank {
     return p;
   }
 
-  /** Warm the cache for these characters (download only; decoding happens on first play). */
+  /**
+   * Load these characters' clips from the local server and decode them up
+   * front, so a line plays the instant it is triggered.
+   */
   preload(ids: number[], only?: string[]): void {
     void this.loadManifest().then((m) => {
       if (!m) return;
+      const ctx = soundEngine.bus()?.ctx ?? null;
       for (const id of ids) {
         const cues = m.chars[String(id)];
         if (!cues) continue;
-        for (const [cue, list] of Object.entries(cues)) if (!only || only.includes(cue)) for (const c of list) void this.fetchClip(c.f);
+        for (const [cue, list] of Object.entries(cues)) {
+          if (only && !only.includes(cue)) continue;
+          for (const c of list) {
+            if (ctx) void this.decode(ctx, c.f);
+            else void this.fetchClip(c.f);
+          }
+        }
       }
     });
   }
@@ -167,13 +177,19 @@ class VoiceBank {
       const presence = ctx.createBiquadFilter();
       presence.type = 'peaking';
       presence.frequency.value = 3200;
-      presence.gain.value = 3;
+      presence.gain.value = 1.5;
+      // trim the very top, where codec hiss lives
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 9000;
+      lp.Q.value = 0.5;
       g.connect(hp);
       hp.connect(presence);
-      presence.connect(b.out);
+      presence.connect(lp);
+      lp.connect(b.out);
       const wet = ctx.createGain();
-      wet.gain.value = 0.12;
-      presence.connect(wet);
+      wet.gain.value = 0.1;
+      lp.connect(wet);
       wet.connect(b.wet);
       this.out = g;
     }

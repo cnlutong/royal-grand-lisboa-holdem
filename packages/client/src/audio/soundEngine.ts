@@ -2,6 +2,11 @@
  * Procedural Web Audio API Casino Sound Synthesizer + Mobile Haptics.
  * Generates zero-latency AAA tactile sounds without external audio assets.
  */
+/** Phones/tablets: small speakers, weaker audio threads. */
+export const IS_MOBILE =
+  typeof window !== 'undefined' &&
+  ((window.matchMedia?.('(pointer: coarse)').matches ?? false) || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
@@ -14,10 +19,12 @@ class SoundEngine {
   /** Shared hall reverb send (generated impulse). */
   private reverbIn(ctx: AudioContext): AudioNode {
     if (!this.wetIn) {
+      // phones get a shorter mono tail: long stereo convolution can starve their audio thread
       const sr = ctx.sampleRate;
-      const len = Math.floor(sr * 2.6);
-      const buf = ctx.createBuffer(2, len, sr);
-      for (let ch = 0; ch < 2; ch++) {
+      const len = Math.floor(sr * (IS_MOBILE ? 1.3 : 2.6));
+      const chans = IS_MOBILE ? 1 : 2;
+      const buf = ctx.createBuffer(chans, len, sr);
+      for (let ch = 0; ch < chans; ch++) {
         const d = buf.getChannelData(ch);
         for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
       }
@@ -52,9 +59,25 @@ class SoundEngine {
       comp.ratio.value = 4;
       comp.attack.value = 0.003;
       comp.release.value = 0.18;
+      // brick-wall-ish limiter so stacked voice + effects never clip (harsh on small speakers)
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -3;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.001;
+      limiter.release.value = 0.12;
       const gain = ctx.createGain();
       gain.gain.value = 0.9;
-      comp.connect(gain);
+      comp.connect(limiter);
+      if (IS_MOBILE) {
+        // phone speakers can't reproduce deep bass; feeding it to them makes them rattle/buzz
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 140;
+        hp.Q.value = 0.7;
+        limiter.connect(hp);
+        hp.connect(gain);
+      } else limiter.connect(gain);
       gain.connect(ctx.destination);
       this.master = comp;
     }
@@ -122,7 +145,8 @@ class SoundEngine {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
-        this.ctx = new AudioCtx();
+        // larger buffers on phones: fewer underruns (crackle) while the 3D effects run
+        this.ctx = new AudioCtx({ latencyHint: IS_MOBILE ? 'playback' : 'interactive' });
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {

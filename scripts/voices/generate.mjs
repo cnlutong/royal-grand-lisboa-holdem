@@ -12,6 +12,10 @@
  *    (macOS afconvert) under packages/client/public/voices/.
  * 3. A manifest.json lists every cue's clips and durations for the game.
  *
+ * Flags: --force regenerates every line (voices kept); --redesign also
+ * redesigns the five voices; --repolish re-processes clips from the raw
+ * masters in .masters/ without calling the API; --only=0,99; --concurrency=N.
+ *
  * The API key is only read from the environment and never written anywhere.
  */
 import { execFileSync } from 'node:child_process';
@@ -25,6 +29,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const outDir = path.join(root, 'packages/client/public/voices');
 const refDir = path.join(here, 'refs');
+/** raw TTS output, kept locally (git-ignored) so clips can be re-processed without the API */
+const masterDir = path.join(here, '.masters');
 const API = 'https://api.xiaomimimo.com/v1/chat/completions';
 const KEY = process.env.MIMO_API_KEY;
 const args = process.argv.slice(2);
@@ -39,6 +45,7 @@ const only = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 const script = JSON.parse(fs.readFileSync(path.join(here, 'script.json'), 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
 fs.mkdirSync(refDir, { recursive: true });
+fs.mkdirSync(masterDir, { recursive: true });
 const manifestPath = path.join(outDir, 'manifest.json');
 const old = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : { chars: {} };
 
@@ -107,46 +114,81 @@ function squeezePauses(s, rate, maxGap = 0.5, keep = 0.42) {
   let peak = 1;
   for (const v of s) peak = Math.max(peak, Math.abs(v));
   const thr = peak * 0.06;
-  const frames = [];
+  const voiced = [];
   for (let i = 0; i < s.length; i += win) {
     let m = 0;
     for (let k = i; k < Math.min(s.length, i + win); k++) m = Math.max(m, Math.abs(s[k]));
-    frames.push(m > thr);
+    voiced.push(m > thr);
   }
-  const out = [];
+  // ranges of samples to drop: the middle of every inner pause longer than maxGap
+  const drops = [];
   let i = 0;
-  while (i < frames.length) {
-    if (frames[i]) {
-      out.push([i * win, Math.min(s.length, (i + 1) * win)]);
+  while (i < voiced.length) {
+    if (voiced[i]) {
       i++;
       continue;
     }
     let j = i;
-    while (j < frames.length && !frames[j]) j++;
-    const len = (j - i) * win;
-    const inner = i > 0 && j < frames.length;
-    if (inner && len > maxGap * rate) {
+    while (j < voiced.length && !voiced[j]) j++;
+    const inner = i > 0 && j < voiced.length;
+    if (inner && (j - i) * win > maxGap * rate) {
       const half = Math.floor((keep * rate) / 2);
-      out.push([i * win, i * win + half]);
-      out.push([j * win - half, j * win]);
-    } else out.push([i * win, Math.min(s.length, j * win)]);
+      drops.push([i * win + half, j * win - half]);
+    }
     i = j;
   }
-  let n = 0;
-  for (const [a, b] of out) n += b - a;
-  const r = new Int16Array(n);
-  let o = 0;
-  const xf = Math.floor(rate * 0.004);
-  for (const [a, b] of out) {
-    r.set(s.subarray(a, b), o);
-    // tiny fade at splice points to avoid clicks
-    for (let k = 0; k < xf && o + k < r.length; k++) r[o + k] = Math.round(r[o + k] * (k / xf) ** 0.5 + 0);
-    o += b - a;
+  if (!drops.length) return s;
+  // splice with a short equal-power crossfade at each cut — only where audio was removed
+  const xf = Math.floor(rate * 0.012);
+  const out = [];
+  let from = 0;
+  for (const [a, b] of drops) {
+    out.push({ a: from, b: a });
+    from = b;
   }
-  return r;
+  out.push({ a: from, b: s.length });
+  let n = 0;
+  for (const r of out) n += r.b - r.a;
+  const res = new Float32Array(n);
+  let o = 0;
+  out.forEach((r, idx) => {
+    const seg = s.subarray(r.a, r.b);
+    for (let k = 0; k < seg.length; k++) {
+      let g = 1;
+      if (idx > 0 && k < xf) g *= Math.sin((k / xf) * (Math.PI / 2));
+      if (idx < out.length - 1 && k >= seg.length - xf) g *= Math.sin(((seg.length - k) / xf) * (Math.PI / 2));
+      res[o + k] = seg[k] * g;
+    }
+    o += seg.length;
+  });
+  return Int16Array.from(res, (v) => Math.round(v));
 }
 
-/** Trim leading/trailing silence, squeeze long pauses and normalise peak to ~-1.5 dBFS. */
+/** Soft noise gate: duck the hiss floor between words (ramped, so no clicks). */
+function gate(s, rate) {
+  const win = Math.floor(rate * 0.01);
+  let peak = 1;
+  for (const v of s) peak = Math.max(peak, Math.abs(v));
+  const thr = peak * 0.035;
+  const target = [];
+  for (let i = 0; i < s.length; i += win) {
+    let m = 0;
+    for (let k = i; k < Math.min(s.length, i + win); k++) m = Math.max(m, Math.abs(s[k]));
+    target.push(m > thr ? 1 : 0.18);
+  }
+  // hold open briefly around speech so word tails and breaths are kept
+  const held = target.map((v, i) => Math.max(v, ...target.slice(Math.max(0, i - 3), i + 4)));
+  const out = new Int16Array(s.length);
+  let g = 1;
+  for (let i = 0; i < s.length; i++) {
+    const t = held[Math.floor(i / win)];
+    g += (t - g) * (t > g ? 0.02 : 0.0015);
+    out[i] = Math.round(s[i] * g);
+  }
+  return out;
+}
+
+/** Trim leading/trailing silence, squeeze long pauses, gate the hiss floor, normalise. */
 function polish({ rate, samples }) {
   const thr = 420;
   const win = Math.floor(rate * 0.01);
@@ -161,12 +203,13 @@ function polish({ rate, samples }) {
   while (z > a && !loud(z)) z -= win;
   a = Math.max(0, a - Math.floor(rate * 0.04));
   z = Math.min(samples.length, z + win + Math.floor(rate * 0.12));
-  const cut = squeezePauses(samples.slice(a, z), rate);
+  const cut = gate(squeezePauses(samples.slice(a, z), rate), rate);
   let peak = 1;
   for (const v of cut) peak = Math.max(peak, Math.abs(v));
-  const g = Math.min(4, (32767 * 0.84) / peak);
+  // modest make-up gain only: boosting quiet takes a lot just raises their hiss
+  const g = Math.min(2.2, (32767 * 0.84) / peak);
   const out = new Int16Array(cut.length);
-  const fade = Math.floor(rate * 0.006);
+  const fade = Math.floor(rate * 0.008);
   for (let i = 0; i < cut.length; i++) {
     let v = cut[i] * g;
     if (i < fade) v *= i / fade;
@@ -180,13 +223,13 @@ function encode(wavBuf, dest) {
   const tmp = path.join(os.tmpdir(), `mimo-${process.pid}-${Math.random().toString(36).slice(2)}.wav`);
   fs.writeFileSync(tmp, wavBuf);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '40000', '-q', '127', tmp, dest]);
+  execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '64000', '-q', '127', tmp, dest]);
   fs.unlinkSync(tmp);
 }
 
 async function ensureRef(id, c) {
   const p = path.join(refDir, `${id}.wav`);
-  if (fs.existsSync(p) && !force) return fs.readFileSync(p);
+  if (fs.existsSync(p) && !args.includes('--redesign')) return fs.readFileSync(p);
   console.log(`designing voice ${id} ${c.name}`);
   const wav = await tts({
     model: 'mimo-v2.5-tts-voicedesign',
@@ -215,25 +258,22 @@ async function pool(items, n, fn) {
 }
 
 if (args.includes('--repolish')) {
-  // re-apply trimming / pause squeezing to the existing clips without calling the API
+  // re-process every clip from its raw master without calling the API
   const man = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   let changed = 0;
   for (const cues of Object.values(man.chars))
     for (const list of Object.values(cues))
       for (const e of list) {
-        const src = path.join(outDir, e.f);
-        if (!fs.existsSync(src)) continue;
-        const tmp = path.join(os.tmpdir(), `mimo-re-${process.pid}.wav`);
-        execFileSync('afconvert', ['-f', 'WAVE', '-d', 'LEI16', src, tmp]);
-        const p = polish(readWav(fs.readFileSync(tmp)));
-        fs.unlinkSync(tmp);
-        const d = Math.round(p.dur * 100) / 100;
-        if (Math.abs(d - e.d) > 0.05) {
-          encode(writeWav(p.rate, p.samples), src);
-          console.log(`${e.f}: ${e.d}s → ${d}s`);
-          e.d = d;
-          changed++;
+        // always start from the raw TTS master: never re-encode an already-compressed clip
+        const master = path.join(masterDir, e.f.replace(/\.m4a$/, '.wav'));
+        if (!fs.existsSync(master)) {
+          console.warn(`${e.f}: no master, skipped (regenerate it with --force)`);
+          continue;
         }
+        const p = polish(readWav(fs.readFileSync(master)));
+        encode(writeWav(p.rate, p.samples), path.join(outDir, e.f));
+        e.d = Math.round(p.dur * 100) / 100;
+        changed++;
       }
   fs.writeFileSync(manifestPath, JSON.stringify(man, null, 1));
   console.log(`repolished ${changed} clips`);
@@ -279,6 +319,9 @@ await pool(jobs, CONCURRENCY, async (j) => {
       ],
       audio: { format: 'wav', voice: j.refUri },
     });
+    const master = path.join(masterDir, j.file.replace(/\.m4a$/, '.wav'));
+    fs.mkdirSync(path.dirname(master), { recursive: true });
+    fs.writeFileSync(master, wav);
     const p = polish(readWav(wav));
     encode(writeWav(p.rate, p.samples), path.join(outDir, j.file));
     j.entry.d = Math.round(p.dur * 100) / 100;
