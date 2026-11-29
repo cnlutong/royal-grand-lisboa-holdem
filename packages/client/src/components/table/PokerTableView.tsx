@@ -1,6 +1,7 @@
 import type { PlayerActionPayload, RoomSnapshot, ServerInfoResponse } from '@poker/shared';
 import { Armchair, Menu, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ambience } from '../../audio/sfxKit.js';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
 import { cutIn } from '../../fx/bridge.js';
@@ -72,6 +73,12 @@ export function PokerTableView({
   const firstHandRef = useRef(snapshot.handNumber);
 
   useTableDirector(snapshot);
+
+  // Casino room tone while seated at the table
+  useEffect(() => {
+    ambience.start();
+    return () => ambience.stop();
+  }, []);
 
   // 3D effects host
   useEffect(() => {

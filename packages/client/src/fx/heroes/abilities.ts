@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sfx } from '../../audio/sfxKit.js';
 import type { HeroModel } from './models.js';
 import { billTexture, chipTexture, inkTigerTexture, scaleTexture, wingTexture } from './textures.js';
 import { glowSprite, glowTexture, outlineMaterial, toon } from './toon.js';
@@ -501,6 +502,7 @@ class GoldenDragon implements Ability {
     });
     if (!this.roared && t > this.roarAt) {
       this.roared = true;
+      sfx.dragonRoar(ctx.tier);
       ctx.flash('#ffe9a0', 160);
       ctx.shake(2);
       if (ctx.tier >= 3 && ctx.kind === 'win') ctx.invert(2);
@@ -597,6 +599,7 @@ class InkTiger implements Ability {
   private dropMat = new THREE.MeshBasicMaterial({ color: '#06060c' });
   private dItems: Body[] = [];
   private leapAt: number;
+  private leapSfx = false;
   private leapDur = 0.42;
   private hit = false;
   private sfxDone = false;
@@ -735,6 +738,10 @@ class InkTiger implements Ability {
       ctx.sfx('ゴゴゴゴ', p.x + (ctx.side || 1) * 120 - 90, p.y - 40, 62, 8, '#c9d2ff');
     }
     const k = (t - this.leapAt) / this.leapDur;
+    if (k >= 0 && !this.leapSfx) {
+      this.leapSfx = true;
+      sfx.tigerLeap();
+    }
     if (k >= 0 && k < 1.6) {
       this.tiger.visible = k < 1.15;
       const start = tmpV.set((ctx.side || 1) * 1.1, 2.7, -1.5);
@@ -751,6 +758,7 @@ class InkTiger implements Ability {
       });
       if (k >= 0.85 && !this.hit) {
         this.hit = true;
+        sfx.tigerHit();
         ctx.flash('#f4ecd8', 120);
         ctx.shake(2);
         if (ctx.tier >= 3 && ctx.kind === 'win') ctx.invert(2);
@@ -936,6 +944,7 @@ class BloodButterflies implements Ability {
       this.sfxDone = true;
       const p = ctx.project(tmpV.set(0, 1.25, 0));
       ctx.sfx('ザワ…ザワ…', p.x + (ctx.side || 1) * 120 - 90, p.y - 40, 52, -6, '#ffd1dc');
+      sfx.butterflies();
     }
     this.items.forEach((b, i) => {
       let pos: THREE.Vector3;
@@ -1152,6 +1161,7 @@ class GunBarrage implements Ability {
     }
     while (t > this.nextShot && t < this.end) {
       this.fire(t);
+      sfx.gunshot();
       this.nextShot += 1 / this.rate;
       if (this.shots % 6 === 0) ctx.shake(1);
     }
@@ -1243,6 +1253,7 @@ class DealerGlam implements Ability {
   update(t: number, dt: number): void {
     if (!this.launched && t > 0.15) {
       this.launched = true;
+      sfx.dealerGlam();
       this.chips.bodies.forEach((_b, i) => {
         const to = cameraPoint(this.ctx.camera, 0.8, rand(-1.2, 1.2), rand(-1, 1), new THREE.Vector3());
         const from = new THREE.Vector3(rand(-0.6, 0.6), rand(0.6, 1.2), 0.4);

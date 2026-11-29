@@ -1,5 +1,6 @@
 import type { RoomSnapshot, SeatPlayerView } from '@poker/shared';
 import { useEffect, useRef } from 'react';
+import { sfx } from '../audio/sfxKit.js';
 import { soundEngine } from '../audio/soundEngine.js';
 import { A, anchorPoint, anchorRect, type Pt } from '../utils/anchors.js';
 import { fmt } from '../utils/format.js';
@@ -266,6 +267,7 @@ export function useTableDirector(s: RoomSnapshot): void {
             manga.emit({ kind: 'sfx', text: 'ざわ…', x: at.x + av * 1.9, y: at.y - av * 1.7, size: Math.max(22, av * 0.44), rotate: 8, tone: 'white', duration: 1700 }),
           );
           soundEngine.playMenacing(1.2);
+          sfx.zawa();
         }
       }
     }
@@ -395,6 +397,8 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
       }
     }
     dealer.act(iWon && intensity === 1 ? 'wink' : 'celebrate');
+    if (iWon && intensity === 1) later(200, () => sfx.bell());
+    else later(250, () => sfx.dealerClap());
 
     if (iWon && me !== null) {
       later(520, () => {
@@ -424,8 +428,9 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
       // The house congratulates big winners
       if (intensity === 3 || tier >= 3) {
         later(1700, () => {
-          if (alive() && cutInDuration('dealer', 1) > 0)
-            void cutIn.play({ characterId: 99, kind: 'dealer', tier: 1, playerName: '', caption: '恭喜发财' });
+          if (!alive()) return;
+          sfx.fortune();
+          if (cutInDuration('dealer', 1) > 0) void cutIn.play({ characterId: 99, kind: 'dealer', tier: 1, playerName: '', caption: '恭喜发财' });
         });
       }
     } else if (iLost && me !== null) {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { type Ability, type AbilityCtx, makeAbility } from './abilities.js';
 import { getCharacter } from './characters.js';
 import { addHeroLights } from './lights.js';
+import { sfx } from '../../audio/sfxKit.js';
 import { type HeroModel, buildHero, poseHero, setEyes } from './models.js';
 import type { Pose } from './rig.js';
 import { disposeTree, glowSprite, glowTexture } from './toon.js';
@@ -392,7 +393,10 @@ class CutInDirector {
         };
         step();
       },
-      split: (angle) => this.split(wrap, bg, renderer, scene, cam, hero, spirit, W, H, angle),
+      split: (angle) => {
+        sfx.split(id);
+        return this.split(wrap, bg, renderer, scene, cam, hero, spirit, W, H, angle);
+      },
       project: (v) => {
         const p = v.clone().project(cam);
         return { x: (p.x + 1) * 0.5 * W, y: (1 - p.y) * 0.5 * H };
@@ -415,7 +419,9 @@ class CutInDirector {
     const titles = this.buildTitles(overlay, o, kind, def.moves[tier - 1], def.allinLine, W, H, portrait, side, band, pal);
 
     /* ── animate ── */
+    sfx.cutInStart(id, kind, tier);
     return new Promise<void>((resolve) => {
+      let flashed = false;
       let raf = 0;
       let done = false;
       const t0 = performance.now();
@@ -496,6 +502,10 @@ class CutInDirector {
 
         // eye flash + lens streak
         const ef = clamp01(1 - Math.abs(t - 0.42) / 0.16);
+        if (!flashed && t > 0.34) {
+          flashed = true;
+          sfx.eyeFlash();
+        }
         for (const g of hero.eyeGlows) g.scale.setScalar(0.02 + ef * 0.24);
         hero.joints.head.updateWorldMatrix(true, false);
         hero.joints.head.getWorldPosition(streak.position);
@@ -517,9 +527,12 @@ class CutInDirector {
         if (!titled && t >= titleAt) {
           titled = true;
           titles.style.visibility = 'visible';
+          sfx.title(tier);
+          if (o.amount !== undefined && kind === 'win') window.setTimeout(() => sfx.amount(), 260 / job.speed);
         }
         if (!freezeSfx && kind === 'win' && tier >= 3 && t > T1 * 0.62) {
           freezeSfx = true;
+          sfx.freeze(tier);
           const p = ctx.project(new THREE.Vector3(0, 1.0, 0));
           const col = pal.neonA === '#14010a' || pal.neonA === '#1a0104' ? '#ffe14d' : pal.neonA;
           ctx.sfx('ゴゴゴゴ', p.x + (side <= 0 ? 60 : -260), p.y + 40, 54, 10, col);

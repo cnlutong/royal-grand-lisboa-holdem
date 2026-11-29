@@ -8,6 +8,41 @@ class SoundEngine {
   private hapticsEnabled = true;
   private master: AudioNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
+  private wetIn: AudioNode | null = null;
+  private muteListeners = new Set<(muted: boolean) => void>();
+
+  /** Shared hall reverb send (generated impulse). */
+  private reverbIn(ctx: AudioContext): AudioNode {
+    if (!this.wetIn) {
+      const sr = ctx.sampleRate;
+      const len = Math.floor(sr * 2.6);
+      const buf = ctx.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+      }
+      const conv = ctx.createConvolver();
+      conv.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = 0.5;
+      conv.connect(g);
+      g.connect(this.out(ctx));
+      this.wetIn = conv;
+    }
+    return this.wetIn;
+  }
+
+  /** Low-level routing for richer cues (null when muted / unsupported). */
+  public bus(): { ctx: AudioContext; out: AudioNode; wet: AudioNode; noise: AudioBuffer } | null {
+    const ctx = this.ensureContext();
+    if (!ctx) return null;
+    return { ctx, out: this.out(ctx), wet: this.reverbIn(ctx), noise: this.noise(ctx) };
+  }
+
+  public onMuteChange(fn: (muted: boolean) => void): () => void {
+    this.muteListeners.add(fn);
+    return () => this.muteListeners.delete(fn);
+  }
 
   private out(ctx: AudioContext): AudioNode {
     if (!this.master) {
@@ -101,7 +136,9 @@ class SoundEngine {
   }
 
   public setMuted(muted: boolean): void {
+    if (this.muted === muted) return;
     this.muted = muted;
+    for (const fn of this.muteListeners) fn(muted);
   }
 
   public isMuted(): boolean {
