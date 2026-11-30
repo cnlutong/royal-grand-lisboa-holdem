@@ -1,0 +1,41 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=3000 npm run dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "dev-3100",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=3100 npm run dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "dev-5174",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=3100 npx concurrently -n SERVER,CLIENT \"npm run dev -w @poker/server\" \"npm run dev -w @poker/client -- --port 5174 --strictPort --bypass-lock\""
+      ],
+      "port": 5174
+    },
+    {
+      "name": "preview-5175",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd packages/client && PORT=3100 npx vite preview --configLoader native --outDir /private/tmp/claude-501/-Users-tong--claude-spares-spare-srtsW7/cf84a5f8-ca79-443e-95c3-9982227ee771/scratchpad/clientdist --port 5175 --strictPort"
+      ],
+      "port": 5175
+    }
+  ]
+}
