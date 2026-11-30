@@ -1,5 +1,5 @@
 import type { RoomSnapshot } from '@poker/shared';
-import { Play, SkipForward } from 'lucide-react';
+import { BotPlus, Play, SkipForward } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef } from 'react';
 import { boardRevealDelay, streetForBoardIndex } from '../../fx/timing.js';
@@ -19,6 +19,7 @@ interface TableCenterProps {
   isHost: boolean;
   readyCount: number;
   onStart: () => void;
+  onAddBot: () => void;
 }
 
 export function TableCenter({
@@ -31,7 +32,9 @@ export function TableCenter({
   isHost,
   readyCount,
   onStart,
+  onAddBot,
 }: TableCenterProps) {
+  const hasEmptySeat = snapshot.seats.some((s) => s === null);
   const w = geo.boardCardW;
   const h = Math.round(w * 1.4);
   const gap = Math.round(w * 0.12);
@@ -173,7 +176,18 @@ export function TableCenter({
                   发牌
                 </span>
               </button>
-            ) : (
+            ) : null}
+            {isHost && hasEmptySeat && (
+              <button
+                type="button"
+                onClick={onAddBot}
+                className="btn btn-ghost h-9 px-4 text-[14px]"
+              >
+                <BotPlus className="h-4 w-4 text-cyan" />
+                <span className="font-cn">{readyCount < 2 ? '加个机器人陪玩' : '添加机器人'}</span>
+              </button>
+            )}
+            {isHost ? null : (
               <div className="font-cn text-bone/60" style={{ fontSize: Math.max(14, w * 0.26) }}>
                 等待房主
               </div>

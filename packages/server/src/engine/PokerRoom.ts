@@ -19,6 +19,7 @@ import {
   evaluateBestHand,
   shuffleDeck,
 } from '@poker/shared';
+import { BOT_NAMES, type BotStyle, decideBotAction, randomBotStyle } from './bot.js';
 
 export interface InternalPlayer {
   id: string;
@@ -41,6 +42,8 @@ export interface InternalPlayer {
     handId: number;
   };
   hasShownCards: boolean;
+  /** Server-driven computer player */
+  bot?: BotStyle;
 }
 
 export interface PokerRoomOptions {
@@ -50,12 +53,20 @@ export interface PokerRoomOptions {
   randomInt?: (maxExclusive: number) => number;
   runoutStepMs?: number;
   nextHandDelayMs?: number;
+  /** Bot "thinking" time per decision; defaults to a human-looking 1–3 s */
+  botThinkMs?: (ctx: { newStreet: boolean }) => number;
 }
 
 const DEFAULT_RUNOUT_STEP_MS = 2200;
 const DEFAULT_NEXT_HAND_DELAY_MS = 8500;
 const MAX_ACTION_LOG = 30;
 const CHARACTER_COUNT = 4;
+const AVATAR_COUNT = 12;
+
+function defaultBotThinkMs({ newStreet }: { newStreet: boolean }): number {
+  // Give the board reveal on the client time to land before the bot acts
+  return 1000 + Math.random() * 1500 + (newStreet ? 900 : 0);
+}
 
 function clampCharacter(id: unknown): number {
   const n = Math.floor(Number(id));
@@ -94,11 +105,15 @@ export class PokerRoom {
   private turnTimer: ReturnType<typeof setTimeout> | null = null;
   private runoutTimer: ReturnType<typeof setTimeout> | null = null;
   private nextHandTimer: ReturnType<typeof setTimeout> | null = null;
+  private botTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Auto-deal stopped because no human is connected; resumes on reconnect */
+  private pausedForNoHumans = false;
 
   private readonly onBroadcast: () => void;
   private readonly randomInt: (maxExclusive: number) => number;
   private readonly runoutStepMs: number;
   private readonly nextHandDelayMs: number;
+  private readonly botThinkMs: (ctx: { newStreet: boolean }) => number;
 
   constructor(options: PokerRoomOptions) {
     this.roomCode = options.roomCode;
@@ -108,6 +123,7 @@ export class PokerRoom {
     this.randomInt = options.randomInt ?? ((max) => crypto.randomInt(max));
     this.runoutStepMs = options.runoutStepMs ?? DEFAULT_RUNOUT_STEP_MS;
     this.nextHandDelayMs = options.nextHandDelayMs ?? DEFAULT_NEXT_HAND_DELAY_MS;
+    this.botThinkMs = options.botThinkMs ?? defaultBotThinkMs;
   }
 
   private sanitizeConfig(raw: RoomConfig): RoomConfig {
@@ -137,8 +153,16 @@ export class PokerRoom {
       clearTimeout(this.nextHandTimer);
       this.nextHandTimer = null;
     }
+    this.clearBotTimer();
     this.turnDeadline = null;
     this.turnDurationMs = null;
+  }
+
+  private clearBotTimer(): void {
+    if (this.botTimer) {
+      clearTimeout(this.botTimer);
+      this.botTimer = null;
+    }
   }
 
   private addLog(text: string, tone: ActionLogEntry['tone'] = 'normal'): void {
@@ -153,8 +177,16 @@ export class PokerRoom {
     }
   }
 
+  /** Humans in the room; bots alone don't keep a room alive. */
   public getPlayerCount(): number {
-    return this.playersById.size;
+    let n = 0;
+    for (const p of this.playersById.values()) if (!p.bot) n++;
+    return n;
+  }
+
+  private hasConnectedHuman(): boolean {
+    for (const p of this.playersById.values()) if (!p.bot && p.connected) return true;
+    return false;
   }
 
   public addPlayer(params: {
@@ -164,6 +196,7 @@ export class PokerRoom {
     seatIndex?: number;
     buyInAmount?: number;
     isHost?: boolean;
+    bot?: BotStyle;
   }): InternalPlayer {
     const cleanName = params.name.trim().slice(0, 16) || '玩家';
     const playerId = crypto.randomUUID();
@@ -205,12 +238,13 @@ export class PokerRoom {
       connected: true,
       cards: [],
       hasShownCards: false,
+      bot: params.bot,
     };
 
     this.playersById.set(playerId, player);
-    this.tokenToPlayerId.set(reconnectToken, playerId);
+    if (!player.bot) this.tokenToPlayerId.set(reconnectToken, playerId);
 
-    if (params.isHost || !this.hostId) {
+    if (!player.bot && (params.isHost || !this.hostId)) {
       this.hostId = playerId;
     }
 
@@ -231,8 +265,43 @@ export class PokerRoom {
     const player = this.playersById.get(playerId);
     if (!player) return null;
     player.connected = true;
+    if (this.pausedForNoHumans) {
+      this.pausedForNoHumans = false;
+      this.scheduleNextHand(3000);
+    }
     this.onBroadcast();
     return player;
+  }
+
+  /** Host seats a computer player. Seat defaults to the first empty one. */
+  public addBot(requesterId: string, seatIndex?: number): { ok: boolean; error?: string; playerId?: string } {
+    if (requesterId !== this.hostId) return { ok: false, error: '只有房主可以添加机器人' };
+    const seat =
+      seatIndex !== undefined && seatIndex >= 0 && seatIndex < this.config.maxPlayers
+        ? seatIndex
+        : this.seats.findIndex((s) => s === null);
+    if (seat < 0 || this.seats[seat] !== null) {
+      return { ok: false, error: seatIndex === undefined ? '座位已满' : '该座位已被占用' };
+    }
+    const taken = new Set(Array.from(this.playersById.values(), (p) => p.name));
+    const free = BOT_NAMES.filter((n) => !taken.has(n));
+    const name = free.length > 0 ? free[this.randomInt(free.length)] : `机器人${this.randomInt(900) + 100}`;
+    const bot = this.addPlayer({
+      name,
+      avatarId: this.randomInt(AVATAR_COUNT),
+      characterId: this.randomInt(CHARACTER_COUNT),
+      seatIndex: seat,
+      buyInAmount: this.config.initialChips,
+      bot: randomBotStyle(),
+    });
+    return { ok: true, playerId: bot.id };
+  }
+
+  public removeBot(requesterId: string, botId: string): { ok: boolean; error?: string } {
+    if (requesterId !== this.hostId) return { ok: false, error: '只有房主可以移除机器人' };
+    const bot = this.playersById.get(botId);
+    if (!bot?.bot) return { ok: false, error: '该玩家不是机器人' };
+    return this.leaveRoom(botId);
   }
 
   public setPlayerDisconnected(playerId: string): void {
@@ -270,13 +339,19 @@ export class PokerRoom {
     this.addLog(`${player.name} 离开了房间`);
 
     if (this.hostId === playerId) {
-      const nextHost =
-        Array.from(this.playersById.values()).find((p) => p.connected) ??
-        Array.from(this.playersById.values())[0];
+      const humans = Array.from(this.playersById.values()).filter((p) => !p.bot);
+      const nextHost = humans.find((p) => p.connected) ?? humans[0];
       this.hostId = nextHost ? nextHost.id : '';
       if (nextHost) {
         this.addLog(`${nextHost.name} 成为新房主`, 'gold');
       }
+    }
+
+    if (this.getPlayerCount() === 0) {
+      // Only bots remain: nobody to play for, stop the table
+      this.clearTimers();
+      this.onBroadcast();
+      return { ok: true };
     }
 
     if (this.street !== 'waiting' && this.street !== 'showdown') {
@@ -441,6 +516,7 @@ export class PokerRoom {
     this.showdownResults = null;
     this.nextHandAt = null;
     this.handWinnerIds.clear();
+    this.pausedForNoHumans = false;
     this.communityCards = [];
     this.actedPlayerIds.clear();
     this.fullRaiseLockoutIds.clear();
@@ -459,6 +535,11 @@ export class PokerRoom {
       seat.cards = [];
       seat.lastAction = undefined;
       seat.hasShownCards = false;
+      if (seat.bot && seat.chips <= 0) {
+        seat.chips = this.config.initialChips;
+        seat.totalBuyIn += this.config.initialChips;
+        this.addLog(`${seat.name} 补充了 ${this.config.initialChips} 筹码`, 'gold');
+      }
       seat.status = seat.chips > 0 ? 'waiting_next_hand' : 'busted';
     }
 
@@ -1005,6 +1086,14 @@ export class PokerRoom {
     }
     this.nextHandAt = Date.now() + delayMs;
     this.nextHandTimer = setTimeout(() => {
+      this.nextHandTimer = null;
+      if (!this.hasConnectedHuman()) {
+        // Don't let bots grind hands for an empty room
+        this.pausedForNoHumans = true;
+        this.nextHandAt = null;
+        this.onBroadcast();
+        return;
+      }
       this.startNextHand();
     }, delayMs);
   }
@@ -1037,9 +1126,58 @@ export class PokerRoom {
       this.turnDeadline = null;
       this.turnDurationMs = null;
     }
+
+    const actor = this.seats[seatIndex];
+    if (actor?.bot) this.scheduleBotAction(actor);
+  }
+
+  private scheduleBotAction(bot: InternalPlayer): void {
+    const seatIndex = bot.seatIndex!;
+    const expectedHand = this.handNumber;
+    const newStreet = this.actedPlayerIds.size === 0 && this.street !== 'preflop';
+    let delay = this.botThinkMs({ newStreet });
+    if (this.turnDurationMs) delay = Math.min(delay, Math.max(0, this.turnDurationMs - 800));
+    this.botTimer = setTimeout(() => {
+      this.botTimer = null;
+      if (this.handNumber !== expectedHand || this.actingSeat !== seatIndex || this.seats[seatIndex] !== bot) return;
+      this.runBotTurn(bot);
+    }, delay);
+  }
+
+  private runBotTurn(bot: InternalPlayer): void {
+    const toCall = Math.max(0, this.currentHighestBet - bot.betThisStreet);
+    let payload: PlayerActionPayload;
+    try {
+      payload = decideBotAction({
+        holeCards: bot.cards,
+        board: this.communityCards,
+        street: this.street,
+        opponents: this.getContenderPlayers().length - 1,
+        pot: this.getTotalPotAmount(),
+        toCall,
+        chips: bot.chips,
+        betThisStreet: bot.betThisStreet,
+        currentHighestBet: this.currentHighestBet,
+        minRaiseTo: this.fullRaiseLockoutIds.has(bot.id)
+          ? this.currentHighestBet
+          : this.currentHighestBet + this.minRaiseIncrement,
+        bigBlind: this.config.bigBlind,
+        smallBlind: this.config.smallBlind,
+        style: bot.bot!,
+      });
+    } catch {
+      payload = { type: toCall === 0 ? 'check' : 'fold' };
+    }
+    const res = this.handleAction(bot.id, payload);
+    if (!res.ok) {
+      // Never stall the table on an illegal bot move
+      const fallback = this.handleAction(bot.id, { type: toCall === 0 ? 'check' : 'call' });
+      if (!fallback.ok) this.handleAction(bot.id, { type: 'fold' });
+    }
   }
 
   private clearTurnTimer(): void {
+    this.clearBotTimer();
     if (this.turnTimer) {
       clearTimeout(this.turnTimer);
       this.turnTimer = null;
@@ -1200,6 +1338,7 @@ export class PokerRoom {
         evaluatedHand,
         canShowCards,
         hasShownCards: p.hasShownCards,
+        isBot: Boolean(p.bot),
       };
     });
 

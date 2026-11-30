@@ -32,6 +32,8 @@ interface PokerTableViewProps {
   onShowCards: () => void;
   onLeaveRoom: () => void;
   onSetCharacter: (id: number) => void;
+  onAddBot: (seatIndex?: number) => void;
+  onRemoveBot: (playerId: string) => void;
 }
 
 function useSize<T extends HTMLElement>() {
@@ -61,6 +63,8 @@ export function PokerTableView({
   onShowCards,
   onLeaveRoom,
   onSetCharacter,
+  onAddBot,
+  onRemoveBot,
 }: PokerTableViewProps) {
   const settings = useSettings();
   const [stageRef, stage] = useSize<HTMLDivElement>();
@@ -280,6 +284,7 @@ export function PokerTableView({
                 soundEngine.unlock();
                 onStartGame();
               }}
+              onAddBot={() => onAddBot()}
             />
 
             {snapshot.seats.map((player, seat) => {
@@ -314,6 +319,7 @@ export function PokerTableView({
                     dealCount={order.length}
                     canSit={snapshot.mySeatIndex === null}
                     onSit={setSitSeat}
+                    onAddBot={isHost && snapshot.mySeatIndex !== null ? onAddBot : undefined}
                     onHeroStackClick={hero ? () => setBuyOpen(true) : undefined}
                     handLabel={hero ? (snapshot.myEvaluatedHand?.categoryName ?? null) : null}
                     revealBelow={!hero && Math.sin((g.a * Math.PI) / 180) < -0.35}
@@ -370,6 +376,9 @@ export function PokerTableView({
           mySeat?.characterId ?? snapshot.spectators.find((p) => p.id === snapshot.myPlayerId)?.characterId ?? 0
         }
         onSetCharacter={onSetCharacter}
+        isHost={isHost}
+        onAddBot={() => onAddBot()}
+        onRemoveBot={onRemoveBot}
       />
 
       <BuyChipsSheet

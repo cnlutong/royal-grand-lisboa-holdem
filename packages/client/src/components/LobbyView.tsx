@@ -21,7 +21,7 @@ interface LobbyViewProps {
   serverInfo: ServerInfoResponse | null;
   errorMsg: string | null;
   busy: boolean;
-  onCreateRoom: (playerName: string, avatarId: number, characterId: number, config: RoomConfig) => void;
+  onCreateRoom: (playerName: string, avatarId: number, characterId: number, config: RoomConfig, bots: number) => void;
   onJoinRoom: (roomCode: string, playerName: string, avatarId: number, characterId: number) => void;
   onResumeSession: (session: StoredSession) => void;
 }
@@ -36,6 +36,7 @@ const BLINDS = [
 const ANTES = [0, 5, 10, 20];
 const SEATS = [2, 6, 8, 9];
 const TIMERS = [0, 20, 30, 45, 60];
+const BOTS = [0, 1, 2, 3, 5, 8];
 
 function useWindowSize() {
   const [s, setS] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -81,6 +82,10 @@ export function LobbyView({
   const [ante, setAnte] = useState(0);
   const [seats, setSeats] = useState(9);
   const [timer, setTimer] = useState(30);
+  const [bots, setBots] = useState(0);
+  const botOptions = BOTS.filter((v) => v < seats);
+  // Shrinking the table clamps the bot pick to the largest option that still fits
+  const botCount = botOptions.filter((v) => v <= bots).pop() ?? 0;
 
   const playerName = () => name.trim() || `牌手${Math.floor(Math.random() * 900 + 100)}`;
 
@@ -95,7 +100,7 @@ export function LobbyView({
       bigBlind: b.bb,
       ante,
       turnSeconds: timer,
-    });
+    }, botCount);
   };
 
   const join = (c: string) => {
@@ -240,6 +245,13 @@ export function LobbyView({
           </Field>
           <Field label="人数">
             <Segmented value={seats} onChange={setSeats} options={SEATS.map((v) => ({ value: v, label: String(v) }))} />
+          </Field>
+          <Field label="机器人" value={botCount > 0 ? `${botCount} 名电脑玩家` : undefined}>
+            <Segmented
+              value={botCount}
+              onChange={setBots}
+              options={botOptions.map((v) => ({ value: v, label: v === 0 ? '—' : String(v) }))}
+            />
           </Field>
           <Field label="思考时间">
             <Segmented value={timer} onChange={setTimer} options={TIMERS.map((v) => ({ value: v, label: v === 0 ? '∞' : `${v}s` }))} />

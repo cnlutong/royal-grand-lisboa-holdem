@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Follow the game server's PORT so dev can run beside a server already on 3000
+const apiTarget = `http://localhost:${process.env.PORT || 3000}`;
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -18,11 +20,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: apiTarget,
         changeOrigin: true,
       },
       '/socket.io': {
-        target: 'http://localhost:3000',
+        target: apiTarget,
         ws: true,
       },
     },

@@ -1,5 +1,5 @@
 import type { RoomSnapshot, ServerInfoResponse } from '@poker/shared';
-import { Check, Copy, Coins, LogOut, Armchair } from 'lucide-react';
+import { Armchair, Bot, BotPlus, Check, Coins, Copy, LogOut, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { fmt } from '../../utils/format.js';
@@ -23,6 +23,9 @@ interface MenuSheetProps {
   onLeave: () => void;
   characterId: number;
   onSetCharacter: (id: number) => void;
+  isHost: boolean;
+  onAddBot: () => void;
+  onRemoveBot: (playerId: string) => void;
 }
 
 const TABS: Array<{ id: MenuTab; label: string }> = [
@@ -34,7 +37,8 @@ const TABS: Array<{ id: MenuTab; label: string }> = [
 ];
 
 export function MenuSheet(props: MenuSheetProps) {
-  const { open, tab, onTab, onClose, snapshot, serverInfo, seated, onBuy, onStand, onLeave, characterId, onSetCharacter } = props;
+  const { open, tab, onTab, onClose, snapshot, serverInfo, seated, onBuy, onStand, onLeave, characterId, onSetCharacter, isHost, onAddBot, onRemoveBot } =
+    props;
   return (
     <Sheet open={open} onClose={onClose} variant="side" title={<span className="num tracking-widest">#{snapshot.roomCode}</span>}>
       <div className="seg mb-4">
@@ -47,7 +51,7 @@ export function MenuSheet(props: MenuSheetProps) {
 
       <div className="min-h-[300px]">
         {tab === 'invite' && <InviteTab snapshot={snapshot} serverInfo={serverInfo} />}
-        {tab === 'ledger' && <LedgerTab snapshot={snapshot} />}
+        {tab === 'ledger' && <LedgerTab snapshot={snapshot} isHost={isHost} onAddBot={onAddBot} onRemoveBot={onRemoveBot} />}
         {tab === 'fighter' && <FighterSelect value={characterId} onChange={onSetCharacter} stageHeight={300} />}
         {tab === 'log' && <LogTab snapshot={snapshot} />}
         {tab === 'settings' && <SettingsTab />}
@@ -111,7 +115,18 @@ function InviteTab({ snapshot, serverInfo }: { snapshot: RoomSnapshot; serverInf
   );
 }
 
-function LedgerTab({ snapshot }: { snapshot: RoomSnapshot }) {
+function LedgerTab({
+  snapshot,
+  isHost,
+  onAddBot,
+  onRemoveBot,
+}: {
+  snapshot: RoomSnapshot;
+  isHost: boolean;
+  onAddBot: () => void;
+  onRemoveBot: (playerId: string) => void;
+}) {
+  const hasEmptySeat = snapshot.seats.some((s) => s === null);
   const rows = snapshot.seats
     .filter((s): s is NonNullable<typeof s> => s !== null)
     .map((p) => ({ p, net: p.chips + p.pendingRebuy - p.totalBuyIn }))
@@ -130,7 +145,10 @@ function LedgerTab({ snapshot }: { snapshot: RoomSnapshot }) {
           <span className={`num w-5 text-center text-lg ${i === 0 && net > 0 ? 'text-gold' : 'text-mute'}`}>{i + 1}</span>
           <Avatar id={p.avatarId} size={34} />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[14px] font-semibold">{p.name}</div>
+            <div className="flex items-center gap-1.5 truncate text-[14px] font-semibold">
+              <span className="truncate">{p.name}</span>
+              {p.isBot && <Bot className="h-3.5 w-3.5 shrink-0 text-cyan" aria-label="机器人" />}
+            </div>
             <div className="num text-[12px] text-mute">
               {fmt(p.totalBuyIn)} → {fmt(p.chips + p.pendingRebuy)}
             </div>
@@ -139,8 +157,28 @@ function LedgerTab({ snapshot }: { snapshot: RoomSnapshot }) {
             {net > 0 ? '+' : ''}
             {fmt(net)}
           </span>
+          {isHost && p.isBot && (
+            <button
+              type="button"
+              onClick={() => onRemoveBot(p.id)}
+              className="btn btn-ghost btn-icon h-8 w-8 shrink-0 p-0"
+              aria-label={`移除机器人 ${p.name}`}
+              title="移除机器人"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
       ))}
+      {isHost && hasEmptySeat && (
+        <button
+          type="button"
+          onClick={onAddBot}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-cyan/40 py-2.5 font-cn text-[15px] text-cyan/80 transition hover:border-cyan hover:text-cyan"
+        >
+          <BotPlus className="h-4 w-4" /> 添加机器人
+        </button>
+      )}
       {snapshot.spectators.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-2">
           {snapshot.spectators.map((s) => (

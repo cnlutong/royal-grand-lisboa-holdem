@@ -79,6 +79,8 @@ export interface SeatPlayerView {
   evaluatedHand?: EvaluatedHand | null;
   canShowCards?: boolean;
   hasShownCards?: boolean;
+  /** Computer-controlled player */
+  isBot?: boolean;
 }
 
 export interface PotView {
@@ -151,6 +153,8 @@ export interface CreateRoomPayload {
   avatarId: number;
   characterId?: number;
   config: RoomConfig;
+  /** Computer players to seat right away */
+  bots?: number;
 }
 
 export interface JoinRoomPayload {
@@ -185,6 +189,15 @@ export interface ActionAck {
 export interface SitDownPayload {
   seatIndex: number;
   buyInAmount?: number;
+}
+
+export interface AddBotPayload {
+  /** Seat to fill; omitted = first empty seat */
+  seatIndex?: number;
+}
+
+export interface RemoveBotPayload {
+  playerId: string;
 }
 
 export interface SetCharacterPayload {

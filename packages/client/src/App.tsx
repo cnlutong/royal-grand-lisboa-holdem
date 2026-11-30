@@ -91,12 +91,12 @@ export function App() {
     };
   }, []);
 
-  const handleCreateRoom = (playerName: string, avatarId: number, characterId: number, config: RoomConfig) => {
+  const handleCreateRoom = (playerName: string, avatarId: number, characterId: number, config: RoomConfig, bots: number) => {
     setBusy(true);
     setErrorMsg(null);
     saveProfile(playerName, avatarId, characterId);
 
-    const payload: CreateRoomPayload = { playerName, avatarId, characterId, config };
+    const payload: CreateRoomPayload = { playerName, avatarId, characterId, config, bots };
     request('room:create', payload, (res) => {
       setBusy(false);
       if (!res.ok || !res.snapshot || !res.roomCode || !res.playerId || !res.reconnectToken) {
@@ -208,6 +208,18 @@ export function App() {
     });
   };
 
+  const handleAddBot = (seatIndex?: number) => {
+    getSocket().emit('room:addBot', { seatIndex }, (res: ActionAck) => {
+      if (!res.ok && res.error) showToast(res.error);
+    });
+  };
+
+  const handleRemoveBot = (playerId: string) => {
+    getSocket().emit('room:removeBot', { playerId }, (res: ActionAck) => {
+      if (!res.ok && res.error) showToast(res.error);
+    });
+  };
+
   const handleShowCards = () => {
     getSocket().emit('room:showCards', (res: ActionAck) => {
       if (!res.ok && res.error) showToast(res.error);
@@ -265,6 +277,8 @@ export function App() {
           onShowCards={handleShowCards}
           onSetCharacter={handleSetCharacter}
           onLeaveRoom={handleLeaveRoom}
+          onAddBot={handleAddBot}
+          onRemoveBot={handleRemoveBot}
         />
       )}
     </>

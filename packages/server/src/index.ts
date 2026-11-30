@@ -5,12 +5,14 @@ import cors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
 import type {
   ActionAck,
+  AddBotPayload,
   BuyChipsPayload,
   CreateRoomPayload,
   JoinRoomAck,
   JoinRoomPayload,
   PlayerActionPayload,
   ReconnectPayload,
+  RemoveBotPayload,
   ServerInfoResponse,
   SetCharacterPayload,
   SitDownPayload,
@@ -111,6 +113,8 @@ export async function createPokerServer(port = PORT) {
           buyInAmount: room.config.initialChips,
           isHost: true,
         });
+        const botCount = Math.max(0, Math.min(room.config.maxPlayers - 1, Math.floor(Number(payload.bots) || 0)));
+        for (let i = 0; i < botCount; i++) room.addBot(host.id);
         bindSocketToPlayer(socket, room.roomCode, host.id);
         ack?.({
           ok: true,
@@ -223,6 +227,24 @@ export async function createPokerServer(port = PORT) {
       const room = roomManager.getRoom(session.roomCode);
       if (!room) return ack?.({ ok: false, error: '房间不存在' });
       ack?.(room.setCharacter(session.playerId, payload?.characterId));
+    });
+
+    socket.on('room:addBot', (payload: AddBotPayload | undefined, ack?: (res: ActionAck) => void) => {
+      const session = socketSessions.get(socket.id);
+      if (!session) return ack?.({ ok: false, error: '未加入房间' });
+      const room = roomManager.getRoom(session.roomCode);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const seat = payload?.seatIndex;
+      const { ok, error } = room.addBot(session.playerId, typeof seat === 'number' ? seat : undefined);
+      ack?.({ ok, error });
+    });
+
+    socket.on('room:removeBot', (payload: RemoveBotPayload, ack?: (res: ActionAck) => void) => {
+      const session = socketSessions.get(socket.id);
+      if (!session) return ack?.({ ok: false, error: '未加入房间' });
+      const room = roomManager.getRoom(session.roomCode);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      ack?.(room.removeBot(session.playerId, String(payload?.playerId ?? '')));
     });
 
     socket.on('room:showCards', (ack?: (res: ActionAck) => void) => {

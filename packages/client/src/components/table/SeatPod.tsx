@@ -1,5 +1,5 @@
 import type { SeatPlayerView, Street } from '@poker/shared';
-import { Crown, Plus, WifiOff } from 'lucide-react';
+import { Bot, BotPlus, Crown, Plus, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { DEAL_FLIGHT, DEAL_STAGGER } from '../../fx/timing.js';
@@ -30,6 +30,8 @@ export interface SeatPodProps {
   dealCount: number;
   canSit: boolean;
   onSit: (seat: number) => void;
+  /** Host may drop a bot into this empty seat */
+  onAddBot?: (seat: number) => void;
   onHeroStackClick?: () => void;
   handLabel?: string | null;
   /** Seat sits on the upper rail: open revealed cards toward the table centre */
@@ -145,6 +147,7 @@ export function SeatPod(props: SeatPodProps) {
     dealCount,
     canSit,
     onSit,
+    onAddBot,
     onHeroStackClick,
     handLabel,
     revealBelow = false,
@@ -154,7 +157,22 @@ export function SeatPod(props: SeatPodProps) {
   const seenRevealRef = useRef<string | null>(player?.cards ? `${handNumber}:${player.cards.map((c) => c.id).join()}` : null);
 
   if (!player) {
-    if (!canSit) return null;
+    if (!canSit) {
+      if (!onAddBot) return null;
+      return (
+        <motion.button
+          type="button"
+          onClick={() => onAddBot(seatIndex)}
+          whileTap={{ scale: 0.92 }}
+          className="flex items-center justify-center rounded-full border-2 border-dashed border-cyan/40 bg-black/35 text-cyan/70 transition hover:border-cyan hover:bg-cyan/10 hover:text-cyan"
+          style={{ width: avatar * 0.78, height: avatar * 0.78 }}
+          aria-label={`添加机器人到 ${seatIndex + 1} 号位`}
+          title="添加机器人"
+        >
+          <BotPlus className="h-[42%] w-[42%]" strokeWidth={2.4} />
+        </motion.button>
+      );
+    }
     return (
       <motion.button
         type="button"
@@ -251,6 +269,14 @@ export function SeatPod(props: SeatPodProps) {
       {player.isHost && (
         <span className="absolute -top-1 -left-1 flex h-[38%] w-[38%] items-center justify-center rounded-full border-2 border-ink bg-gold text-ink">
           <Crown className="h-[62%] w-[62%]" strokeWidth={2.6} />
+        </span>
+      )}
+      {player.isBot && (
+        <span
+          className="absolute -right-1 -bottom-1 flex h-[38%] w-[38%] items-center justify-center rounded-full border-2 border-ink bg-cyan text-ink"
+          title="机器人"
+        >
+          <Bot className="h-[62%] w-[62%]" strokeWidth={2.6} />
         </span>
       )}
       {!player.connected && (
