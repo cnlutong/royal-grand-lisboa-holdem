@@ -7,7 +7,7 @@ import { A, anchorPoint, anchorRect, type Pt } from '../utils/anchors.js';
 import { fmt } from '../utils/format.js';
 import { cutIn, cutInDuration, dealer, tierForCategory } from './bridge.js';
 import { fx3d } from './fx3d.js';
-import { manga } from './manga/bus.js';
+import { manga, mangaWord } from './manga/bus.js';
 import { DEAL_STAGGER, boardRevealDelay, streetForBoardIndex } from './timing.js';
 
 /** Seats that receive cards this hand, in deal order (left of dealer, clockwise). */
@@ -56,6 +56,8 @@ export function useTableDirector(s: RoomSnapshot): void {
   const prevRef = useRef<RoomSnapshot | null>(null);
   const timers = useRef<number[]>([]);
   const genRef = useRef(0);
+  /** hand number in which the dealer already remarked on the size of the pot */
+  const bigPotSaid = useRef(-1);
 
   useEffect(
     () => () => {
@@ -75,6 +77,23 @@ export function useTableDirector(s: RoomSnapshot): void {
       if (timers.current.length > 80) timers.current.splice(0, 40);
     };
     const me = s.mySeatIndex;
+
+    // ── Arrivals & departures: the newcomer says hello, the dealer greets / sees them off ──
+    {
+      let greeted = false;
+      let farewell = false;
+      s.seats.forEach((q, i) => {
+        const pq = p.seats[i];
+        if (q && (!pq || pq.id !== q.id) && q.id !== s.myPlayerId && !greeted) {
+          greeted = true;
+          const d = voice.play(q.characterId, 'sit', { chance: 0.75, delay: 500, interrupt: false });
+          voice.play(DEALER_ID, 'join', { chance: d > 0 ? 0.35 : 0.6, delay: d > 0 ? 500 + d * 1000 + 250 : 400, interrupt: false });
+        } else if (!q && pq && pq.id !== p.myPlayerId && !farewell) {
+          farewell = true;
+          voice.play(DEALER_ID, 'leave', { chance: 0.6, delay: 200, interrupt: false });
+        }
+      });
+    }
 
     // ── New hand: shuffle & 3D deal ─────────────────────────────
     if (s.handNumber !== p.handNumber) {
@@ -133,7 +152,7 @@ export function useTableDirector(s: RoomSnapshot): void {
         case 'check':
           if (!mine) soundEngine.playCheck();
           voice.bark(q.characterId, 'check', 0.3);
-          manga.emit({ kind: 'sfx', text: 'トン', x: at.x + av * 0.7, y: at.y - av * 0.6, size: Math.max(18, av * 0.4), rotate: 10, tone: 'cyan', duration: 650 });
+          manga.emit({ kind: 'sfx', text: mangaWord('check', 'トン'), x: at.x + av * 0.7, y: at.y - av * 0.6, size: Math.max(18, av * 0.4), rotate: 10, tone: 'cyan', duration: 650 });
           break;
         case 'call':
           if (!mine) soundEngine.playChips(2);
@@ -145,8 +164,9 @@ export function useTableDirector(s: RoomSnapshot): void {
           if (bet) fx3d.chipsFly(at, bet, { count: 10, intensity: 1 });
           const big = (la.amount ?? 0) >= Math.max(p.totalPot, s.config.bigBlind * 4) * 0.75;
           voice.bark(q.characterId, big ? 'bigraise' : 'raise', big ? 0.9 : 0.7);
-          manga.emit({ kind: 'sfx', text: 'ドン', x: at.x - av * 0.8, y: at.y - av * 0.7, size: Math.max(22, av * 0.5), rotate: -12, tone: 'gold', duration: 850 });
+          manga.emit({ kind: 'sfx', text: mangaWord('raise', 'ドン'), x: at.x - av * 0.8, y: at.y - av * 0.7, size: Math.max(22, av * 0.5), rotate: -12, tone: 'gold', duration: 850 });
           if (big) {
+            voice.play(DEALER_ID, 'bigbet', { chance: 0.4, delay: 900, interrupt: false });
             manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'gold', duration: 520, density: 0.7 });
             fx3d.impact(at, { tone: 'gold', scale: 0.9 });
             soundEngine.playImpact(0.7);
@@ -169,7 +189,7 @@ export function useTableDirector(s: RoomSnapshot): void {
           } else {
             manga.emit({ kind: 'stamp', text: 'ALL IN!!', sub: q.name, tone: 'magenta', size: 'l', duration: 1500 });
           }
-          manga.menace(at.x, at.y, { text: 'ド', tone: 'magenta', spread: av * 1.3, size: Math.max(26, av * 0.6), count: 3 });
+          manga.menace(at.x, at.y, { text: mangaWord('allin', 'ド'), tone: 'magenta', spread: av * 1.3, size: Math.max(26, av * 0.6), count: 3 });
           fx3d.impact(at, { tone: 'red', scale: 1.6 });
           manga.emit({ kind: 'ink', x: at.x + av * 1.4, y: at.y - av * 1.5, size: av * 3, color: '#7a0614' });
           fx3d.menacing(at, { duration: 2.2 });
@@ -209,7 +229,13 @@ export function useTableDirector(s: RoomSnapshot): void {
       dealer.act('reveal');
       {
         const st = streetForBoardIndex(s.communityCards.length - 1);
-        if (!openNow) voice.play(DEALER_ID, st, { chance: st === 'flop' ? 0.55 : st === 'turn' ? 0.45 : 0.85, interrupt: false });
+        const bigPot = s.totalPot >= s.config.bigBlind * 40 && bigPotSaid.current !== s.handNumber;
+        if (openNow) {
+          // the showdown call takes the dealer's voice
+        } else if (bigPot && st !== 'river') {
+          bigPotSaid.current = s.handNumber;
+          voice.play(DEALER_ID, 'bigpot', { chance: 0.8, interrupt: false });
+        } else voice.play(DEALER_ID, st, { chance: st === 'flop' ? 0.55 : st === 'turn' ? 0.45 : 0.85, interrupt: false });
       }
       const dramatic = isDramatic(s);
       const center = boardCenter();
@@ -223,10 +249,10 @@ export function useTableDirector(s: RoomSnapshot): void {
           if (c) {
             const spread = (anchorRect(A.board(0))?.width ?? 60) * 1.4;
             if (street === 'river' || dramatic) {
-              manga.menace(c.x, c.y, { text: 'ゴ', tone: 'crimson', spread, size: Math.max(28, spread * 0.42), duration: delay + 200 });
+              manga.menace(c.x, c.y, { text: mangaWord('rumble', 'ゴ'), tone: 'crimson', spread, size: Math.max(28, spread * 0.42), duration: delay + 200 });
               fx3d.menacing(c, { duration: delay / 1000 + 0.3 });
             } else {
-              manga.emit({ kind: 'sfx', text: 'ゴゴゴ', x: c.x + spread * 0.9, y: c.y - spread * 0.55, rotate: 12, size: Math.max(24, spread * 0.36), tone: 'crimson', duration: delay + 150 });
+              manga.emit({ kind: 'sfx', text: mangaWord('menace', 'ゴゴゴ'), x: c.x + spread * 0.9, y: c.y - spread * 0.55, rotate: 12, size: Math.max(24, spread * 0.36), tone: 'crimson', duration: delay + 150 });
             }
             soundEngine.playMenacing(delay / 1000 + 0.15);
             if (street === 'river' && dramatic) {
@@ -249,7 +275,7 @@ export function useTableDirector(s: RoomSnapshot): void {
           soundEngine.playImpact(street === 'river' ? 1.1 : 0.7);
           fx3d.impact(c, { tone, scale: street === 'river' ? 1.3 : 1 });
           const av = anchorRect(A.board(i))?.width ?? 60;
-          manga.emit({ kind: 'sfx', text: 'ドン!', x: c.x, y: c.y - av * 1.25, size: Math.max(26, av * 0.55), rotate: -8, tone: 'gold', duration: 800 });
+          manga.emit({ kind: 'sfx', text: mangaWord('reveal', 'ドン!'), x: c.x, y: c.y - av * 1.25, size: Math.max(26, av * 0.55), rotate: -8, tone: 'gold', duration: 800 });
           manga.shake(street === 'river' && dramatic ? 'l' : 's');
           if (street === 'river') manga.emit({ kind: 'ink', x: c.x + av * 1.3, y: c.y - av * 1.1, size: av * 2.2, color: '#0a0506' });
           if (street === 'river' && dramatic) manga.emit({ kind: 'impact', mode: 'invert', frames: 2 });
@@ -275,12 +301,13 @@ export function useTableDirector(s: RoomSnapshot): void {
         const at = seatPt(me!);
         if (at) {
           const av = avatarSize(me!);
-          manga.emit({ kind: 'sfx', text: 'ざわ…', x: at.x - av * 1.6, y: at.y - av * 1.4, size: Math.max(24, av * 0.5), rotate: -10, tone: 'white', duration: 1900 });
+          manga.emit({ kind: 'sfx', text: mangaWord('murmur', 'ざわ…'), x: at.x - av * 1.6, y: at.y - av * 1.4, size: Math.max(24, av * 0.5), rotate: -10, tone: 'white', duration: 1900 });
           later(350, () =>
-            manga.emit({ kind: 'sfx', text: 'ざわ…', x: at.x + av * 1.9, y: at.y - av * 1.7, size: Math.max(22, av * 0.44), rotate: 8, tone: 'white', duration: 1700 }),
+            manga.emit({ kind: 'sfx', text: mangaWord('murmur', 'ざわ…'), x: at.x + av * 1.9, y: at.y - av * 1.7, size: Math.max(22, av * 0.44), rotate: 8, tone: 'white', duration: 1700 }),
           );
           soundEngine.playMenacing(1.2);
           sfx.zawa();
+          voice.play(mine.characterId, 'think', { chance: 0.6, delay: 700, interrupt: false });
         }
       }
     }
@@ -312,7 +339,7 @@ function showdownOpen(s: RoomSnapshot, later: Later): void {
     later(250, () => {
       fx3d.menacing(at, { duration: 2 });
       manga.menace(at.x, at.y, {
-        text: 'ゴ',
+        text: mangaWord('rumble', 'ゴ'),
         tone: 'crimson',
         spread: av * 1.25,
         size: Math.max(24, av * 0.55),
@@ -345,6 +372,7 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
     !iWon && revealed && mySeat !== null && mySeat.status !== 'folded' && Boolean(mySeat.cards) && me !== null;
   const intensity: 1 | 2 | 3 = potTotal < bb * 15 ? 1 : potTotal < bb * 50 ? 2 : 3;
   const tier = revealed && main?.hand ? tierForCategory(main.hand.category) : 1;
+  let stealLen = 0;
   const won = results.reduce((a, r) => a + r.winners.filter((w) => w.playerId === myId).reduce((x, w) => x + w.amount, 0), 0);
 
   // 1 · Spotlight the winner and run their character cut-in
@@ -385,6 +413,8 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
         });
         later(900, moneyPhase);
       } else {
+        // nobody called: the winner gloats about taking it uncontested
+        stealLen = voice.play(mainSeat?.characterId ?? 0, 'steal', { chance: 0.55, delay: 200, interrupt: false });
         later(150, moneyPhase);
       }
     }
@@ -415,7 +445,10 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
     else later(250, () => sfx.dealerClap());
     const split = results.some((r) => r.winners.length > 1);
     if (split) voice.play(DEALER_ID, 'split', { delay: 300, interrupt: false });
-    else if (iWon && !(intensity === 3 || tier >= 3)) voice.play(DEALER_ID, intensity === 1 ? 'wink' : 'win', { delay: 700, interrupt: false });
+    else if (!revealed) {
+      if (iWon || Math.random() < 0.3)
+        voice.play(DEALER_ID, 'uncontested', { delay: stealLen > 0 ? 50 + stealLen * 1000 + 250 : 500, interrupt: false });
+    } else if (iWon && !(intensity === 3 || tier >= 3)) voice.play(DEALER_ID, intensity === 1 ? 'wink' : 'win', { delay: 700, interrupt: false });
 
     if (iWon && me !== null) {
       later(520, () => {
@@ -433,7 +466,7 @@ function settle(s: RoomSnapshot, p: RoomSnapshot, later: Later, alive: () => boo
           soundEngine.playWin(false);
         }
         manga.emit({ kind: 'speedlines', x: at.x, y: at.y, tone: 'gold', duration: 1300 });
-        manga.menace(at.x, at.y, { text: 'ド', tone: 'gold', spread: av * 1.35, size: Math.max(28, av * 0.62), duration: 2000, count: 3 });
+        manga.menace(at.x, at.y, { text: mangaWord('allin', 'ド'), tone: 'gold', spread: av * 1.35, size: Math.max(28, av * 0.62), duration: 2000, count: 3 });
         manga.emit({
           kind: 'count',
           amount: won,

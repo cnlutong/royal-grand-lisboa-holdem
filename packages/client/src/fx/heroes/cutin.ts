@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { type Ability, type AbilityCtx, makeAbility } from './abilities.js';
+import { type Ability, type AbilityCtx, abilityVariants, makeAbility } from './abilities.js';
+import { pickVariant } from '../variants.js';
 import { getCharacter } from './characters.js';
 import { addHeroLights } from './lights.js';
 import { sfx } from '../../audio/sfxKit.js';
@@ -364,6 +365,7 @@ class CutInDirector {
       kind,
       q,
       dur: Math.max(0.6, T - 0.45),
+      variant: pickVariant(`ability:${id}`, abilityVariants(id)),
       overlay,
       side,
       shake: (s) => {
@@ -429,7 +431,7 @@ class CutInDirector {
       if (tier === 1) voice.play(id, cue, { delay: tAt });
       else {
         const d0 = voice.play(id, cue, { variant: 0, delay: tAt });
-        voice.play(id, cue, { variant: 1, delay: tAt + (d0 > 0 ? d0 : 1.3) * 1000 + 220, interrupt: false });
+        voice.play(id, cue, { from: 1, delay: tAt + (d0 > 0 ? d0 : 1.3) * 1000 + 220, interrupt: false });
       }
     }
     return new Promise<void>((resolve) => {

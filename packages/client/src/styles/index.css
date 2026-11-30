@@ -645,6 +645,55 @@ input[type="range"].bet-slider::-moz-range-thumb {
   animation: jitter 0.16s steps(2) infinite;
 }
 
+/* Manga overlay variants (fx/manga/MangaLayer.tsx) */
+@keyframes manga-jitter-hard {
+  0% {
+    transform: translate(0, 0) rotate(var(--rot, 0deg));
+  }
+  25% {
+    transform: translate(3px, -2px) rotate(calc(var(--rot, 0deg) + 3deg));
+  }
+  50% {
+    transform: translate(-2.5px, 2.5px) rotate(calc(var(--rot, 0deg) - 3deg));
+  }
+  75% {
+    transform: translate(2px, 1.5px) rotate(var(--rot, 0deg));
+  }
+  100% {
+    transform: translate(0, 0) rotate(var(--rot, 0deg));
+  }
+}
+
+.manga-jitter-hard {
+  animation: manga-jitter-hard 0.12s steps(2) infinite;
+}
+
+@keyframes manga-echo {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.manga-echo {
+  opacity: 0;
+  animation: manga-echo 0.7s ease-out infinite;
+}
+
+@keyframes manga-burst-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.manga-burst-spin {
+  animation: manga-burst-spin 6s linear infinite;
+}
+
 @keyframes pulse-ring {
   0% {
     box-shadow: 0 0 0 0 rgba(246, 197, 68, 0.65);
@@ -724,6 +773,9 @@ input[type="range"].bet-slider::-moz-range-thumb {
 
 @media (prefers-reduced-motion: reduce) {
   .jitter,
+  .manga-jitter-hard,
+  .manga-echo,
+  .manga-burst-spin,
   .spin-slow,
   .glint,
   .pulse-ring {

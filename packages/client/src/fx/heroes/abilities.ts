@@ -17,6 +17,8 @@ export interface AbilityCtx {
   q: number;
   /** ability window in seconds */
   dur: number;
+  /** visual variant (0 = original choreography), see abilityVariants() */
+  variant: number;
   overlay: HTMLElement;
   /** screen side of the hero: -1 left, 1 right, 0 centre */
   side: -1 | 0 | 1;
@@ -86,6 +88,18 @@ function hide(m: THREE.InstancedMesh, i: number): void {
   m.setMatrixAt(i, tmpObj.matrix);
 }
 
+/** Camera-plane basis (right, up) for screen-aligned bursts. */
+function camBasis(cam: THREE.Camera, right: THREE.Vector3, up: THREE.Vector3): void {
+  right.set(1, 0, 0).applyQuaternion(cam.quaternion);
+  up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+}
+
+/** Screen-space centre of the hero's half of the frame (cameraPoint units). */
+function heroHalf(side: -1 | 0 | 1): { cx: number; cy: number; x0: number; x1: number } {
+  if (side === 0) return { cx: 0, cy: 0.42, x0: -0.85, x1: 0.85 };
+  return side < 0 ? { cx: -0.42, cy: 0, x0: -0.95, x1: 0.12 } : { cx: 0.42, cy: 0, x0: -0.12, x1: 0.95 };
+}
+
 /* ───────────────────────── shared: flying chips & bills ───────────────────────── */
 
 const CHIP_COLORS = ['#c8102e', '#ffcf3a', '#141018', '#1d4fd0', '#f4efe4', '#0f8a4e'];
@@ -131,6 +145,15 @@ class ChipSwarm {
     b.s = s;
     b.r.set(rand(0, 6), rand(0, 6), rand(0, 6));
     b.w.set(rand(-14, 14), rand(-10, 10), rand(-14, 14));
+  }
+  /** Kinematic override for one chip (call after update()). */
+  pose(i: number, p: THREE.Vector3, rx: number, ry: number, rz: number, s: number): void {
+    tmpObj.position.copy(p);
+    tmpObj.rotation.set(rx, ry, rz);
+    tmpObj.scale.setScalar(s);
+    tmpObj.updateMatrix();
+    this.mesh.setMatrixAt(i, tmpObj.matrix);
+    this.mesh.instanceMatrix.needsUpdate = true;
   }
   update(t: number, dt: number): void {
     this.bodies.forEach((b, i) => {
@@ -263,16 +286,49 @@ class PetalWind {
 
 /* ════════════════════════ 0 龙哥 — GOLDEN DRAGON ════════════════════════ */
 
+interface DragonPalette {
+  body: string;
+  bodyEm: string;
+  plate: string;
+  plateEm: string;
+  flame: string;
+  flameEm: string;
+  glow: string;
+  eye: string;
+  line: string;
+  sfx: string;
+}
+
+/** 0 gold (helix swoop) · 1 jade (heaven dive) · 2 crimson-fire (figure-8 coil + side lunge) */
+const DRAGON_PALETTES: DragonPalette[] = [
+  { body: '#d8962a', bodyEm: '#3a1c00', plate: '#f2c24a', plateEm: '#4a2a00', flame: '#d8241a', flameEm: '#4a0800', glow: '#ffb020', eye: '#ff4a00', line: '#2a1200', sfx: '#ffe14d' },
+  { body: '#3fbf86', bodyEm: '#00301c', plate: '#c8f5d4', plateEm: '#0a3a20', flame: '#f2c24a', flameEm: '#4a2a00', glow: '#50ffb8', eye: '#ffe14d', line: '#03200f', sfx: '#8affc8' },
+  { body: '#c8281a', bodyEm: '#4a0600', plate: '#ffb02a', plateEm: '#5a2400', flame: '#ffd23a', flameEm: '#6a3a00', glow: '#ff5a1a', eye: '#ffe14d', line: '#2a0400', sfx: '#ff8a3a' },
+];
+
+/** v1: path parameter where the diving dragon hits the ground */
+const DIVE_IMPACT = 0.8;
+/** v2: path parameter where the figure-8 coil ends and the side lunge starts */
+const COIL_END = 0.78;
+
 class GoldenDragon implements Ability {
   private group = new THREE.Group();
   private segGeo = new THREE.SphereGeometry(1, 16, 12);
-  private segMat = toon('#d8962a', { emissive: '#3a1c00', map: scaleTexture() });
-  private segLine = outlineMaterial(1.0, '#2a1200');
+  private segMat: THREE.MeshToonMaterial;
+  private segLine: THREE.ShaderMaterial;
   private segs: THREE.InstancedMesh;
   private segOut: THREE.InstancedMesh;
   private glows: THREE.InstancedMesh;
   private glowGeo = new THREE.PlaneGeometry(1, 1);
-  private glowMat = glowPlaneMat('#ffb020', 0.42);
+  private glowMat: THREE.MeshBasicMaterial;
+  private v: number;
+  private pal: DragonPalette;
+  private pA = new THREE.Vector3();
+  private pB = new THREE.Vector3();
+  private pC = new THREE.Vector3();
+  /** v1: ground shockwave at the crash point */
+  private shock: THREE.Mesh | null = null;
+  private shockAt = Infinity;
   private head = new THREE.Group();
   private jaw: THREE.Object3D;
   private headMats: THREE.Material[] = [];
@@ -287,6 +343,11 @@ class GoldenDragon implements Ability {
   private dragonDur: number;
 
   constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % DRAGON_PALETTES.length;
+    const pal = (this.pal = DRAGON_PALETTES[this.v]);
+    this.segMat = toon(pal.body, { emissive: pal.bodyEm, map: scaleTexture() });
+    this.segLine = outlineMaterial(1.0, pal.line);
+    this.glowMat = glowPlaneMat(pal.glow, 0.42);
     const allin = ctx.kind !== 'win';
     this.n = ctx.tier === 1 && !allin ? 26 : 46;
     this.segs = new THREE.InstancedMesh(this.segGeo, this.segMat, this.n);
@@ -301,23 +362,51 @@ class GoldenDragon implements Ability {
     this.jaw = this.buildHead();
     this.group.add(this.head);
     this.dragonDur = ctx.dur * 0.78;
-    this.roarAt = this.dragonDur * 0.86;
+    // v1 roars on the crash (head reaches the ground at u = DIVE_IMPACT)
+    this.roarAt = this.v === 1 ? this.timeForH(DIVE_IMPACT) : this.dragonDur * 0.86;
     const cn = count(ctx, [40, 18, 50, 90, 140]);
     this.chips = new ChipSwarm(this.group, cn);
     this.bills = new BillSwarm(this.group, Math.round(cn * 0.6));
+    if (this.v === 1) {
+      this.shock = new THREE.Mesh(
+        new THREE.RingGeometry(0.8, 1, 48),
+        new THREE.MeshBasicMaterial({ color: pal.glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      this.shock.rotation.x = -Math.PI / 2;
+      this.shock.visible = false;
+      this.group.add(this.shock);
+    }
     ctx.scene.add(this.group);
   }
 
+  /** Head progress h(t) used by update(). */
+  private hAt(t: number): number {
+    return Math.min(1.02, easeInOut(clamp01(t / this.dragonDur)) * 1.02);
+  }
+
+  private timeForH(target: number): number {
+    let lo = 0;
+    let hi = this.dragonDur;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (this.hAt(mid) < target) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  }
+
   private buildHead(): THREE.Object3D {
+    const pal = this.pal;
     const scales = scaleTexture();
-    const bronze = toon('#d8962a', { emissive: '#3a1c00', map: scales });
-    const plate = toon('#f2c24a', { emissive: '#4a2a00' });
+    const bronze = toon(pal.body, { emissive: pal.bodyEm, map: scales });
+    const plate = toon(pal.plate, { emissive: pal.plateEm });
     const dark = toon('#3a1405');
     const ivory = toon('#fff1cc', { hatch: false });
-    const flame = toon('#d8241a', { emissive: '#4a0800' });
+    const flame = toon(pal.flame, { emissive: pal.flameEm });
     const mouth = toon('#7a0c0c', { emissive: '#2a0000' });
     const line = outlineMaterial(1.1, '#120600');
-    this.headMats.push(bronze, plate, dark, ivory, flame, mouth, line);
+    const eyeball = toon('#fff6c0', { emissive: '#ffb000', hatch: false });
+    this.headMats.push(bronze, plate, dark, ivory, flame, mouth, line, eyeball);
     const add = (
       parent: THREE.Object3D,
       g: THREE.BufferGeometry,
@@ -366,8 +455,8 @@ class GoldenDragon implements Ability {
     for (const s of [1, -1]) {
       // angry brow ridges overhanging small eyes
       add(this.head, wedge(0.16, 0.035, 0.015, 0.03, 0.012), plate, [0.075 * s, 0.085, 0.09], [0.35, -0.35 * s, 0.35 * s]);
-      add(this.head, ell(0.024, 0.011, 0.012), toon('#fff6c0', { emissive: '#ffb000', hatch: false }), [0.085 * s, 0.06, 0.12], [0, 0.5 * s, 0.25 * s], false);
-      const eye = glowSprite('#ff4a00', 0.075, 1);
+      add(this.head, ell(0.024, 0.011, 0.012), eyeball, [0.085 * s, 0.06, 0.12], [0, 0.5 * s, 0.25 * s], false);
+      const eye = glowSprite(pal.eye, 0.075, 1);
       eye.position.set(0.088 * s, 0.06, 0.135);
       this.head.add(eye);
       // nostrils
@@ -438,8 +527,56 @@ class GoldenDragon implements Ability {
     return jaw;
   }
 
-  /** Helix around the hero that finally swoops at the camera. */
   private path(u: number, out: THREE.Vector3): THREE.Vector3 {
+    if (this.v === 1) return this.divePath(u, out);
+    if (this.v === 2) return this.coilPath(u, out);
+    return this.helixPath(u, out);
+  }
+
+  /** v1: corkscrew dive from high above that crashes in front of the hero, then rears up at the camera. */
+  private divePath(u: number, out: THREE.Vector3): THREE.Vector3 {
+    const side = this.ctx.side;
+    const cx = side === 0 ? 0 : -side * 0.8;
+    const cz = side === 0 ? 0.7 : 0.35;
+    const k = Math.min(u, DIVE_IMPACT) / DIVE_IMPACT;
+    const th = this.theta0 + k * Math.PI * 3.2;
+    const R = 1.05 * (1 - k) + 0.1;
+    out.set(cx + Math.cos(th) * R * 1.1, 5.4 - Math.pow(k, 1.7) * 5.05, cz - 0.9 * (1 - k) + Math.sin(th) * R * 0.6);
+    if (u > DIVE_IMPACT) {
+      const e = clamp01((u - DIVE_IMPACT) / (1 - DIVE_IMPACT));
+      const target = cameraPoint(this.ctx.camera, 3.2, side === 0 ? 0.5 : -side * 0.2, 0.45, this.pA);
+      const lift = Math.sin(Math.PI * Math.min(1, e)) * 0.7;
+      out.lerp(target, easeOutCubic(e)).y += lift;
+    }
+    return out;
+  }
+
+  /** v2: figure-8 coil wrapped around the hero, then a lunge from the frame edge at the camera. */
+  private coilPath(u: number, out: THREE.Vector3): THREE.Vector3 {
+    const k = Math.min(u, COIL_END) / COIL_END;
+    const th = k * Math.PI * 4 + (this.theta0 > Math.PI ? Math.PI : 0);
+    const amp = 0.35 + 0.65 * Math.min(1, k * 3);
+    // front pass kept just ahead of the hero (not at the lens) so it never buries the titles
+    out.set(Math.sin(th) * 1.2 * amp, 1.1 + Math.sin(2 * th) * 0.55 * amp + k * 0.25, Math.cos(th) * 0.5 - 0.5);
+    if (u > COIL_END) {
+      const side = this.ctx.side;
+      const ls = side === 0 ? (this.theta0 > Math.PI ? 1 : -1) : -side;
+      const e = easeInOut(clamp01((u - COIL_END) / (1 - COIL_END)));
+      const p0 = this.pB.copy(out);
+      const s = this.pC.set(ls * 2.2, 1.55, 0.55);
+      const target = cameraPoint(this.ctx.camera, 3.1, ls * 0.12, 0.42, this.pA);
+      // quadratic bezier p0 → s → target
+      out
+        .copy(p0)
+        .multiplyScalar((1 - e) * (1 - e))
+        .addScaledVector(s, 2 * (1 - e) * e)
+        .addScaledVector(target, e * e);
+    }
+    return out;
+  }
+
+  /** v0: helix around the hero that finally swoops at the camera. */
+  private helixPath(u: number, out: THREE.Vector3): THREE.Vector3 {
     const cam = this.ctx.camera;
     const h = Math.min(u, 0.8);
     const th = this.theta0 + h * Math.PI * 2.8;
@@ -458,9 +595,9 @@ class GoldenDragon implements Ability {
     if (!this.sfxDone && t > 0.05) {
       this.sfxDone = true;
       const p = ctx.project(tmpV.set(0, 1.25, 0));
-      ctx.sfx('ドドドド', p.x + (ctx.side || 1) * 120 - 90, p.y - 40, 64, -10, '#ffe14d');
+      ctx.sfx(['ドドドド', 'ゴォォォ', 'グオォォ'][this.v], p.x + (ctx.side || 1) * 120 - 90, p.y - 40, 64, -10, this.pal.sfx);
     }
-    const h = Math.min(1.02, easeInOut(clamp01(t / this.dragonDur)) * 1.02);
+    const h = this.hAt(t);
     const spacing = 0.021;
     const fade = 1 - clamp01((t - ctx.dur * 0.86) / (ctx.dur * 0.14));
     for (let i = 0; i < this.n; i++) {
@@ -506,26 +643,88 @@ class GoldenDragon implements Ability {
       ctx.flash('#ffe9a0', 160);
       ctx.shake(2);
       if (ctx.tier >= 3 && ctx.kind === 'win') ctx.invert(2);
-      // cash explosion out of the roar
       const mouth = this.head.position.clone();
-      for (let i = 0; i < this.chips.bodies.length; i++) {
-        const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 1.2), rand(-0.6, 0.35)).normalize().multiplyScalar(rand(2.5, 5.5));
-        this.chips.launch(i, t + rand(0, 0.12), mouth, d, rand(0.8, 1.3), rand(0.8, 1.3));
-      }
-      for (let i = 0; i < this.bills.bodies.length; i++) {
-        const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 1), rand(-0.5, 0.4)).normalize().multiplyScalar(rand(2, 4));
-        this.bills.launch(i, t + rand(0, 0.15), mouth, d, rand(1, 1.6));
+      if (this.v === 1) this.crashBurst(t, mouth);
+      else if (this.v === 2) this.ringBurst(t, mouth);
+      else {
+        // cash explosion out of the roar
+        for (let i = 0; i < this.chips.bodies.length; i++) {
+          const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 1.2), rand(-0.6, 0.35)).normalize().multiplyScalar(rand(2.5, 5.5));
+          this.chips.launch(i, t + rand(0, 0.12), mouth, d, rand(0.8, 1.3), rand(0.8, 1.3));
+        }
+        for (let i = 0; i < this.bills.bodies.length; i++) {
+          const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 1), rand(-0.5, 0.4)).normalize().multiplyScalar(rand(2, 4));
+          this.bills.launch(i, t + rand(0, 0.15), mouth, d, rand(1, 1.6));
+        }
       }
     }
-    // pre-roar: a vortex of chips around the hero
     if (!this.roared && t > this.nextChip) {
-      this.nextChip = t + 0.05;
       const i = Math.floor(Math.random() * this.chips.bodies.length);
-      const a = rand(0, Math.PI * 2);
-      this.chips.launch(i, t, tmpV.set(Math.cos(a) * 1.1, rand(0.1, 1.2), Math.sin(a) * 0.9), new THREE.Vector3(-Math.sin(a) * 2, rand(2.5, 4), Math.cos(a) * 2), 1.1, 1.2);
+      if (this.v === 1) {
+        // pre-crash: coins shaken loose from the diving body rain down
+        this.nextChip = t + 0.04;
+        this.chips.launch(i, t, tmpV.copy(this.head.position).add(tmpV2.set(rand(-0.3, 0.3), rand(0, 0.4), rand(-0.3, 0.3))), new THREE.Vector3(rand(-0.7, 0.7), rand(-1.2, 0.3), rand(-0.3, 0.4)), 1.0, 1.1);
+      } else if (this.v === 2) {
+        // pre-lunge: a comet tail of chips flung off the coil
+        this.nextChip = t + 0.035;
+        if (h > 0.02) this.chips.launch(i, t, this.head.position, new THREE.Vector3(rand(-0.9, 0.9), rand(0.2, 1.4), rand(-0.6, 0.6)), 0.75, 0.9);
+      } else {
+        // pre-roar: a vortex of chips around the hero
+        this.nextChip = t + 0.05;
+        const a = rand(0, Math.PI * 2);
+        this.chips.launch(i, t, tmpV.set(Math.cos(a) * 1.1, rand(0.1, 1.2), Math.sin(a) * 0.9), new THREE.Vector3(-Math.sin(a) * 2, rand(2.5, 4), Math.cos(a) * 2), 1.1, 1.2);
+      }
+    }
+    if (this.shock) {
+      const k = (t - this.shockAt) / 0.55;
+      this.shock.visible = k >= 0 && k < 1;
+      if (this.shock.visible) {
+        this.shock.scale.setScalar(0.2 + easeOutCubic(k) * 2.6);
+        (this.shock.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k);
+      }
     }
     this.chips.update(t, dt);
     this.bills.update(t, dt);
+  }
+
+  /** v1: the crash throws a fountain of chips & bills straight up plus a ground shockwave. */
+  private crashBurst(t: number, at: THREE.Vector3): void {
+    const ctx = this.ctx;
+    const ground = tmpV2.copy(at);
+    ground.y = Math.min(ground.y, 0.4);
+    for (let i = 0; i < this.chips.bodies.length; i++) {
+      const v = new THREE.Vector3(rand(-1.4, 1.4), rand(3.8, 7), rand(-0.6, 1.1));
+      this.chips.launch(i, t + rand(0, 0.1), ground, v, rand(1.0, 1.5), rand(0.9, 1.4));
+    }
+    for (let i = 0; i < this.bills.bodies.length; i++) {
+      this.bills.launch(i, t + rand(0, 0.15), ground, new THREE.Vector3(rand(-1.6, 1.6), rand(3, 5.5), rand(-0.4, 0.8)), rand(1.1, 1.7));
+    }
+    if (this.shock) {
+      this.shock.position.copy(ground);
+      this.shockAt = t;
+    }
+    const p = ctx.project(ground);
+    ctx.sfx('ドゴォン', p.x - 120, p.y - 120, 72, 6, this.pal.sfx);
+  }
+
+  /** v2: the roar blows chips out in a flat ring across the screen plane. */
+  private ringBurst(t: number, at: THREE.Vector3): void {
+    const right = this.pA;
+    const up = this.pB;
+    camBasis(this.ctx.camera, right, up);
+    const n = this.chips.bodies.length;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const sp = rand(3.2, 4.6);
+      const v = new THREE.Vector3().addScaledVector(right, Math.cos(a) * sp).addScaledVector(up, Math.sin(a) * sp + 1.2);
+      this.chips.launch(i, t + rand(0, 0.05), at, v, rand(0.8, 1.1), rand(1.0, 1.4));
+    }
+    const nb = this.bills.bodies.length;
+    for (let i = 0; i < nb; i++) {
+      const a = (i / nb) * Math.PI * 2 + 0.2;
+      const v = new THREE.Vector3().addScaledVector(right, Math.cos(a) * 2.6).addScaledVector(up, Math.sin(a) * 2.6 + 0.8);
+      this.bills.launch(i, t + rand(0, 0.1), at, v, rand(1, 1.5));
+    }
   }
 
   dispose(): void {
@@ -540,6 +739,10 @@ class GoldenDragon implements Ability {
     this.segs.dispose();
     this.segOut.dispose();
     this.glows.dispose();
+    if (this.shock) {
+      this.shock.geometry.dispose();
+      (this.shock.material as THREE.Material).dispose();
+    }
     this.head.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.geometry) m.geometry.dispose();
@@ -593,7 +796,7 @@ class InkTiger implements Ability {
   private jaw: THREE.Object3D;
   private paws: THREE.Object3D[] = [];
   private mats: THREE.Material[] = [];
-  private arcs: Array<{ mesh: THREE.Mesh; mat: THREE.ShaderMaterial; t0: number }> = [];
+  private arcs: Array<{ mesh: THREE.Mesh; mat: THREE.ShaderMaterial; t0: number; spin: number; hold: number }> = [];
   private drops: THREE.InstancedMesh;
   private dropGeo = new THREE.SphereGeometry(0.03, 8, 6);
   private dropMat = new THREE.MeshBasicMaterial({ color: '#06060c' });
@@ -605,42 +808,67 @@ class InkTiger implements Ability {
   private sfxDone = false;
   private aura: THREE.Mesh;
   private splitAt = Infinity;
+  /** 0 slash arcs · 1 X cross-slash · 2 triple claw rake · 3 ink whirlwind */
+  private v: number;
+  private pA = new THREE.Vector3();
+  private pB = new THREE.Vector3();
 
   constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % 4;
     this.jaw = this.buildTiger();
     this.tiger.visible = false;
     this.group.add(this.tiger);
     this.leapAt = ctx.dur * 0.2;
-    const nArcs = ctx.kind !== 'win' ? 2 : [0, 1, 2, 3, 5][ctx.tier];
-    for (let j = 0; j < nArcs; j++) {
-      const R1 = rand(1.6, 2.4);
-      const R0 = R1 * 0.78;
-      const len = rand(2.0, 2.6);
-      const start = rand(-0.3, 0.3);
-      const mat = new THREE.ShaderMaterial({
-        vertexShader: ARC_VERT,
-        fragmentShader: ARC_FRAG,
-        uniforms: {
-          uProg: { value: 0 },
-          uFade: { value: 0 },
-          uStart: { value: start },
-          uLen: { value: len },
-          uR0: { value: R0 },
-          uR1: { value: R1 },
-          uColor: { value: new THREE.Color('#06060c') },
-          uEdge: { value: new THREE.Color(j % 2 ? '#e0162f' : '#2b3fa8') },
-        },
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-        side: THREE.DoubleSide,
-      });
-      const mesh = new THREE.Mesh(new THREE.RingGeometry(R0, R1, 96, 1, start, len), mat);
-      mesh.position.set(rand(-0.3, 0.3), 1.15 + rand(-0.25, 0.25), 0.9);
-      mesh.rotation.set(rand(-0.3, 0.3), rand(-0.3, 0.3), (j % 2 ? 1 : -1) * rand(0.3, 1.2) + Math.PI * (j % 2));
-      mesh.renderOrder = 9;
-      this.group.add(mesh);
-      this.arcs.push({ mesh, mat, t0: this.leapAt + this.leapDur * 0.7 + j * 0.12 });
+    if (this.v === 3) {
+      // the whirlwind circles the hero before pouncing: start earlier, leap longer
+      this.leapAt = ctx.dur * 0.1;
+      this.leapDur = Math.min(0.85, ctx.dur * 0.5);
+    }
+    const win = ctx.kind === 'win';
+    const arcAt = this.leapAt + this.leapDur * 0.7;
+    if (this.v === 1) {
+      // X cross-slash: two long near-straight strokes crossing at the hit point (more X's at high tiers)
+      const nX = !win ? 1 : [0, 1, 1, 2, 2][ctx.tier];
+      for (let x = 0; x < nX; x++) {
+        const c = new THREE.Vector3(x ? rand(-0.5, 0.5) : rand(-0.15, 0.15), 1.15 + (x ? rand(-0.3, 0.3) : 0), 0.9);
+        const tilt = rand(-0.12, 0.12) + x * 0.35;
+        for (let j = 0; j < 2; j++) this.straightArc(c, (j ? -1 : 1) * (Math.PI / 4) + tilt, 7, 0.34, 0.44, 0, j, arcAt + x * 0.22 + j * 0.1);
+      }
+    } else if (this.v === 2) {
+      // triple claw rake: three thin parallel strokes, a crossed second rake at high tiers
+      const nR = !win ? 1 : [0, 1, 1, 2, 2][ctx.tier];
+      const dir = ctx.side || 1;
+      for (let r = 0; r < nR; r++) {
+        const c = new THREE.Vector3(rand(-0.2, 0.2), 1.15 + rand(-0.15, 0.15), 0.9);
+        const ang = (r ? -1 : 1) * dir * 1.05 + rand(-0.1, 0.1);
+        for (let j = 0; j < 3; j++) this.straightArc(c, ang, 8, 0.15, 0.36, (j - 1) * 0.22, j + r, arcAt + r * 0.2 + j * 0.045);
+      }
+    } else if (this.v === 3) {
+      // whirlwind: concentric spinning ink rings around the hero
+      const nW = !win ? 4 : [0, 3, 4, 6, 8][ctx.tier];
+      for (let j = 0; j < nW; j++) {
+        const R1 = 0.7 + (j / Math.max(1, nW - 1)) * 1.7;
+        const len = rand(2.4, 3.6);
+        // keep the start inside atan's range so the arc shader's wrap works
+        const start = ((j * 1.3) % (Math.PI * 2)) - Math.PI;
+        const mesh = this.arcMesh(R1 * 0.8, R1, start, len, j);
+        mesh.position.set(0, 1.15, 0.9);
+        mesh.rotation.set(rand(-0.25, 0.25), rand(-0.25, 0.25), rand(0, Math.PI * 2));
+        this.group.add(mesh);
+        const t0 = this.leapAt + this.leapDur * 0.2 + j * 0.07;
+        // spin up during the lap and hang on until just after the hit
+        this.arcs.push({ mesh, mat: mesh.material as THREE.ShaderMaterial, t0, spin: -(3.2 - j * 0.2), hold: this.leapAt + this.leapDur * 0.85 + 0.2 - t0 });
+      }
+    } else {
+      const nArcs = !win ? 2 : [0, 1, 2, 3, 5][ctx.tier];
+      for (let j = 0; j < nArcs; j++) {
+        const R1 = rand(1.6, 2.4);
+        const mesh = this.arcMesh(R1 * 0.78, R1, rand(-0.3, 0.3), rand(2.0, 2.6), j);
+        mesh.position.set(rand(-0.3, 0.3), 1.15 + rand(-0.25, 0.25), 0.9);
+        mesh.rotation.set(rand(-0.3, 0.3), rand(-0.3, 0.3), (j % 2 ? 1 : -1) * rand(0.3, 1.2) + Math.PI * (j % 2));
+        this.group.add(mesh);
+        this.arcs.push({ mesh, mat: mesh.material as THREE.ShaderMaterial, t0: this.leapAt + this.leapDur * 0.7 + j * 0.12, spin: 0, hold: 0.3 });
+      }
     }
     const dn = count(ctx, [40, 20, 50, 90, 130]);
     this.drops = new THREE.InstancedMesh(this.dropGeo, this.dropMat, dn);
@@ -651,10 +879,85 @@ class InkTiger implements Ability {
       hide(this.drops, i);
     }
     this.group.add(this.drops);
-    this.aura = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), glowPlaneMat('#2b3fa8', 0));
+    this.aura = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), glowPlaneMat(this.v === 3 ? '#e0162f' : '#2b3fa8', 0));
     this.aura.position.set(0, 1.1, -0.8);
     this.group.add(this.aura);
     ctx.scene.add(this.group);
+  }
+
+  /** Brush-stroke ring segment (sumi arc shader). */
+  private arcMesh(R0: number, R1: number, start: number, len: number, j: number): THREE.Mesh {
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: ARC_VERT,
+      fragmentShader: ARC_FRAG,
+      uniforms: {
+        uProg: { value: 0 },
+        uFade: { value: 0 },
+        uStart: { value: start },
+        uLen: { value: len },
+        uR0: { value: R0 },
+        uR1: { value: R1 },
+        uColor: { value: new THREE.Color('#06060c') },
+        uEdge: { value: new THREE.Color(j % 2 ? '#e0162f' : '#2b3fa8') },
+      },
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(new THREE.RingGeometry(R0, R1, 96, 1, start, len), mat);
+    mesh.renderOrder = 9;
+    return mesh;
+  }
+
+  /** Near-straight stroke: a short slice of a huge ring whose middle sits on `c`,
+   *  rotated by `ang` in the screen plane and shifted `off` across its own direction. */
+  private straightArc(c: THREE.Vector3, ang: number, R: number, width: number, len: number, off: number, j: number, t0: number): void {
+    const pivot = new THREE.Group();
+    pivot.position.copy(c);
+    pivot.rotation.z = ang;
+    const mesh = this.arcMesh(R - width, R, Math.PI / 2 - len / 2, len, j);
+    mesh.position.set(0, -(R - width / 2) + off, 0);
+    pivot.add(mesh);
+    this.group.add(pivot);
+    this.arcs.push({ mesh, mat: mesh.material as THREE.ShaderMaterial, t0, spin: 0, hold: 0.3 });
+  }
+
+  /** Tiger position along its pounce (k = 0..1+). */
+  private tigerPos(k: number, out: THREE.Vector3): THREE.Vector3 {
+    const ctx = this.ctx;
+    const s = ctx.side || 1;
+    const kc = clamp01(k);
+    if (this.v === 1) {
+      // low horizontal sweep in from the empty side of the frame
+      const start = this.pA.set(-s * 2.6, 0.35, -0.4);
+      const end = cameraPoint(ctx.camera, 2.5, 0, -0.05, this.pB);
+      out.lerpVectors(start, end, easeOutCubic(kc));
+      out.y += Math.sin(Math.PI * kc) * 0.25;
+      return out;
+    }
+    if (this.v === 2) {
+      // straight drop from directly above, accelerating like a falling blade
+      const start = this.pA.set(0.2 * s, 4.6, -1.0);
+      const end = cameraPoint(ctx.camera, 2.5, 0, 0.1, this.pB);
+      return out.lerpVectors(start, end, kc * kc);
+    }
+    if (this.v === 3) {
+      // circle the hero inside the whirlwind, then pounce
+      const orbit = (kk: number, o: THREE.Vector3) => {
+        const a = Math.PI / 2 + (kk / 0.55) * Math.PI * 2.4;
+        return o.set(Math.cos(a) * 1.45, 0.7 + kk * 1.3, Math.sin(a) * 1.15 - 0.3);
+      };
+      if (kc < 0.55) return orbit(kc, out);
+      const from = orbit(0.55, this.pA);
+      const end = cameraPoint(ctx.camera, 2.5, 0, 0, this.pB);
+      return out.lerpVectors(from, end, easeOutCubic((kc - 0.55) / 0.45));
+    }
+    const start = this.pA.set(s * 1.1, 2.7, -1.5);
+    const end = cameraPoint(ctx.camera, 2.5, 0, 0.0, this.pB);
+    out.lerpVectors(start, end, easeOutCubic(kc));
+    out.y += Math.sin(Math.PI * kc) * 0.5;
+    return out;
   }
 
   private buildTiger(): THREE.Object3D {
@@ -744,12 +1047,13 @@ class InkTiger implements Ability {
     }
     if (k >= 0 && k < 1.6) {
       this.tiger.visible = k < 1.15;
-      const start = tmpV.set((ctx.side || 1) * 1.1, 2.7, -1.5);
-      const end = cameraPoint(cam, 2.5, 0, 0.0, tmpV2);
-      const e = easeOutCubic(clamp01(k));
-      this.tiger.position.lerpVectors(start, end, e);
-      this.tiger.position.y += Math.sin(Math.PI * clamp01(k)) * 0.5;
-      this.tiger.lookAt(cam.position);
+      this.tigerPos(k, this.tiger.position);
+      // v3 runs a lap of the whirlwind first: grow only once the pounce starts
+      const e = this.v === 3 ? easeOutCubic(clamp01((k - 0.55) / 0.45)) : this.v === 2 ? clamp01(k) * clamp01(k) : easeOutCubic(clamp01(k));
+      if (this.v === 3 && k < 0.55) this.tiger.lookAt(this.tigerPos(k + 0.03, tmpV2));
+      else this.tiger.lookAt(cam.position);
+      // the low side-sweep banks into the turn
+      if (this.v === 1) this.tiger.rotateZ(-(ctx.side || 1) * 0.6 * (1 - e));
       this.tiger.scale.setScalar(0.55 + e * 0.75);
       this.jaw.rotation.x = 0.2 + e * 0.75;
       this.paws.forEach((p, i) => {
@@ -763,13 +1067,23 @@ class InkTiger implements Ability {
         ctx.shake(2);
         if (ctx.tier >= 3 && ctx.kind === 'win') ctx.invert(2);
         this.inkSplash();
+        if (this.v > 0) {
+          const hp = ctx.project(this.tiger.position);
+          ctx.sfx(['', 'ズバッ', 'ザシュッ', 'ビュオォ'][this.v], hp.x - 100, hp.y - 140, 70, this.v === 1 ? -14 : 10, '#f4ecd8');
+        }
         const c = this.tiger.position.clone();
-        this.dItems.forEach((d, i) => {
+        this.dItems.forEach((d) => {
           d.t0 = t + rand(0, 0.06);
           d.p.copy(c);
-          d.v.set(rand(-1, 1), rand(-0.6, 1), rand(-1.2, -0.1)).normalize().multiplyScalar(rand(2, 5));
           d.life = rand(0.5, 0.9);
-          void i;
+          if (this.v === 1) d.v.set(rand(-1, 1) * 1.8, rand(-0.3, 0.6), rand(-1, -0.1)).normalize().multiplyScalar(rand(2.5, 5.5));
+          else if (this.v === 2) d.v.set(rand(-0.6, 0.6), rand(-1, -0.15), rand(-0.9, 0.2)).normalize().multiplyScalar(rand(2, 4.5));
+          else if (this.v === 3) {
+            const a = rand(0, Math.PI * 2);
+            d.p.add(tmpV2.set(Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0));
+            d.v.set(-Math.sin(a), Math.cos(a), rand(-0.4, 0.4)).multiplyScalar(rand(2.5, 5));
+            d.life = rand(0.6, 1.0);
+          } else d.v.set(rand(-1, 1), rand(-0.6, 1), rand(-1.2, -0.1)).normalize().multiplyScalar(rand(2, 5));
         });
         if (ctx.tier >= 3 && ctx.kind === 'win') this.splitAt = t + 0.26;
       }
@@ -777,12 +1091,13 @@ class InkTiger implements Ability {
 
     if (t >= this.splitAt) {
       this.splitAt = Infinity;
-      ctx.split(-28);
+      ctx.split([-28, -45, -60, -28][this.v]);
     }
     for (const a of this.arcs) {
-      const kk = (t - a.t0) / 0.13;
+      const kk = (t - a.t0) / (a.spin ? 0.3 : 0.13);
       a.mat.uniforms.uProg.value = clamp01(kk);
-      a.mat.uniforms.uFade.value = clamp01((t - a.t0 - 0.3) / 0.45);
+      a.mat.uniforms.uFade.value = clamp01((t - a.t0 - a.hold) / 0.45);
+      if (a.spin && kk > 0) a.mesh.rotation.z += a.spin * dt;
     }
     this.dItems.forEach((d, i) => {
       const age = t - d.t0;
@@ -803,50 +1118,104 @@ class InkTiger implements Ability {
     this.drops.instanceMatrix.needsUpdate = true;
   }
 
-  /** Big sumi brush slashes across the whole screen (DOM). */
+  /** Big sumi brush slashes across the whole screen (DOM), shaped per variant. */
   private inkSplash(): void {
     const ov = this.ctx.overlay;
     const W = ov.clientWidth || innerWidth;
     const H = ov.clientHeight || innerHeight;
     const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
     svg.style.cssText = 'position:absolute;inset:0;pointer-events:none';
-    const strokes = this.ctx.tier >= 3 && this.ctx.kind === 'win' ? 3 : 2;
-    for (let s = 0; s < strokes; s++) {
-      const y0 = H * rand(0.25, 0.75);
-      const ang = rand(-0.5, 0.5);
-      const x0 = -W * 0.1;
-      const x1 = W * 1.1;
-      const y1 = y0 + Math.tan(ang) * (x1 - x0);
-      const thick = Math.min(W, H) * rand(0.06, 0.1);
-      // build a tapered brush polygon with ragged edges
-      const steps = 40;
-      const top: string[] = [];
-      const bot: string[] = [];
-      for (let i = 0; i <= steps; i++) {
-        const k = i / steps;
-        const x = x0 + (x1 - x0) * k;
-        const y = y0 + (y1 - y0) * k;
-        const w = thick * Math.sin(Math.PI * Math.min(1, k * 1.15)) * (0.75 + Math.random() * 0.35);
-        top.push(`${x.toFixed(1)},${(y - w / 2).toFixed(1)}`);
-        bot.unshift(`${x.toFixed(1)},${(y + w / 2 + rand(-3, 3)).toFixed(1)}`);
+    const big = this.ctx.tier >= 3 && this.ctx.kind === 'win';
+    const m = Math.min(W, H);
+    const line = (x0: number, y0: number, x1: number, y1: number): Array<[number, number]> => {
+      const pts: Array<[number, number]> = [];
+      for (let i = 0; i <= 40; i++) pts.push([x0 + (x1 - x0) * (i / 40), y0 + (y1 - y0) * (i / 40)]);
+      return pts;
+    };
+    if (this.v === 1) {
+      // X: two corner-to-corner diagonals, the second wiping back the other way
+      const j = () => rand(-0.08, 0.08);
+      this.brush(svg, line(-W * 0.08, H * (0.02 + j()), W * 1.08, H * (0.98 + j())), m * 0.09, 0, '#2b3fa8', 'inset(0 100% 0 0)');
+      this.brush(svg, line(W * 1.08, H * (0.02 + j()), -W * 0.08, H * (0.98 + j())), m * 0.09, 0.1, '#e0162f', 'inset(0 0 0 100%)');
+      if (big) this.brush(svg, line(-W * 0.08, H * rand(0.4, 0.6), W * 1.08, H * rand(0.4, 0.6)), m * 0.05, 0.2, '#e0162f', 'inset(0 100% 0 0)');
+    } else if (this.v === 2) {
+      // claw rake: three thin parallel diagonal tears raked top → bottom
+      const sets = big ? 2 : 1;
+      const dir = this.ctx.side || 1;
+      for (let r = 0; r < sets; r++) {
+        const d = r ? -dir : dir;
+        const cx = W * (0.5 + rand(-0.12, 0.12));
+        const gap = m * 0.075;
+        for (let c = 0; c < 3; c++) {
+          const off = (c - 1) * gap;
+          const x0 = cx - d * H * 0.45 + off;
+          const x1 = cx + d * H * 0.45 + off;
+          this.brush(svg, line(x0, -H * 0.05, x1, H * 1.05), m * 0.045, r * 0.18 + c * 0.04, c === 1 ? '#e0162f' : '#2b3fa8', 'inset(0 0 100% 0)');
+        }
       }
-      const poly = svgEl('polygon', { points: [...top, ...bot].join(' '), fill: '#06060c', opacity: 0.92 });
-      poly.style.clipPath = 'inset(0 100% 0 0)';
-      poly.style.animation = `heroes-wipe 0.16s ${s * 0.08}s ease-out forwards`;
-      svg.appendChild(poly);
-      // red edge line
-      const edge = svgEl('polyline', { points: top.join(' '), fill: 'none', stroke: s % 2 ? '#e0162f' : '#2b3fa8', 'stroke-width': 3 });
-      edge.style.clipPath = 'inset(0 100% 0 0)';
-      edge.style.animation = `heroes-wipe 0.16s ${s * 0.08}s ease-out forwards`;
-      svg.appendChild(edge);
-      for (let d = 0; d < 14; d++) {
-        const k = Math.random();
-        const cx = x0 + (x1 - x0) * k + rand(-30, 30);
-        const cy = y0 + (y1 - y0) * k + rand(-thick * 1.4, thick * 1.4);
-        svg.appendChild(svgEl('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: rand(2, 9).toFixed(1), fill: '#06060c' }));
+    } else if (this.v === 3) {
+      // whirlwind: a widening spiral stroke unfurling from the centre
+      const cx = W * (0.5 + (this.ctx.side === 0 ? 0 : -this.ctx.side * 0.08));
+      const cy = H * 0.5;
+      const turns = big ? 2.6 : 2.0;
+      const pts: Array<[number, number]> = [];
+      const a0 = rand(0, Math.PI * 2);
+      for (let i = 0; i <= 90; i++) {
+        const k = i / 90;
+        const a = a0 + k * turns * Math.PI * 2;
+        const r = m * (0.04 + k * 0.62);
+        pts.push([cx + Math.cos(a) * r * (W / m) * 0.75, cy + Math.sin(a) * r]);
+      }
+      this.brush(svg, pts, m * 0.1, 0, '#e0162f', 'inset(50% 50% 50% 50%)', 0.28);
+    } else {
+      const strokes = big ? 3 : 2;
+      for (let s = 0; s < strokes; s++) {
+        const y0 = H * rand(0.25, 0.75);
+        const ang = rand(-0.5, 0.5);
+        const x0 = -W * 0.1;
+        const x1 = W * 1.1;
+        const y1 = y0 + Math.tan(ang) * (x1 - x0);
+        this.brush(svg, line(x0, y0, x1, y1), m * rand(0.06, 0.1), s * 0.08, s % 2 ? '#e0162f' : '#2b3fa8', 'inset(0 100% 0 0)');
       }
     }
     ov.appendChild(svg);
+  }
+
+  /** One tapered, ragged sumi stroke along a polyline, revealed by a clip-path wipe. */
+  private brush(svg: SVGSVGElement, pts: Array<[number, number]>, thick: number, delay: number, edgeColor: string, clipFrom: string, wipe = 0.16): void {
+    const top: string[] = [];
+    const bot: string[] = [];
+    const n = pts.length - 1;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      const [x, y] = pts[i];
+      const [ax, ay] = pts[Math.max(0, i - 1)];
+      const [bx, by] = pts[Math.min(n, i + 1)];
+      const tl = Math.hypot(bx - ax, by - ay) || 1;
+      // normal to the stroke (points "up" for a left→right stroke)
+      const nx = (by - ay) / tl;
+      const ny = -(bx - ax) / tl;
+      const w = thick * Math.sin(Math.PI * Math.min(1, k * 1.15)) * (0.75 + Math.random() * 0.35);
+      top.push(`${(x + (nx * w) / 2).toFixed(1)},${(y + (ny * w) / 2).toFixed(1)}`);
+      const j = rand(-3, 3);
+      bot.unshift(`${(x - (nx * (w / 2 + j))).toFixed(1)},${(y - ny * (w / 2 + j)).toFixed(1)}`);
+    }
+    const anim = `heroes-wipe ${wipe}s ${delay}s ease-out forwards`;
+    const poly = svgEl('polygon', { points: [...top, ...bot].join(' '), fill: '#06060c', opacity: 0.92 });
+    poly.style.clipPath = clipFrom;
+    poly.style.animation = anim;
+    svg.appendChild(poly);
+    // coloured edge line
+    const edge = svgEl('polyline', { points: top.join(' '), fill: 'none', stroke: edgeColor, 'stroke-width': 3 });
+    edge.style.clipPath = clipFrom;
+    edge.style.animation = anim;
+    svg.appendChild(edge);
+    // ink splatter along the stroke
+    for (let d = 0; d < 14; d++) {
+      const [x, y] = pts[Math.floor(Math.random() * pts.length)];
+      const c = svgEl('circle', { cx: (x + rand(-30, 30)).toFixed(1), cy: (y + rand(-thick * 1.4, thick * 1.4)).toFixed(1), r: rand(2, 9).toFixed(1), fill: '#06060c' });
+      svg.appendChild(c);
+    }
   }
 
   dispose(): void {
@@ -871,14 +1240,18 @@ class InkTiger implements Ability {
 
 /* ════════════════════════ 2 蝶姐 — BLOOD BUTTERFLIES ════════════════════════ */
 
-function wingGeometry(): THREE.BufferGeometry {
+function wingShape(): THREE.Shape {
   const s = new THREE.Shape();
   s.moveTo(0, 0);
   s.bezierCurveTo(0.06, 0.1, 0.16, 0.12, 0.17, 0.05);
   s.bezierCurveTo(0.18, 0.0, 0.1, -0.02, 0.06, -0.02);
   s.bezierCurveTo(0.11, -0.05, 0.11, -0.12, 0.06, -0.12);
   s.bezierCurveTo(0.03, -0.12, 0.01, -0.06, 0, 0);
-  const g = new THREE.ShapeGeometry(s, 8);
+  return s;
+}
+
+function wingGeometry(): THREE.BufferGeometry {
+  const g = new THREE.ShapeGeometry(wingShape(), 8);
   // normalise UVs to the wing's bounding box
   g.computeBoundingBox();
   const bb = g.boundingBox!;
@@ -890,13 +1263,43 @@ function wingGeometry(): THREE.BufferGeometry {
   return g;
 }
 
+interface Fly {
+  a0: number;
+  r: number;
+  y0: number;
+  w: number;
+  ph: number;
+  shootAt: number;
+  to: THREE.Vector3;
+  s: number;
+  /** v1: burst direction / reach */
+  dir: THREE.Vector3;
+  R: number;
+  /** v2: position along the ribbon / cross-section offset */
+  lag: number;
+  ox: number;
+  oy: number;
+  /** v3: scatter start, slot on the giant wing, wing side, arrival delay */
+  from: THREE.Vector3;
+  sx: number;
+  sy: number;
+  wingSide: number;
+  delay: number;
+}
+
+/** v1 sphere centre (chest height, slightly in front of the hero) */
+const FLY_CORE = new THREE.Vector3(0, 1.25, 0.3);
+/** v3 giant wing: centre behind the hero and scale of the wing outline */
+const BIG_WING_C = new THREE.Vector3(0, 1.3, -0.75);
+const BIG_WING_S = 9;
+
 class BloodButterflies implements Ability {
   private group = new THREE.Group();
   private geo = wingGeometry();
   private mat = new THREE.MeshBasicMaterial({ map: wingTexture(), side: THREE.DoubleSide, transparent: true });
   private left: THREE.InstancedMesh;
   private right: THREE.InstancedMesh;
-  private items: Array<{ a0: number; r: number; y0: number; w: number; ph: number; shootAt: number; to: THREE.Vector3; s: number }> = [];
+  private items: Fly[] = [];
   private petals: PetalWind;
   private rings: Array<{ mesh: THREE.Mesh; t0: number }> = [];
   private ringGeo = new THREE.TorusGeometry(0.1, 0.022, 8, 32);
@@ -907,9 +1310,22 @@ class BloodButterflies implements Ability {
   private aura: THREE.Mesh;
   private wing = new THREE.Matrix4();
   private body = new THREE.Matrix4();
+  private mOut = new THREE.Matrix4();
+  private sVec = new THREE.Vector3();
+  private pFrom = new THREE.Vector3();
+  private pTo = new THREE.Vector3();
+  private pTmp = new THREE.Vector3();
+  /** 0 orbit → dart · 1 spherical burst · 2 streaming ribbon · 3 giant wing formation */
+  private v: number;
+  private beatAt: number;
+  private beatDone = false;
+  private dirX: number;
 
   constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % 4;
     const n = count(ctx, [36, 18, 40, 64, 96]);
+    this.dirX = ctx.side >= 0 ? -1 : 1;
+    this.beatAt = this.v === 1 ? ctx.dur * 0.3 : this.v === 3 ? ctx.dur * 0.42 : Infinity;
     this.left = new THREE.InstancedMesh(this.geo, this.mat, n);
     this.right = new THREE.InstancedMesh(this.geo, this.mat, n);
     for (const m of [this.left, this.right]) {
@@ -917,64 +1333,158 @@ class BloodButterflies implements Ability {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       this.group.add(m);
     }
+    const outline = this.v === 3 ? wingShape().getSpacedPoints(Math.ceil(n / 2)) : [];
     for (let i = 0; i < n; i++) {
+      // fibonacci sphere, biased toward the camera so the burst comes at the viewer
+      const fy = 1 - (2 * (i + 0.5)) / n;
+      const fr = Math.sqrt(1 - fy * fy);
+      const fp = i * 2.39996;
+      const dir = new THREE.Vector3(Math.cos(fp) * fr, fy, Math.sin(fp) * fr + 0.35).normalize();
+      const o = outline.length ? outline[Math.floor(i / 2) % outline.length] : new THREE.Vector2();
+      const fill = i % 5 < 3 ? 1 : rand(0.3, 0.9);
       this.items.push({
         a0: rand(0, Math.PI * 2),
         r: rand(0.75, 1.6),
         y0: rand(0, 2.3),
         w: rand(1.6, 3) * (i % 2 ? 1 : -1),
         ph: rand(0, 6),
-        shootAt: ctx.dur * rand(0.45, 0.78),
+        shootAt: this.v === 0 ? ctx.dur * rand(0.45, 0.78) : this.v === 3 ? ctx.dur * rand(0.64, 0.82) : Infinity,
         to: new THREE.Vector3(rand(-1.4, 1.4), rand(-1.2, 1.2), 0),
         s: rand(0.45, 0.95),
+        dir,
+        R: rand(1.3, 2.8),
+        lag: (i / n) * 0.6 + rand(0, 0.02),
+        ox: rand(-0.3, 0.3),
+        oy: rand(-0.18, 0.18),
+        from: new THREE.Vector3(rand(-3, 3), rand(-0.6, 3.2), rand(-1.2, 2)),
+        sx: o.x * fill,
+        sy: o.y * fill,
+        wingSide: i % 2 ? 1 : -1,
+        delay: rand(0, ctx.dur * 0.14),
       });
     }
-    this.petals = new PetalWind(this.group, count(ctx, [40, 30, 60, 110, 160]), ['#c8102e', '#ff4d6d', '#ffd1dc', '#7a0418'], ctx.side >= 0 ? -1 : 1);
+    this.petals = new PetalWind(this.group, count(ctx, [40, 30, 60, 110, 160]), ['#c8102e', '#ff4d6d', '#ffd1dc', '#7a0418'], this.dirX);
     this.aura = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), glowPlaneMat('#c8102e', 0));
     this.aura.position.set(0, 1.1, -0.8);
     this.group.add(this.aura);
     ctx.scene.add(this.group);
   }
 
+  /** v2 ribbon centreline, tau 0..1 across the frame. */
+  private ribbon(tau: number, out: THREE.Vector3): THREE.Vector3 {
+    return out.set(this.dirX * (-3.0 + 6.0 * tau), 1.2 + 0.55 * Math.sin(tau * Math.PI * 3), 0.45 + 0.5 * Math.sin(tau * Math.PI * 2 + 0.5));
+  }
+
+  /** Position on the flapping giant wing (v3). */
+  private wingSlot(b: Fly, t: number, out: THREE.Vector3): THREE.Vector3 {
+    const beat = clamp01((t - this.beatAt + 0.25) / 0.3);
+    const flap = (0.15 + 0.5 * (0.5 + 0.5 * Math.sin(t * 8))) * beat;
+    const x = b.sx * BIG_WING_S;
+    return out.set(b.wingSide * x * Math.cos(flap), b.sy * BIG_WING_S, x * Math.sin(flap)).add(BIG_WING_C);
+  }
+
+  /** Formation position / heading before a butterfly darts at the camera. Returns false when hidden. */
+  private formPos(b: Fly, t: number, pos: THREE.Vector3, vel: THREE.Vector3): boolean {
+    const ctx = this.ctx;
+    if (this.v === 1) {
+      if (t < this.beatAt) {
+        const a = b.a0 + b.w * 2.5 * t;
+        const r = 0.12 + 0.22 * clamp01(t / this.beatAt);
+        pos.set(Math.cos(a) * r, Math.sin(a * 0.7 + b.ph) * r * 0.8, Math.sin(a) * r).add(FLY_CORE);
+        vel.set(-Math.sin(a), 0.3, Math.cos(a));
+      } else {
+        const k = (t - this.beatAt) / 0.8;
+        const R = 0.3 + easeOutCubic(Math.min(1, k)) * b.R + Math.max(0, k - 1) * 0.6;
+        pos.copy(FLY_CORE).addScaledVector(b.dir, R);
+        pos.y += Math.sin(t * 6 + b.ph) * 0.06;
+        vel.copy(b.dir);
+      }
+      return true;
+    }
+    if (this.v === 2) {
+      const tau = (t / (ctx.dur * 0.92)) * 1.65 - b.lag;
+      if (tau < 0 || tau > 1) return false;
+      this.ribbon(tau, pos);
+      this.ribbon(tau + 0.01, vel).sub(pos);
+      const th = tau * Math.PI * 4 + t * 2;
+      const c = Math.cos(th);
+      const s = Math.sin(th);
+      pos.y += c * b.ox - s * b.oy;
+      pos.z += s * b.ox + c * b.oy;
+      return true;
+    }
+    if (this.v === 3) {
+      const e = easeOutCubic(clamp01((t - b.delay) / 0.6));
+      this.wingSlot(b, t, this.pTmp);
+      if (e < 1) vel.copy(this.pTmp).sub(b.from);
+      else vel.set(Math.sin(t * 5 + b.ph) * 0.3, 1, 0.2);
+      pos.lerpVectors(b.from, this.pTmp, e);
+      return true;
+    }
+    const a = b.a0 + b.w * t;
+    const r = b.r * (0.5 + 0.5 * clamp01(t / 0.4));
+    pos.set(Math.cos(a) * r, b.y0 + Math.sin(t * 2 + b.ph) * 0.2, Math.sin(a) * r * 0.8);
+    vel.set(-Math.sin(a) * b.w, 0.2, Math.cos(a) * b.w * 0.8);
+    return true;
+  }
+
   update(t: number): void {
     const ctx = this.ctx;
     const cam = ctx.camera;
-    (this.aura.material as THREE.MeshBasicMaterial).opacity = 0.5 * clamp01(t / 0.3) * (1 - clamp01((t - ctx.dur * 0.8) / 0.3));
+    const auraO = this.v === 3 ? 0.5 + 0.25 * clamp01((t - this.beatAt) / 0.2) * (0.5 + 0.5 * Math.sin(t * 8)) : 0.5;
+    (this.aura.material as THREE.MeshBasicMaterial).opacity = auraO * clamp01(t / 0.3) * (1 - clamp01((t - ctx.dur * 0.8) / 0.3));
+    if (this.v === 3) this.aura.scale.setScalar(1 + 0.4 * clamp01((t - this.beatAt) / 0.3));
     if (!this.sfxDone && t > 0.05) {
       this.sfxDone = true;
       const p = ctx.project(tmpV.set(0, 1.25, 0));
       ctx.sfx('ザワ…ザワ…', p.x + (ctx.side || 1) * 120 - 90, p.y - 40, 52, -6, '#ffd1dc');
       sfx.butterflies();
     }
+    if (!this.beatDone && t >= this.beatAt) {
+      this.beatDone = true;
+      const p = ctx.project(this.v === 1 ? FLY_CORE : BIG_WING_C);
+      if (this.v === 1) {
+        // the swarm bursts out of her chest
+        ctx.flash('#ffd1dc', 90);
+        ctx.shake(1);
+        ctx.sfx('バッ', p.x - 60, p.y - 160, 74, -8, '#ff4d6d');
+      } else {
+        // the giant wing is complete: first beat
+        ctx.flash('#ff4d6d', 80);
+        ctx.sfx('ファサッ', p.x - 140, p.y - 220, 60, 6, '#ffd1dc');
+      }
+    }
+    const pos = tmpV;
+    const vel = tmpV2;
     this.items.forEach((b, i) => {
-      let pos: THREE.Vector3;
-      let vel: THREE.Vector3;
       if (t < b.shootAt) {
-        const a = b.a0 + b.w * t;
-        const r = b.r * (0.5 + 0.5 * clamp01(t / 0.4));
-        pos = tmpV.set(Math.cos(a) * r, b.y0 + Math.sin(t * 2 + b.ph) * 0.2, Math.sin(a) * r * 0.8);
-        vel = tmpV2.set(-Math.sin(a) * b.w, 0.2, Math.cos(a) * b.w * 0.8);
+        if (!this.formPos(b, t, pos, vel)) {
+          hide(this.left, i);
+          hide(this.right, i);
+          return;
+        }
       } else {
         const k = clamp01((t - b.shootAt) / 0.45);
-        const a = b.a0 + b.w * b.shootAt;
-        const from = new THREE.Vector3(Math.cos(a) * b.r, b.y0, Math.sin(a) * b.r * 0.8);
-        const to = cameraPoint(cam, 1.1, b.to.x, b.to.y, new THREE.Vector3());
-        pos = tmpV.lerpVectors(from, to, k * k);
-        vel = tmpV2.copy(to).sub(from);
         if (k >= 1) {
           hide(this.left, i);
           hide(this.right, i);
           return;
         }
+        this.formPos(b, b.shootAt, this.pFrom, vel);
+        cameraPoint(cam, 1.1, b.to.x, b.to.y, this.pTo);
+        pos.lerpVectors(this.pFrom, this.pTo, k * k);
+        vel.copy(this.pTo).sub(this.pFrom);
       }
+      if (vel.lengthSq() < 1e-8) vel.copy(UP);
       tmpQ.setFromUnitVectors(UP, vel.normalize());
       const flap = Math.sin(t * 22 + b.ph) * 1.1;
-      const s = b.s * clamp01(t / 0.25);
-      this.body.compose(pos, tmpQ, new THREE.Vector3(s, s, s));
+      let s = b.s * clamp01(t / 0.25);
+      if (this.v === 1 && t > this.beatAt) s *= 1 + 0.5 * clamp01((t - this.beatAt) / 0.8);
+      this.body.compose(pos, tmpQ, this.sVec.set(s, s, s));
       this.wing.makeRotationY(flap);
-      this.left.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(this.body, this.wing));
+      this.left.setMatrixAt(i, this.mOut.multiplyMatrices(this.body, this.wing));
       this.wing.makeRotationY(Math.PI - flap);
-      this.right.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(this.body, this.wing));
+      this.right.setMatrixAt(i, this.mOut.multiplyMatrices(this.body, this.wing));
     });
     this.left.instanceMatrix.needsUpdate = true;
     this.right.instanceMatrix.needsUpdate = true;
@@ -1044,8 +1554,15 @@ class GunBarrage implements Ability {
   private sfxDone = false;
   private holes = 0;
   private kick = [0, 0];
+  /** 0 random spray · 1 fan sweep in triple-tap bursts · 2 360° ring, accelerating · 3 heart of bullet holes */
+  private v: number;
+  /** expected number of shots in the window (pattern layout) */
+  private total: number;
+  private holeCap: number;
+  private heartDone = false;
 
   constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % 4;
     const star = new THREE.Shape();
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
@@ -1085,7 +1602,99 @@ class GunBarrage implements Ability {
     this.chips = new ChipSwarm(this.group, count(ctx, [30, 14, 40, 70, 110]), -4);
     this.rate = ctx.kind !== 'win' ? 12 : [0, 7, 11, 15, 20][ctx.tier];
     this.end = ctx.dur * 0.82;
+    const win = ctx.kind === 'win';
+    this.holeCap = win ? 4 + ctx.tier * 2 : 6;
+    if (this.v === 1) this.holeCap += 2;
+    if (this.v === 2) this.holeCap = win ? 6 + ctx.tier * 3 : 10;
+    // the heart is drawn at a steadier, slightly slower cadence
+    this.total = Math.max(8, Math.floor((this.end - this.nextShot) * this.rate * (this.v === 3 ? 0.85 : 1)));
+    this.tracerMat.color.set(['#ffd34d', '#ffd34d', '#fff1b0', '#ff5a7a'][this.v]);
     ctx.scene.add(this.group);
+  }
+
+  /** Seconds until the next shot (per-variant cadence). */
+  private interval(t: number): number {
+    if (this.v === 1) return this.shots % 3 === 0 ? 2.4 / this.rate : 1 / (this.rate * 1.8);
+    if (this.v === 2) return 1 / (this.rate * (0.55 + 1.1 * clamp01(t / this.end)));
+    if (this.v === 3) return this.shots >= this.total - 2 ? 0.5 / this.rate : 1 / (this.rate * 0.85);
+    return 1 / this.rate;
+  }
+
+  /** Heart curve point for s in 0..1 (screen units, y up, ~-1..1). */
+  private heart(s: number): { x: number; y: number } {
+    const a = s * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(a), 3);
+    const y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+    return { x: x / 17, y: (y + 2) / 17 };
+  }
+
+  /** Impact point (cameraPoint sx, sy) for shot number `n` (1-based) and whether it leaves a hole. */
+  private aim(n: number): { sx: number; sy: number; hole: boolean; size: number } {
+    const ctx = this.ctx;
+    const hh = heroHalf(ctx.side);
+    const aspect = ctx.camera.aspect || 1;
+    if (this.v === 1) {
+      // sweep across the hero's half and back, along a shallow arc
+      const p = (n - 1) / Math.max(1, this.total - 1);
+      const tri = p < 0.5 ? p * 2 : 2 - p * 2;
+      const sx = hh.x0 + (hh.x1 - hh.x0) * tri;
+      const u = (sx - hh.cx) / ((hh.x1 - hh.x0) / 2);
+      const sy = hh.cy - 0.1 + 0.45 * (1 - u * u) + rand(-0.04, 0.04);
+      return { sx, sy, hole: n % 2 === 0, size: 0.85 };
+    }
+    if (this.v === 2) {
+      // a ring of fire spinning round the hero, spiralling outward each lap
+      const lap = Math.floor((n - 1) / 12);
+      const a = ((n - 1) / 12) * Math.PI * 2 * (ctx.side > 0 ? -1 : 1) + Math.PI / 2;
+      const r = (ctx.side === 0 ? 0.38 : 0.5) + lap * 0.14;
+      return { sx: hh.cx + (Math.cos(a) * r) / aspect, sy: hh.cy + Math.sin(a) * r, hole: n % 2 === 1, size: 0.8 };
+    }
+    if (this.v === 3) {
+      if (n <= this.total) {
+        const h = this.heart((n - 1) / this.total);
+        const k = ctx.side === 0 ? 0.42 : 0.55;
+        const every = Math.max(1, Math.ceil(this.total / 24));
+        return { sx: hh.cx + (h.x * k) / aspect, sy: hh.cy + h.y * k, hole: (n - 1) % every === 0, size: 0.6 };
+      }
+      return { sx: rand(hh.x0, hh.x1), sy: rand(-0.8, 0.8), hole: false, size: 0.6 };
+    }
+    // keep impacts on the hero's half so titles stay readable
+    const sx = ctx.side === 0 ? rand(-0.9, 0.9) : ctx.side < 0 ? rand(-1, 0.15) : rand(-0.15, 1);
+    const sy = ctx.side === 0 ? rand(-0.05, 0.9) : rand(-0.9, 0.9);
+    return { sx, sy, hole: n % 3 === 0, size: 1 };
+  }
+
+  /** v3 finale: a crimson heart drawn through the bullet holes. */
+  private heartOutline(): void {
+    const ctx = this.ctx;
+    const hh = heroHalf(ctx.side);
+    const aspect = ctx.camera.aspect || 1;
+    const k = ctx.side === 0 ? 0.42 : 0.55;
+    let d = '';
+    for (let i = 0; i <= 64; i++) {
+      const h = this.heart(i / 64);
+      const p = ctx.project(cameraPoint(ctx.camera, 0.6, hh.cx + (h.x * k) / aspect, hh.cy + h.y * k, tmpV));
+      d += `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)} `;
+    }
+    const W = ctx.overlay.clientWidth || innerWidth;
+    const H = ctx.overlay.clientHeight || innerHeight;
+    const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+    svg.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:visible';
+    for (const [stroke, width] of [
+      ['#140306', 9],
+      ['#e0162f', 4.5],
+    ] as const) {
+      const path = svgEl('path', { d: d + 'Z', stroke, 'stroke-width': width, fill: 'none', 'stroke-linejoin': 'round', pathLength: 1 });
+      path.style.strokeDasharray = '1';
+      path.style.strokeDashoffset = '1';
+      path.style.animation = 'heroes-draw 0.32s ease-out forwards';
+      svg.appendChild(path);
+    }
+    ctx.overlay.appendChild(svg);
+    const c = ctx.project(cameraPoint(ctx.camera, 0.6, hh.cx, hh.cy + 0.1, tmpV));
+    ctx.sfx('ズキューン', c.x - 150, c.y - 40, 64, -8, '#ff4d6d');
+    ctx.flash('#ff4d6d', 90);
+    ctx.shake(2);
   }
 
   private fire(t: number): void {
@@ -1107,10 +1716,8 @@ class GunBarrage implements Ability {
     this.kick[g] = 1;
     // tracer
     const ti = this.shots % this.tItems.length;
-    // keep impacts on the hero's half so titles stay readable
-    const sx = ctx.side === 0 ? rand(-0.9, 0.9) : ctx.side < 0 ? rand(-1, 0.15) : rand(-0.15, 1);
-    const sy = ctx.side === 0 ? rand(-0.05, 0.9) : rand(-0.9, 0.9);
-    const to = cameraPoint(ctx.camera, 0.6, sx, sy, new THREE.Vector3());
+    const aim = this.aim(this.shots);
+    const to = cameraPoint(ctx.camera, 0.6, aim.sx, aim.sy, new THREE.Vector3());
     this.tItems[ti] = { t0: t, from, to };
     // ejected shell
     const si = this.shots % this.sItems.length;
@@ -1121,9 +1728,11 @@ class GunBarrage implements Ability {
     b.w.set(rand(-20, 20), rand(-20, 20), rand(-20, 20));
     b.life = 0.9;
     // every few shots: a bullet hole on the "screen" + exploding chips
-    if (this.shots % 3 === 0 && this.holes < (ctx.kind === 'win' ? 4 + ctx.tier * 2 : 6)) {
+    if (aim.hole && (this.v === 3 || this.holes < this.holeCap)) {
       this.holes++;
-      this.bulletHole(to);
+      this.bulletHole(to, aim.size);
+      // the heart leaves lots of small holes: only every third one sprays chips
+      if (this.v === 3 && this.holes % 3 !== 1) return;
       const c0 = (this.holes * 7) % this.chips.bodies.length;
       for (let k = 0; k < 6; k++) {
         const i = (c0 + k) % this.chips.bodies.length;
@@ -1133,15 +1742,15 @@ class GunBarrage implements Ability {
     }
   }
 
-  private bulletHole(world: THREE.Vector3): void {
+  private bulletHole(world: THREE.Vector3, size = 1): void {
     const p = this.ctx.project(world);
-    const r = rand(10, 16);
+    const r = rand(10, 16) * size;
     const svg = svgEl('svg', { width: 160, height: 160, viewBox: '-80 -80 160 160' });
     svg.style.cssText = `position:absolute;left:${p.x - 80}px;top:${p.y - 80}px;pointer-events:none;overflow:visible`;
     let d = '';
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + rand(-0.2, 0.2);
-      const l = rand(30, 70);
+      const l = rand(30, 70) * size;
       d += `M${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)} L${(Math.cos(a + 0.1) * l * 0.5).toFixed(1)} ${(Math.sin(a + 0.1) * l * 0.5).toFixed(1)} L${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)} `;
     }
     svg.appendChild(svgEl('path', { d, stroke: '#140306', 'stroke-width': 4, fill: 'none' }));
@@ -1162,8 +1771,12 @@ class GunBarrage implements Ability {
     while (t > this.nextShot && t < this.end) {
       this.fire(t);
       sfx.gunshot();
-      this.nextShot += 1 / this.rate;
+      this.nextShot += this.interval(t);
       if (this.shots % 6 === 0) ctx.shake(1);
+    }
+    if (this.v === 3 && !this.heartDone && (this.shots >= this.total || t >= this.end)) {
+      this.heartDone = true;
+      this.heartOutline();
     }
     // recoil on the arms (pose is re-applied every frame before this)
     for (let g = 0; g < 2; g++) {
@@ -1224,18 +1837,123 @@ class GunBarrage implements Ability {
 
 /* ════════════════════════ 99 莉莎 — DEALER GLAM ════════════════════════ */
 
+let cardTex: { face: THREE.CanvasTexture; back: THREE.CanvasTexture } | null = null;
+
+/** Ace-of-hearts face and casino card back (cached for the page, like ./textures.js). */
+function cardTextures(): { face: THREE.CanvasTexture; back: THREE.CanvasTexture } {
+  if (cardTex) return cardTex;
+  const mk = (draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 180;
+    draw(c.getContext('2d')!, 128, 180);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const face = mk((g, w, h) => {
+    g.fillStyle = '#fbf6ea';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#c9a24a';
+    g.lineWidth = 6;
+    g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = '#c8102e';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = 'bold 30px Georgia, serif';
+    g.fillText('A', 22, 26);
+    g.font = '22px Georgia, serif';
+    g.fillText('♥', 22, 52);
+    g.save();
+    g.translate(w - 22, h - 26);
+    g.rotate(Math.PI);
+    g.font = 'bold 30px Georgia, serif';
+    g.fillText('A', 0, 0);
+    g.restore();
+    g.font = '78px Georgia, serif';
+    g.fillText('♥', w / 2, h / 2 + 4);
+  });
+  const back = mk((g, w, h) => {
+    g.fillStyle = '#a50e24';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#ffcf3a';
+    g.lineWidth = 5;
+    g.strokeRect(8, 8, w - 16, h - 16);
+    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(255,207,58,.7)';
+    for (let i = -h; i < w + h; i += 14) {
+      g.beginPath();
+      g.moveTo(i, 14);
+      g.lineTo(i + h, h - 14);
+      g.moveTo(i + h, 14);
+      g.lineTo(i, h - 14);
+      g.stroke();
+    }
+    g.beginPath();
+    g.arc(w / 2, h / 2, 26, 0, Math.PI * 2);
+    g.fillStyle = '#ffcf3a';
+    g.fill();
+    g.fillStyle = '#a50e24';
+    g.font = 'bold 30px Georgia, serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('♦', w / 2, h / 2 + 2);
+  });
+  cardTex = { face, back };
+  return cardTex;
+}
+
+interface Ribbon {
+  mesh: THREE.Mesh;
+  pos: THREE.BufferAttribute;
+  x0: number;
+  z0: number;
+  t0: number;
+  ph: number;
+}
+
+const RIBBON_SEG = 36;
+
 class DealerGlam implements Ability {
   private group = new THREE.Group();
-  private petals: PetalWind;
-  private chips: ChipSwarm;
+  /** 0 petals + chips · 1 card fan → flung cards · 2 chip double-helix fountain · 3 confetti cannons + gold streamers */
+  private v: number;
+  private petals: PetalWind | null = null;
+  private chips: ChipSwarm | null = null;
   private glitter: THREE.Points;
   private gGeo = new THREE.BufferGeometry();
   private gMat: THREE.PointsMaterial;
   private launched = false;
+  private disposables: Array<THREE.BufferGeometry | THREE.Material> = [];
+  // v1: cards
+  private faces: THREE.InstancedMesh | null = null;
+  private backs: THREE.InstancedMesh | null = null;
+  private cards: Array<{ a: number; flingAt: number; to: THREE.Vector3; spin: number }> = [];
+  private flungSfx = false;
+  // v2: chip helix
+  private helix: Array<{ start: number; strand: number; done: boolean }> = [];
+  private crown: THREE.Sprite | null = null;
+  // v3: confetti + ribbons
+  private conf: THREE.InstancedMesh | null = null;
+  private cItems: Array<Body & { ph: number }> = [];
+  private ribbons: Ribbon[] = [];
+  private pA = new THREE.Vector3();
+  private pB = new THREE.Vector3();
 
   constructor(private ctx: AbilityCtx) {
-    this.petals = new PetalWind(this.group, Math.round(70 * ctx.q), ['#c8102e', '#e8243f', '#7a0418', '#ffd1dc'], ctx.side >= 0 ? -1 : 1);
-    this.chips = new ChipSwarm(this.group, Math.round(36 * ctx.q), -2.4);
+    this.v = ctx.variant % 4;
+    if (this.v === 0) {
+      this.petals = new PetalWind(this.group, Math.round(70 * ctx.q), ['#c8102e', '#e8243f', '#7a0418', '#ffd1dc'], ctx.side >= 0 ? -1 : 1);
+      this.chips = new ChipSwarm(this.group, Math.round(36 * ctx.q), -2.4);
+    } else if (this.v === 1) this.buildCards();
+    else if (this.v === 2) {
+      const n = Math.max(14, Math.round(44 * ctx.q));
+      this.chips = new ChipSwarm(this.group, n, -2.6);
+      for (let i = 0; i < n; i++) this.helix.push({ start: 0.12 + (i / n) * ctx.dur * 0.5, strand: i % 2, done: false });
+      this.crown = glowSprite('#ffcf3a', 0.9, 0);
+      this.crown.position.set(0, 2.62, 0.1);
+      this.group.add(this.crown);
+    } else this.buildConfetti();
     const n = Math.round(220 * ctx.q);
     const pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
@@ -1244,36 +1962,264 @@ class DealerGlam implements Ability {
       pos[i * 3 + 2] = rand(-1, 2.5);
     }
     this.gGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.gMat = new THREE.PointsMaterial({ map: glowTexture(), color: '#ffd34d', size: 0.06, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    this.gMat = new THREE.PointsMaterial({ map: glowTexture(), color: this.v === 1 ? '#fff1b0' : '#ffd34d', size: 0.06, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     this.glitter = new THREE.Points(this.gGeo, this.gMat);
     this.group.add(this.glitter);
     ctx.scene.add(this.group);
   }
 
+  private buildCards(): void {
+    const ctx = this.ctx;
+    const n = Math.max(7, Math.round(17 * ctx.q) | 1);
+    const tex = cardTextures();
+    const faceGeo = new THREE.PlaneGeometry(0.3, 0.42);
+    const backGeo = new THREE.PlaneGeometry(0.3, 0.42).rotateY(Math.PI);
+    const faceMat = new THREE.MeshBasicMaterial({ map: tex.face });
+    const backMat = new THREE.MeshBasicMaterial({ map: tex.back });
+    this.disposables.push(faceGeo, backGeo, faceMat, backMat);
+    this.faces = new THREE.InstancedMesh(faceGeo, faceMat, n);
+    this.backs = new THREE.InstancedMesh(backGeo, backMat, n);
+    for (const m of [this.faces, this.backs]) {
+      m.frustumCulled = false;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.group.add(m);
+    }
+    const flip = ctx.side > 0;
+    for (let i = 0; i < n; i++) {
+      const order = flip ? n - 1 - i : i;
+      this.cards.push({
+        a: (-1 + (2 * i) / (n - 1)) * 1.3,
+        flingAt: ctx.dur * 0.46 + (order / n) * ctx.dur * 0.3,
+        to: new THREE.Vector3(rand(-1.1, 1.1), rand(-0.9, 0.9), 0),
+        spin: rand(4, 8) * (i % 2 ? 1 : -1),
+      });
+    }
+  }
+
+  private buildConfetti(): void {
+    const ctx = this.ctx;
+    const n = Math.max(40, Math.round(240 * ctx.q));
+    const geo = new THREE.PlaneGeometry(0.035, 0.06);
+    const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    this.disposables.push(geo, mat);
+    this.conf = new THREE.InstancedMesh(geo, mat, n);
+    this.conf.frustumCulled = false;
+    this.conf.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const cols = ['#ffd34d', '#fff1b0', '#c8102e', '#ffffff', '#e8b030'];
+    for (let i = 0; i < n; i++) {
+      this.conf.setColorAt(i, new THREE.Color(cols[i % cols.length]));
+      this.cItems.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3(), t0: 99, life: 1, s: rand(0.8, 1.4), ph: rand(0, 6) });
+      hide(this.conf, i);
+    }
+    this.group.add(this.conf);
+    // gold / crimson streamers unfurling from above
+    const nR = ctx.q >= 0.5 ? 5 : 3;
+    const rCols = ['#ffcf3a', '#c8102e', '#fff1b0'];
+    const idx: number[] = [];
+    for (let j = 0; j < RIBBON_SEG; j++) {
+      const a = j * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+    for (let j = 0; j < nR; j++) {
+      const geo2 = new THREE.BufferGeometry();
+      const pos = new THREE.BufferAttribute(new Float32Array((RIBBON_SEG + 1) * 2 * 3), 3);
+      pos.setUsage(THREE.DynamicDrawUsage);
+      geo2.setAttribute('position', pos);
+      geo2.setIndex(idx);
+      const m2 = new THREE.MeshBasicMaterial({ color: rCols[j % rCols.length], side: THREE.DoubleSide });
+      this.disposables.push(geo2, m2);
+      const mesh = new THREE.Mesh(geo2, m2);
+      mesh.frustumCulled = false;
+      this.group.add(mesh);
+      const x0 = -1.8 + (3.6 * j) / Math.max(1, nR - 1);
+      const edge = Math.abs(x0) > 1.2;
+      this.ribbons.push({ mesh, pos, x0, z0: edge ? rand(0.5, 0.9) : rand(-0.75, -0.35), t0: 0.18 + j * 0.09, ph: rand(0, 6) });
+    }
+  }
+
   update(t: number, dt: number): void {
+    const ctx = this.ctx;
     if (!this.launched && t > 0.15) {
       this.launched = true;
       sfx.dealerGlam();
-      this.chips.bodies.forEach((_b, i) => {
-        const to = cameraPoint(this.ctx.camera, 0.8, rand(-1.2, 1.2), rand(-1, 1), new THREE.Vector3());
-        const from = new THREE.Vector3(rand(-0.6, 0.6), rand(0.6, 1.2), 0.4);
-        const v = to.sub(from).multiplyScalar(rand(1.6, 2.4));
-        v.y += 1.2;
-        this.chips.launch(i, t + rand(0, 0.35), from, v, 0.9, 1.3);
-      });
+      if (this.v === 0 && this.chips) {
+        this.chips.bodies.forEach((_b, i) => {
+          const to = cameraPoint(ctx.camera, 0.8, rand(-1.2, 1.2), rand(-1, 1), new THREE.Vector3());
+          const from = new THREE.Vector3(rand(-0.6, 0.6), rand(0.6, 1.2), 0.4);
+          const v = to.sub(from).multiplyScalar(rand(1.6, 2.4));
+          v.y += 1.2;
+          this.chips!.launch(i, t + rand(0, 0.35), from, v, 0.9, 1.3);
+        });
+      } else if (this.v === 3) this.popConfetti(t);
+      else if (this.v === 2) {
+        const p = ctx.project(tmpV.set(0, 1.6, 0));
+        ctx.sfx('ジャラララ', p.x + (ctx.side || 1) * 110 - 90, p.y - 60, 52, -6, '#ffd34d');
+      }
     }
     this.gMat.size = 0.05 + Math.abs(Math.sin(t * 14)) * 0.04;
-    this.glitter.rotation.y = t * 0.3;
-    this.petals.update(t);
-    this.chips.update(t, dt);
+    this.glitter.rotation.y = t * (this.v === 2 ? 1.2 : 0.3);
+    this.petals?.update(t);
+    if (this.v === 1) this.updateCards(t);
+    this.chips?.update(t, dt);
+    if (this.v === 2) this.updateHelix(t);
+    if (this.v === 3) this.updateConfetti(t, dt);
+  }
+
+  private updateCards(t: number): void {
+    const ctx = this.ctx;
+    const faces = this.faces!;
+    const backs = this.backs!;
+    const open = easeOutCubic(clamp01((t - 0.1) / 0.5));
+    const P = this.pA.set(0, 0.95, -0.35);
+    const Rf = 1.2;
+    this.cards.forEach((c, i) => {
+      const a = c.a * open;
+      const fan = this.pB.set(P.x + Math.sin(a) * Rf, P.y + Math.cos(a) * Rf * 0.95, P.z + i * 0.004);
+      let ry = Math.PI;
+      let rz = a + Math.sin(t * 3 + i) * 0.03;
+      let s = clamp01((t - 0.05 - i * 0.012) / 0.2);
+      if (t >= c.flingAt) {
+        const k = (t - c.flingAt) / 0.5;
+        if (k >= 1) {
+          hide(faces, i);
+          hide(backs, i);
+          return;
+        }
+        if (!this.flungSfx) {
+          this.flungSfx = true;
+          const p = ctx.project(fan);
+          ctx.sfx('シャッ', p.x - 40, p.y - 80, 56, -10, '#ffd34d');
+        }
+        const to = cameraPoint(ctx.camera, 0.9, c.to.x, c.to.y, tmpV2);
+        fan.lerp(to, k * k);
+        fan.y += Math.sin(Math.PI * k) * 0.3;
+        ry = Math.PI * (1 - Math.min(1, k * 1.6));
+        rz = a + k * c.spin;
+        s = 1 + k * 0.4;
+      }
+      tmpObj.position.copy(fan);
+      tmpObj.rotation.set(0, ry, rz);
+      tmpObj.scale.setScalar(Math.max(0.0001, s));
+      tmpObj.updateMatrix();
+      faces.setMatrixAt(i, tmpObj.matrix);
+      backs.setMatrixAt(i, tmpObj.matrix);
+    });
+    faces.instanceMatrix.needsUpdate = true;
+    backs.instanceMatrix.needsUpdate = true;
+  }
+
+  /** v2: chips ride a golden double helix up around her, then fountain out at the top. */
+  private updateHelix(t: number): void {
+    const chips = this.chips!;
+    let active = 0;
+    this.helix.forEach((h, i) => {
+      if (h.done) return;
+      const k = (t - h.start) / 0.7;
+      if (k < 0) return;
+      const kk = Math.min(1, k);
+      const y = 0.15 + kk * 2.5;
+      const ang = h.strand * Math.PI + y * 3.2 + t * 2.2;
+      const r = 0.65 - kk * 0.2;
+      const p = this.pA.set(Math.cos(ang) * r, y, Math.sin(ang) * r * 0.85 + 0.1);
+      if (k >= 1) {
+        h.done = true;
+        chips.launch(i, t, p, new THREE.Vector3(Math.cos(ang) * rand(1.5, 2.5), rand(2, 3.5), Math.sin(ang) * 1.2 + rand(0.6, 1.4)), 1.1, 1.3);
+        return;
+      }
+      active++;
+      chips.pose(i, p, 1.2, -ang, t * 6 + i, 1.3 * clamp01(k * 6));
+    });
+    if (this.crown) this.crown.material.opacity = (active > 0 ? 0.85 : Math.max(0, this.crown.material.opacity - 0.05)) * (0.8 + 0.2 * Math.sin(t * 20));
+  }
+
+  /** v3: two confetti cannons fire from the bottom corners. */
+  private popConfetti(t: number): void {
+    this.cItems.forEach((c, i) => {
+      const left = i % 2 === 0;
+      const sgn = left ? 1 : -1;
+      c.t0 = t + (left ? 0 : 0.12) + rand(0, 0.08);
+      c.p.set(-sgn * 1.6, 0.1, 0.9);
+      c.v.set(sgn * rand(0.6, 2.2), rand(4.2, 6.4), rand(-1.2, 0.2));
+      c.r.set(rand(0, 6), rand(0, 6), rand(0, 6));
+      c.w.set(rand(-12, 12), rand(-12, 12), rand(-12, 12));
+      c.life = this.ctx.dur + 1;
+    });
+    const p = this.ctx.project(tmpV.set(0, 1.4, 0));
+    this.ctx.sfx('パパーン', p.x - 120, p.y - 120, 60, -6, '#ffd34d');
+  }
+
+  private updateConfetti(t: number, dt: number): void {
+    const ctx = this.ctx;
+    const conf = this.conf!;
+    const out = 1 - clamp01((t - ctx.dur * 0.85) / (ctx.dur * 0.15));
+    this.cItems.forEach((c, i) => {
+      const age = t - c.t0;
+      if (age < 0 || age > c.life) {
+        hide(conf, i);
+        return;
+      }
+      c.v.y -= 4 * dt;
+      c.v.multiplyScalar(1 - Math.min(0.5, dt * 3));
+      c.p.addScaledVector(c.v, dt);
+      c.p.x += Math.sin(t * 7 + c.ph) * dt * 0.5;
+      c.r.x += c.w.x * dt;
+      c.r.y += c.w.y * dt;
+      c.r.z += c.w.z * dt;
+      tmpObj.position.copy(c.p);
+      tmpObj.rotation.copy(c.r);
+      tmpObj.scale.setScalar(c.s * Math.min(1, age * 10) * out);
+      tmpObj.updateMatrix();
+      conf.setMatrixAt(i, tmpObj.matrix);
+    });
+    conf.instanceMatrix.needsUpdate = true;
+    const L = 3.0;
+    const w = 0.045;
+    for (const r of this.ribbons) {
+      const u = easeOutCubic(clamp01((t - r.t0) / 0.8));
+      const top = 3.3 - Math.max(0, t - r.t0 - 0.5) * 0.5;
+      for (let j = 0; j <= RIBBON_SEG; j++) {
+        const s = j / RIBBON_SEG;
+        const y = top - s * L * u;
+        const amp = 0.05 + 0.25 * s;
+        const x = r.x0 + Math.sin(s * 6 + t * 4 + r.ph) * amp;
+        const z = r.z0 + Math.cos(s * 5 + t * 3.5 + r.ph) * 0.12;
+        const th = s * 7 + t * 3 + r.ph;
+        const cx = Math.cos(th) * w * out;
+        const cz = Math.sin(th) * w * out;
+        r.pos.setXYZ(j * 2, x - cx, y, z - cz);
+        r.pos.setXYZ(j * 2 + 1, x + cx, y, z + cz);
+      }
+      r.pos.needsUpdate = true;
+    }
   }
 
   dispose(): void {
     this.ctx.scene.remove(this.group);
-    this.petals.dispose();
-    this.chips.dispose();
+    this.petals?.dispose();
+    this.chips?.dispose();
+    this.faces?.dispose();
+    this.backs?.dispose();
+    this.conf?.dispose();
+    this.crown?.material.dispose();
+    for (const d of this.disposables) d.dispose();
     this.gGeo.dispose();
     this.gMat.dispose();
+  }
+}
+
+/** How many visual variants each signature ability has (ctx.variant is 0..n-1). */
+export function abilityVariants(id: number): number {
+  switch (id) {
+    case 99:
+      return 4;
+    case 1:
+      return 4;
+    case 2:
+      return 4;
+    case 3:
+      return 4;
+    default:
+      return DRAGON_PALETTES.length;
   }
 }
 

@@ -13,14 +13,54 @@ interface Clip {
 }
 type Manifest = { version: number; chars: Record<string, Record<string, Clip[]>> };
 
-export type FighterCue = 'select' | 'allin' | 'win1' | 'win2' | 'win3' | 'win4' | 'lose' | 'bust' | 'raise' | 'bigraise' | 'call' | 'check' | 'fold';
-export type DealerCue = 'welcome' | 'deal' | 'flop' | 'turn' | 'river' | 'yourturn' | 'hurry' | 'allin' | 'showdown' | 'win' | 'fortune' | 'wink' | 'split' | 'consolation';
+export type FighterCue =
+  | 'select'
+  | 'allin'
+  | 'win1'
+  | 'win2'
+  | 'win3'
+  | 'win4'
+  | 'lose'
+  | 'bust'
+  | 'raise'
+  | 'bigraise'
+  | 'call'
+  | 'check'
+  | 'fold'
+  /** sits down at a table others are already at */
+  | 'sit'
+  /** wins the pot with no showdown (everyone else folded) */
+  | 'steal'
+  /** facing a heavy bet on their own turn */
+  | 'think';
+export type DealerCue =
+  | 'welcome'
+  | 'deal'
+  | 'flop'
+  | 'turn'
+  | 'river'
+  | 'yourturn'
+  | 'hurry'
+  | 'allin'
+  | 'showdown'
+  | 'win'
+  | 'fortune'
+  | 'wink'
+  | 'split'
+  | 'consolation'
+  | 'join'
+  | 'leave'
+  | 'bigbet'
+  | 'uncontested'
+  | 'bigpot';
 
 export const DEALER_ID = 99;
 
 interface PlayOpts {
   /** pick a specific variant (else random, avoiding the last one) */
   variant?: number;
+  /** random pick only among variants >= this (e.g. skip the move-name shout at 0) */
+  from?: number;
   /** probability of speaking at all (barks) */
   chance?: number;
   /** ms */
@@ -131,8 +171,10 @@ class VoiceBank {
     const list = m.chars[String(id)]?.[cue];
     if (!list?.length) return 0;
     const key = `${id}|${cue}`;
-    let v = o.variant ?? Math.floor(Math.random() * list.length);
-    if (o.variant === undefined && list.length > 1 && v === this.last.get(key)) v = (v + 1) % list.length;
+    const lo = Math.min(list.length - 1, Math.max(0, o.from ?? 0));
+    const span = list.length - lo;
+    let v = o.variant ?? lo + Math.floor(Math.random() * span);
+    if (o.variant === undefined && span > 1 && v === this.last.get(key)) v = lo + ((v - lo + 1) % span);
     v = Math.min(list.length - 1, Math.max(0, v));
     this.last.set(key, v);
     const clip = list[v];
