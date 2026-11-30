@@ -59,11 +59,11 @@ export function DealerStage({ width, height, className = '' }: DealerStageProps)
       renderer.setSize(Math.max(1, w), Math.max(1, h), false);
       cam.aspect = w / Math.max(1, h);
       // The table rail covers the bottom ~25% of the box, so the top 75% must hold
-      // crown → waistcoat. Frame y ..2.2 (model is 2.0 tall incl. ponytail),
+      // crown → corset. Frame y ..2.12 (model is ~2.0 tall; a little headroom),
       // widening the view on narrow boxes so the shoulders never crop.
       const aspect = w / Math.max(1, h);
       const visH = Math.max(1.08, 0.78 / Math.max(0.4, aspect));
-      const top = 2.2;
+      const top = 2.12;
       const half = Math.tan((cam.fov / 2) * (Math.PI / 180));
       const cy = top - visH / 2;
       cam.position.set(0, cy + 0.04, visH / (2 * half));

@@ -871,141 +871,366 @@ function buildRose(c: Ctx): Built {
 
 /* ───────────────────────── 99 莉莎 · casino dealer ───────────────────────── */
 
-/** Chest shell with a deep V cut out of the front (fitted waistcoat). */
-function vestGeometry(rx: number, ry: number, rz: number, apexY: number, slope: number): THREE.BufferGeometry {
-  const src = new THREE.SphereGeometry(1, 44, 26, 0, Math.PI * 2, 0.34, Math.PI - 0.34).toNonIndexed();
-  src.scale(rx, ry, rz);
-  const P = src.attributes.position as THREE.BufferAttribute;
-  const N = src.attributes.normal as THREE.BufferAttribute;
-  const U = src.attributes.uv as THREE.BufferAttribute;
+function bodiceAt(inset: number): (az: number, y: number) => THREE.Vector3 {
+  const CY = 0.13;
+  const rx = 0.146 - inset;
+  const ry = 0.174 - inset;
+  const rz = 0.113 - inset;
+  const bust = (x: number, y: number, front: number) => {
+    let d = 0;
+    for (const bx of [0.054, -0.054]) d += Math.exp(-(((x - bx) / 0.04) ** 2) - (((y - 0.118) / 0.046) ** 2));
+    return front * (0.04 - inset * 0.5) * Math.min(1, d);
+  };
+  return (az, y) => {
+    const r = Math.sqrt(Math.max(0, 1 - ((y - CY) / ry) ** 2));
+    const x = rx * r * Math.sin(az);
+    const front = Math.max(0, Math.cos(az));
+    const z = rz * r * Math.cos(az) + bust(x, y, front);
+    return new THREE.Vector3(x, y, z);
+  };
+}
+
+/** Indexed grid surface: `pt(i, j)` for i ∈ [0, NA] (around), j ∈ [0, NV] (up). Outward = +i × +j. */
+function gridSurface(NA: number, NV: number, pt: (i: number, j: number) => THREE.Vector3): THREE.BufferGeometry {
   const pos: number[] = [];
-  const nor: number[] = [];
-  const uv: number[] = [];
-  for (let i = 0; i < P.count; i += 3) {
-    const cx = (P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3;
-    const cy = (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3;
-    const cz = (P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2)) / 3;
-    const cut = cz > 0 && cy > apexY && Math.abs(cx) < (cy - apexY) * slope;
-    if (cut) continue;
-    for (let k = 0; k < 3; k++) {
-      pos.push(P.getX(i + k), P.getY(i + k), P.getZ(i + k));
-      nor.push(N.getX(i + k), N.getY(i + k), N.getZ(i + k));
-      uv.push(U.getX(i + k), U.getY(i + k));
+  const idx: number[] = [];
+  for (let i = 0; i <= NA; i++) {
+    for (let j = 0; j <= NV; j++) {
+      const p = pt(i, j);
+      pos.push(p.x, p.y, p.z);
     }
   }
-  src.dispose();
+  for (let i = 0; i < NA; i++) {
+    for (let j = 0; j < NV; j++) {
+      const a = i * (NV + 1) + j;
+      const c = (i + 1) * (NV + 1) + j;
+      idx.push(a, c, a + 1, c, c + 1, a + 1);
+    }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
   return g;
+}
+
+/** Height of a neckline `top(x, z)` measured on the bodice surface at azimuth `az`. */
+function necklineAt(at: (az: number, y: number) => THREE.Vector3, top: (x: number, z: number) => number, az: number, cap: number): number {
+  let y = cap;
+  for (let k = 0; k < 4; k++) {
+    const p = at(az, y);
+    y = Math.min(cap, top(p.x, p.z));
+  }
+  return y;
+}
+
+/**
+ * Fitted bodice around the chest (chest-local): an ellipsoid with two soft bust
+ * swells. `top(x, z)` cuts a smooth neckline (its rim is pushed to `rim`);
+ * with `top = null` the surface runs up to the base of the neck (skin layer).
+ */
+function bodice(inset: number, top: ((x: number, z: number) => number) | null, rim: THREE.Vector3[] | null): THREE.BufferGeometry {
+  const at = bodiceAt(inset);
+  const CY = 0.13;
+  const ry = 0.174 - inset;
+  const NA = 72;
+  const NV = 28;
+  const y0 = CY - ry * 0.92;
+  const cap = CY + ry * 0.9;
+  const tops: number[] = [];
+  for (let i = 0; i <= NA; i++) tops.push(top ? necklineAt(at, top, (i / NA) * Math.PI * 2, cap) : cap);
+  return gridSurface(NA, NV, (i, j) => {
+    const p = at((i / NA) * Math.PI * 2, y0 + (tops[i] - y0) * (j / NV));
+    if (rim && j === NV && i < NA) rim.push(p.clone());
+    return p;
+  });
+}
+
+/** Sheer halter yoke: from the neckline up to the neck, narrowing toward the collar. */
+function halterYoke(top: (x: number, z: number) => number): THREE.BufferGeometry {
+  const at = bodiceAt(-0.0025);
+  const cap = 0.13 + 0.1765 * 0.9;
+  const NA = 26;
+  const NV = 14;
+  return gridSurface(NA, NV, (i, j) => {
+    const u = (i / NA) * 2 - 1;
+    const v = j / NV;
+    const az = u * (0.98 * (1 - v) + 0.4 * v);
+    const yb = necklineAt(at, top, az, cap) - 0.006;
+    return at(az, yb + (cap - yb) * v);
+  });
+}
+
+/** A seam line on the bodice surface at a fixed x, from y0 up to y1. */
+function bodiceSeam(inset: number, x: number, y0: number, y1: number): THREE.CatmullRomCurve3 {
+  const at = bodiceAt(inset);
+  const pts: THREE.Vector3[] = [];
+  for (let k = 0; k <= 8; k++) {
+    const y = y0 + ((y1 - y0) * k) / 8;
+    let lo = -1.4;
+    let hi = 1.4;
+    for (let n = 0; n < 24; n++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid, y).x < x) lo = mid;
+      else hi = mid;
+    }
+    pts.push(at((lo + hi) / 2, y));
+  }
+  return new THREE.CatmullRomCurve3(pts);
+}
+
+/**
+ * Long, glossy S-waved hair that drapes over the shoulders. Strands are combed
+ * over the scalp, then "fall" step by step and get pushed out of a few body
+ * proxy ellipsoids (neck, chest, bust, shoulders), so they rest on the body
+ * instead of cutting through it. Static, parented to the head.
+ */
+function glamWaves(b: Builder, J: Joints, h: HeadOut, m: { strand: THREE.Material }): void {
+  const s = h.scalp;
+  const inv = 1 / J.head.scale.x;
+  const headY = J.neck.position.y + J.head.position.y; // chest-local
+  const H = (x: number, y: number, z: number) => new THREE.Vector3(x, y - headY, z).multiplyScalar(inv);
+  const R = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).multiplyScalar(inv);
+  const M = 0.012;
+  const sx = J.shoulderL.getWorldPosition(new THREE.Vector3()).x; // rig at rest, root at origin
+  const proxies: Array<[THREE.Vector3, THREE.Vector3]> = [
+    [H(0, 0.13, 0), R(0.15 + M, 0.18 + M, 0.116 + M)],
+    [H(0, 0.33, -0.004), R(0.046 + M, 0.12, 0.05 + M)],
+    [H(0.052, 0.118, 0.078), R(0.057 + M, 0.055 + M, 0.053 + M)],
+    [H(-0.052, 0.118, 0.078), R(0.057 + M, 0.055 + M, 0.053 + M)],
+    [H(sx, 0.235, 0), R(0.052 + M, 0.06 + M, 0.05 + M)],
+    [H(-sx, 0.235, 0), R(0.052 + M, 0.06 + M, 0.05 + M)],
+    [H(0.1, 0.24, -0.01), R(0.07 + M, 0.05 + M, 0.07 + M)],
+    [H(-0.1, 0.24, -0.01), R(0.07 + M, 0.05 + M, 0.07 + M)],
+  ];
+  const push = (p: THREE.Vector3) => {
+    for (const [c, r] of proxies) {
+      const q = new THREE.Vector3((p.x - c.x) / r.x, (p.y - c.y) / r.y, (p.z - c.z) / r.z);
+      const d = q.length();
+      if (d < 1 && d > 1e-6) p.set(c.x + (q.x / d) * r.x, c.y + (q.y / d) * r.y, c.z + (q.z / d) * r.z);
+    }
+  };
+  const rnd = (() => {
+    let v = 97;
+    return () => ((v = (v * 16807) % 2147483647) - 1) / 2147483646;
+  })();
+  const earY = s.c.y - 0.01;
+  const list: THREE.BufferGeometry[] = [];
+  const strand = (az: number, el: number, len: number, mode: 'back' | 'side' | 'front', width: number) => {
+    const sgn = Math.sign(Math.sin((az * Math.PI) / 180)) || 1;
+    const scalpPts = comb(s, scalpPoint(s, az, el), {
+      steps: 18,
+      step: 0.014,
+      flow: (p) =>
+        mode === 'front'
+          ? new THREE.Vector3(0.9, -0.9, 0.05)
+          : new THREE.Vector3((p.x - s.c.x) * 1.2, -1, (p.z - s.c.z) * 0.6),
+      lift: (k) => 0.005 + 0.006 * k,
+    });
+    const pts: THREE.Vector3[] = [];
+    for (const p of scalpPts) {
+      pts.push(p);
+      if (p.y < earY) break;
+    }
+    let p = pts[pts.length - 1].clone();
+    let dir = p.clone().sub(pts[Math.max(0, pts.length - 2)]).normalize();
+    const step = 0.014;
+    const n = Math.round(len / step);
+    const phase = rnd() * Math.PI * 2;
+    const free: THREE.Vector3[] = [];
+    for (let i = 0; i < n; i++) {
+      const y = p.y;
+      const want = new THREE.Vector3(0, -1, 0);
+      if (mode === 'back') want.z -= 0.25;
+      else if (mode === 'side') want.add(new THREE.Vector3(sgn * 0.1, 0, -0.32));
+      else if (y > -0.06) want.add(new THREE.Vector3(sgn * 0.05, 0, 0.5));
+      else want.z -= 0.04;
+      dir.lerp(want.normalize(), 0.3).normalize();
+      p = p.clone().addScaledVector(dir, step);
+      push(p);
+      free.push(p);
+    }
+    // glam S-waves: sideways offset growing along the free length
+    free.forEach((q, i) => {
+      const d = i * step;
+      const out = new THREE.Vector3(q.x - s.c.x, 0, q.z - s.c.z).normalize();
+      const side = new THREE.Vector3(-out.z, 0, out.x);
+      const amp = 0.018 * Math.min(1, d / 0.08);
+      q.addScaledVector(side, amp * Math.sin(d * 30 + phase)).addScaledVector(out, amp * 0.6 * Math.cos(d * 30 + phase));
+      push(q);
+    });
+    const path = pts.concat(free);
+    list.push(
+      strandGeometry(path, {
+        width,
+        flat: 0.38,
+        center: s.c,
+        seg: Math.min(80, path.length * 2),
+        profile: (t) => (t < 0.06 ? 0.7 + t * 5 : Math.max(0.08, 1 - Math.pow((t - 0.06) / 0.94, 2.2) * 0.92)),
+      }),
+    );
+  };
+  for (const [el, w] of [
+    [46, 0.022],
+    [26, 0.024],
+    [6, 0.024],
+    [-14, 0.022],
+  ] as const) {
+    for (let az = 62; az <= 180; az += 8.5) {
+      for (const sg of [1, -1]) {
+        if (sg < 0 && az > 176) continue;
+        const a = sg * (az + (el % 20) * 0.3) + (rnd() - 0.5) * 3;
+        const mode = Math.abs(a) > 112 ? 'back' : 'side';
+        const len = (mode === 'back' ? 0.36 : 0.3) - el * 0.0008 + rnd() * 0.05;
+        strand(a, el + (rnd() - 0.5) * 6, len, mode, w + rnd() * 0.004);
+      }
+    }
+  }
+  // the signature cascade sweeping off the side part over her left shoulder
+  for (let i = 0; i < 12; i++) strand(34 + i * 2.6, 50 - i * 2.4, 0.3 + rnd() * 0.05, 'front', 0.02 + rnd() * 0.004);
+  b.add(J.head, mergeStrands(list), m.strand);
 }
 
 function buildDealer(c: Ctx): Built {
   const { b } = c;
-  const black = '#0e0c14';
-  const satin = '#3a3446';
-  const shirt = '#fbfaf6';
-  const cuff = '#e4e0da';
+  const dress = '#0e080c';
   const red = '#c8102e';
   const gold = '#ffcf3a';
-  const skin = '#f3cdb2';
+  const skin = '#f6d3bf';
   const J = humanoid(b, {
     female: true,
     slim: true,
-    sh: 0.8,
+    bust: false,
+    sh: 0.82,
     lim: 0.78,
     legLen: 1.08,
-    waist: 0.82,
+    waist: 0.8,
     skin,
-    chest: shirt,
-    abdomen: black,
-    pelvis: black,
-    upperArm: shirt,
+    chest: skin,
+    abdomen: dress,
+    pelvis: dress,
+    upperArm: skin,
     foreArm: skin,
     hand: skin,
-    thigh: '#1c1720',
-    shin: '#1c1720',
-    shoe: '#0c0608',
+    thigh: skin,
+    shin: '#e2b096',
+    legR: 0.9,
+    shoe: '#0a0508',
+    nail: red,
   });
   const h = buildHead(c, J, {
     key: 'dealer',
-    spec: { female: true, jaw: 0.1, nose: 0.82, lips: 1.15, width: 0.96 },
-    look: { skin, brow: '#2a160e', browStyle: 'arched', browThick: 0.7, lips: '#b8082a', shadow: '#6a2a3c', blush: 0.2, smirk: true, mole: [0.034, -0.026] },
-    eye: { female: true, iris: '#4a2412', liner: true, lashes: true, irisSize: 1.12 },
+    spec: { female: true, jaw: 0.05, nose: 0.8, lips: 1.25, width: 0.95 },
+    look: { skin, brow: '#1e0e0c', browStyle: 'arched', browThick: 0.72, lips: '#c4002a', shadow: '#7a1838', blush: 0.26, smirk: true, mole: [0.024, -0.046] },
+    eye: { female: true, iris: '#5a2414', liner: true, lashes: true, narrow: 0.18, irisSize: 1.14 },
     flare: '#fff1b0',
   });
 
-  // fitted black waistcoat: deep V, satin lapels, gold buttons + badge
-  b.add(J.chest, vestGeometry(0.158, 0.188, 0.122, -0.11, 0.62), b.mat(black, { side: THREE.DoubleSide }), [0, 0.12, 0]);
-  for (const [s] of SIDES) {
-    b.add(J.chest, slab(0.2, 0.026, 0.012, 0.012), b.mat(satin, { emissive: '#14101c' }), [0.052 * s, 0.29, 0.1], [-14, 0, 17 * s], { outline: false });
+  // ── glossy black leather corset bustier, sweetheart cups ──
+  const leather = b.mat(dress, { rim: 0.5, rimColor: '#d8b0c4', gloss: 1.1, shin: 46, spec: '#fff4f8', shadowTint: '#5a4a66' });
+  const seamMat = b.mat('#050205', { gloss: 0.6, shin: 40 });
+  const neckline = (x: number, z: number): number => {
+    const nx = Math.abs(x);
+    const front = 0.15 + 0.014 * ((nx - 0.05) / 0.05) ** 2 - 0.022 * Math.exp(-((nx / 0.017) ** 2));
+    const t = Math.max(0, Math.min(1, (z + 0.03) / 0.09));
+    return 0.168 * (1 - t) + Math.min(0.184, front) * t;
+  };
+  const dressTop: THREE.Vector3[] = [];
+  b.add(J.chest, bodice(0, neckline, dressTop), leather, [0, 0, 0], [0, 0, 0], { outline: false });
+  b.add(J.chest, bodice(0.004, null, null), b.mat(skin), [0, 0, 0], [0, 0, 0], { outline: false });
+  // bound edge along the neckline
+  b.add(J.chest, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dressTop, true, 'centripetal'), 140, 0.0034, 6, true), seamMat, [0, 0, 0], [0, 0, 0], { outline: false });
+  {
+    const dip = dressTop.reduce((m, p) => (p.z > 0 && Math.abs(p.x) < Math.abs(m.x) ? p : m), dressTop[0]);
+    // front zip from the sweetheart dip down to the waist
+    b.add(J.chest, new THREE.TubeGeometry(bodiceSeam(-0.0012, 0, -0.03, dip.y - 0.002), 16, 0.0022, 5, false), b.mat('#b8b4c0', { gloss: 1.4, shin: 80 }), [0, 0, 0], [0, 0, 0], { outline: false });
+    // cup seams + boning channels
+    for (const s of [1, -1]) {
+      b.add(J.chest, new THREE.TubeGeometry(bodiceSeam(-0.0008, 0.054 * s, 0.07, 0.145), 12, 0.0013, 4, false), seamMat, [0, 0, 0], [0, 0, 0], { outline: false });
+      for (const x of [0.03, 0.085, 0.12]) {
+        b.add(J.chest, new THREE.TubeGeometry(bodiceSeam(-0.0008, x * s, -0.028, x === 0.03 ? 0.07 : 0.12), 10, 0.0013, 4, false), seamMat, [0, 0, 0], [0, 0, 0], { outline: false });
+      }
+    }
+    // cleavage line just above the dip
+    const line = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, dip.y - 0.004, dip.z + 0.001),
+      new THREE.Vector3(0.0015, dip.y + 0.012, dip.z - 0.002),
+      new THREE.Vector3(0.004, dip.y + 0.022, dip.z - 0.006),
+    ]);
+    b.add(J.chest, new THREE.TubeGeometry(line, 8, 0.0011, 4, false), b.basic('#b57a72'), [0, 0, 0], [0, 0, 0], { outline: false });
   }
-  for (let i = 0; i < 3; i++) {
-    b.add(J.spine, ellipsoid(0.009, 0.009, 0.006, 8, 6), b.mat(gold, { emissive: '#4a3000' }), [0, 0.2 - i * 0.055, 0.074 - i * 0.003], [0, 0, 0], { outline: false });
+  // sheer black mesh halter yoke with a high collar
+  {
+    const sheer = b.mat('#000000', { rim: 0.25, rimColor: '#6a4a5a', gloss: 0.25, shin: 24, spec: '#c8b0c0', shadowTint: '#000000' });
+    if ((sheer as THREE.MeshToonMaterial).isMeshToonMaterial) {
+      sheer.transparent = true;
+      sheer.opacity = 0.62;
+      sheer.depthWrite = false;
+    }
+    const yoke = b.add(J.chest, halterYoke(neckline), sheer, [0, 0, 0], [0, 0, 0], { outline: false });
+    yoke.renderOrder = 2;
+    const collar = b.add(J.neck, new THREE.CylinderGeometry(0.0425, 0.0445, 0.04, 28, 1, true), sheer, [0, 0.0, -0.002], [0, 0, 0], { outline: false });
+    collar.renderOrder = 2;
+    b.add(J.neck, new THREE.CylinderGeometry(0.0395, 0.041, 0.022, 28), leather, [0, 0.03, -0.002], [0, 0, 0], { outline: false });
   }
-  b.add(J.chest, new THREE.BoxGeometry(0.05, 0.016, 0.006), b.mat(gold, { emissive: '#5a3a00' }), [-0.085, 0.215, 0.098], [0, -24, 0]);
-  // shirt collar + red bow tie
-  for (const [s] of SIDES) {
-    b.add(J.chest, new THREE.ConeGeometry(0.02, 0.05, 3), b.mat(shirt), [0.026 * s, 0.312, 0.05], [-70, 0, 140 * s], { outline: false });
-    b.add(J.chest, ellipsoid(0.03, 0.017, 0.013, 10, 6), b.mat(red), [0.024 * s, 0.305, 0.072], [0, 14 * s, 16 * s]);
-  }
-  b.add(J.chest, ellipsoid(0.011, 0.011, 0.012, 8, 6), b.mat(red), [0, 0.305, 0.08]);
-  // rolled shirt sleeves to mid-forearm with a folded cuff
-  for (const [, k] of SIDES) {
-    b.add(J[`elbow${k}`], limb(0.1, 0.04, 0.036), b.mat(shirt), [0, 0.01, 0]);
-    b.add(J[`elbow${k}`], new THREE.CylinderGeometry(0.039, 0.041, 0.034, 16), b.mat(cuff), [0, -0.1, 0]);
-    b.add(J[`elbow${k}`], new THREE.TorusGeometry(0.039, 0.004, 6, 18), b.mat('#b9b2a8'), [0, -0.084, 0], [90, 0, 0], { outline: false });
-    // thin gold bracelet / watch
-    b.add(J[`hand${k}`], new THREE.TorusGeometry(0.027, 0.004, 6, 16), b.mat(gold), [0, 0.008, 0], [90, 0, 0], { outline: false });
-  }
-  // pencil skirt
+  // leather mini skirt
   const sk = new THREE.LatheGeometry(
-    [new THREE.Vector2(0.001, 0.05), new THREE.Vector2(0.17, 0.04), new THREE.Vector2(0.175, -0.2), new THREE.Vector2(0.15, -0.46), new THREE.Vector2(0.001, -0.47)],
-    24,
-  );
-  b.add(J.hips, sk, b.mat(black));
-  // sleek hair swept into a high ponytail, side fringe, gold hairpin
-  const hm = hairMaterials(b, '#160c12', '#c9a0b8');
-  const tie = scalpPoint(h.scalp, 180, 52);
-  gathered(b, J, h, hm, tie, {
-    hairline: [
-      [0, 37],
-      [40, 31],
-      [70, 18],
-      [95, 14],
-      [125, -8],
-      [180, -30],
+    [
+      new THREE.Vector2(0.001, -0.285),
+      new THREE.Vector2(0.142, -0.28),
+      new THREE.Vector2(0.158, -0.2),
+      new THREE.Vector2(0.17, -0.1),
+      new THREE.Vector2(0.168, -0.02),
+      new THREE.Vector2(0.15, 0.06),
+      new THREE.Vector2(0.001, 0.07),
     ],
-    rows: 3,
-    seed: 21,
-    fringe: 'left',
-  });
-  b.add(J.head, new THREE.TorusGeometry(0.017, 0.007, 10, 24), b.mat(gold, { gloss: 1.2, shin: 70 }), [tie.x, tie.y - 0.004, tie.z - 0.01], [60, 0, 0]);
-  b.add(J.head, ellipsoid(0.008, 0.008, 0.008, 10, 8), b.mat(red, { gloss: 0.8 }), [tie.x + 0.016, tie.y + 0.006, tie.z - 0.006], [0, 0, 0], { outline: false });
-  b.chain(
-    J.head,
-    [tie.x, tie.y - 0.004, tie.z - 0.02],
-    [146, 0, 0],
-    8,
-    0.078,
-    (k, jt) => {
-      b.add(jt, clumpGeometry(0.08, 0.06 - k * 0.005, 40 + k, 0.004), hm.strand, [0, 0, 0]);
-    },
-    { amp: 0.12, freq: 2.2, phase: 0.3, axis: 'xz', whip: 1.8, bend: -20 },
+    28,
   );
+  sk.scale(1, 1, 0.76);
+  b.add(J.hips, sk, leather);
+  b.add(J.spine, new THREE.TorusGeometry(0.077, 0.0035, 6, 28), seamMat, [0, 0.07, 0], [90, 0, 0], { outline: false, scale: [1, 0.74, 1] });
+
+  // nude lace-top thigh-highs + black stilettos with red soles
+  const nude = b.mat('#e2b096', { soft: 0.6, gloss: 0.5, shin: 30, spec: '#fff0e6', rim: 0.3 });
+  const lace = b.mat('#d79e80', { soft: 0.6 });
+  const thighLen = 0.5 * 1.08;
+  for (const [, k] of SIDES) {
+    const th = J[`thigh${k}`];
+    const at = (t: number) => (0.082 * 0.9) * (1 - t) + (0.05 * 0.9) * t; // thigh radius along its length
+    const t0 = 0.6;
+    b.add(th, limb(thighLen * (1 - t0) + 0.01, at(t0) + 0.003, at(1) + 0.003, 20), nude, [0, -thighLen * t0, 0], [0, 0, 0], { outline: false });
+    b.add(th, new THREE.CylinderGeometry(at(t0 - 0.05) + 0.0045, at(t0 + 0.05) + 0.0045, 0.055, 20), lace, [0, -thighLen * t0, 0], [0, 0, 0], { outline: false });
+    b.add(th, new THREE.TorusGeometry(at(t0 - 0.05) + 0.0045, 0.0022, 5, 22), lace, [0, -thighLen * (t0 - 0.05), 0], [90, 0, 0], { outline: false });
+    b.add(J[`foot${k}`], new THREE.BoxGeometry(0.05, 0.006, 0.09), b.mat(red), [0, -0.064, 0.05], [-14, 0, 0], { outline: false });
+  }
+
+  // jewellery: gold bangle + cocktail ring
+  b.add(J.handR, new THREE.TorusGeometry(0.026, 0.0045, 6, 18), b.mat(gold, { gloss: 1, shin: 70 }), [0, 0.01, 0], [90, 0, 0], { outline: false });
+  b.add(J.fingersL, new THREE.TorusGeometry(0.0095, 0.003, 8, 16), b.mat(gold, { gloss: 1.2, shin: 70 }), [0, -0.012, -0.0072], [90, 0, 0], { outline: false });
+  b.add(J.fingersL, ellipsoid(0.005, 0.005, 0.005, 10, 8), b.mat('#ff2a48', { gloss: 1.4, shin: 90, emissive: '#3a0010' }), [0.008, -0.012, -0.0072], [0, 0, 0], { outline: false });
+
+  // ── chestnut chest-length waves: deep side part, over the shoulders ──
+  const hm = hairMaterials(b, '#5a2a1c', '#f0b088');
+  sidePart(b, J, h, hm);
+  glamWaves(b, J, h, hm);
+
   // drop earrings with glints
   for (const [s] of SIDES) {
     const lobe = h.lobes[s > 0 ? 0 : 1];
     b.add(J.head, ellipsoid(0.0035, 0.0035, 0.0035, 10, 8), b.mat(gold, { gloss: 1.2, shin: 70 }), [lobe.x, lobe.y, lobe.z], [0, 0, 0], { outline: false });
-    b.add(J.head, ellipsoid(0.005, 0.014, 0.005, 12, 10), b.mat(gold, { emissive: '#5a3a00', gloss: 1.2, shin: 70 }), [lobe.x, lobe.y - 0.018, lobe.z], [0, 0, 0], { outline: false });
+    b.add(J.head, ellipsoid(0.005, 0.016, 0.005, 12, 10), b.mat(gold, { emissive: '#5a3a00', gloss: 1.2, shin: 70 }), [lobe.x, lobe.y - 0.02, lobe.z], [0, 0, 0], { outline: false });
     if (b.mode === 'toon') {
       const g = glowSprite('#fff1b0', 0.045, 0.75);
-      const lobe = h.lobes[s > 0 ? 0 : 1];
-      g.position.set(lobe.x, lobe.y - 0.02, lobe.z + 0.008);
+      g.position.set(lobe.x, lobe.y - 0.024, lobe.z + 0.008);
       J.head.add(g);
       c.props.push(g);
     }
+  }
+  // red rose hair pin above the part
+  {
+    const pin = scalpPoint(h.scalp, 50, 40);
+    b.add(J.head, ellipsoid(0.017, 0.014, 0.012, 14, 10), b.mat(red, { gloss: 0.5 }), [pin.x, pin.y, pin.z], [20, 0, 30]);
+    b.add(J.head, ellipsoid(0.009, 0.008, 0.007, 10, 8), b.mat('#8a0018'), [pin.x + 0.003, pin.y + 0.002, pin.z + 0.008], [20, 0, 30], { outline: false });
   }
   const tip = b.pivot(J.handR, [0, -0.1, 0]);
 
@@ -1117,12 +1342,6 @@ function buildDealer(c: Ctx): Built {
       fingersR: [0, 0, 6],
     },
   };
-  // keep the white shirt crisp under the screentone (lift its shadow band)
-  for (const m of b.materials.values()) {
-    const tm = m as THREE.MeshToonMaterial;
-    if (tm.isMeshToonMaterial && tm.color.getHexString() === 'fbfaf6') tm.emissive.set('#45403c');
-    
-  }
   return { J, tip, poses, height: 2.04 };
 }
 
