@@ -237,3 +237,81 @@ export function wingTexture(): THREE.CanvasTexture {
     g.stroke();
   });
 }
+
+/** Playing-card face, e.g. ('A', '♥'). Court cards get a big gold letter in a frame. */
+export function cardFaceTexture(rank: string, suit: '♥' | '♦' | '♠' | '♣'): THREE.CanvasTexture {
+  const t = make(`card|${rank}|${suit}`, 128, 180, (g, w, h) => {
+    const red = suit === '♥' || suit === '♦';
+    const ink = red ? '#c8102e' : '#141018';
+    g.fillStyle = '#fbf6ea';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#c9a24a';
+    g.lineWidth = 6;
+    g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = ink;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const corner = () => {
+      g.font = `bold ${rank.length > 1 ? 24 : 30}px Georgia, serif`;
+      g.fillText(rank, 22, 26);
+      g.font = '22px Georgia, serif';
+      g.fillText(suit, 22, 52);
+    };
+    corner();
+    g.save();
+    g.translate(w, h);
+    g.rotate(Math.PI);
+    corner();
+    g.restore();
+    if (rank === 'J' || rank === 'Q' || rank === 'K') {
+      g.strokeStyle = '#c9a24a';
+      g.lineWidth = 3;
+      g.strokeRect(36, 34, w - 72, h - 68);
+      g.fillStyle = red ? 'rgba(200,16,46,.12)' : 'rgba(20,16,24,.1)';
+      g.fillRect(38, 36, w - 76, h - 72);
+      g.fillStyle = '#c9a24a';
+      g.font = 'bold 58px Georgia, serif';
+      g.fillText(rank, w / 2, h / 2 - 6);
+      g.fillStyle = ink;
+      g.font = '26px Georgia, serif';
+      g.fillText(suit, w / 2, h / 2 + 38);
+    } else {
+      g.font = '78px Georgia, serif';
+      g.fillText(suit, w / 2, h / 2 + 4);
+    }
+  });
+  t.wrapS = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+/** Casino card back: crimson lattice with a gold diamond medallion. */
+export function cardBackTexture(): THREE.CanvasTexture {
+  const t = make('card|back', 128, 180, (g, w, h) => {
+    g.fillStyle = '#a50e24';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#ffcf3a';
+    g.lineWidth = 5;
+    g.strokeRect(8, 8, w - 16, h - 16);
+    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(255,207,58,.7)';
+    for (let i = -h; i < w + h; i += 14) {
+      g.beginPath();
+      g.moveTo(i, 14);
+      g.lineTo(i + h, h - 14);
+      g.moveTo(i + h, 14);
+      g.lineTo(i, h - 14);
+      g.stroke();
+    }
+    g.beginPath();
+    g.arc(w / 2, h / 2, 26, 0, Math.PI * 2);
+    g.fillStyle = '#ffcf3a';
+    g.fill();
+    g.fillStyle = '#a50e24';
+    g.font = 'bold 30px Georgia, serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('♦', w / 2, h / 2 + 2);
+  });
+  t.wrapS = THREE.ClampToEdgeWrapping;
+  return t;
+}

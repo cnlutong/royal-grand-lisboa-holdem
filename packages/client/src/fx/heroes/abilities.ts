@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfxKit.js';
 import type { HeroModel } from './models.js';
-import { billTexture, chipTexture, inkTigerTexture, scaleTexture, wingTexture } from './textures.js';
+import { billTexture, cardBackTexture, cardFaceTexture, chipTexture, inkTigerTexture, scaleTexture, wingTexture } from './textures.js';
 import { glowSprite, glowTexture, outlineMaterial, toon } from './toon.js';
 
 /* Signature abilities. Each owns its meshes / DOM bits, is driven by
@@ -1837,70 +1837,9 @@ class GunBarrage implements Ability {
 
 /* ════════════════════════ 99 莉莎 — DEALER GLAM ════════════════════════ */
 
-let cardTex: { face: THREE.CanvasTexture; back: THREE.CanvasTexture } | null = null;
-
-/** Ace-of-hearts face and casino card back (cached for the page, like ./textures.js). */
+/** Ace-of-hearts face and casino card back (shared, cached textures). */
 function cardTextures(): { face: THREE.CanvasTexture; back: THREE.CanvasTexture } {
-  if (cardTex) return cardTex;
-  const mk = (draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) => {
-    const c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 180;
-    draw(c.getContext('2d')!, 128, 180);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  };
-  const face = mk((g, w, h) => {
-    g.fillStyle = '#fbf6ea';
-    g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#c9a24a';
-    g.lineWidth = 6;
-    g.strokeRect(5, 5, w - 10, h - 10);
-    g.fillStyle = '#c8102e';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = 'bold 30px Georgia, serif';
-    g.fillText('A', 22, 26);
-    g.font = '22px Georgia, serif';
-    g.fillText('♥', 22, 52);
-    g.save();
-    g.translate(w - 22, h - 26);
-    g.rotate(Math.PI);
-    g.font = 'bold 30px Georgia, serif';
-    g.fillText('A', 0, 0);
-    g.restore();
-    g.font = '78px Georgia, serif';
-    g.fillText('♥', w / 2, h / 2 + 4);
-  });
-  const back = mk((g, w, h) => {
-    g.fillStyle = '#a50e24';
-    g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#ffcf3a';
-    g.lineWidth = 5;
-    g.strokeRect(8, 8, w - 16, h - 16);
-    g.lineWidth = 1.5;
-    g.strokeStyle = 'rgba(255,207,58,.7)';
-    for (let i = -h; i < w + h; i += 14) {
-      g.beginPath();
-      g.moveTo(i, 14);
-      g.lineTo(i + h, h - 14);
-      g.moveTo(i + h, 14);
-      g.lineTo(i, h - 14);
-      g.stroke();
-    }
-    g.beginPath();
-    g.arc(w / 2, h / 2, 26, 0, Math.PI * 2);
-    g.fillStyle = '#ffcf3a';
-    g.fill();
-    g.fillStyle = '#a50e24';
-    g.font = 'bold 30px Georgia, serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('♦', w / 2, h / 2 + 2);
-  });
-  cardTex = { face, back };
-  return cardTex;
+  return { face: cardFaceTexture('A', '♥'), back: cardBackTexture() };
 }
 
 interface Ribbon {
@@ -2207,10 +2146,584 @@ class DealerGlam implements Ability {
   }
 }
 
+/* ════════════════════════ 4 莉莎 — CARD MAGIC ════════════════════════ */
+
+type Suit = '♥' | '♦' | '♠' | '♣';
+const CARD_W = 0.3;
+const CARD_H = 0.42;
+const MIXED_DECK: Array<[string, Suit]> = [
+  ['A', '♠'],
+  ['A', '♥'],
+  ['K', '♥'],
+  ['Q', '♠'],
+  ['J', '♥'],
+  ['10', '♦'],
+];
+const ROYAL_FLUSH: Array<[string, Suit]> = [
+  ['10', '♥'],
+  ['J', '♥'],
+  ['Q', '♥'],
+  ['K', '♥'],
+  ['A', '♥'],
+];
+
+/** Instanced two-sided playing cards: card i shows face kinds[i % kinds.length]. */
+class CardDeck {
+  private faces: THREE.InstancedMesh[] = [];
+  private back: THREE.InstancedMesh;
+  private faceGeo = new THREE.PlaneGeometry(CARD_W, CARD_H);
+  private backGeo = new THREE.PlaneGeometry(CARD_W, CARD_H).rotateY(Math.PI);
+  private mats: THREE.Material[] = [];
+  constructor(
+    parent: THREE.Object3D,
+    readonly n: number,
+    private kinds: Array<[string, Suit]>,
+  ) {
+    const T = kinds.length;
+    kinds.forEach(([rank, suit], k) => {
+      const mat = new THREE.MeshBasicMaterial({ map: cardFaceTexture(rank, suit) });
+      this.mats.push(mat);
+      const m = new THREE.InstancedMesh(this.faceGeo, mat, Math.max(1, Math.ceil((n - k) / T)));
+      this.faces.push(m);
+    });
+    const backMat = new THREE.MeshBasicMaterial({ map: cardBackTexture() });
+    this.mats.push(backMat);
+    this.back = new THREE.InstancedMesh(this.backGeo, backMat, n);
+    for (const m of [...this.faces, this.back]) {
+      m.frustumCulled = false;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      for (let i = 0; i < m.count; i++) hide(m, i);
+      parent.add(m);
+    }
+  }
+  /** Place card i at tmpObj's current transform. */
+  set(i: number): void {
+    tmpObj.updateMatrix();
+    const T = this.kinds.length;
+    this.back.setMatrixAt(i, tmpObj.matrix);
+    this.faces[i % T].setMatrixAt(Math.floor(i / T), tmpObj.matrix);
+  }
+  hide(i: number): void {
+    const T = this.kinds.length;
+    hide(this.back, i);
+    hide(this.faces[i % T], Math.floor(i / T));
+  }
+  commit(): void {
+    this.back.instanceMatrix.needsUpdate = true;
+    for (const f of this.faces) f.instanceMatrix.needsUpdate = true;
+  }
+  dispose(): void {
+    for (const m of [...this.faces, this.back]) {
+      m.removeFromParent();
+      m.dispose();
+    }
+    this.faceGeo.dispose();
+    this.backGeo.dispose();
+    for (const m of this.mats) m.dispose();
+  }
+}
+
+interface FlyCard {
+  /** launch time (ability seconds) */
+  t0: number;
+  from: THREE.Vector3;
+  /** screen-space target (cameraPoint units) or orbit params, per variant */
+  sx: number;
+  sy: number;
+  spin: number;
+  tilt: number;
+  yaw: number;
+  stuck: boolean;
+  /** v2: orbit phase, height, radius · v3: fall speed */
+  a: number;
+  h: number;
+  r: number;
+  ph: number;
+  /** v2/v3: free flight after the burst */
+  p: THREE.Vector3;
+  v: THREE.Vector3;
+  launched: boolean;
+}
+
+class CardMagic implements Ability {
+  private group = new THREE.Group();
+  /** 0 thrown cards stick in the screen · 1 royal flush dealt and flipped · 2 card cyclone bursts outward · 3 card spring over her head, then card rain */
+  private v: number;
+  private deck: CardDeck;
+  private cards: FlyCard[] = [];
+  private chips: ChipSwarm | null = null;
+  private glitter: THREE.Points;
+  private gGeo = new THREE.BufferGeometry();
+  private gMat: THREE.PointsMaterial;
+  private glows: THREE.Sprite[] = [];
+  private petals: PetalWind;
+  private kissed = false;
+  private announced = false;
+  private finale = false;
+  private stuckCount = 0;
+  /** v3: cards in the spring (the rest rain) */
+  private nSpring = 0;
+  private right = new THREE.Vector3();
+  private up = new THREE.Vector3();
+  private pA = new THREE.Vector3();
+  private pB = new THREE.Vector3();
+  private pC = new THREE.Vector3();
+
+  constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % 4;
+    const blank = (): FlyCard => ({
+      t0: 99,
+      from: new THREE.Vector3(),
+      sx: 0,
+      sy: 0,
+      spin: 0,
+      tilt: 0,
+      yaw: 0,
+      stuck: false,
+      a: 0,
+      h: 0,
+      r: 0,
+      ph: rand(0, 6),
+      p: new THREE.Vector3(),
+      v: new THREE.Vector3(),
+      launched: false,
+    });
+    const hh = heroHalf(ctx.side);
+    if (this.v === 0) {
+      const n = count(ctx, [9, 5, 8, 12, 16]);
+      this.deck = new CardDeck(this.group, n, MIXED_DECK);
+      const span = ctx.dur * 0.62;
+      for (let i = 0; i < n; i++) {
+        const c = blank();
+        c.t0 = 0.08 + (i / n) * span;
+        // aim inside the hero's half so the titles stay readable
+        c.sx = rand(hh.x0 + 0.08, hh.x1 - 0.08);
+        c.sy = ctx.side === 0 ? rand(-0.1, 0.85) : rand(-0.8, 0.8);
+        c.spin = rand(18, 26) * (i % 2 ? 1 : -1);
+        c.tilt = rand(-0.9, 0.9);
+        c.yaw = rand(-0.35, 0.35);
+        this.cards.push(c);
+      }
+      this.chips = new ChipSwarm(this.group, count(ctx, [24, 12, 24, 40, 60]), -4);
+    } else if (this.v === 1) {
+      this.deck = new CardDeck(this.group, 5, ROYAL_FLUSH);
+      for (let k = 0; k < 5; k++) {
+        const c = blank();
+        c.t0 = 0.04 + k * 0.1;
+        c.h = ctx.dur * 0.36 + k * Math.min(0.14, ctx.dur * 0.05); // flip time
+        c.spin = rand(10, 14) * (k % 2 ? 1 : -1);
+        this.cards.push(c);
+        const g = glowSprite('#ffd34d', 0.7, 0);
+        this.group.add(g);
+        this.glows.push(g);
+      }
+      this.chips = new ChipSwarm(this.group, count(ctx, [40, 20, 36, 60, 90]), -3.4);
+    } else if (this.v === 2) {
+      const n = count(ctx, [34, 20, 30, 44, 60]);
+      this.deck = new CardDeck(this.group, n, MIXED_DECK);
+      for (let i = 0; i < n; i++) {
+        const c = blank();
+        const u = i / n;
+        c.t0 = 0.04 + u * Math.min(0.4, ctx.dur * 0.4);
+        c.a = u * Math.PI * 2 * 3.2;
+        c.h = 0.15 + u * 2.3;
+        c.r = 0.7 + Math.sin(u * Math.PI) * 0.25;
+        c.spin = rand(-3, 3);
+        this.cards.push(c);
+      }
+    } else {
+      this.nSpring = count(ctx, [26, 16, 24, 32, 44]);
+      const nRain = count(ctx, [22, 10, 18, 30, 44]);
+      this.deck = new CardDeck(this.group, this.nSpring + nRain, MIXED_DECK);
+      for (let i = 0; i < this.nSpring; i++) {
+        const c = blank();
+        c.t0 = 0.08 + (i / this.nSpring) * ctx.dur * 0.42;
+        this.cards.push(c);
+      }
+      for (let i = 0; i < nRain; i++) {
+        const c = blank();
+        c.t0 = ctx.dur * 0.52 + rand(0, ctx.dur * 0.25);
+        c.sx = rand(hh.x0, hh.x1);
+        c.a = rand(2.2, 3.2); // fall speed (screen units / s)
+        c.spin = rand(-6, 6);
+        c.tilt = rand(0, 6);
+        this.cards.push(c);
+      }
+      this.chips = new ChipSwarm(this.group, count(ctx, [24, 10, 20, 36, 56]), -3.6);
+    }
+    // red-rose petals drifting through every variant
+    this.petals = new PetalWind(this.group, Math.round(56 * ctx.q) + 6, ['#c8102e', '#e8243f', '#ff6b8b', '#ffd1dc'], ctx.side >= 0 ? -1 : 1);
+    const n = Math.round(200 * ctx.q);
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = rand(-2.5, 2.5);
+      pos[i * 3 + 1] = rand(0, 3);
+      pos[i * 3 + 2] = rand(-1, 2.5);
+    }
+    this.gGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.gMat = new THREE.PointsMaterial({ map: glowTexture(), color: this.v === 1 ? '#ffd34d' : '#ffb0c8', size: 0.06, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    this.glitter = new THREE.Points(this.gGeo, this.gMat);
+    this.group.add(this.glitter);
+    ctx.scene.add(this.group);
+  }
+
+  /** Slow sensual sway layered on the cut-in pose (applied after poseHero each frame). */
+  private sway(t: number): void {
+    const J = this.ctx.hero.joints;
+    const s = Math.sin(t * 2.6);
+    J.hips.rotation.z += s * 0.07;
+    J.hips.rotation.y += Math.sin(t * 1.3) * 0.05;
+    J.chest.rotation.z -= s * 0.05;
+    J.head.rotation.z += Math.sin(t * 2.6 + 0.6) * 0.04;
+  }
+
+  /** A lipstick kiss stamped on the screen, with a "chu♡". */
+  private kiss(x: number, y: number, size = 1): void {
+    if (this.kissed) return;
+    this.kissed = true;
+    const ctx = this.ctx;
+    sfx.kiss();
+    const rot = rand(-24, 24);
+    const s = svgEl('svg', { width: 220, height: 160, viewBox: '-60 -45 120 90' });
+    s.style.cssText = `position:absolute;left:${x - 110 * size}px;top:${y - 80 * size}px;width:${220 * size}px;height:${160 * size}px;pointer-events:none;overflow:visible;transform:rotate(${rot.toFixed(1)}deg);opacity:.95;filter:drop-shadow(0 0 6px #ffd1dc) drop-shadow(2px 3px 0 rgba(0,0,0,.55));--r:${rot.toFixed(1)}deg`;
+    const upper = 'M-48 2 C-38 -8 -24 -22 -11 -19 C-5 -17 -2 -12 0 -10 C2 -12 5 -17 11 -19 C24 -22 38 -8 48 2 C30 5 14 1 0 5 C-14 1 -30 5 -48 2 Z';
+    const lower = 'M-48 5 C-30 9 -14 5 0 9 C14 5 30 9 48 5 C38 25 18 33 0 33 C-18 33 -38 25 -48 5 Z';
+    for (const d of [upper, lower]) s.appendChild(svgEl('path', { d, fill: '#c4002a', stroke: '#7a0014', 'stroke-width': 1.2 }));
+    // lip creases + gloss
+    let crease = '';
+    for (let i = -4; i <= 4; i++) crease += `M${i * 9} ${i === 0 ? 12 : 10} L${i * 9 + rand(-2, 2)} ${rand(22, 30).toFixed(1)} `;
+    s.appendChild(svgEl('path', { d: crease, stroke: '#8a0018', 'stroke-width': 0.9, fill: 'none', opacity: 0.7 }));
+    s.appendChild(svgEl('ellipse', { cx: -12, cy: 18, rx: 10, ry: 3.5, fill: '#ffffff', opacity: 0.35 }));
+    s.appendChild(svgEl('ellipse', { cx: 14, cy: -10, rx: 6, ry: 2, fill: '#ffffff', opacity: 0.3 }));
+    s.style.animation = 'heroes-slam .22s ease-out both';
+    ctx.overlay.appendChild(s);
+    ctx.sfx('チュッ♡', x + 40 * size, y - 110 * size, 48, 10, '#ff4d8d');
+  }
+
+  /** Kiss mark beside her, on the screen-centre side (hero-space point, projected). */
+  private kissNear(y: number, size = 1): void {
+    const ctx = this.ctx;
+    const x = ctx.side === 0 ? 0.5 : -ctx.side * 0.42;
+    const p = ctx.project(tmpV2.set(x, y, 0.5));
+    this.kiss(p.x, p.y, size * 0.8);
+  }
+
+  private tipPos(out: THREE.Vector3): THREE.Vector3 {
+    return this.ctx.hero.tip.getWorldPosition(out);
+  }
+
+  /** Orient tmpObj to face the camera, then roll by `roll` and turn by `yaw`. */
+  private faceCamera(roll: number, yaw = 0, pitch = 0): void {
+    tmpObj.quaternion.copy(this.ctx.camera.quaternion);
+    if (yaw) tmpObj.rotateY(yaw);
+    if (pitch) tmpObj.rotateX(pitch);
+    tmpObj.rotateZ(roll);
+  }
+
+  update(t: number, dt: number): void {
+    const ctx = this.ctx;
+    if (!this.announced && t > 0.04) {
+      this.announced = true;
+      const p = ctx.project(tmpV.set(0, 1.5, 0));
+      const x = p.x + (ctx.side || 1) * 110 - 90;
+      if (this.v === 0) ctx.sfx('シュパパッ', x, p.y - 60, 56, -8, '#ffd34d');
+      else if (this.v === 2) {
+        sfx.cardStorm();
+        ctx.sfx('バラララ', x, p.y - 80, 56, -6, '#ffd34d');
+      } else if (this.v === 3) {
+        sfx.cardStorm();
+        ctx.sfx('シャララ', x, p.y - 80, 52, -6, '#fff1b0');
+      }
+    }
+    camBasis(ctx.camera, this.right, this.up);
+    this.gMat.size = 0.05 + Math.abs(Math.sin(t * 14)) * 0.04;
+    this.glitter.rotation.y = t * (this.v === 2 ? 1.4 : 0.3);
+    this.petals.update(t);
+    this.sway(t);
+    if (this.v === 0) this.updateThrow(t);
+    else if (this.v === 1) this.updateFlush(t);
+    else if (this.v === 2) this.updateCyclone(t, dt);
+    else this.updateSpring(t);
+    this.deck.commit();
+    this.chips?.update(t, dt);
+  }
+
+  /** v0: cards flicked from her fingers spin like shuriken and bury themselves in the screen. */
+  private updateThrow(t: number): void {
+    const ctx = this.ctx;
+    const FLY = 0.17;
+    const out = clamp01((t - ctx.dur * 0.9) / (ctx.dur * 0.1));
+    this.cards.forEach((c, i) => {
+      const age = t - c.t0;
+      if (age < 0) {
+        this.deck.hide(i);
+        return;
+      }
+      if (!c.launched) {
+        c.launched = true;
+        this.tipPos(c.from);
+        sfx.cardThrow();
+        ctx.hero.joints.shoulderR.rotation.x -= 0.18;
+      }
+      const to = cameraPoint(ctx.camera, 0.95, c.sx, c.sy, this.pA);
+      const k = clamp01(age / FLY);
+      if (k < 1) {
+        tmpObj.position.lerpVectors(c.from, to, k * k * (3 - 2 * k));
+        tmpObj.position.addScaledVector(this.up, Math.sin(Math.PI * k) * 0.12);
+        this.faceCamera(c.tilt + age * c.spin, c.yaw * k, (1 - k) * 1.1);
+        tmpObj.scale.setScalar(0.12 + 0.13 * k);
+      } else {
+        if (!c.stuck) {
+          c.stuck = true;
+          this.stuckCount++;
+          sfx.cardStab();
+          this.slit(to, c.tilt);
+          if (this.stuckCount % 3 === 1) {
+            const p = ctx.project(to);
+            ctx.sfx('ザクッ', p.x - 30, p.y - 70, 42, rand(-12, 12), '#ffffff');
+            ctx.shake(1);
+            this.burstChips(t, to, 5);
+          }
+        }
+        // embedded: a short decaying wobble, pushed a hair "into" the glass
+        const wob = Math.exp(-(age - FLY) * 9) * Math.sin((age - FLY) * 60) * 0.12;
+        tmpObj.position.copy(to);
+        this.faceCamera(c.tilt, c.yaw + wob, 0.35);
+        tmpObj.scale.setScalar(0.25 * (1 - out));
+      }
+      this.deck.set(i);
+    });
+    if (!this.finale && this.cards.every((c) => c.stuck)) {
+      this.finale = true;
+      if (ctx.kind === 'win' && ctx.tier >= 3) {
+        ctx.flash('#ffd1dc', 90);
+        ctx.shake(2);
+      }
+      this.kissNear(1.25);
+    }
+  }
+
+  /** v1: the five hearts of a royal flush dealt face-down in a row, flipped one by one. */
+  private updateFlush(t: number): void {
+    const ctx = this.ctx;
+    const scale = 0.42;
+    const gap = CARD_W * scale * 1.1;
+    // a row floating in front of her hips, pushed back far enough that all five fit the frame (portrait!)
+    const cam = ctx.camera;
+    const fit = (gap * 5) / (0.84 * 2 * Math.tan(((cam.fov / 2) * Math.PI) / 180) * (cam.aspect || 1));
+    const center = this.pB.set(0, 1.0, 0.2);
+    const far = center.distanceTo(cam.position);
+    center.lerp(cam.position, 1 - Math.min(far - 0.1, Math.max(1.6, fit)) / far);
+    // nudge toward the middle of the screen so the ace never clips the edge
+    center.addScaledVector(this.right, -ctx.side * CARD_W * 0.42 * 1.3);
+    const out = clamp01((t - ctx.dur * 0.9) / (ctx.dur * 0.1));
+    let flipped = 0;
+    this.cards.forEach((c, k) => {
+      const age = t - c.t0;
+      if (age < 0) {
+        this.deck.hide(k);
+        this.glows[k].material.opacity = 0;
+        return;
+      }
+      if (!c.launched) {
+        c.launched = true;
+        this.tipPos(c.from);
+        sfx.cardThrow();
+      }
+      const d = k - 2;
+      const slot = this.pC
+        .copy(center)
+        .addScaledVector(this.right, d * gap)
+        .addScaledVector(this.up, -d * d * 0.012);
+      const kf = clamp01(age / 0.3);
+      const e = easeOutCubic(kf);
+      tmpObj.position.lerpVectors(c.from, slot, e);
+      tmpObj.position.addScaledVector(this.up, Math.sin(Math.PI * kf) * 0.25);
+      // face-down until its flip, then a quick turn with a pop
+      const fk = clamp01((t - c.h) / 0.18);
+      if (fk > 0 && !c.stuck) {
+        c.stuck = true;
+        sfx.cardFlip(k);
+        const p = ctx.project(slot);
+        if (k === 4) ctx.sfx('キラッ', p.x + 10, p.y - 90, 44, 8, '#fff1b0');
+      }
+      if (fk >= 1) flipped++;
+      const roll = -d * 0.07 + (1 - e) * c.spin * 0.3;
+      this.faceCamera(roll, Math.PI * (1 - fk) + (1 - e) * 2.4, 0);
+      const pop = 1 + Math.sin(Math.PI * fk) * 0.25 + (this.finale ? Math.sin(t * 9 + k) * 0.03 : 0);
+      tmpObj.scale.setScalar(Math.max(0.0001, scale * (0.35 + 0.65 * e) * pop * (1 - out)));
+      this.deck.set(k);
+      const g = this.glows[k];
+      // just behind the card
+      g.position.copy(slot).lerp(ctx.camera.position, -0.02);
+      g.scale.setScalar(0.55 * scale + (this.finale ? 0.12 * Math.sin(t * 8 + k) : 0));
+      g.material.opacity = (fk > 0 ? 0.25 + 0.5 * (this.finale ? 1 : Math.sin(Math.PI * fk)) : 0) * (1 - out);
+    });
+    if (!this.finale && flipped === 5) {
+      this.finale = true;
+      sfx.royalFlush();
+      ctx.flash('#ffd34d', 110);
+      ctx.shake(ctx.kind === 'win' && ctx.tier >= 3 ? 2 : 1);
+      const p = ctx.project(center);
+      ctx.sfx('ROYAL FLUSH', p.x - 170, p.y - 150, 54, -6, '#ffd34d');
+      this.burstChips(t, tmpV.set(0, 1.2, -0.3), this.chips?.bodies.length ?? 0);
+      // she seals the ace of hearts with a kiss
+      const ace = ctx.project(this.pC.copy(center).addScaledVector(this.right, 2 * CARD_W * 0.42 * 1.1));
+      window.setTimeout(() => this.kiss(ace.x, ace.y + 10, 0.55), 260);
+    }
+  }
+
+  /** v2: a tornado of cards whirls round her, rising, then bursts at the camera. */
+  private updateCyclone(t: number, dt: number): void {
+    const ctx = this.ctx;
+    const burstAt = ctx.dur * 0.66;
+    if (!this.finale && t >= burstAt) {
+      this.finale = true;
+      sfx.cardBurst();
+      ctx.shake(2);
+      ctx.flash('#fff1b0', 80);
+      const p = ctx.project(tmpV.set(0, 1.3, 0));
+      ctx.sfx('バッ', p.x - 40, p.y - 40, 76, -10, '#ffffff');
+      this.kissNear(1.6, 1.1);
+    }
+    const w = 3.2 + (ctx.kind === 'win' ? ctx.tier * 0.4 : 1);
+    this.cards.forEach((c, i) => {
+      const age = t - c.t0;
+      if (age < 0) {
+        this.deck.hide(i);
+        return;
+      }
+      if (!c.launched) {
+        c.launched = true;
+        this.tipPos(c.from);
+      }
+      const ang = c.a + t * w;
+      const rise = c.h + Math.min(0.5, t * 0.25) + Math.sin(t * 3 + c.ph) * 0.05;
+      const r = c.r;
+      const orbit = this.pA.set(Math.cos(ang) * r, rise, Math.sin(ang) * r * 0.85 + 0.1);
+      if (t < burstAt) {
+        const k = easeOutCubic(clamp01(age / 0.28));
+        tmpObj.position.lerpVectors(c.from, orbit, k);
+        tmpObj.rotation.set(0.3 * Math.sin(t * 4 + c.ph), -ang + Math.PI / 2, c.spin * 0.1 + Math.sin(t * 5 + c.ph) * 0.3);
+        tmpObj.scale.setScalar(0.32 * k);
+        c.p.copy(tmpObj.position);
+        // tangential velocity carried into the burst, plus a kick outward and toward the camera
+        c.v.set(-Math.sin(ang) * r * w, 0.4, Math.cos(ang) * r * w * 0.85);
+      } else {
+        if (t - dt < burstAt) {
+          const outward = this.pB.set(c.p.x, 0, c.p.z - 0.1).normalize();
+          c.v.addScaledVector(outward, rand(2.5, 4)).add(this.pC.set(0, rand(-0.5, 1.2), rand(2.5, 4.5)));
+        }
+        c.p.addScaledVector(c.v, dt);
+        tmpObj.position.copy(c.p);
+        tmpObj.rotation.set(t * c.spin * 3 + c.ph, -ang + Math.PI / 2 + t * 4, t * 6 + c.ph);
+        tmpObj.scale.setScalar(0.32 * (1 - clamp01((t - burstAt) / (ctx.dur - burstAt + 0.0001))));
+      }
+      this.deck.set(i);
+    });
+  }
+
+  /** v3: a card spring arcs from hand to hand over her head, then cards rain down. */
+  private updateSpring(t: number): void {
+    const ctx = this.ctx;
+    const handL = ctx.hero.joints.handL.getWorldPosition(this.pB);
+    const tip = this.tipPos(this.pC);
+    const ctrl = this.pA.set((tip.x + handL.x) / 2, Math.max(tip.y, handL.y) + 0.55, 0.35);
+    const FLY = 0.42;
+    this.cards.forEach((c, i) => {
+      const age = t - c.t0;
+      if (age < 0) {
+        this.deck.hide(i);
+        return;
+      }
+      if (i < this.nSpring) {
+        const k = age / FLY;
+        if (k >= 1) {
+          this.deck.hide(i);
+          return;
+        }
+        const a = (1 - k) * (1 - k);
+        const b2 = 2 * (1 - k) * k;
+        const cc = k * k;
+        tmpObj.position.set(tip.x * a + ctrl.x * b2 + handL.x * cc, tip.y * a + ctrl.y * b2 + handL.y * cc, tip.z * a + ctrl.z * b2 + handL.z * cc);
+        // the cards fan along the arc, tangent to it
+        const tx = 2 * (1 - k) * (ctrl.x - tip.x) + 2 * k * (handL.x - ctrl.x);
+        const ty = 2 * (1 - k) * (ctrl.y - tip.y) + 2 * k * (handL.y - ctrl.y);
+        tmpObj.rotation.set(0.25, 0.2, Math.atan2(ty, tx) - Math.PI / 2);
+        tmpObj.scale.setScalar(0.24);
+      } else {
+        if (!c.launched) {
+          c.launched = true;
+          if (!this.finale) {
+            this.finale = true;
+            sfx.cardBurst();
+            ctx.shake(1);
+            const p = ctx.project(tmpV.set(0, 2.2, 0));
+            ctx.sfx('ドサァッ', p.x - 80, p.y - 20, 56, -8, '#ffd34d');
+            this.kissNear(1.1);
+            this.burstChips(t, tmpV.set(0, 2.4, 0.4), this.chips?.bodies.length ?? 0);
+          }
+        }
+        // falls in screen space from above the frame, fluttering
+        const sy = 1.25 - age * c.a;
+        if (sy < -1.3) {
+          this.deck.hide(i);
+          return;
+        }
+        cameraPoint(ctx.camera, 1.4 + (i % 3) * 0.5, c.sx + Math.sin(age * 4 + c.ph) * 0.08, sy, tmpObj.position);
+        this.faceCamera(c.tilt + age * c.spin, Math.sin(age * 5 + c.ph) * 0.9, Math.cos(age * 4 + c.ph) * 0.6);
+        tmpObj.scale.setScalar(0.3);
+      }
+      this.deck.set(i);
+    });
+  }
+
+  private burstChips(t: number, at: THREE.Vector3, n: number): void {
+    const chips = this.chips;
+    if (!chips || n <= 0) return;
+    const start = (this.stuckCount * 5) % chips.bodies.length;
+    for (let k = 0; k < Math.min(n, chips.bodies.length); k++) {
+      const i = (start + k) % chips.bodies.length;
+      const v = new THREE.Vector3(rand(-1.4, 1.4), rand(0.4, 2.2), rand(-1.6, -0.2)).multiplyScalar(rand(1.2, 2.4));
+      chips.launch(i, t, at.clone(), v, 0.9, 1.2);
+    }
+  }
+
+  /** A thin dark slit with splinter cracks where a card bit into the "glass". */
+  private slit(world: THREE.Vector3, roll: number): void {
+    const p = this.ctx.project(world);
+    const deg = (-roll * 180) / Math.PI + 90;
+    const s = svgEl('svg', { width: 200, height: 200, viewBox: '-100 -100 200 200' });
+    s.style.cssText = `position:absolute;left:${p.x - 100}px;top:${p.y - 100}px;pointer-events:none;overflow:visible;transform:rotate(${deg.toFixed(1)}deg)`;
+    let d = '';
+    for (let i = 0; i < 6; i++) {
+      const sgn = i % 2 ? 1 : -1;
+      const x = rand(-34, 34);
+      d += `M${x.toFixed(1)} ${(sgn * 3).toFixed(1)} L${(x + rand(-14, 14)).toFixed(1)} ${(sgn * rand(16, 34)).toFixed(1)} `;
+    }
+    s.appendChild(svgEl('path', { d, stroke: '#140306', 'stroke-width': 3.2, fill: 'none' }));
+    s.appendChild(svgEl('path', { d, stroke: '#fff3d0', 'stroke-width': 1.2, fill: 'none' }));
+    s.appendChild(svgEl('rect', { x: -44, y: -3.5, width: 88, height: 7, rx: 3, fill: '#140306' }));
+    s.style.animation = 'heroes-pop 0.12s ease-out';
+    this.ctx.overlay.appendChild(s);
+  }
+
+  dispose(): void {
+    this.ctx.scene.remove(this.group);
+    this.deck.dispose();
+    this.chips?.dispose();
+    this.petals.dispose();
+    for (const g of this.glows) g.material.dispose();
+    this.gGeo.dispose();
+    this.gMat.dispose();
+  }
+}
+
 /** How many visual variants each signature ability has (ctx.variant is 0..n-1). */
 export function abilityVariants(id: number): number {
   switch (id) {
     case 99:
+    case 4:
       return 4;
     case 1:
       return 4;
@@ -2227,6 +2740,8 @@ export function makeAbility(id: number, ctx: AbilityCtx): Ability {
   switch (id) {
     case 99:
       return new DealerGlam(ctx);
+    case 4:
+      return new CardMagic(ctx);
     case 1:
       return new InkTiger(ctx);
     case 2:

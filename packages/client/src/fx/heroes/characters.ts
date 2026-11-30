@@ -66,9 +66,21 @@ export const CHARACTERS: CharacterDef[] = [
     moves: ['双枪', '玫瑰·连射', '金弹暴雨', '终局·血色玫瑰'],
     allinLine: '梭哈，宝贝',
   },
+  {
+    id: 4,
+    glyph: '荷',
+    name: '莉莎',
+    title: '千牌荷官',
+    gender: 'f',
+    color: '#e8243f',
+    accent: '#ffd34d',
+    dark: '#1a0208',
+    moves: ['飞牌', '红心·连环飞', '千牌龙卷', '终局·皇家同花顺'],
+    allinLine: '这一手，我来发',
+  },
 ];
 
-/** The house dealer (not selectable). */
+/** The house dealer role (id 99): same woman as playable fighter 4, on duty. */
 export const DEALER: CharacterDef = {
   id: 99,
   glyph: '荷',

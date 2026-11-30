@@ -18,7 +18,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { comb, mergeStrands, scalpPoint, strandGeometry } from './hair.js';
 import { type HeadOut, buildHead, skinRamp, skinShadow, clumpGeometry, gathered, hairMaterials, sidePart, slickBack, wolfCut } from './heads.js';
-import { tattooTexture } from './textures.js';
+import { cardBackTexture, cardFaceTexture, tattooTexture } from './textures.js';
 import { glowSprite, softGradient } from './toon.js';
 
 export type PoseName = 'idle' | 'allin' | 'win' | 'win2';
@@ -36,7 +36,7 @@ export interface HeroModel {
   propGlows: THREE.Sprite[];
   poses: Record<PoseName, Pose> & Partial<Record<DealerPoseName, Pose>>;
   height: number;
-  /** Main prop tip (cigar ember, tanto point, pipe bowl, right muzzle, dealer fingertips) */
+  /** Main prop tip (cigar ember, tanto point, pipe bowl, right muzzle, dealer fingertips / card tip) */
   tip: THREE.Object3D;
   /** Secondary tip (left muzzle) */
   tip2: THREE.Object3D | null;
@@ -1091,7 +1091,8 @@ function glamWaves(b: Builder, J: Joints, h: HeadOut, m: { strand: THREE.Materia
   b.add(J.head, mergeStrands(list), m.strand);
 }
 
-function buildDealer(c: Ctx): Built {
+/** 莉莎. `player` = fighter 4 (off duty at the table: a card between her fingers, gambler poses). */
+function buildDealer(c: Ctx, player = false): Built {
   const { b } = c;
   const dress = '#0e080c';
   const red = '#c8102e';
@@ -1233,6 +1234,19 @@ function buildDealer(c: Ctx): Built {
     b.add(J.head, ellipsoid(0.009, 0.008, 0.007, 10, 8), b.mat('#8a0018'), [pin.x + 0.003, pin.y + 0.002, pin.z + 0.008], [20, 0, 30], { outline: false });
   }
   const tip = b.pivot(J.handR, [0, -0.1, 0]);
+  if (player) {
+    // ace of spades pinched between index and middle finger, sticking out past the tips
+    const card = b.pivot(J.handR, [0.002, -0.13, 0.016], [0, 0, 0]);
+    card.name = 'card';
+    // turned so it reads upright when the fingers point up (card +y runs back to the wrist)
+    const geo = new THREE.PlaneGeometry(0.072, 0.1).rotateZ(Math.PI);
+    const face = b.mat('#ffffff', { map: cardFaceTexture('A', '♠'), rim: 0, soft: 1, hatch: false, shadowTint: '#e8dcc8' });
+    const back = b.mat('#ffffff', { map: cardBackTexture(), rim: 0, soft: 1, hatch: false, shadowTint: '#c8a0a8' });
+    b.add(card, geo, face, [0.0012, 0, 0], [0, 90, 0], { outline: false });
+    b.add(card, geo, back, [-0.0012, 0, 0], [0, -90, 0], { outline: false });
+    b.add(card, new THREE.BoxGeometry(0.0016, 0.1, 0.072), b.mat('#1a0a10'));
+    tip.position.set(0.002, -0.18, 0.016);
+  }
 
   const idle: Pose = {
     shoulderL: [-14, 0, 10],
@@ -1287,6 +1301,87 @@ function buildDealer(c: Ctx): Built {
     shoulderL: [6, 0, 30],
     elbowL: [-100, -40, 0],
   };
+  if (player) {
+    return {
+      J,
+      tip,
+      height: 2.04,
+      poses: {
+        // hip cocked, fingers lost in her hair, the ace held up by her cheek
+        idle: {
+          hips: [0, 0, -10],
+          spine: [-4, 0, 0],
+          chest: [-4, 8, 4],
+          head: [-6, -10, 10],
+          shoulderL: [-120, 0, -25],
+          elbowL: [-135, 0, 0],
+          handL: [0, 0, 10],
+          fingersL: [0, 0, -20],
+          shoulderR: [-30, 0, -14],
+          elbowR: [-128, 0, 0],
+          handR: [-30, -90, -12],
+          fingersR: [0, 0, -6],
+          indexR: [0, 0, -4],
+          thighR: [-10, 0, -8],
+          kneeR: [16, 0, 0],
+          thighL: [0, 0, 4],
+        },
+        // the throw: card flicked out, hips swung the other way, one knee crossed
+        allin: {
+          hips: [0, -14, -10],
+          spine: [4, 0, 0],
+          chest: [0, -22, 4],
+          head: [-2, 18, 6],
+          shoulderR: [-92, -34, 0],
+          elbowR: [-14, 0, 0],
+          handR: [60, 60, -18],
+          fingersR: [0, 0, -4],
+          indexR: [0, 0, 0],
+          shoulderL: [6, 0, 30],
+          elbowL: [-100, -40, 0],
+          fingersL: [0, 0, 10],
+          thighL: [-18, 0, 10],
+          kneeL: [16, 0, 0],
+          thighR: [-8, 0, -10],
+          kneeR: [14, 0, 0],
+        },
+        // arched back, chin up, one hand in her hair, the ace raised high
+        win: {
+          hips: [0, 10, -12],
+          spine: [-10, 0, 0],
+          chest: [-8, 8, 4],
+          head: [-16, -12, 10],
+          shoulderR: [-168, 0, 8],
+          elbowR: [-18, 0, 0],
+          handR: [0, -115, 0],
+          fingersR: [0, 0, -4],
+          shoulderL: [-120, 0, -25],
+          elbowL: [-135, 0, 0],
+          handL: [0, 0, 10],
+          fingersL: [0, 0, -20],
+          thighL: [-22, 0, 10],
+          kneeL: [26, 0, 0],
+          footL: [-16, 0, 0],
+        },
+        // leans in and kisses the ace, hand on her hip
+        win2: {
+          hips: [0, 6, 8],
+          spine: [4, 0, 0],
+          chest: [6, -8, -2],
+          head: [-4, 14, -8],
+          shoulderR: [-30, 0, -14],
+          elbowR: [-128, 0, 0],
+          handR: [-30, -90, -12],
+          fingersR: [0, 0, -6],
+          indexR: [0, 0, -4],
+          shoulderL: [6, 0, 30],
+          elbowL: [-100, -40, 0],
+          thighL: [-10, 0, -8],
+          kneeL: [16, 0, 0],
+        },
+      },
+    };
+  }
   const poses: HeroModel['poses'] = {
     idle,
     allin: gasp,
@@ -1354,10 +1449,9 @@ const BUILDERS = [buildDragonBoss, buildBlade, buildButterfly, buildRose];
 
 export function buildHero(id: number, mode: BuildMode): HeroModel {
   const def = getCharacter(id);
-  const b = new Builder(mode, def.id === 99 ? '#ffcf3a' : def.color, 1.0);
+  const b = new Builder(mode, def.id === 99 || def.id === 4 ? '#ffcf3a' : def.color, 1.0);
   const c: Ctx = { b, glows: [], props: [], eyes: [], skins: new Set() };
-  const build = def.id === 99 ? buildDealer : (BUILDERS[def.id] ?? BUILDERS[0]);
-  const r = build(c);
+  const r = def.id === 99 ? buildDealer(c) : def.id === 4 ? buildDealer(c, true) : (BUILDERS[def.id] ?? BUILDERS[0])(c);
   const root = r.J.root as THREE.Group;
   r.J.hips.userData.baseY = r.J.hips.position.y;
   for (const m of b.materials.values()) {

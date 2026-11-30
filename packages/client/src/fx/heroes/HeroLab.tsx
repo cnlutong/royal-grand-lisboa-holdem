@@ -21,7 +21,7 @@ export function HeroLab() {
     const rot = Number(params.get('rot') ?? '0.35');
     const view = params.get('view') ?? 'both';
     const zoom = Number(params.get('zoom') ?? '1');
-    const ids = (params.get('ids') ?? '0,1,2,3,99').split(',').map(Number);
+    const ids = (params.get('ids') ?? '0,1,2,3,4,99').split(',').map(Number);
     const W = window.innerWidth;
     const H = window.innerHeight;
     const renderer = new THREE.WebGLRenderer({ antialias: true });

@@ -70,5 +70,5 @@ export function loadProfile(): { playerName: string; avatarId: number; character
   } catch {
     // ignore
   }
-  return { playerName: '', avatarId: Math.floor(Math.random() * 12), characterId: Math.floor(Math.random() * 4) };
+  return { playerName: '', avatarId: Math.floor(Math.random() * 12), characterId: Math.floor(Math.random() * 5) };
 }

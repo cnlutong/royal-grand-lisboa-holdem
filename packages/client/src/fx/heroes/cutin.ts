@@ -12,7 +12,7 @@ import { disposeTree, glowSprite, glowTexture } from './toon.js';
 export type CutInKind = 'allin' | 'win' | 'dealer';
 
 export interface CutInOptions {
-  /** 0..3 fighters, 99 = the dealer */
+  /** 0..4 fighters, 99 = the dealer on duty */
   characterId: number;
   kind: CutInKind;
   tier: 1 | 2 | 3 | 4;
@@ -59,6 +59,10 @@ const PALETTES: Record<number, { win: Palette; allin: Palette }> = {
   3: {
     win: { base: ['#1a0104', '#8a0a16'], neonA: '#ffd34d', neonB: '#ff2a3c', lines: 'rgba(255,211,77,.4)', ink: '#0a0002' },
     allin: { base: ['#ff2a3c', '#ffcf3a'], neonA: '#1a0104', neonB: '#ffffff', lines: 'rgba(26,1,4,.5)', ink: '#1a0104' },
+  },
+  4: {
+    win: { base: ['#12010a', '#6a0820'], neonA: '#ffd34d', neonB: '#ff4d6d', lines: 'rgba(255,77,109,.36)', ink: '#060104' },
+    allin: { base: ['#fff1b0', '#e8243f'], neonA: '#12010a', neonB: '#ffffff', lines: 'rgba(18,1,10,.5)', ink: '#12010a' },
   },
   99: {
     win: { base: ['#140106', '#5a0a18'], neonA: '#ffcf3a', neonB: '#ff4d6d', lines: 'rgba(255,207,58,.35)', ink: '#080102' },
@@ -511,8 +515,8 @@ class CutInDirector {
             spirit.spiritMat.uniforms.uTime.value = t;
           }
         }
-        // dealer wink
-        if (kind === 'dealer') setEyes(hero, clamp01(1 - Math.abs(t - 0.75) / 0.25), 'right');
+        // dealer wink (莉莎 winks at the table when she wins, too)
+        if (kind === 'dealer' || (id === 4 && kind === 'win')) setEyes(hero, clamp01(1 - Math.abs(t - 0.75) / 0.25), 'right');
 
         // eye flash + lens streak
         const ef = clamp01(1 - Math.abs(t - 0.42) / 0.16);
@@ -548,7 +552,7 @@ class CutInDirector {
           freezeSfx = true;
           sfx.freeze(tier);
           const p = ctx.project(new THREE.Vector3(0, 1.0, 0));
-          const col = pal.neonA === '#14010a' || pal.neonA === '#1a0104' ? '#ffe14d' : pal.neonA;
+          const col = pal.neonA === '#14010a' || pal.neonA === '#1a0104' || pal.neonA === '#12010a' ? '#ffe14d' : pal.neonA;
           ctx.sfx('ゴゴゴゴ', p.x + (side <= 0 ? 60 : -260), p.y + 40, 54, 10, col);
           if (tier >= 4) ctx.sfx('ゴゴゴ', p.x + (side <= 0 ? -200 : 120), p.y - 220, 46, -12, col);
         }

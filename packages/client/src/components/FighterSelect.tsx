@@ -13,7 +13,7 @@ interface FighterSelectProps {
   className?: string;
 }
 
-/** Fighter showcase: live 3D model on a manga panel + four picker tiles. */
+/** Fighter showcase: live 3D model on a manga panel + a picker tile per fighter. */
 export function FighterSelect({ value, onChange, stageHeight, className = '' }: FighterSelectProps) {
   useEffect(() => voice.preload(CHARACTERS.map((c) => c.id), ['select']), []);
   const c = getCharacter(value);
@@ -66,7 +66,7 @@ export function FighterSelect({ value, onChange, stageHeight, className = '' }: 
           ゴゴゴ
         </span>
       </div>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-5 gap-1.5">
         {CHARACTERS.map((ch) => {
           const on = ch.id === value;
           return (

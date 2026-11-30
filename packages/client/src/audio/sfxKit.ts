@@ -380,6 +380,25 @@ function kaching(b: Bus, t: number): void {
   bell(b, t + 0.12, 2637, 0.06);
 }
 
+/** A playing card flicked through the air. */
+function cardFlick(b: Bus, t: number, pan = 0, peak = 0.22): void {
+  noise(b, t, { filter: 'bandpass', f: 2600, f2: 6800, q: 1.8, peak, a: 0.01, d: 0.09, pan });
+  noise(b, t + 0.005, { filter: 'highpass', f: 6000, peak: peak * 0.5, d: 0.03, pan });
+}
+
+/** A card burying its edge in something: a dry thwack. */
+function cardThunk(b: Bus, t: number, pan = 0): void {
+  noise(b, t, { filter: 'bandpass', f: 1400, q: 2.2, peak: 0.32, d: 0.05, pan });
+  osc(b, t, { type: 'triangle', f: 420, f2: 160, peak: 0.16, d: 0.08, pan });
+  noise(b, t + 0.002, { filter: 'highpass', f: 4500, peak: 0.12, d: 0.02, pan });
+}
+
+/** A card snapped face-up on the felt. */
+function cardSnap(b: Bus, t: number, pan = 0): void {
+  noise(b, t, { filter: 'bandpass', f: 3200, q: 3, peak: 0.28, d: 0.025, pan });
+  osc(b, t, { type: 'square', f: 1200, f2: 700, peak: 0.03, d: 0.03, pan });
+}
+
 /* ───────────────────────── cues ───────────────────────── */
 
 function at(fn: (b: Bus, t: number) => void, delay = 0): void {
@@ -389,6 +408,7 @@ function at(fn: (b: Bus, t: number) => void, delay = 0): void {
 }
 
 let lastShot = 0;
+let lastFlick = 0;
 
 export const sfx = {
   /** Cut-in panel slams in: signature entrance per character. */
@@ -414,6 +434,11 @@ export const sfx = {
           cock(b, t + 0.02, 0.3);
           gunshot(b, t + 0.24, -0.2, 0.9);
           ricochet(b, t + 0.3, 0.5);
+          break;
+        case 4: // 莉莎: riffle, three flicked cards, a bright bell
+          soundEngine.playShuffle();
+          for (let i = 0; i < 3; i++) cardFlick(b, t + 0.12 + i * 0.07, (i - 1) * 0.4);
+          bell(b, t + 0.36, 2093, 0.07);
           break;
         default: // dealer: riffle + bell
           soundEngine.playShuffle();
@@ -483,6 +508,68 @@ export const sfx = {
       gunshot(b, t, pan, rnd(0.75, 1));
       if (Math.random() < 0.35) casing(b, t + 0.25, pan);
       if (Math.random() < 0.12) ricochet(b, t + 0.05, -pan);
+    });
+  },
+
+  /** 莉莎: one card thrown (throttled, like gunshots). */
+  cardThrow(): void {
+    const now = performance.now();
+    if (now - lastFlick < 40) return;
+    lastFlick = now;
+    at((b, t) => cardFlick(b, t, rnd(-0.6, 0.6), rnd(0.16, 0.24)));
+  },
+
+  /** 莉莎: a thrown card sticks in the screen. */
+  cardStab(): void {
+    at((b, t) => cardThunk(b, t, rnd(-0.4, 0.4)));
+  },
+
+  /** 莉莎: card k of the royal flush turned face-up (rising bell). */
+  cardFlip(k: number): void {
+    at((b, t) => {
+      cardSnap(b, t, (k - 2) * 0.25);
+      bell(b, t + 0.02, [1568, 1760, 2093, 2349, 2637][k % 5], 0.055);
+    });
+  },
+
+  /** 莉莎: a blown kiss — lip pop, a breathy rise and a soft chime. */
+  kiss(): void {
+    at((b, t) => {
+      noise(b, t, { filter: 'bandpass', f: 2400, q: 4, peak: 0.26, d: 0.03 });
+      osc(b, t + 0.01, { type: 'sine', f: 900, f2: 1900, peak: 0.06, d: 0.07 });
+      noise(b, t + 0.05, { filter: 'bandpass', f: 1200, f2: 3600, q: 1.2, peak: 0.05, a: 0.08, d: 0.25, wet: 0.4 });
+      bell(b, t + 0.12, 3136, 0.04);
+    });
+  },
+
+  /** 莉莎: the royal flush completes. */
+  royalFlush(): void {
+    at((b, t) => {
+      kira(b, t);
+      taiko(b, t, 1.2);
+      [2093, 2637, 3136, 4186].forEach((f, i) => bell(b, t + 0.06 + i * 0.07, f, 0.06));
+      gong(b, t + 0.05, 110, 0.12, 2.6);
+      soundEngine.playCoins(16);
+    });
+  },
+
+  /** 莉莎: a whole deck riffled into the air. */
+  cardStorm(): void {
+    at((b, t) => {
+      soundEngine.playShuffle();
+      whoosh(b, t + 0.05, -0.4, 0.22);
+      whoosh(b, t + 0.2, 0.4, 0.22);
+      for (let i = 0; i < 6; i++) cardFlick(b, t + 0.1 + i * 0.05, rnd(-0.7, 0.7), 0.12);
+    });
+  },
+
+  /** 莉莎: the card storm bursts outward. */
+  cardBurst(): void {
+    at((b, t) => {
+      taiko(b, t, 1.2);
+      slash(b, t, 0, 0.36);
+      for (let i = 0; i < 8; i++) cardFlick(b, t + i * 0.03, rnd(-0.9, 0.9), 0.16);
+      soundEngine.playChips(6);
     });
   },
 

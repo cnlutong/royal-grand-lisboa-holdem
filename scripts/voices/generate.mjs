@@ -13,7 +13,7 @@
  * 3. A manifest.json lists every cue's clips and durations for the game.
  *
  * Flags: --force regenerates every line (voices kept); --redesign also
- * redesigns the five voices; --repolish re-processes clips from the raw
+ * redesigns the voices; --repolish re-processes clips from the raw
  * masters in .masters/ without calling the API; --only=0,99; --files=a.m4a,b.m4a
  * regenerates just those clips; --concurrency=N.
  *
@@ -231,6 +231,12 @@ function encode(wavBuf, dest) {
 }
 
 async function ensureRef(id, c) {
+  // a character may reuse another's voice (`"voice": "99"`: playable 莉莎 is the dealer off duty)
+  if (c.voice && c.voice !== id) {
+    const shared = path.join(refDir, `${c.voice}.wav`);
+    if (fs.existsSync(shared)) return fs.readFileSync(shared);
+    return ensureRef(c.voice, script.characters[c.voice]);
+  }
   const p = path.join(refDir, `${id}.wav`);
   if (fs.existsSync(p) && !args.includes('--redesign')) return fs.readFileSync(p);
   console.log(`designing voice ${id} ${c.name}`);

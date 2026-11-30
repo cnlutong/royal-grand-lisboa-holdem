@@ -12,6 +12,17 @@ const baseConfig: RoomConfig = {
 };
 
 describe('PokerRoom Authoritative Engine', () => {
+  it('accepts all five fighters (莉莎 is 4) and clamps anything else to 0', () => {
+    const room = new PokerRoom({ roomCode: '654321', config: baseConfig, onBroadcast: () => {}, runoutStepMs: 10, nextHandDelayMs: 60_000 });
+    const p1 = room.addPlayer({ name: 'Lisa', avatarId: 0, characterId: 4, isHost: true });
+    const seatOf = () => room.getSnapshotFor(p1.id).seats.find((s) => s?.id === p1.id)!;
+    expect(seatOf().characterId).toBe(4);
+    expect(room.setCharacter(p1.id, 5).ok).toBe(true);
+    expect(seatOf().characterId).toBe(0);
+    expect(room.setCharacter(p1.id, 4).ok).toBe(true);
+    expect(seatOf().characterId).toBe(4);
+  });
+
   it('runs a full heads-up hand with correct SB/BB and fold resolution', () => {
     const room = new PokerRoom({
       roomCode: '123456',
