@@ -8,7 +8,7 @@ import type { Pose } from './rig.js';
 /**
  * Dev-only inspection page (open `/#lab`). Renders every character full-body
  * and as a head close-up with one renderer + scissor viewports.
- * Query: #lab?pose=idle&rot=0.3&t=0
+ * Query: #lab?pose=idle&rot=0.3&t=0  (poses=a,b,c sets one pose per column)
  */
 export function HeroLab() {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -17,6 +17,7 @@ export function HeroLab() {
     const host = hostRef.current!;
     const params = new URLSearchParams(location.hash.split('?')[1] ?? '');
     const poseName = params.get('pose') ?? 'idle';
+    const poseList = params.get('poses')?.split(',') ?? [];
     const rot = Number(params.get('rot') ?? '0.35');
     const view = params.get('view') ?? 'both';
     const zoom = Number(params.get('zoom') ?? '1');
@@ -31,14 +32,14 @@ export function HeroLab() {
 
     const cols = ids.length;
     const cw = W / cols;
-    const items = ids.map((id) => {
+    const items = ids.map((id, col) => {
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#2a1a22');
       addHeroLights(scene, getCharacter(id).color);
       const m: HeroModel = buildHero(id, 'toon');
       m.root.scale.setScalar(2 / m.height);
       scene.add(m.root);
-      const pose = ((m.poses as unknown as Record<string, Pose>)[poseName] ?? m.poses.idle) as Pose;
+      const pose = ((m.poses as unknown as Record<string, Pose>)[poseList[col] ?? poseName] ?? m.poses.idle) as Pose;
       return { id, scene, m, pose };
     });
     const camFull = new THREE.PerspectiveCamera(26, cw / (H * 0.5), 0.05, 50);

@@ -1187,7 +1187,7 @@ function buildDealer(c: Ctx): Built {
     28,
   );
   sk.scale(1, 1, 0.76);
-  b.add(J.hips, sk, leather);
+  b.add(J.hips, sk, b.mat(dress, { rim: 0.5, rimColor: '#d8b0c4', gloss: 0.45, shin: 26, spec: '#d8c8d0', shadowTint: '#5a4a66' }));
   b.add(J.spine, new THREE.TorusGeometry(0.077, 0.0035, 6, 28), seamMat, [0, 0.07, 0], [90, 0, 0], { outline: false, scale: [1, 0.74, 1] });
 
   // nude lace-top thigh-highs + black stilettos with red soles
@@ -1251,23 +1251,28 @@ function buildDealer(c: Ctx): Built {
     thighR: [-4, 0, 0],
     kneeR: [8, 0, 0],
   };
+  // hand flies to the collar, head tipped back — the face stays clear
   const gasp: Pose = {
     spine: [-6, 0, 0],
-    head: [-10, 0, 0],
-    shoulderR: [-130, 0, -24],
-    elbowR: [-140, 0, 0],
-    handR: [0, 0, -10],
-    fingersR: [0, 0, 6],
+    head: [-12, 6, -4],
+    shoulderR: [-18, 0, -30],
+    elbowR: [-122, 0, 0],
+    handR: [0, 0, -16],
+    fingersR: [0, 0, 8],
+    indexR: [0, 0, 4],
     shoulderL: [-30, 0, 10],
     elbowL: [-50, 0, 0],
     fingersL: [0, 0, 10],
   };
+  // hip pop, head tilt, an open hand framing her cheek
   const wink: Pose = {
-    hips: [0, 0, -6],
+    hips: [0, 0, -8],
+    chest: [0, 6, 3],
     head: [0, -10, 14],
-    shoulderR: [-150, 0, -14],
-    elbowR: [-120, 0, 0],
-    fingersR: [0, 0, -100],
+    shoulderR: [-56, 0, -6],
+    elbowR: [-136, 0, 0],
+    handR: [0, 0, -22],
+    fingersR: [0, 0, 4],
     indexR: [0, 0, 0],
     shoulderL: [-22, 0, 4],
     elbowL: [-58, 0, 0],
