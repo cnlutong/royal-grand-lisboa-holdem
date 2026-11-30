@@ -14,12 +14,19 @@ import {
   type SpectatorView,
   type Street,
   type WinnerEntry,
+  type BotLevel,
+  type BotStylePick,
+  DEFAULT_BOT_PROFILE,
+  botLevelLabel,
+  botStyleLabel,
+  isBotLevel,
+  isBotStylePick,
   calculatePots,
   createDeck,
   evaluateBestHand,
   shuffleDeck,
 } from '@poker/shared';
-import { BOT_NAMES, type BotStyle, decideBotAction, randomBotStyle } from './bot.js';
+import { BOT_NAMES, type BotStyle, createBotStyle, decideBotAction, profileOf } from './bot.js';
 
 export interface InternalPlayer {
   id: string;
@@ -274,7 +281,11 @@ export class PokerRoom {
   }
 
   /** Host seats a computer player. Seat defaults to the first empty one. */
-  public addBot(requesterId: string, seatIndex?: number): { ok: boolean; error?: string; playerId?: string } {
+  public addBot(
+    requesterId: string,
+    seatIndex?: number,
+    profile?: { level?: BotLevel; style?: BotStylePick },
+  ): { ok: boolean; error?: string; playerId?: string } {
     if (requesterId !== this.hostId) return { ok: false, error: '只有房主可以添加机器人' };
     const seat =
       seatIndex !== undefined && seatIndex >= 0 && seatIndex < this.config.maxPlayers
@@ -292,9 +303,31 @@ export class PokerRoom {
       characterId: this.randomInt(CHARACTER_COUNT),
       seatIndex: seat,
       buyInAmount: this.config.initialChips,
-      bot: randomBotStyle(),
+      bot: createBotStyle(this.cleanBotProfile(profile)),
     });
     return { ok: true, playerId: bot.id };
+  }
+
+  private cleanBotProfile(profile?: { level?: unknown; style?: unknown }): { level: BotLevel; style: BotStylePick } {
+    return {
+      level: isBotLevel(profile?.level) ? profile.level : DEFAULT_BOT_PROFILE.level,
+      style: isBotStylePick(profile?.style) ? profile.style : DEFAULT_BOT_PROFILE.style,
+    };
+  }
+
+  /** Host changes a seated bot's level and style; applies from its next decision. */
+  public configureBot(
+    requesterId: string,
+    botId: string,
+    profile: { level?: unknown; style?: unknown },
+  ): { ok: boolean; error?: string } {
+    if (requesterId !== this.hostId) return { ok: false, error: '只有房主可以调整机器人' };
+    const bot = this.playersById.get(botId);
+    if (!bot?.bot) return { ok: false, error: '该玩家不是机器人' };
+    bot.bot = createBotStyle(this.cleanBotProfile(profile));
+    this.addLog(`${bot.name} 调整为 ${botLevelLabel(bot.bot.level)}·${botStyleLabel(bot.bot.styleId)}`, 'gold');
+    this.onBroadcast();
+    return { ok: true };
   }
 
   public removeBot(requesterId: string, botId: string): { ok: boolean; error?: string } {
@@ -1164,6 +1197,7 @@ export class PokerRoom {
         bigBlind: this.config.bigBlind,
         smallBlind: this.config.smallBlind,
         style: bot.bot!,
+        inPosition: this.isLastToAct(bot),
       });
     } catch {
       payload = { type: toCall === 0 ? 'check' : 'fold' };
@@ -1174,6 +1208,15 @@ export class PokerRoom {
       const fallback = this.handleAction(bot.id, { type: toCall === 0 ? 'check' : 'call' });
       if (!fallback.ok) this.handleAction(bot.id, { type: 'fold' });
     }
+  }
+
+  /** True when no player who can still bet acts after this one on the current street. */
+  private isLastToAct(player: InternalPlayer): boolean {
+    const dealer = this.dealerSeat ?? 0;
+    const total = this.seats.length;
+    const dist = (seat: number) => (((seat - dealer - 1) % total) + total) % total;
+    const mine = dist(player.seatIndex!);
+    return this.getActivePlayers().every((p) => p === player || dist(p.seatIndex!) < mine);
   }
 
   private clearTurnTimer(): void {
@@ -1339,6 +1382,7 @@ export class PokerRoom {
         canShowCards,
         hasShownCards: p.hasShownCards,
         isBot: Boolean(p.bot),
+        bot: p.bot ? profileOf(p.bot) : undefined,
       };
     });
 

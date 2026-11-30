@@ -6,6 +6,7 @@ import fastifyStatic from '@fastify/static';
 import type {
   ActionAck,
   AddBotPayload,
+  ConfigureBotPayload,
   BuyChipsPayload,
   CreateRoomPayload,
   JoinRoomAck,
@@ -114,7 +115,8 @@ export async function createPokerServer(port = PORT) {
           isHost: true,
         });
         const botCount = Math.max(0, Math.min(room.config.maxPlayers - 1, Math.floor(Number(payload.bots) || 0)));
-        for (let i = 0; i < botCount; i++) room.addBot(host.id);
+        const profile = { level: payload.botLevel, style: payload.botStyle };
+        for (let i = 0; i < botCount; i++) room.addBot(host.id, undefined, profile);
         bindSocketToPlayer(socket, room.roomCode, host.id);
         ack?.({
           ok: true,
@@ -235,8 +237,19 @@ export async function createPokerServer(port = PORT) {
       const room = roomManager.getRoom(session.roomCode);
       if (!room) return ack?.({ ok: false, error: '房间不存在' });
       const seat = payload?.seatIndex;
-      const { ok, error } = room.addBot(session.playerId, typeof seat === 'number' ? seat : undefined);
+      const { ok, error } = room.addBot(session.playerId, typeof seat === 'number' ? seat : undefined, {
+        level: payload?.level,
+        style: payload?.style,
+      });
       ack?.({ ok, error });
+    });
+
+    socket.on('room:configureBot', (payload: ConfigureBotPayload, ack?: (res: ActionAck) => void) => {
+      const session = socketSessions.get(socket.id);
+      if (!session) return ack?.({ ok: false, error: '未加入房间' });
+      const room = roomManager.getRoom(session.roomCode);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      ack?.(room.configureBot(session.playerId, String(payload?.playerId ?? ''), payload ?? {}));
     });
 
     socket.on('room:removeBot', (payload: RemoveBotPayload, ack?: (res: ActionAck) => void) => {

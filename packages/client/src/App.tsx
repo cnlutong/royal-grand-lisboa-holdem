@@ -11,6 +11,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { LobbyView } from './components/LobbyView.js';
 import { PokerTableView } from './components/table/PokerTableView.js';
+import type { BotPick } from './utils/botPrefs.js';
 import {
   type StoredSession,
   clearSession,
@@ -91,12 +92,27 @@ export function App() {
     };
   }, []);
 
-  const handleCreateRoom = (playerName: string, avatarId: number, characterId: number, config: RoomConfig, bots: number) => {
+  const handleCreateRoom = (
+    playerName: string,
+    avatarId: number,
+    characterId: number,
+    config: RoomConfig,
+    bots: number,
+    botPick: BotPick,
+  ) => {
     setBusy(true);
     setErrorMsg(null);
     saveProfile(playerName, avatarId, characterId);
 
-    const payload: CreateRoomPayload = { playerName, avatarId, characterId, config, bots };
+    const payload: CreateRoomPayload = {
+      playerName,
+      avatarId,
+      characterId,
+      config,
+      bots,
+      botLevel: botPick.level,
+      botStyle: botPick.style,
+    };
     request('room:create', payload, (res) => {
       setBusy(false);
       if (!res.ok || !res.snapshot || !res.roomCode || !res.playerId || !res.reconnectToken) {
@@ -208,8 +224,14 @@ export function App() {
     });
   };
 
-  const handleAddBot = (seatIndex?: number) => {
-    getSocket().emit('room:addBot', { seatIndex }, (res: ActionAck) => {
+  const handleAddBot = (seatIndex: number | undefined, pick: BotPick) => {
+    getSocket().emit('room:addBot', { seatIndex, level: pick.level, style: pick.style }, (res: ActionAck) => {
+      if (!res.ok && res.error) showToast(res.error);
+    });
+  };
+
+  const handleConfigureBot = (playerId: string, pick: BotPick) => {
+    getSocket().emit('room:configureBot', { playerId, level: pick.level, style: pick.style }, (res: ActionAck) => {
       if (!res.ok && res.error) showToast(res.error);
     });
   };
@@ -279,6 +301,7 @@ export function App() {
           onLeaveRoom={handleLeaveRoom}
           onAddBot={handleAddBot}
           onRemoveBot={handleRemoveBot}
+          onConfigureBot={handleConfigureBot}
         />
       )}
     </>

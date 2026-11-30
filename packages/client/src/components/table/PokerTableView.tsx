@@ -13,6 +13,8 @@ import { manga } from '../../fx/manga/bus.js';
 import { MangaLayer } from '../../fx/manga/MangaLayer.js';
 import { A, anchorRef } from '../../utils/anchors.js';
 import { updateSettings, useSettings } from '../../utils/settings.js';
+import { type BotPick, loadBotPick, saveBotPick } from '../../utils/botPrefs.js';
+import { BotSheet } from '../BotSheet.js';
 import { BuyChipsSheet } from '../BuyChipsSheet.js';
 import { ActionDock, dockHeight } from './ActionDock.js';
 import { computeGeo, modeFor } from './layout.js';
@@ -32,8 +34,9 @@ interface PokerTableViewProps {
   onShowCards: () => void;
   onLeaveRoom: () => void;
   onSetCharacter: (id: number) => void;
-  onAddBot: (seatIndex?: number) => void;
+  onAddBot: (seatIndex: number | undefined, pick: BotPick) => void;
   onRemoveBot: (playerId: string) => void;
+  onConfigureBot: (playerId: string, pick: BotPick) => void;
 }
 
 function useSize<T extends HTMLElement>() {
@@ -65,6 +68,7 @@ export function PokerTableView({
   onSetCharacter,
   onAddBot,
   onRemoveBot,
+  onConfigureBot,
 }: PokerTableViewProps) {
   const settings = useSettings();
   const [stageRef, stage] = useSize<HTMLDivElement>();
@@ -74,6 +78,7 @@ export function PokerTableView({
   const [menuTab, setMenuTab] = useState<MenuTab>('invite');
   const [buyOpen, setBuyOpen] = useState(false);
   const [sitSeat, setSitSeat] = useState<number | null>(null);
+  const [botSheet, setBotSheet] = useState<{ mode: 'add'; seat?: number } | { mode: 'edit'; playerId: string } | null>(null);
   const [nextHandIn, setNextHandIn] = useState<number | null>(null);
   const [danger, setDanger] = useState(false);
   const firstHandRef = useRef(snapshot.handNumber);
@@ -177,6 +182,11 @@ export function PokerTableView({
   const pad = Math.max(8, geo.ry * 0.08);
 
   const dockH = dockHeight(mode);
+
+  const editingBot =
+    botSheet?.mode === 'edit' ? snapshot.seats.find((s) => s?.id === botSheet.playerId && s.isBot) ?? null : null;
+  const openAddBot = (seat?: number) => setBotSheet({ mode: 'add', seat });
+  const openEditBot = (playerId: string) => setBotSheet({ mode: 'edit', playerId });
 
   return (
     <div
@@ -284,7 +294,7 @@ export function PokerTableView({
                 soundEngine.unlock();
                 onStartGame();
               }}
-              onAddBot={() => onAddBot()}
+              onAddBot={() => openAddBot()}
             />
 
             {snapshot.seats.map((player, seat) => {
@@ -319,7 +329,8 @@ export function PokerTableView({
                     dealCount={order.length}
                     canSit={snapshot.mySeatIndex === null}
                     onSit={setSitSeat}
-                    onAddBot={isHost && snapshot.mySeatIndex !== null ? onAddBot : undefined}
+                    onAddBot={isHost && snapshot.mySeatIndex !== null ? openAddBot : undefined}
+                    onEditBot={isHost ? openEditBot : undefined}
                     onHeroStackClick={hero ? () => setBuyOpen(true) : undefined}
                     handLabel={hero ? (snapshot.myEvaluatedHand?.categoryName ?? null) : null}
                     revealBelow={!hero && Math.sin((g.a * Math.PI) / 180) < -0.35}
@@ -377,8 +388,38 @@ export function PokerTableView({
         }
         onSetCharacter={onSetCharacter}
         isHost={isHost}
-        onAddBot={() => onAddBot()}
+        onAddBot={() => {
+          setMenuOpen(false);
+          openAddBot();
+        }}
+        onEditBot={(id) => {
+          setMenuOpen(false);
+          openEditBot(id);
+        }}
         onRemoveBot={onRemoveBot}
+      />
+
+      <BotSheet
+        open={botSheet !== null && (botSheet.mode === 'add' || editingBot !== null)}
+        title={
+          editingBot
+            ? `调整 ${editingBot.name}`
+            : botSheet?.mode === 'add' && botSheet.seat !== undefined
+              ? `添加机器人 · ${botSheet.seat + 1} 号位`
+              : '添加机器人'
+        }
+        confirmLabel={editingBot ? '保存' : '入座'}
+        initial={editingBot?.bot ? { level: editingBot.bot.level, style: editingBot.bot.style } : loadBotPick()}
+        onClose={() => setBotSheet(null)}
+        onConfirm={(pick) => {
+          if (editingBot) {
+            onConfigureBot(editingBot.id, pick);
+          } else if (botSheet?.mode === 'add') {
+            saveBotPick(pick);
+            onAddBot(botSheet.seat, pick);
+          }
+        }}
+        onRemove={editingBot ? () => onRemoveBot(editingBot.id) : undefined}
       />
 
       <BuyChipsSheet

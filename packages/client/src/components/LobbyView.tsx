@@ -10,6 +10,8 @@ import type { StoredSession } from '../utils/socket.js';
 import { FighterSelect } from './FighterSelect.js';
 import { Avatar } from './ui/Avatar.js';
 import { Field, Segmented } from './ui/Segmented.js';
+import { BotPicker } from './BotSheet.js';
+import { type BotPick, loadBotPick, saveBotPick } from '../utils/botPrefs.js';
 import { Sheet } from './ui/Sheet.js';
 
 interface LobbyViewProps {
@@ -21,7 +23,14 @@ interface LobbyViewProps {
   serverInfo: ServerInfoResponse | null;
   errorMsg: string | null;
   busy: boolean;
-  onCreateRoom: (playerName: string, avatarId: number, characterId: number, config: RoomConfig, bots: number) => void;
+  onCreateRoom: (
+    playerName: string,
+    avatarId: number,
+    characterId: number,
+    config: RoomConfig,
+    bots: number,
+    botPick: BotPick,
+  ) => void;
   onJoinRoom: (roomCode: string, playerName: string, avatarId: number, characterId: number) => void;
   onResumeSession: (session: StoredSession) => void;
 }
@@ -83,6 +92,7 @@ export function LobbyView({
   const [seats, setSeats] = useState(9);
   const [timer, setTimer] = useState(30);
   const [bots, setBots] = useState(0);
+  const [botPick, setBotPick] = useState<BotPick>(() => loadBotPick());
   const botOptions = BOTS.filter((v) => v < seats);
   // Shrinking the table clamps the bot pick to the largest option that still fits
   const botCount = botOptions.filter((v) => v <= bots).pop() ?? 0;
@@ -100,7 +110,8 @@ export function LobbyView({
       bigBlind: b.bb,
       ante,
       turnSeconds: timer,
-    }, botCount);
+    }, botCount, botPick);
+    if (botCount > 0) saveBotPick(botPick);
   };
 
   const join = (c: string) => {
@@ -253,6 +264,17 @@ export function LobbyView({
               options={botOptions.map((v) => ({ value: v, label: v === 0 ? '—' : String(v) }))}
             />
           </Field>
+          {botCount > 0 && (
+            <div className="rounded-xl border-2 border-ink bg-black/30 p-3">
+              <BotPicker
+                compact
+                level={botPick.level}
+                style={botPick.style}
+                onLevel={(level) => setBotPick((p) => ({ ...p, level }))}
+                onStyle={(style) => setBotPick((p) => ({ ...p, style }))}
+              />
+            </div>
+          )}
           <Field label="思考时间">
             <Segmented value={timer} onChange={setTimer} options={TIMERS.map((v) => ({ value: v, label: v === 0 ? '∞' : `${v}s` }))} />
           </Field>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type RoomConfig, createDeck, evaluateBestHand, parseCard } from '../../shared/src/index.js';
 import { PokerRoom } from '../src/engine/PokerRoom.js';
-import { decideBotAction, estimateEquity, randomBotStyle, scoreHand } from '../src/engine/bot.js';
+import { createBotStyle, decideBotAction, estimateEquity, randomBotStyle, scoreHand } from '../src/engine/bot.js';
 
 const config: RoomConfig = {
   maxPlayers: 6,
@@ -48,7 +48,7 @@ describe('Bot decisions', () => {
   });
 
   it('folds trash to a big bet and never folds when checking is free', () => {
-    const style = { tightness: 0.02, aggression: 0.5, bluff: 0 };
+    const style = { ...createBotStyle({ level: 'hard', style: 'solid' }), bluff: 0 };
     const base = {
       board: cards('Ac', 'Kd', 'Qs'),
       street: 'flop' as const,
@@ -76,7 +76,72 @@ describe('Bot decisions', () => {
   });
 });
 
+describe('Bot levels and styles', () => {
+  // Same spot over and over: flop, medium pair facing a pot-sized bet, heads-up
+  const spot = (level: 'easy' | 'normal' | 'hard', style: 'rock' | 'station' | 'maniac' | 'solid') => {
+    const tally = { fold: 0, call: 0, raise: 0, check: 0, allin: 0 };
+    for (let i = 0; i < 150; i++) {
+      const a = decideBotAction({
+        holeCards: cards('9h', '9c'),
+        board: cards('Kd', '7s', '2c'),
+        street: 'flop',
+        opponents: 1,
+        pot: 200,
+        toCall: 100,
+        chips: 2000,
+        betThisStreet: 0,
+        currentHighestBet: 100,
+        minRaiseTo: 200,
+        bigBlind: 20,
+        smallBlind: 10,
+        style: createBotStyle({ level, style }),
+      });
+      tally[a.type]++;
+    }
+    return tally;
+  };
+
+  it('a calling station continues far more often than a rock', () => {
+    const rock = spot('normal', 'rock');
+    const station = spot('normal', 'station');
+    expect(station.fold).toBeLessThan(rock.fold);
+  });
+
+  it('a maniac raises more than a rock', () => {
+    const rock = spot('normal', 'rock');
+    const maniac = spot('normal', 'maniac');
+    expect(maniac.raise + maniac.allin).toBeGreaterThan(rock.raise + rock.allin);
+  });
+
+  it('random style resolves to a real style', () => {
+    for (let i = 0; i < 20; i++) {
+      expect(['solid', 'aggressive', 'rock', 'station', 'maniac']).toContain(
+        createBotStyle({ level: 'easy', style: 'random' }).styleId,
+      );
+    }
+  });
+});
+
 describe('Bots at the table', () => {
+  it('host picks and later changes a bot level and style', () => {
+    const room = new PokerRoom({ roomCode: '444444', config, onBroadcast: () => {}, botThinkMs: () => 0 });
+    const host = room.addPlayer({ name: 'Host', avatarId: 0, isHost: true });
+    const guest = room.addPlayer({ name: 'Guest', avatarId: 1 });
+    const { playerId } = room.addBot(host.id, undefined, { level: 'hard', style: 'maniac' });
+    const view = () => room.getSnapshotFor(guest.id).seats.find((s) => s?.id === playerId)!;
+    expect(view().bot).toEqual({ level: 'hard', style: 'maniac' });
+
+    expect(room.configureBot(guest.id, playerId!, { level: 'easy', style: 'rock' }).ok).toBe(false);
+    expect(room.configureBot(host.id, playerId!, { level: 'easy', style: 'rock' }).ok).toBe(true);
+    expect(view().bot).toEqual({ level: 'easy', style: 'rock' });
+
+    // Junk input falls back to defaults instead of breaking the bot
+    expect(room.configureBot(host.id, playerId!, { level: 'god', style: 42 }).ok).toBe(true);
+    expect(view().bot?.level).toBe('normal');
+    expect(room.configureBot(host.id, guest.id, { level: 'easy', style: 'rock' }).ok).toBe(false);
+    room.destroy();
+  });
+
   it('only the host can add bots; bots fill seats and never become host', () => {
     const room = new PokerRoom({ roomCode: '111111', config, onBroadcast: () => {}, botThinkMs: () => 0 });
     const host = room.addPlayer({ name: 'Host', avatarId: 0, isHost: true });

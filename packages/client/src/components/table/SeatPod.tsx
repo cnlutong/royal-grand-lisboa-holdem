@@ -3,7 +3,9 @@ import { Bot, BotPlus, Crown, Plus, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { DEAL_FLIGHT, DEAL_STAGGER } from '../../fx/timing.js';
+import { botLevelLabel, botStyleLabel } from '@poker/shared';
 import { A, anchorRef } from '../../utils/anchors.js';
+import { LEVEL_TONE } from '../../utils/botPrefs.js';
 import { getAvatar } from '../../utils/avatars.js';
 import { fmt, fmtShort } from '../../utils/format.js';
 import { PlayingCard } from '../PlayingCard.js';
@@ -32,6 +34,8 @@ export interface SeatPodProps {
   onSit: (seat: number) => void;
   /** Host may drop a bot into this empty seat */
   onAddBot?: (seat: number) => void;
+  /** Host may tap a bot to change its level/style */
+  onEditBot?: (playerId: string) => void;
   onHeroStackClick?: () => void;
   handLabel?: string | null;
   /** Seat sits on the upper rail: open revealed cards toward the table centre */
@@ -148,6 +152,7 @@ export function SeatPod(props: SeatPodProps) {
     canSit,
     onSit,
     onAddBot,
+    onEditBot,
     onHeroStackClick,
     handLabel,
     revealBelow = false,
@@ -273,8 +278,10 @@ export function SeatPod(props: SeatPodProps) {
       )}
       {player.isBot && (
         <span
-          className="absolute -right-1 -bottom-1 flex h-[38%] w-[38%] items-center justify-center rounded-full border-2 border-ink bg-cyan text-ink"
-          title="机器人"
+          className={`absolute -right-1 -bottom-1 flex h-[38%] w-[38%] items-center justify-center rounded-full border-2 border-ink ${
+            LEVEL_TONE[player.bot?.level ?? 'normal']
+          }`}
+          title={player.bot ? `机器人 · ${botLevelLabel(player.bot.level)}·${botStyleLabel(player.bot.style)}` : '机器人'}
         >
           <Bot className="h-[62%] w-[62%]" strokeWidth={2.6} />
         </span>
@@ -287,11 +294,14 @@ export function SeatPod(props: SeatPodProps) {
     </div>
   );
 
+  const editBot = player.isBot && onEditBot ? () => onEditBot(player.id) : undefined;
+  const plateClick = hero ? onHeroStackClick : editBot;
   const plate = (
     <button
       type="button"
-      disabled={!hero || !onHeroStackClick}
-      onClick={onHeroStackClick}
+      disabled={!plateClick}
+      onClick={plateClick}
+      aria-label={editBot ? `调整机器人 ${player.name}` : undefined}
       className={`relative z-10 flex flex-col items-center rounded-lg border-2 px-2 py-[3px] leading-none ${
         winner
           ? 'border-ink bg-gold text-ink'

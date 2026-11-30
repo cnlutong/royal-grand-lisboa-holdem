@@ -2,6 +2,8 @@ import type { RoomSnapshot, ServerInfoResponse } from '@poker/shared';
 import { Armchair, Bot, BotPlus, Check, Coins, Copy, LogOut, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
+import { botLevelLabel, botStyleLabel } from '@poker/shared';
+import { LEVEL_TONE } from '../../utils/botPrefs.js';
 import { fmt } from '../../utils/format.js';
 import { updateSettings, useSettings } from '../../utils/settings.js';
 import { FighterSelect } from '../FighterSelect.js';
@@ -25,6 +27,7 @@ interface MenuSheetProps {
   onSetCharacter: (id: number) => void;
   isHost: boolean;
   onAddBot: () => void;
+  onEditBot: (playerId: string) => void;
   onRemoveBot: (playerId: string) => void;
 }
 
@@ -37,7 +40,7 @@ const TABS: Array<{ id: MenuTab; label: string }> = [
 ];
 
 export function MenuSheet(props: MenuSheetProps) {
-  const { open, tab, onTab, onClose, snapshot, serverInfo, seated, onBuy, onStand, onLeave, characterId, onSetCharacter, isHost, onAddBot, onRemoveBot } =
+  const { open, tab, onTab, onClose, snapshot, serverInfo, seated, onBuy, onStand, onLeave, characterId, onSetCharacter, isHost, onAddBot, onEditBot, onRemoveBot } =
     props;
   return (
     <Sheet open={open} onClose={onClose} variant="side" title={<span className="num tracking-widest">#{snapshot.roomCode}</span>}>
@@ -51,7 +54,7 @@ export function MenuSheet(props: MenuSheetProps) {
 
       <div className="min-h-[300px]">
         {tab === 'invite' && <InviteTab snapshot={snapshot} serverInfo={serverInfo} />}
-        {tab === 'ledger' && <LedgerTab snapshot={snapshot} isHost={isHost} onAddBot={onAddBot} onRemoveBot={onRemoveBot} />}
+        {tab === 'ledger' && <LedgerTab snapshot={snapshot} isHost={isHost} onAddBot={onAddBot} onEditBot={onEditBot} onRemoveBot={onRemoveBot} />}
         {tab === 'fighter' && <FighterSelect value={characterId} onChange={onSetCharacter} stageHeight={300} />}
         {tab === 'log' && <LogTab snapshot={snapshot} />}
         {tab === 'settings' && <SettingsTab />}
@@ -119,11 +122,13 @@ function LedgerTab({
   snapshot,
   isHost,
   onAddBot,
+  onEditBot,
   onRemoveBot,
 }: {
   snapshot: RoomSnapshot;
   isHost: boolean;
   onAddBot: () => void;
+  onEditBot: (playerId: string) => void;
   onRemoveBot: (playerId: string) => void;
 }) {
   const hasEmptySeat = snapshot.seats.some((s) => s === null);
@@ -147,7 +152,20 @@ function LedgerTab({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 truncate text-[14px] font-semibold">
               <span className="truncate">{p.name}</span>
-              {p.isBot && <Bot className="h-3.5 w-3.5 shrink-0 text-cyan" aria-label="机器人" />}
+              {p.isBot && (
+                <button
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() => onEditBot(p.id)}
+                  className={`flex shrink-0 items-center gap-1 rounded-full border border-ink px-1.5 py-[1px] text-[11px] leading-tight ${
+                    LEVEL_TONE[p.bot?.level ?? 'normal']
+                  }`}
+                  aria-label={isHost ? `调整机器人 ${p.name}` : '机器人'}
+                >
+                  <Bot className="h-3 w-3" />
+                  {p.bot ? `${botLevelLabel(p.bot.level)}·${botStyleLabel(p.bot.style)}` : 'AI'}
+                </button>
+              )}
             </div>
             <div className="num text-[12px] text-mute">
               {fmt(p.totalBuyIn)} → {fmt(p.chips + p.pendingRebuy)}

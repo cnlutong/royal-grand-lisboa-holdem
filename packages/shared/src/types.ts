@@ -1,3 +1,5 @@
+import type { BotLevel, BotProfile, BotStylePick } from './bots.js';
+
 export type Suit = 'spades' | 'hearts' | 'diamonds' | 'clubs';
 
 /** 2..10, 11=J, 12=Q, 13=K, 14=A */
@@ -81,6 +83,8 @@ export interface SeatPlayerView {
   hasShownCards?: boolean;
   /** Computer-controlled player */
   isBot?: boolean;
+  /** Level and style, for bots only */
+  bot?: BotProfile;
 }
 
 export interface PotView {
@@ -155,6 +159,9 @@ export interface CreateRoomPayload {
   config: RoomConfig;
   /** Computer players to seat right away */
   bots?: number;
+  /** Level / style for those bots */
+  botLevel?: BotLevel;
+  botStyle?: BotStylePick;
 }
 
 export interface JoinRoomPayload {
@@ -194,6 +201,14 @@ export interface SitDownPayload {
 export interface AddBotPayload {
   /** Seat to fill; omitted = first empty seat */
   seatIndex?: number;
+  level?: BotLevel;
+  style?: BotStylePick;
+}
+
+export interface ConfigureBotPayload {
+  playerId: string;
+  level: BotLevel;
+  style: BotStylePick;
 }
 
 export interface RemoveBotPayload {
