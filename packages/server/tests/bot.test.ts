@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { type RoomConfig, createDeck, evaluateBestHand, parseCard } from '../../shared/src/index.js';
 import { PokerRoom } from '../src/engine/PokerRoom.js';
-import { createBotStyle, decideBotAction, estimateEquity, randomBotStyle, scoreHand } from '../src/engine/bot.js';
+import {
+  type BotStyle,
+  createBotStyle,
+  decideBotAction,
+  estimateEquity,
+  markBotHandStart,
+  randomBotStyle,
+  scoreHand,
+  updateBotMood,
+} from '../src/engine/bot.js';
 
 const config: RoomConfig = {
   maxPlayers: 6,
@@ -77,12 +86,12 @@ describe('Bot decisions', () => {
 });
 
 describe('Bot levels and styles', () => {
-  // Same spot over and over: flop, medium pair facing a pot-sized bet, heads-up
-  const spot = (level: 'easy' | 'normal' | 'hard', style: 'rock' | 'station' | 'maniac' | 'solid') => {
+  // Same spot over and over: K-7-2 flop facing a half-pot bet, heads-up
+  const spot = (level: 'easy' | 'normal' | 'hard', style: 'rock' | 'station' | 'maniac' | 'solid', hole = ['9h', '9c']) => {
     const tally = { fold: 0, call: 0, raise: 0, check: 0, allin: 0 };
     for (let i = 0; i < 150; i++) {
       const a = decideBotAction({
-        holeCards: cards('9h', '9c'),
+        holeCards: cards(...hole),
         board: cards('Kd', '7s', '2c'),
         street: 'flop',
         opponents: 1,
@@ -102,9 +111,10 @@ describe('Bot levels and styles', () => {
   };
 
   it('a calling station continues far more often than a rock', () => {
-    const rock = spot('normal', 'rock');
-    const station = spot('normal', 'station');
-    expect(station.fold).toBeLessThan(rock.fold);
+    // Queen-high with no pair: a rock lets it go, a station hangs on
+    const rock = spot('normal', 'rock', ['Qh', '8c']);
+    const station = spot('normal', 'station', ['Qh', '8c']);
+    expect(station.fold).toBeLessThan(rock.fold / 3);
   });
 
   it('a maniac raises more than a rock', () => {
@@ -119,6 +129,64 @@ describe('Bot levels and styles', () => {
         createBotStyle({ level: 'easy', style: 'random' }).styleId,
       );
     }
+  });
+});
+
+describe('Bots feel like people', () => {
+  it('bots of the same style still differ in habits and leanings', () => {
+    const bots = Array.from({ length: 30 }, () => createBotStyle({ level: 'normal', style: 'solid' }));
+    expect(new Set(bots.map((b) => b.aggression.toFixed(3))).size).toBeGreaterThan(20);
+    expect(new Set(bots.map((b) => b.quirks.join(','))).size).toBeGreaterThan(5);
+    for (const b of bots) {
+      expect(b.quirks.length).toBeLessThanOrEqual(2);
+      expect(b.quirks.includes('bigBets') && b.quirks.includes('smallBets')).toBe(false);
+    }
+  });
+
+  it('a big loss tilts a bot and it cools off over the next hands', () => {
+    const bot = { ...createBotStyle({ level: 'normal', style: 'solid' }), tiltProne: 1 };
+    markBotHandStart(bot, 2000);
+    expect(updateBotMood(bot, 600, 20)).toBe('tilted');
+    expect(bot.mood.tilt).toBeGreaterThan(0.45);
+
+    const events: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      markBotHandStart(bot, 600);
+      const e = updateBotMood(bot, 600, 20);
+      if (e) events.push(e);
+    }
+    expect(events).toContain('calmed');
+    expect(bot.mood.tilt).toBeLessThan(0.2);
+  });
+
+  it('a tilted bot plays looser and pushier than a calm one', () => {
+    const tally = (bot: BotStyle) => {
+      const t = { fold: 0, call: 0, raise: 0, check: 0, allin: 0 };
+      for (let i = 0; i < 200; i++) {
+        t[
+          decideBotAction({
+            holeCards: cards('Qh', '8c'),
+            board: cards('Kd', '7s', '2c'),
+            street: 'flop',
+            opponents: 1,
+            pot: 200,
+            toCall: 100,
+            chips: 2000,
+            betThisStreet: 0,
+            currentHighestBet: 100,
+            minRaiseTo: 200,
+            bigBlind: 20,
+            smallBlind: 10,
+            style: bot,
+          }).type
+        ]++;
+      }
+      return t;
+    };
+    const base = { ...createBotStyle({ level: 'normal', style: 'solid' }), quirks: [], tightness: 0.04, aggression: 0.6 };
+    const calm = tally({ ...base, mood: { loose: 0, heat: 0, tilt: 0, startChips: null } });
+    const tilted = tally({ ...base, mood: { loose: 0, heat: 0, tilt: 1, startChips: null } });
+    expect(tilted.fold).toBeLessThan(calm.fold);
   });
 });
 

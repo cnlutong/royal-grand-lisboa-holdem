@@ -26,7 +26,16 @@ import {
   evaluateBestHand,
   shuffleDeck,
 } from '@poker/shared';
-import { BOT_NAMES, type BotStyle, createBotStyle, decideBotAction, profileOf } from './bot.js';
+import {
+  BOT_NAMES,
+  type BotMoodEvent,
+  type BotStyle,
+  createBotStyle,
+  decideBotAction,
+  markBotHandStart,
+  profileOf,
+  updateBotMood,
+} from './bot.js';
 
 export interface InternalPlayer {
   id: string;
@@ -60,8 +69,8 @@ export interface PokerRoomOptions {
   randomInt?: (maxExclusive: number) => number;
   runoutStepMs?: number;
   nextHandDelayMs?: number;
-  /** Bot "thinking" time per decision; defaults to a human-looking 1–3 s */
-  botThinkMs?: (ctx: { newStreet: boolean }) => number;
+  /** Bot "thinking" time per decision; defaults to a human-looking 1–3 s, longer for big calls */
+  botThinkMs?: (ctx: BotThinkContext) => number;
 }
 
 const DEFAULT_RUNOUT_STEP_MS = 2200;
@@ -70,10 +79,29 @@ const MAX_ACTION_LOG = 30;
 const CHARACTER_COUNT = 4;
 const AVATAR_COUNT = 12;
 
-function defaultBotThinkMs({ newStreet }: { newStreet: boolean }): number {
-  // Give the board reveal on the client time to land before the bot acts
-  return 1000 + Math.random() * 1500 + (newStreet ? 900 : 0);
+export interface BotThinkContext {
+  newStreet: boolean;
+  /** The bot's own pace: < 1 quick, > 1 deliberate */
+  tempo: number;
+  /** Price to continue relative to the pot (0 when checking is free) */
+  pressure: number;
 }
+
+function defaultBotThinkMs({ newStreet, tempo, pressure }: BotThinkContext): number {
+  let ms = (800 + Math.random() * 1400) * tempo;
+  // Give the board reveal on the client time to land before the bot acts
+  if (newStreet) ms += 900;
+  // Big decisions take longer, and now and then someone just tanks
+  if (pressure > 0.4) ms += 600 + Math.random() * 1400 * Math.min(1.5, pressure);
+  if (Math.random() < 0.06) ms += 2000 + Math.random() * 2500;
+  return ms;
+}
+
+const MOOD_LINES: Record<Exclude<BotMoodEvent, null>, string[]> = {
+  tilted: ['输红了眼', '有点上头了', '脸色不太好看', '把筹码拍得啪啪响'],
+  calmed: ['冷静下来了', '深呼吸，回过神来', '不再赌气了'],
+  hot: ['手感正热', '越打越来劲', '哼起了小曲'],
+};
 
 function clampCharacter(id: unknown): number {
   const n = Math.floor(Number(id));
@@ -120,7 +148,7 @@ export class PokerRoom {
   private readonly randomInt: (maxExclusive: number) => number;
   private readonly runoutStepMs: number;
   private readonly nextHandDelayMs: number;
-  private readonly botThinkMs: (ctx: { newStreet: boolean }) => number;
+  private readonly botThinkMs: (ctx: BotThinkContext) => number;
 
   constructor(options: PokerRoomOptions) {
     this.roomCode = options.roomCode;
@@ -568,10 +596,19 @@ export class PokerRoom {
       seat.cards = [];
       seat.lastAction = undefined;
       seat.hasShownCards = false;
-      if (seat.bot && seat.chips <= 0) {
-        seat.chips = this.config.initialChips;
-        seat.totalBuyIn += this.config.initialChips;
-        this.addLog(`${seat.name} 补充了 ${this.config.initialChips} 筹码`, 'gold');
+      if (seat.bot) {
+        // How the last hand went colours how it plays the next one
+        const event = updateBotMood(seat.bot, seat.chips, this.config.bigBlind);
+        if (event) {
+          const lines = MOOD_LINES[event];
+          this.addLog(`${seat.name} ${lines[Math.floor(Math.random() * lines.length)]}`, event === 'tilted' ? 'danger' : 'normal');
+        }
+        if (seat.chips <= 0) {
+          seat.chips = this.config.initialChips;
+          seat.totalBuyIn += this.config.initialChips;
+          this.addLog(`${seat.name} 补充了 ${this.config.initialChips} 筹码`, 'gold');
+        }
+        markBotHandStart(seat.bot, seat.chips);
       }
       seat.status = seat.chips > 0 ? 'waiting_next_hand' : 'busted';
     }
@@ -1168,7 +1205,9 @@ export class PokerRoom {
     const seatIndex = bot.seatIndex!;
     const expectedHand = this.handNumber;
     const newStreet = this.actedPlayerIds.size === 0 && this.street !== 'preflop';
-    let delay = this.botThinkMs({ newStreet });
+    const toCall = Math.max(0, this.currentHighestBet - bot.betThisStreet);
+    const pot = Math.max(this.getTotalPotAmount(), this.config.bigBlind);
+    let delay = this.botThinkMs({ newStreet, tempo: bot.bot?.tempo ?? 1, pressure: toCall / pot });
     if (this.turnDurationMs) delay = Math.min(delay, Math.max(0, this.turnDurationMs - 800));
     this.botTimer = setTimeout(() => {
       this.botTimer = null;

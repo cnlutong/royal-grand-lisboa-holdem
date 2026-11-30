@@ -10,7 +10,38 @@ import {
   createDeck,
 } from '@poker/shared';
 
-/** A bot's resolved tendencies: its style preset (with a little jitter) plus its level. */
+/**
+ * Personal habits layered on top of a style, so two bots of the same style
+ * still play like different people.
+ */
+export type BotQuirk =
+  | 'suited' // overvalues suited and connected cards preflop
+  | 'pairs' // hates folding a pocket pair
+  | 'heroCall' // "you're bluffing": calls down rivers too light
+  | 'scared' // folds to big bets more than it should
+  | 'bully' // pushes hard when heads-up
+  | 'limper' // likes to just call preflop instead of raising
+  | 'trapper' // slow-plays big hands
+  | 'bigBets' // sizes bets large
+  | 'smallBets'; // sizes bets small
+
+export const BOT_QUIRKS: readonly BotQuirk[] = [
+  'suited', 'pairs', 'heroCall', 'scared', 'bully', 'limper', 'trapper', 'bigBets', 'smallBets',
+];
+
+/** How a bot feels right now; drifts from hand to hand and after big pots. */
+export interface BotMood {
+  /** Drift in hand selection: > 0 playing looser than usual, < 0 tighter */
+  loose: number;
+  /** Drift in aggression: > 0 feeling pushy, < 0 passive */
+  heat: number;
+  /** 0..1 frustration after losing big pots; fades over a few hands */
+  tilt: number;
+  /** Stack when the last hand started, to see how it went */
+  startChips: number | null;
+}
+
+/** A bot's resolved tendencies: its style preset (with personal jitter), level, habits and mood. */
 export interface BotStyle {
   level: BotLevel;
   styleId: BotStyleId;
@@ -20,6 +51,12 @@ export interface BotStyle {
   aggression: number;
   /** Chance of betting with air when checked to. */
   bluff: number;
+  quirks: BotQuirk[];
+  /** How easily big losses get to it (0..1) */
+  tiltProne: number;
+  /** Speed of play: < 1 quick, > 1 deliberate */
+  tempo: number;
+  mood: BotMood;
 }
 
 export const BOT_NAMES = [
@@ -52,14 +89,84 @@ export function createBotStyle(
 ): BotStyle {
   const styleId = resolveBotStyle(profile.style, rand);
   const base = STYLE_PRESETS[styleId];
-  const jitter = (n: number) => n + (rand() - 0.5) * 0.04;
+  const spread = (n: number, width: number) => n + (rand() * 2 - 1) * width;
+
+  // 0–2 personal habits, never two that contradict each other
+  const quirks: BotQuirk[] = [];
+  const count = rand() < 0.2 ? 0 : rand() < 0.6 ? 1 : 2;
+  while (quirks.length < count) {
+    const q = BOT_QUIRKS[Math.floor(rand() * BOT_QUIRKS.length)];
+    const clash =
+      quirks.includes(q) ||
+      (q === 'bigBets' && quirks.includes('smallBets')) ||
+      (q === 'smallBets' && quirks.includes('bigBets')) ||
+      (q === 'heroCall' && quirks.includes('scared')) ||
+      (q === 'scared' && quirks.includes('heroCall'));
+    if (!clash) quirks.push(q);
+  }
+
   return {
     level: profile.level,
     styleId,
-    tightness: jitter(base.tightness),
-    aggression: Math.max(0, Math.min(1, jitter(base.aggression))),
-    bluff: Math.max(0, jitter(base.bluff)),
+    tightness: spread(base.tightness, 0.03),
+    aggression: clamp01(spread(base.aggression, 0.1)),
+    bluff: Math.max(0, spread(base.bluff, 0.03)),
+    quirks,
+    // Good players keep their cool better
+    tiltProne: (0.3 + rand() * 0.7) * (profile.level === 'hard' ? 0.5 : profile.level === 'easy' ? 1.2 : 1),
+    tempo: 0.7 + rand() * 0.7,
+    mood: { loose: 0, heat: 0, tilt: 0, startChips: null },
   };
+}
+
+function clamp01(n: number): number {
+  return Math.max(0, Math.min(1, n));
+}
+
+/** Roughly normal noise in -1..1 */
+function wobble(rand: () => number): number {
+  return (rand() + rand() + rand()) / 1.5 - 1;
+}
+
+export type BotMoodEvent = 'tilted' | 'calmed' | 'hot' | null;
+
+/**
+ * Call once per hand with the bot's current stack, before any rebuy. Moods
+ * drift a little every hand; a big loss tilts the bot, a big win fires it up.
+ */
+export function updateBotMood(
+  style: BotStyle,
+  chips: number,
+  bigBlind: number,
+  rand: () => number = Math.random,
+): BotMoodEvent {
+  const mood = style.mood;
+  const net = mood.startChips === null ? 0 : chips - mood.startChips;
+  const wasTilted = mood.tilt >= 0.45;
+
+  // Mean-reverting drift: some hands it feels like gambling, some it doesn't
+  mood.loose = mood.loose * 0.7 + wobble(rand) * 0.035;
+  mood.heat = mood.heat * 0.7 + wobble(rand) * 0.1;
+  mood.tilt *= 0.72;
+
+  let event: BotMoodEvent = null;
+  const bigPot = 25 * bigBlind;
+  if (net <= -bigPot) {
+    mood.tilt = Math.min(1, mood.tilt + style.tiltProne * Math.min(1, -net / (60 * bigBlind)) * 0.9);
+    if (!wasTilted && mood.tilt >= 0.45) event = 'tilted';
+  } else if (net >= bigPot) {
+    mood.tilt *= 0.4;
+    mood.heat += 0.08;
+    if (rand() < 0.35) event = 'hot';
+  }
+  if (event === null && wasTilted && mood.tilt < 0.45) event = 'calmed';
+  mood.startChips = null;
+  return event;
+}
+
+/** Remember the stack a hand starts with (after rebuys). */
+export function markBotHandStart(style: BotStyle, chips: number): void {
+  style.mood.startChips = chips;
 }
 
 export function profileOf(style: BotStyle): BotProfile {
@@ -228,6 +335,17 @@ function roundTo(value: number, unit: number): number {
   return Math.max(unit, Math.round(value / unit) * unit);
 }
 
+/** Equity-free read of two hole cards for preflop habits. */
+function holeShape(hole: Card[]): { pair: boolean; suited: boolean; connected: boolean } {
+  if (hole.length < 2) return { pair: false, suited: false, connected: false };
+  const [a, b] = hole;
+  const gap = Math.abs(a.rank - b.rank);
+  return { pair: gap === 0, suited: a.suit === b.suit, connected: gap === 1 || gap === 2 || gap === 12 };
+}
+
+/** Per-decision wobble in a bot's thresholds: nobody plays the same spot the same way every time. */
+const LEVEL_WOBBLE: Record<BotLevel, number> = { easy: 0.06, normal: 0.04, hard: 0.025 };
+
 export function decideBotAction(input: BotDecisionInput): PlayerActionPayload {
   const rand = input.rand ?? Math.random;
   const { toCall, chips, style, currentHighestBet, minRaiseTo, bigBlind, smallBlind } = input;
@@ -238,18 +356,38 @@ export function decideBotAction(input: BotDecisionInput): PlayerActionPayload {
   const canRaise = minRaiseTo > currentHighestBet && maxTotal > currentHighestBet;
   const pot = Math.max(input.pot, bigBlind);
   const preflop = input.street === 'preflop';
+  const river = input.street === 'river';
+  const has = (q: BotQuirk) => style.quirks.includes(q);
+  // Good players lean on their habits less
+  const habit = hard ? 0.6 : 1;
+
+  // Today's version of this bot: base style, shifted by mood and tilt, plus a little wobble
+  const { mood } = style;
+  const wob = LEVEL_WOBBLE[style.level];
+  const tightness = style.tightness - mood.loose - mood.tilt * 0.08 + wobble(rand) * wob;
+  const headsUpBully = has('bully') && input.opponents === 1 ? 0.2 * habit : 0;
+  const aggression = clamp01(style.aggression + mood.heat + mood.tilt * 0.3 + headsUpBully + wobble(rand) * wob * 2);
+  const bluff = Math.max(0, style.bluff * (1 + mood.tilt * 1.5) + mood.tilt * 0.05 + headsUpBully * 0.3);
 
   let equity = estimateEquity(input.holeCards, input.board, input.opponents, rand, tuning.evals);
   // Weaker bots misjudge their hands
-  equity = Math.max(0, Math.min(1, equity + (rand() * 2 - 1) * tuning.noise));
+  equity = clamp01(equity + (rand() * 2 - 1) * tuning.noise);
   // A big bet usually means a strong hand; better players respect that
   if (hard && toCall > 0) equity -= Math.min(0.12, (toCall / pot) * 0.1);
   const fair = 1 / (input.opponents + 1);
   // How far ahead of an even share this hand is: 0 = average, 1 = a lock
-  const edge = (equity - fair) / (1 - fair);
+  let edge = (equity - fair) / (1 - fair);
+  if (preflop) {
+    // Hands people fall in love with
+    const shape = holeShape(input.holeCards);
+    if (has('suited') && (shape.suited || shape.connected)) edge += 0.07 * habit;
+    if (has('pairs') && shape.pair) edge += 0.12 * habit;
+  }
 
   const raiseTo = (target: number): PlayerActionPayload => {
-    let to = roundTo(target, smallBlind);
+    // People bet round numbers more often than not
+    const unit = !hard && target > bigBlind * 8 && rand() < 0.5 ? bigBlind * 5 : smallBlind;
+    let to = roundTo(target, unit);
     to = Math.max(to, minRaiseTo);
     // Shoving beats leaving a sliver behind
     if (to >= maxTotal * 0.8) return { type: 'allin' };
@@ -257,30 +395,36 @@ export function decideBotAction(input: BotDecisionInput): PlayerActionPayload {
   };
 
   const betSize = (bluffing = false): number => {
+    let sizing = 1;
+    if (has('bigBets')) sizing *= 1 + 0.3 * habit;
+    if (has('smallBets')) sizing *= 1 - 0.3 * habit;
+    if (style.styleId === 'maniac') sizing *= 1.3;
+    // Tilted players bet bigger
+    sizing *= 1 + mood.tilt * 0.4;
     if (preflop) {
       const base =
         currentHighestBet <= bigBlind
           ? bigBlind * (2.5 + rand() + (hard ? Math.max(0, input.opponents - 2) * 0.3 : 0))
           : currentHighestBet * (2.6 + rand() * 0.6);
-      return easy ? base * (0.6 + rand() * 1.2) : base;
+      return (easy ? base * (0.6 + rand() * 1.2) : base) * (1 + (sizing - 1) * 0.5);
     }
     let frac: number;
     if (easy) frac = 0.25 + rand() * 1.25;
     else if (hard) frac = bluffing ? 0.45 + rand() * 0.15 : edge > 0.7 ? 0.75 + rand() * 0.35 : 0.5 + rand() * 0.2;
     else frac = edge > 0.6 ? 0.7 + rand() * 0.4 : 0.45 + rand() * 0.3;
-    if (style.styleId === 'maniac') frac *= 1.3;
-    return currentHighestBet + Math.max(bigBlind, (pot + toCall) * frac);
+    return currentHighestBet + Math.max(bigBlind, (pot + toCall) * frac * sizing);
   };
 
-  // Easy bots sometimes just click something
-  if (tuning.blunder > 0 && rand() < tuning.blunder) {
+  // Easy bots (and steaming ones) sometimes just click something
+  const blunder = tuning.blunder + mood.tilt * 0.04;
+  if (blunder > 0 && rand() < blunder) {
     if (toCall <= 0) return canRaise && rand() < 0.5 ? raiseTo(betSize()) : { type: 'check' };
     return rand() < 0.6 ? (toCall >= chips ? { type: 'allin' } : { type: 'call' }) : { type: 'fold' };
   }
 
   // Short stack relative to the pot: good hands just get it in
   const spr = chips / pot;
-  if (hard && !preflop && spr < 1.2 && edge > 0.35 + style.tightness) {
+  if (hard && !preflop && spr < 1.2 && edge > 0.35 + tightness) {
     return maxTotal > currentHighestBet && (canRaise || toCall >= chips) ? { type: 'allin' } : { type: 'call' };
   }
 
@@ -288,10 +432,11 @@ export function decideBotAction(input: BotDecisionInput): PlayerActionPayload {
     if (canRaise) {
       const monster = edge > 0.8;
       // Slow-play a monster now and then to let others catch up
-      if (hard && monster && !preflop && input.street !== 'river' && rand() < 0.3) return { type: 'check' };
-      if (edge > 0.3 + style.tightness && rand() < 0.5 + style.aggression * 0.5) return raiseTo(betSize());
-      if (edge > 0.1 && rand() < style.aggression * 0.55) return raiseTo(betSize());
-      const bluffChance = style.bluff * (hard && input.inPosition ? 3 : 2);
+      const slowPlay = (hard ? 0.3 : 0.1) + (has('trapper') ? 0.35 * habit : 0);
+      if (monster && !preflop && !river && rand() < slowPlay) return { type: 'check' };
+      if (edge > 0.3 + tightness && rand() < 0.5 + aggression * 0.5) return raiseTo(betSize());
+      if (edge > 0.1 && rand() < aggression * 0.55) return raiseTo(betSize());
+      const bluffChance = bluff * (hard && input.inPosition ? 3 : 2);
       if (!preflop && input.opponents <= 2 && rand() < bluffChance) return raiseTo(betSize(true));
     }
     return { type: 'check' };
@@ -300,17 +445,19 @@ export function decideBotAction(input: BotDecisionInput): PlayerActionPayload {
   const price = toCall / (pot + toCall);
   const commitment = Math.min(1, toCall / Math.max(1, chips));
   // Players still betting are stronger than random hands, and big calls need a cushion
-  const needed = easy
-    ? price + style.tightness - 0.04
-    : price + style.tightness + commitment * 0.08 + (preflop ? 0 : 0.04);
+  let needed = easy
+    ? price + tightness - 0.04
+    : price + tightness + commitment * 0.08 + (preflop ? 0 : 0.04);
+  if (has('heroCall') && river) needed -= 0.08 * habit;
+  if (has('scared') && toCall > pot * 0.6) needed += 0.07 * habit;
   // Preflop, only continue with hands that beat an average holding
-  const playable = !preflop || edge > style.tightness + (toCall > bigBlind ? 0.12 : 0.03) - (easy ? 0.1 : 0);
+  const playable = !preflop || edge > tightness + (toCall > bigBlind ? 0.12 : 0.03) - (easy ? 0.1 : 0);
 
   if (equity < needed || !playable) {
     // Occasional float with a cheap price
-    if (!preflop && price < 0.25 && edge > 0 && rand() < style.bluff) return { type: 'call' };
+    if (!preflop && price < 0.25 && edge > 0 && rand() < bluff) return { type: 'call' };
     // Good players turn some folds into bluff raises when in position
-    if (hard && canRaise && !preflop && input.inPosition && input.opponents === 1 && rand() < style.bluff * 0.8) {
+    if (hard && canRaise && !preflop && input.inPosition && input.opponents === 1 && rand() < bluff * 0.8) {
       return raiseTo(betSize(true) + toCall);
     }
     return { type: 'fold' };
@@ -318,8 +465,10 @@ export function decideBotAction(input: BotDecisionInput): PlayerActionPayload {
 
   // Hard bots don't open-limp: raise playable hands or let them go
   const openLimp = preflop && currentHighestBet <= bigBlind && toCall > 0;
-  const raiseBar = 0.42 + style.tightness - (hard && openLimp ? 0.3 : 0);
-  if (canRaise && edge > raiseBar && rand() < 0.3 + style.aggression * 0.6 + (hard && openLimp ? 0.4 : 0)) {
+  const limps = has('limper') && preflop && !hard;
+  const raiseBar = 0.42 + tightness - (hard && openLimp ? 0.3 : 0);
+  const raiseChance = (0.3 + aggression * 0.6 + (hard && openLimp ? 0.4 : 0)) * (limps ? 0.45 : 1);
+  if (canRaise && edge > raiseBar && rand() < raiseChance) {
     return raiseTo(betSize());
   }
   if (hard && openLimp && edge < 0.2 && rand() < 0.6) return { type: 'fold' };
