@@ -48,6 +48,8 @@ interface ArmEls {
   band: SVGPathElement;
   cuff: SVGPathElement;
   tattoo: SVGPathElement;
+  hatchStrip: SVGPathElement;
+  muscle: SVGPathElement;
   hand: SVGGElement;
   handKey: string;
 }
@@ -94,7 +96,7 @@ export class ComicFigure {
       `</defs>` +
       `<g class="cf-flip"${opts.flip ? ' transform="translate(400 0) scale(-1 1)"' : ''}>` +
       `<g class="cf-body">` +
-      `<g class="cf-hairback">${L.hairBack()}</g>` +
+      `<g class="cf-hairback">${L.hairBack(uid)}</g>` +
       `<g class="cf-torso">${L.torso(uid)}</g>` +
       `<g class="cf-head">${face(L, uid)}${L.hairFront(uid)}</g>` +
       `<g class="cf-arm-a"></g><g class="cf-arm-b"></g>` +
@@ -127,11 +129,13 @@ export class ComicFigure {
     const lite = p(A.lite ?? 'none');
     const band = p(A.band ?? 'none', { stroke: INK, 'stroke-width': '2.5' });
     const cuff = p(A.cuff ?? 'none', { stroke: INK, 'stroke-width': '2.5' });
+    const hatchStrip = p(A.cloth || !this.look.male ? 'none' : `url(#${this.uid}-hatch)`, { opacity: '.75' });
     const tattoo = p(A.tattoo ?? 'none');
+    const muscle = p(INK);
     const detail = p('none', { stroke: INK, 'stroke-width': '2.4', 'stroke-linecap': 'round' });
     const hand = document.createElementNS(NS, 'g');
     g.appendChild(hand);
-    return { outline, upper, fore, elbow, shade, black, lite, detail, band, cuff, tattoo, hand, handKey: '' };
+    return { outline, upper, fore, elbow, shade, black, lite, detail, band, cuff, tattoo, hatchStrip, muscle, hand, handKey: '' };
   }
 
   /** Apply a pose (already interpolated). `t` drives small secondary motion. */
@@ -139,7 +143,9 @@ export class ComicFigure {
     const lean = p.lean ?? 0;
     this.body.setAttribute('transform', lean ? `rotate(${f1(lean)} 200 600)` : '');
     const tilt = p.head ?? 0;
-    const ht = tilt ? `rotate(${f1(tilt)} 200 220)` : '';
+    // heroic proportions: the head is drawn full size and scaled down around the chin
+    const hs = this.look.headScale;
+    const ht = `${tilt ? `rotate(${f1(tilt)} 200 220) ` : ''}translate(200 214) scale(${hs}) translate(-200 -214)`;
     this.head.setAttribute('transform', ht);
     this.hairBack.setAttribute('transform', ht);
     this.drawArm(this.armA, -1, p.a, p.ra ?? 1, p.handA, this.look.propA, this.state.a);
@@ -281,6 +287,37 @@ export class ComicFigure {
     det += `M${f1(e1[0])},${f1(e1[1])}L${f1(e2[0])},${f1(e2[1])}`;
     if (A.wraps) for (const k of [0.45, 0.58, 0.71, 0.84]) det += line(fo, k);
     els.detail.setAttribute('d', det);
+    // half-tone hatching between the light and the black shadow
+    els.hatchStrip.setAttribute('d', A.cloth ? '' : strip(up, UP_PEAK, UP_BULGE, su, 0.6, 0.05) + strip(fo, FO_PEAK, FO_BULGE, sf, 0.6, 0.05));
+    // anatomy (bare arms) or fabric folds (sleeves), inked as brush strokes
+    let mus = '';
+    if (A.cloth) {
+      // zig-zag folds bunching at the elbow, a pull fold from the shoulder
+      for (const [k, o0, o1] of [
+        [0.72, 0.45, -0.1],
+        [0.82, -0.4, 0.15],
+        [0.9, 0.35, -0.25],
+      ] as const)
+        mus += taperD(at(up, k - 0.06, o0), at(up, k, (o0 + o1) / 2), at(up, k + 0.04, o1), 3.2);
+      for (const [k, o0, o1] of [
+        [0.12, -0.4, 0.2],
+        [0.24, 0.35, -0.2],
+      ] as const)
+        mus += taperD(at(fo, k - 0.05, o0), at(fo, k, (o0 + o1) / 2), at(fo, k + 0.05, o1), 2.8);
+      mus += taperD(at(up, 0.05, -0.2), at(up, 0.3, -0.05), at(up, 0.5, 0.1), 2.4);
+    } else {
+      // deltoid wrapping into the arm, biceps / triceps split, forearm flexor line
+      if (this.look.male) {
+        mus += taperD(at(up, 0.02, 0.45), at(up, 0.3, 0.1), at(up, 0.5, -0.45), 3.6);
+        mus += taperD(at(up, 0.45, 0.05), at(up, 0.65, 0.12), at(up, 0.86, 0.05), 2.8);
+        mus += taperD(at(fo, 0.05, -0.15), at(fo, 0.3, 0.05), at(fo, 0.62, 0.1), 2.8);
+        mus += taperD(at(fo, 0.08, 0.3), at(fo, 0.22, 0.2), at(fo, 0.4, 0.28), 2);
+      } else {
+        // women: one soft deltoid line only, comics keep their limbs clean
+        mus += taperD(at(up, 0.04, 0.4), at(up, 0.22, 0.2), at(up, 0.34, 0.05), 1.4);
+      }
+    }
+    els.muscle.setAttribute('d', mus);
     els.detail.setAttribute('stroke-width', A.wraps ? '2.4' : '2');
     if (A.tattoo) {
       const t1 = at(up, 0.2, -0.5);
@@ -300,7 +337,7 @@ export class ComicFigure {
       els.handKey = key;
       els.hand.innerHTML = handArt(hand, A.hand, hand === 'prop' ? prop : null, this.look.gold);
     }
-    const HS = this.look.male ? 1.4 : 1.18;
+    const HS = this.look.male ? 1.55 : 1.2;
     const ang2 = (Math.atan2(df[1], df[0]) * 180) / Math.PI - 90;
     els.hand.setAttribute('transform', `translate(${f1(W[0])} ${f1(W[1])}) rotate(${f1(ang2)}) scale(${side < 0 ? -HS : HS} ${HS})`);
 

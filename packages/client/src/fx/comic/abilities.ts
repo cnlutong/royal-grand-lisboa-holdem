@@ -620,7 +620,7 @@ class BloodButterflies implements Ability {
       this.boomed = true;
       this.ctx.flash('#ff2a3c', 120);
       this.ctx.shake(1);
-      this.ctx.sfx('FWOOSH!', heroHalf(this.ctx).cx - 140, H * 0.16, 72, -8, '#ffcf3a');
+      this.ctx.sfx('FWOOSH!', heroHalf(this.ctx).cx - 140, H * 0.76, 72, -8, '#ffcf3a');
       this.petals.burst(c.x, c.y, count(this.ctx, [20, 12, 20, 30, 44]), [200, 600], { size: 8, life: 2.4, colors: ['#d0102e', '#ff4d6d', '#8a0a1a'] });
     }
     for (const f of this.flies) {

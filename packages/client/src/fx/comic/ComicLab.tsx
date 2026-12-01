@@ -23,6 +23,10 @@ export function ComicLab() {
         const f = new ComicFigure(id);
         f.el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible';
         f.setPose(poseFor(id, pose));
+        // #lab?crop=head zooms on the face, crop=chest on head + torso
+        const crop = params.get('crop');
+        if (crop === 'head') f.el.setAttribute('viewBox', '130 40 140 210');
+        if (crop === 'chest') f.el.setAttribute('viewBox', '60 30 280 420');
         cell.appendChild(f.el);
         const lab = document.createElement('div');
         lab.textContent = `${id} · ${pose}`;

@@ -135,6 +135,13 @@ export function patterns(uid: string, dot = '#0b0710'): string {
     `<pattern id="${uid}-dotsL" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">` +
     `<circle cx="5" cy="5" r="2.6" fill="${dot}"/></pattern>` +
     `<pattern id="${uid}-mesh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
-    `<path d="M0,0 L0,8 M0,0 L8,0" stroke="${dot}" stroke-width="1.2"/></pattern>`
+    `<path d="M0,0 L0,8 M0,0 L8,0" stroke="${dot}" stroke-width="1.2"/></pattern>` +
+    // pen hatching for the half-tones between light and black shadow
+    `<pattern id="${uid}-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">` +
+    `<path d="M0,2 L4,2" stroke="${dot}" stroke-width="1.05"/></pattern>` +
+    `<pattern id="${uid}-xhatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">` +
+    `<path d="M0,2 L4,2 M2,0 L2,4" stroke="${dot}" stroke-width=".9"/></pattern>` +
+    `<pattern id="${uid}-hatchF" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">` +
+    `<path d="M0,2 L4,2" stroke="${dot}" stroke-width=".8"/></pattern>`
   );
 }

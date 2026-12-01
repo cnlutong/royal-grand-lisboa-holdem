@@ -643,6 +643,8 @@ class CutInDirector {
     const polyB = `polygon(${a.x}px ${a.y}px, ${b.x}px ${b.y}px, ${b.x}px ${2 * H}px, ${a.x}px ${2 * H}px)`;
     const nx = -Math.sin(rad);
     const ny = Math.cos(rad);
+    // ink behind the halves so the gap between them reads as a gutter
+    panel.parentElement?.insertBefore(el('div', `position:absolute;inset:0;background:${INK}`), panel.parentElement.firstChild);
     // the live panel becomes one half; a static copy becomes the other
     const copy = panel.cloneNode(true) as HTMLElement;
     for (const cv of copy.querySelectorAll('canvas')) cv.remove();
