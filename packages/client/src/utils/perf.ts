@@ -1,6 +1,6 @@
 /**
- * Render-quality tier shared by every animated layer (WebGL effects, comic
- * cut-ins, the dealer, CSS ambience).
+ * Render-quality tier shared by every animated layer (WebGL effects, cut-ins,
+ * the dealer, CSS ambience).
  *
  * - `auto` (default) starts from a device guess and demotes itself to `low`
  *   when frames keep running long; the demotion is remembered across visits.

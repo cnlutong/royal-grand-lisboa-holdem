@@ -1,7 +1,7 @@
 /**
  * Late-bound handles to the character cut-in system and the table dealer.
  * The director talks to these; the hero modules register real implementations
- * when they load, so gameplay code never hard-depends on the character layer.
+ * when they load, so gameplay code never hard-depends on the 3D character layer.
  */
 
 export type CutInKind = 'allin' | 'win' | 'dealer';
@@ -19,9 +19,9 @@ export interface CutInApi {
   play(o: CutInOptions): Promise<void>;
   clear(): void;
   isBusy(): boolean;
-  /** build the figures for these character ids ahead of time */
+  /** build + compile the rigs for these character ids ahead of time */
   prewarm(ids: number[]): void;
-  /** drop the cached figures */
+  /** drop the GL context and cached rigs */
   release(): void;
 }
 

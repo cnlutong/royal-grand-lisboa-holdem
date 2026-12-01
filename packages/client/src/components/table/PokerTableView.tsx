@@ -7,7 +7,7 @@ import { DEALER_ID, voice } from '../../audio/voice.js';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
 import { cutIn } from '../../fx/bridge.js';
-import { DealerStage } from '../../fx/comicBinding.js';
+import { DealerStage } from '../../fx/heroesBinding.js';
 import { fx3d } from '../../fx/fx3d.js';
 import { manga } from '../../fx/manga/bus.js';
 import { MangaLayer } from '../../fx/manga/MangaLayer.js';
@@ -259,7 +259,7 @@ export function PokerTableView({
                 height: geo.dealer.h,
               }}
             >
-              <DealerSlot width={geo.dealer.w} height={geo.dealer.h} railY={geo.cy - geo.ry - geo.dealer.y} />
+              <DealerSlot width={geo.dealer.w} height={geo.dealer.h} />
             </div>
             <div
               ref={anchorRef(A.stage)}
@@ -450,6 +450,13 @@ export function PokerTableView({
   );
 }
 
+const BOKEH = [
+  { l: '6%', t: '12%', s: 120, c: '#ff2fd0', o: 0.22, d: 13 },
+  { l: '88%', t: '8%', s: 160, c: '#29e6ff', o: 0.16, d: 17 },
+  { l: '78%', t: '78%', s: 140, c: '#f6c544', o: 0.18, d: 15 },
+  { l: '14%', t: '70%', s: 180, c: '#8a3cff', o: 0.22, d: 19 },
+  { l: '50%', t: '-6%', s: 260, c: '#ffd8a0', o: 0.12, d: 21 },
+];
 const MOTES = Array.from({ length: 14 }, (_, i) => ({
   l: `${12 + ((i * 53) % 76)}%`,
   t: `${30 + ((i * 37) % 50)}%`,
@@ -458,11 +465,29 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({
   dx: `${((i % 3) - 1) * 26}px`,
 }));
 
-/** Casino room: the comic Macau hall backdrop, a hard spotlight and drifting sparkles. */
+/** Casino room: the Macau hall backdrop, blurred bokeh lights, lamp haze and drifting dust. */
 function Ambience() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       <CasinoHall />
+      {BOKEH.map((b, i) => (
+        <div
+          key={i}
+          className="bokeh"
+          style={
+            {
+              left: b.l,
+              top: b.t,
+              width: b.s,
+              height: b.s,
+              background: `radial-gradient(circle closest-side, ${b.c} 0%, ${b.c} 35%, transparent 100%)`,
+              '--o': b.o,
+              '--d': `${b.d}s`,
+              '--dx': `${(i % 2 ? -1 : 1) * 30}px`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
       <div className="lamp absolute inset-x-0 top-0 h-[70%]" />
       {MOTES.map((m, i) => (
         <span
@@ -499,7 +524,7 @@ function FeltEmblem({ width, mode }: { width: number; mode: string }) {
 }
 
 /** The house dealer, standing in a warm spotlight behind the top rail. */
-function DealerSlot({ width, height, railY }: { width: number; height: number; railY: number }) {
+function DealerSlot({ width, height }: { width: number; height: number }) {
   return (
     <>
       <div
@@ -508,7 +533,7 @@ function DealerSlot({ width, height, railY }: { width: number; height: number; r
           background: `radial-gradient(${width * 0.5}px ${height * 0.6}px at 50% 60%, rgba(255,214,150,.18), transparent 70%)`,
         }}
       />
-      <DealerStage width={width} height={height} railY={railY} className="absolute inset-0" />
+      <DealerStage width={width} height={height} className="absolute inset-0" />
     </>
   );
 }

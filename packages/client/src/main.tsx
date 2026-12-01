@@ -1,7 +1,6 @@
 import '@fontsource/dela-gothic-one/400.css';
 import '@fontsource/zcool-qingke-huangyou/400.css';
 import '@fontsource/anton/400.css';
-import '@fontsource/bangers/400.css';
 import '@fontsource/ma-shan-zheng/400.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -12,13 +11,13 @@ import './styles/index.css';
 
 if (import.meta.env.DEV) {
   // Dev-only handle for triggering effects from the console
-  (window as unknown as { __fx: unknown }).__fx = { manga, fx3d, comic: () => import('./fx/comic/index.js') };
+  (window as unknown as { __fx: unknown }).__fx = { manga, fx3d, heroes: () => import('./fx/heroes/index.js') };
 }
 
 const root = createRoot(document.getElementById('root')!);
 if (import.meta.env.DEV && location.hash.startsWith('#lab')) {
   // Dev-only character inspection page
-  void import('./fx/comic/ComicLab.js').then(({ ComicLab }) => root.render(<ComicLab />));
+  void import('./fx/heroes/HeroLab.js').then(({ HeroLab }) => root.render(<HeroLab />));
 } else {
   root.render(
     <StrictMode>
