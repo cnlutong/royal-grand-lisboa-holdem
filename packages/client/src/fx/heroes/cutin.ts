@@ -8,6 +8,7 @@ import { type FighterCue, voice } from '../../audio/voice.js';
 import { type HeroModel, buildHero, poseHero, setEyes } from './models.js';
 import type { Pose } from './rig.js';
 import { disposeTree, glowSprite, glowTexture } from './toon.js';
+import { type FxTier, capDpr, frameGate, getFxTier, reportFrame } from '../../utils/perf.js';
 
 export type CutInKind = 'allin' | 'win' | 'dealer';
 
@@ -171,7 +172,8 @@ class CutInDirector {
   private queue: Job[] = [];
   private busy = false;
   private idleTimer = 0;
-  private quality: 'high' | 'low' = 'high';
+  /** tier the live renderer was built for (antialias is fixed at creation) */
+  private builtFor: FxTier | null = null;
   private sideFlip = false;
   private failed = false;
   private abort: (() => void) | null = null;
@@ -198,10 +200,6 @@ class CutInDirector {
     this.abort?.();
   }
 
-  setQuality(q: 'high' | 'low'): void {
-    this.quality = q;
-  }
-
   isBusy(): boolean {
     return this.busy;
   }
@@ -209,10 +207,12 @@ class CutInDirector {
   private ensure(): boolean {
     if (this.failed) return false;
     window.clearTimeout(this.idleTimer);
-    if (this.renderer && this.host) return true;
+    if (this.renderer && this.host && this.builtFor === getFxTier()) return true;
+    if (this.renderer) this.teardown();
     injectStyle();
+    this.builtFor = getFxTier();
     try {
-      this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: this.builtFor === 'high', powerPreference: 'default' });
     } catch {
       this.failed = true;
       return false;
@@ -232,16 +232,21 @@ class CutInDirector {
     window.clearTimeout(this.idleTimer);
     this.idleTimer = window.setTimeout(() => {
       if (this.busy) return;
-      this.renderer?.dispose();
-      this.renderer?.forceContextLoss();
-      this.host?.remove();
-      this.scene?.clear();
-      this.renderer = null;
-      this.host = null;
-      this.scene = null;
-      this.camera = null;
-      this.lights = null;
+      this.teardown();
     }, 4000);
+  }
+
+  private teardown(): void {
+    this.builtFor = null;
+    this.renderer?.dispose();
+    this.renderer?.forceContextLoss();
+    this.host?.remove();
+    this.scene?.clear();
+    this.renderer = null;
+    this.host = null;
+    this.scene = null;
+    this.camera = null;
+    this.lights = null;
   }
 
   private next(): void {
@@ -273,8 +278,8 @@ class CutInDirector {
     const H = window.innerHeight;
     const portrait = H > W * 1.05;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const q = (this.quality === 'low' ? 0.5 : 1) * (reduced ? 0.3 : 1);
-    renderer.setPixelRatio(this.quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
+    const q = (this.builtFor === 'low' ? 0.5 : 1) * (reduced ? 0.3 : 1);
+    renderer.setPixelRatio(capDpr(1.5));
     renderer.setSize(W, H, false);
 
     const dealer = o.characterId === 99 || o.kind === 'dealer';
@@ -444,6 +449,8 @@ class CutInDirector {
       let done = false;
       const t0 = performance.now();
       let last = t0;
+      let lastRaf = t0;
+      const gate = frameGate(60);
       let titled = false;
       let tAcc = 0;
       let freezeSfx = false;
@@ -476,6 +483,9 @@ class CutInDirector {
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
+        reportFrame(now - lastRaf, now);
+        lastRaf = now;
+        if (!gate(now)) return;
         const ts = job.speed * this.timeScale;
         const dt = Math.min(0.05, ((now - last) / 1000) * ts);
         last = now;
@@ -830,6 +840,5 @@ class SmokePuffs {
 export const cutIn = new CutInDirector() as {
   play(o: CutInOptions): Promise<void>;
   clear(): void;
-  setQuality(q: 'high' | 'low'): void;
   isBusy(): boolean;
 };

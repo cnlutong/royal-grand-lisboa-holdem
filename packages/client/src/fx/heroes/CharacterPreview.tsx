@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { capDpr, frameGate, useFxTier } from '../../utils/perf.js';
 import { getCharacter } from './characters.js';
 import { addHeroLights } from './lights.js';
 import { type HeroModel, type PoseName, buildHero, poseHero } from './models.js';
@@ -20,18 +21,19 @@ export function CharacterPreview({ id, height, className = '' }: CharacterPrevie
   const hostRef = useRef<HTMLDivElement | null>(null);
   const idRef = useRef(id);
   const swapRef = useRef<((next: number) => void) | null>(null);
+  const tier = useFxTier();
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: tier === 'high', powerPreference: 'low-power' });
     } catch {
       return;
     }
     const w = Math.round(height * 0.62);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(capDpr(1.75));
     renderer.setSize(w, height);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = 'block';
@@ -67,8 +69,10 @@ export function CharacterPreview({ id, height, className = '' }: CharacterPrevie
     const start = performance.now();
     let last = start;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const gate = frameGate(tier === 'high' ? 40 : 24);
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
+      if (document.hidden || !gate(now)) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = (now - start) / 1000;
@@ -97,7 +101,7 @@ export function CharacterPreview({ id, height, className = '' }: CharacterPrevie
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [height]);
+  }, [height, tier]);
 
   useEffect(() => {
     if (idRef.current !== id) swapRef.current?.(id);

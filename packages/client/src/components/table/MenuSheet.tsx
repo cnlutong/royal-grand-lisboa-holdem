@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react';
 import { botLevelLabel, botStyleLabel } from '@poker/shared';
 import { LEVEL_TONE } from '../../utils/botPrefs.js';
 import { fmt } from '../../utils/format.js';
+import { type FxPref, clearDemotion, useFxTier } from '../../utils/perf.js';
 import { updateSettings, useSettings } from '../../utils/settings.js';
 import { FighterSelect } from '../FighterSelect.js';
 import { Avatar } from '../ui/Avatar.js';
+import { Segmented } from '../ui/Segmented.js';
 import { Sheet } from '../ui/Sheet.js';
 
 export type MenuTab = 'invite' | 'ledger' | 'fighter' | 'log' | 'settings';
@@ -231,6 +233,7 @@ function LogTab({ snapshot }: { snapshot: RoomSnapshot }) {
 
 function SettingsTab() {
   const s = useSettings();
+  const tier = useFxTier();
   const row = (label: string, on: boolean, toggle: () => void) => (
     <button
       type="button"
@@ -251,7 +254,24 @@ function SettingsTab() {
       {row('角色语音', s.voice, () => updateSettings({ voice: !s.voice }))}
       {row('震动', s.haptics, () => updateSettings({ haptics: !s.haptics }))}
       {row('四色牌', s.fourColor, () => updateSettings({ fourColor: !s.fourColor }))}
-      {row('高画质特效', s.fx === 'high', () => updateSettings({ fx: s.fx === 'high' ? 'low' : 'high' }))}
+      <div className="rounded-xl border-2 border-ink bg-black/35 px-4 py-3">
+        <div className="mb-2 flex items-baseline justify-between">
+          <span className="font-cn text-[17px]">画质</span>
+          <span className="text-[12px] text-mute">{s.fx === 'auto' ? `当前：${tier === 'high' ? '高' : '省电'}` : '低配手机或发热时选省电'}</span>
+        </div>
+        <Segmented<FxPref>
+          value={s.fx}
+          options={[
+            { value: 'auto', label: '自动' },
+            { value: 'high', label: '高' },
+            { value: 'low', label: '省电' },
+          ]}
+          onChange={(fx) => {
+            if (fx === 'auto') clearDemotion();
+            updateSettings({ fx });
+          }}
+        />
+      </div>
     </div>
   );
 }

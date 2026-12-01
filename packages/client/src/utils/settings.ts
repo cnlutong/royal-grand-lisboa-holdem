@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { soundEngine } from '../audio/soundEngine.js';
 import { voice } from '../audio/voice.js';
+import { type FxPref, setFxPref } from './perf.js';
 
 export interface Settings {
   sound: boolean;
@@ -8,16 +9,24 @@ export interface Settings {
   voice: boolean;
   haptics: boolean;
   fourColor: boolean;
-  fx: 'high' | 'low';
+  /** render quality; `auto` picks by device and drops to low when frames lag */
+  fx: FxPref;
 }
 
-const KEY = 'royal_holdem_settings_v2';
-const DEFAULTS: Settings = { sound: true, voice: true, haptics: true, fourColor: false, fx: 'high' };
+const KEY = 'royal_holdem_settings_v3';
+const LEGACY_KEY = 'royal_holdem_settings_v2';
+const DEFAULTS: Settings = { sound: true, voice: true, haptics: true, fourColor: false, fx: 'auto' };
 
 function load(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Settings>) };
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy) {
+      // v2 always stored fx:'high' (the old default), so only an explicit 'low' survives
+      const old = JSON.parse(legacy) as Partial<Settings>;
+      return { ...DEFAULTS, ...old, fx: old.fx === 'low' ? 'low' : 'auto' };
+    }
   } catch {
     // storage unavailable
   }
@@ -31,6 +40,7 @@ function apply(s: Settings) {
   soundEngine.setMuted(!s.sound);
   soundEngine.setHaptics(s.haptics);
   voice.setEnabled(s.voice);
+  setFxPref(s.fx);
 }
 apply(state);
 

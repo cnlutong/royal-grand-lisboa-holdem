@@ -302,11 +302,9 @@
   height: 34px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(10, 6, 18, 0.72);
+  background: rgba(10, 6, 18, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 /* ───────────────────────── Table ───────────────────────── */
@@ -373,10 +371,11 @@
 }
 
 .bokeh {
+  /* soft edge comes from the radial-gradient fill: a CSS blur + blend mode here
+     was re-run by the GPU on every composited frame */
   position: absolute;
   border-radius: 50%;
-  filter: blur(18px);
-  mix-blend-mode: screen;
+  will-change: transform, opacity;
   animation: bokeh-drift var(--d, 14s) ease-in-out infinite alternate;
 }
 
@@ -812,7 +811,6 @@ input[type="range"].bet-slider::-moz-range-thumb {
     radial-gradient(40% 25% at 30% 70%, rgba(255, 255, 255, 0.06), transparent 70%),
     radial-gradient(35% 22% at 70% 40%, rgba(255, 255, 255, 0.05), transparent 70%),
     radial-gradient(45% 30% at 55% 85%, rgba(255, 220, 220, 0.05), transparent 70%);
-  filter: blur(14px);
   animation: smoke-drift 26s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -860,9 +858,11 @@ input[type="range"].bet-slider::-moz-range-thumb {
 }
 
 /* ── Macau casino hall backdrop ─────────────────────────── */
-.hall-far {
-  filter: blur(1.6px) saturate(1.08);
-  transform: translateZ(0);
+/* each backdrop layer is its own compositor layer, rasterised once; the far
+   layer's depth-of-field blur is an SVG filter baked into its tiles */
+.hall-far,
+.hall-layer {
+  will-change: transform;
 }
 .hall-shade {
   background:
@@ -889,7 +889,8 @@ input[type="range"].bet-slider::-moz-range-thumb {
   }
 }
 .hall-chase {
-  animation: hall-chase 0.9s linear infinite;
+  /* stepped like real marquee bulbs: ~9 repaints/s instead of one per frame */
+  animation: hall-chase 0.9s steps(8) infinite;
 }
 @keyframes hall-chase {
   to {
@@ -901,4 +902,18 @@ input[type="range"].bet-slider::-moz-range-thumb {
   .hall-chase {
     animation: none;
   }
+}
+
+/* ── Power-saving tier (html[data-fx=low]: picked in settings or auto-demoted) ── */
+html[data-fx='low'] .bokeh,
+html[data-fx='low'] .mote,
+html[data-fx='low'] .glint {
+  display: none;
+}
+html[data-fx='low'] .hall-chase,
+html[data-fx='low'] .hall-twinkle,
+html[data-fx='low'] .smoke,
+html[data-fx='low'] .flicker,
+html[data-fx='low'] .spin-slow {
+  animation: none;
 }

@@ -5,6 +5,8 @@ import { addHeroLights } from './lights.js';
 import { type HeroModel, buildHero, poseHero, setEyes } from './models.js';
 import type { Pose } from './rig.js';
 import { disposeTree } from './toon.js';
+import { cutIn } from '../bridge.js';
+import { capDpr, frameGate, reportFrame, useFxTier } from '../../utils/perf.js';
 
 interface DealerStageProps {
   width: number;
@@ -25,25 +27,40 @@ const DURATION: Record<DealerAction, number> = {
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
+/** Frame rates: the idle sway is slow, so it doesn't need many frames. */
+const FPS = {
+  high: { idle: 20, action: 30 },
+  low: { idle: 12, action: 24 },
+} as const;
+/** while a full-screen cut-in covers the table */
+const FPS_COVERED = 8;
+
 /**
  * The house dealer standing behind the table (mid-thigh up). Transparent,
- * ~30fps, DPR ≤ 1.5, paused while the tab is hidden. Driven via `dealer.act()`.
+ * 12–30fps by tier and activity, DPR ≤ 1.5 (1 on low), paused while the tab
+ * is hidden or the stage is off-screen. Driven via `dealer.act()`.
+ *
+ * This loop never stops while seated, so it is the steady-state heat source:
+ * keep it cheap.
  */
 export function DealerStage({ width, height, className = '' }: DealerStageProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const sizeRef = useRef<((w: number, h: number) => void) | null>(null);
+  const sizeNow = useRef({ width, height });
+  sizeNow.current = { width, height };
+  const tier = useFxTier();
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: tier === 'high', powerPreference: 'low-power' });
     } catch {
       return;
     }
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(capDpr(1.5));
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
     host.appendChild(renderer.domElement);
 
@@ -71,7 +88,16 @@ export function DealerStage({ width, height, className = '' }: DealerStageProps)
       cam.updateProjectionMatrix();
     };
     sizeRef.current = resize;
-    resize(width, height);
+    resize(sizeNow.current.width, sizeNow.current.height);
+
+    let visible = true;
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((es) => {
+            visible = es.some((e) => e.isIntersecting);
+          })
+        : null;
+    io?.observe(host);
 
     let action: { a: DealerAction; t0: number } | null = null;
     let nextBlink = 2 + Math.random() * 3;
@@ -93,12 +119,16 @@ export function DealerStage({ width, height, className = '' }: DealerStageProps)
     });
 
     let raf = 0;
-    let lastRender = 0;
+    let lastRaf = 0;
+    const fps = FPS[tier];
+    const gate = frameGate(fps.idle);
     const tick = (ms: number) => {
       raf = requestAnimationFrame(tick);
-      if (document.hidden || ms - lastRender < 32) return;
-      const dt = Math.min(0.08, (ms - lastRender) / 1000);
-      lastRender = ms;
+      if (lastRaf) reportFrame(ms - lastRaf, ms);
+      lastRaf = ms;
+      if (document.hidden || !visible) return;
+      gate.fps = cutIn.isBusy() ? FPS_COVERED : action ? fps.action : fps.idle;
+      if (!gate(ms)) return;
       const t = now();
 
       let target: Pose = idle;
@@ -168,13 +198,13 @@ export function DealerStage({ width, height, className = '' }: DealerStageProps)
         }
       }
       for (const g of model.eyeGlows) g.material.opacity = 0.15 + Math.max(0, Math.sin(t * 1.7)) * 0.2;
-      void dt;
       renderer.render(scene, cam);
     };
     raf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(raf);
+      io?.disconnect();
       unregister();
       sizeRef.current = null;
       disposeTree(model.root);
@@ -183,8 +213,7 @@ export function DealerStage({ width, height, className = '' }: DealerStageProps)
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tier]);
 
   useEffect(() => {
     sizeRef.current?.(width, height);

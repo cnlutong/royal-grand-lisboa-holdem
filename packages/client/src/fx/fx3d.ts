@@ -26,6 +26,7 @@ import {
   getUnitPlane,
   toneColor,
 } from './fxAssets.js';
+import { type FxTier, capDpr, frameGate, getFxTier, onFxTier, reportFrame } from '../utils/perf.js';
 import { pickVariant } from './variants.js';
 
 export interface FxPoint {
@@ -3715,7 +3716,12 @@ class Engine {
   private effects: Fx[] = [];
   private raf = 0;
   private last = 0;
-  private quality: 'high' | 'low' = 'high';
+  private lastRaf = 0;
+  private readonly gate = frameGate(60);
+  private quality: FxTier = getFxTier();
+  /** tier the current renderer was created for (antialias is fixed at creation) */
+  private builtFor: FxTier | null = null;
+  private host: HTMLElement | null = null;
   private reduced = false;
   private token: object | null = null;
   private cleanup: Array<() => void> = [];
@@ -3759,19 +3765,56 @@ class Engine {
   mount(host: HTMLElement): () => void {
     this.unmountInternal();
     if (typeof window === 'undefined') return () => {};
+    this.host = host;
+    this.quality = getFxTier();
+    if (!this.createRenderer(host)) return () => {};
 
+    const onResize = () => this.resize();
+    window.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    this.cleanup.push(() => {
+      window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+    });
+
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (mq) {
+      this.reduced = mq.matches;
+      const onMq = (e: MediaQueryListEvent) => {
+        this.reduced = e.matches;
+      };
+      mq.addEventListener('change', onMq);
+      this.cleanup.push(() => mq.removeEventListener('change', onMq));
+    }
+
+    this.cleanup.push(onFxTier((t) => this.setQuality(t)));
+
+    const token = {};
+    this.token = token;
+    return () => {
+      if (this.token === token) this.unmountInternal();
+    };
+  }
+
+  private createRenderer(host: HTMLElement): boolean {
     let renderer: THREE.WebGLRenderer;
+    const high = this.quality === 'high';
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        // MSAA on a full-screen canvas is the single biggest fill cost; the
+        // effects are mostly additive glows that don't need it on low tier.
+        antialias: high,
         premultipliedAlpha: true,
-        powerPreference: 'high-performance',
+        // 'high-performance' wakes the discrete GPU on laptops and pins mobile
+        // GPUs at max clocks → heat. Default lets the OS pick.
+        powerPreference: 'default',
       });
     } catch {
-      return () => {};
+      return false;
     }
     this.renderer = renderer;
+    this.builtFor = this.quality;
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
@@ -3800,59 +3843,48 @@ class Engine {
       this.scene.environment = null;
     }
 
-    const onResize = () => this.resize();
-    window.addEventListener('resize', onResize);
-    window.visualViewport?.addEventListener('resize', onResize);
-    this.cleanup.push(() => {
-      window.removeEventListener('resize', onResize);
-      window.visualViewport?.removeEventListener('resize', onResize);
-    });
-
-    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (mq) {
-      this.reduced = mq.matches;
-      const onMq = (e: MediaQueryListEvent) => {
-        this.reduced = e.matches;
-      };
-      mq.addEventListener('change', onMq);
-      this.cleanup.push(() => mq.removeEventListener('change', onMq));
-    }
-
     const onLost = (e: Event) => {
       e.preventDefault();
       this.clearEffects();
     };
     canvas.addEventListener('webglcontextlost', onLost);
-    this.cleanup.push(() => canvas.removeEventListener('webglcontextlost', onLost));
-
     this.resize();
-    const token = {};
-    this.token = token;
-    return () => {
-      if (this.token === token) this.unmountInternal();
-    };
+    return true;
   }
 
-  private unmountInternal(): void {
-    if (!this.renderer) return;
-    this.token = null;
+  private destroyRenderer(): void {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.clearEffects();
-    for (const fn of this.cleanup) fn();
-    this.cleanup = [];
     this.scene.environment = null;
     this.envRT?.dispose();
     this.envRT = null;
     const r = this.renderer;
     this.renderer = null;
+    this.builtFor = null;
+    if (!r) return;
     r.domElement.remove();
     r.dispose();
     r.forceContextLoss();
   }
 
-  setQuality(q: 'high' | 'low'): void {
+  private unmountInternal(): void {
+    if (!this.renderer) return;
+    this.token = null;
+    for (const fn of this.cleanup) fn();
+    this.cleanup = [];
+    this.destroyRenderer();
+    this.host = null;
+  }
+
+  setQuality(q: FxTier): void {
     this.quality = q;
+    // antialias can only be chosen at context creation: rebuild between effects
+    if (this.renderer && this.host && this.builtFor !== q && this.effects.length === 0) {
+      this.destroyRenderer();
+      this.createRenderer(this.host);
+      return;
+    }
     this.resize();
   }
 
@@ -3860,7 +3892,7 @@ class Engine {
     if (!this.renderer) return;
     this.width = Math.max(1, window.innerWidth);
     this.height = Math.max(1, window.innerHeight);
-    const dpr = this.quality === 'low' ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    const dpr = capDpr(1.5);
     this.pixelRatioUniform.value = dpr;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(this.width, this.height, false);
@@ -3887,6 +3919,7 @@ class Engine {
     }
     if (!this.raf) {
       this.last = performance.now();
+      this.lastRaf = 0;
       this.raf = requestAnimationFrame(this.tick);
     }
   }
@@ -3895,6 +3928,13 @@ class Engine {
     this.raf = 0;
     const r = this.renderer;
     if (!r) return;
+    if (this.lastRaf) reportFrame(now - this.lastRaf, now);
+    this.lastRaf = now;
+    // 60fps cap: 120Hz phones would otherwise render every effect twice as often
+    if (!this.gate(now)) {
+      this.raf = requestAnimationFrame(this.tick);
+      return;
+    }
     const dt = Math.min(1 / 30, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     for (let i = this.effects.length - 1; i >= 0; i--) {
@@ -3912,6 +3952,7 @@ class Engine {
     }
     r.render(this.scene, this.camera);
     if (this.effects.length > 0) this.raf = requestAnimationFrame(this.tick);
+    else if (this.builtFor !== this.quality && this.host) this.setQuality(this.quality);
   };
 
   clearEffects(): void {
@@ -3932,9 +3973,6 @@ const engine = new Engine();
 export const fx3d = {
   mount(host: HTMLElement): () => void {
     return engine.mount(host);
-  },
-  setQuality(q: 'high' | 'low'): void {
-    engine.setQuality(q);
   },
   dealCards(from: FxPoint, targets: FxPoint[], opts?: { stagger?: number; cardW?: number }): void {
     if (!targets.length) return;

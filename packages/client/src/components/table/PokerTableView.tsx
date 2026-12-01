@@ -6,7 +6,6 @@ import { CasinoHall } from './CasinoHall.js';
 import { DEALER_ID, voice } from '../../audio/voice.js';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
-import { cutIn } from '../../fx/bridge.js';
 import { DealerStage } from '../../fx/heroesBinding.js';
 import { fx3d } from '../../fx/fx3d.js';
 import { manga } from '../../fx/manga/bus.js';
@@ -105,10 +104,6 @@ export function PokerTableView({
     if (!fxHostRef.current) return;
     return fx3d.mount(fxHostRef.current);
   }, []);
-  useEffect(() => {
-    fx3d.setQuality(settings.fx);
-    cutIn.setQuality(settings.fx);
-  }, [settings.fx]);
 
   // Screen shake
   useEffect(
@@ -480,7 +475,7 @@ function Ambience() {
               top: b.t,
               width: b.s,
               height: b.s,
-              background: b.c,
+              background: `radial-gradient(circle closest-side, ${b.c} 0%, ${b.c} 35%, transparent 100%)`,
               '--o': b.o,
               '--d': `${b.d}s`,
               '--dx': `${(i % 2 ? -1 : 1) * 30}px`,

@@ -18,7 +18,6 @@ export interface CutInOptions {
 export interface CutInApi {
   play(o: CutInOptions): Promise<void>;
   clear(): void;
-  setQuality(q: 'high' | 'low'): void;
   isBusy(): boolean;
 }
 
@@ -43,7 +42,6 @@ export function registerDealer(api: DealerApi): void {
 export const cutIn: CutInApi = {
   play: (o) => (cutInImpl ? cutInImpl.play(o) : Promise.resolve()),
   clear: () => cutInImpl?.clear(),
-  setQuality: (q) => cutInImpl?.setQuality(q),
   isBusy: () => cutInImpl?.isBusy() ?? false,
 };
 
