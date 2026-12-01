@@ -416,16 +416,16 @@
 }
 
 .lamp {
-  background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255, 226, 160, 0.16) 0%, rgba(255, 226, 160, 0.05) 45%, transparent 75%);
+  /* flat, hard-edged comic spotlight */
+  background: radial-gradient(ellipse 46% 58% at 50% 0%, rgba(255, 236, 150, 0.12) 0%, rgba(255, 236, 150, 0.12) 99%, transparent 100%);
 }
 
 .mote {
   position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(255, 236, 190, 0.7);
-  box-shadow: 0 0 6px rgba(255, 220, 150, 0.8);
+  width: 9px;
+  height: 9px;
+  background: #fff6c0;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
   animation: mote-float var(--d, 9s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
@@ -890,10 +890,16 @@ input[type="range"].bet-slider::-moz-range-thumb {
   will-change: transform;
 }
 .hall-shade {
+  /* knock the backdrop back behind the table without blurring the ink */
   background:
-    radial-gradient(75% 60% at 50% 62%, rgba(5, 2, 3, 0.62) 0%, rgba(5, 2, 3, 0.35) 55%, transparent 80%),
-    linear-gradient(180deg, rgba(5, 2, 3, 0.1) 0%, rgba(5, 2, 3, 0.02) 30%, rgba(5, 2, 3, 0.3) 70%, rgba(5, 2, 3, 0.5) 100%),
-    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+    radial-gradient(70% 55% at 50% 62%, rgba(14, 4, 20, 0.5) 0%, rgba(14, 4, 20, 0.28) 60%, transparent 82%),
+    linear-gradient(180deg, rgba(14, 4, 20, 0.12) 0%, rgba(14, 4, 20, 0.04) 30%, rgba(14, 4, 20, 0.3) 70%, rgba(14, 4, 20, 0.5) 100%);
+}
+.hall-dots {
+  background-image: radial-gradient(circle, rgba(11, 7, 16, 0.55) 2.4px, transparent 3px);
+  background-size: 12px 12px;
+  -webkit-mask-image: radial-gradient(120% 95% at 50% 45%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(120% 95% at 50% 45%, transparent 55%, #000 100%);
 }
 .hall-twinkle {
   opacity: 0;

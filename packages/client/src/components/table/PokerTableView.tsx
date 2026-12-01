@@ -450,13 +450,6 @@ export function PokerTableView({
   );
 }
 
-const BOKEH = [
-  { l: '6%', t: '12%', s: 120, c: '#ff2fd0', o: 0.22, d: 13 },
-  { l: '88%', t: '8%', s: 160, c: '#29e6ff', o: 0.16, d: 17 },
-  { l: '78%', t: '78%', s: 140, c: '#f6c544', o: 0.18, d: 15 },
-  { l: '14%', t: '70%', s: 180, c: '#8a3cff', o: 0.22, d: 19 },
-  { l: '50%', t: '-6%', s: 260, c: '#ffd8a0', o: 0.12, d: 21 },
-];
 const MOTES = Array.from({ length: 14 }, (_, i) => ({
   l: `${12 + ((i * 53) % 76)}%`,
   t: `${30 + ((i * 37) % 50)}%`,
@@ -465,29 +458,11 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({
   dx: `${((i % 3) - 1) * 26}px`,
 }));
 
-/** Casino room: the Macau hall backdrop, blurred bokeh lights, lamp haze and drifting dust. */
+/** Casino room: the comic Macau hall backdrop, a hard spotlight and drifting sparkles. */
 function Ambience() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       <CasinoHall />
-      {BOKEH.map((b, i) => (
-        <div
-          key={i}
-          className="bokeh"
-          style={
-            {
-              left: b.l,
-              top: b.t,
-              width: b.s,
-              height: b.s,
-              background: `radial-gradient(circle closest-side, ${b.c} 0%, ${b.c} 35%, transparent 100%)`,
-              '--o': b.o,
-              '--d': `${b.d}s`,
-              '--dx': `${(i % 2 ? -1 : 1) * 30}px`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
       <div className="lamp absolute inset-x-0 top-0 h-[70%]" />
       {MOTES.map((m, i) => (
         <span
