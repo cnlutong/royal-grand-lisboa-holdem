@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 
 /**
- * One WebGL context for every full-screen overlay (fx3d particles and the
- * character cut-ins).
+ * One WebGL context for every full-screen overlay (today only the fx3d money
+ * particles; the characters are 2D comic SVG and need no GL).
  *
- * The overlays sit at different depths in the DOM (fx3d under the cut-in's
- * background, the cut-in's 3D between its DOM background and DOM titles), so
- * they can't share a <canvas>. Instead the renderer draws into an
+ * Overlays that sit at different depths in the DOM can't share a <canvas>.
+ * Instead the renderer draws into an
  * OffscreenCanvas and each frame is handed to the overlay's own visible
  * canvas with `transferToImageBitmap()` — a zero-copy buffer swap. One
  * context means one set of compiled programs, textures and drawing buffers

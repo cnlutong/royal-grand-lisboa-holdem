@@ -7,7 +7,7 @@ import { DEALER_ID, voice } from '../../audio/voice.js';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
 import { cutIn } from '../../fx/bridge.js';
-import { DealerStage } from '../../fx/heroesBinding.js';
+import { DealerStage } from '../../fx/comicBinding.js';
 import { fx3d } from '../../fx/fx3d.js';
 import { manga } from '../../fx/manga/bus.js';
 import { MangaLayer } from '../../fx/manga/MangaLayer.js';
@@ -259,7 +259,7 @@ export function PokerTableView({
                 height: geo.dealer.h,
               }}
             >
-              <DealerSlot width={geo.dealer.w} height={geo.dealer.h} />
+              <DealerSlot width={geo.dealer.w} height={geo.dealer.h} railY={geo.cy - geo.ry - geo.dealer.y} />
             </div>
             <div
               ref={anchorRef(A.stage)}
@@ -524,7 +524,7 @@ function FeltEmblem({ width, mode }: { width: number; mode: string }) {
 }
 
 /** The house dealer, standing in a warm spotlight behind the top rail. */
-function DealerSlot({ width, height }: { width: number; height: number }) {
+function DealerSlot({ width, height, railY }: { width: number; height: number; railY: number }) {
   return (
     <>
       <div
@@ -533,7 +533,7 @@ function DealerSlot({ width, height }: { width: number; height: number }) {
           background: `radial-gradient(${width * 0.5}px ${height * 0.6}px at 50% 60%, rgba(255,214,150,.18), transparent 70%)`,
         }}
       />
-      <DealerStage width={width} height={height} className="absolute inset-0" />
+      <DealerStage width={width} height={height} railY={railY} className="absolute inset-0" />
     </>
   );
 }

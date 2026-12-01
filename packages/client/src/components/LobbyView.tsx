@@ -463,7 +463,7 @@ function Logo({ compact }: { compact: boolean }) {
         className="manga-text jitter pointer-events-none absolute -top-[0.5em] -right-[1.1em] text-crimson"
         style={{ fontSize: `calc(${size} * 0.42)`, ['--rot' as string]: '14deg', color: '#ff5a6e' }}
       >
-        ザワ…
+        KA-CHING!
       </span>
     </motion.div>
   );

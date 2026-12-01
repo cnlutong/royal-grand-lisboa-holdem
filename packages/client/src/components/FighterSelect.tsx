@@ -2,18 +2,18 @@ import { AnimatePresence, motion } from 'motion/react';
 import { soundEngine } from '../audio/soundEngine.js';
 import { voice } from '../audio/voice.js';
 import { useEffect } from 'react';
-import { CharacterPreview } from '../fx/heroes/CharacterPreview.js';
-import { CHARACTERS, getCharacter } from '../fx/heroes/characters.js';
+import { ComicPortrait } from '../fx/comic/ComicPortrait.js';
+import { CHARACTERS, getCharacter } from '../fx/comic/characters.js';
 
 interface FighterSelectProps {
   value: number;
   onChange: (id: number) => void;
-  /** Height of the 3D stage in px */
+  /** Height of the portrait stage in px */
   stageHeight: number;
   className?: string;
 }
 
-/** Fighter showcase: live 3D model on a manga panel + a picker tile per fighter. */
+/** Fighter showcase: 2D comic figure on a comic panel + a picker tile per fighter. */
 export function FighterSelect({ value, onChange, stageHeight, className = '' }: FighterSelectProps) {
   useEffect(() => voice.preload(CHARACTERS.map((c) => c.id), ['select']), []);
   const c = getCharacter(value);
@@ -23,21 +23,21 @@ export function FighterSelect({ value, onChange, stageHeight, className = '' }: 
         className="panel-hard relative overflow-hidden rounded-2xl border-2 border-ink"
         style={{
           height: stageHeight,
-          background: `radial-gradient(80% 70% at 50% 60%, ${c.color}55 0%, ${c.dark} 70%, #07050c 100%)`,
+          background: `radial-gradient(75% 65% at 50% 58%, #fff6c0 0%, ${c.color} 42%, ${c.dark} 100%)`,
         }}
       >
         {/* rays */}
         <div
           className="spin-slow absolute top-1/2 left-1/2 h-[260%] w-[260%] -translate-x-1/2 -translate-y-1/2 opacity-30"
           style={{
-            background: `repeating-conic-gradient(from 0deg, ${c.color} 0deg 5deg, transparent 5deg 16deg)`,
+            background: `repeating-conic-gradient(from 0deg, #fff 0deg 4deg, transparent 4deg 14deg)`,
             maskImage: 'radial-gradient(circle, #000 0%, transparent 50%)',
             WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 50%)',
           }}
         />
-        <div className="halftone absolute inset-0 opacity-25" style={{ color: '#000' }} />
+        <div className="benday halftone-fade absolute inset-0 opacity-50" style={{ color: c.dark }} />
         <div className="absolute inset-x-0 bottom-0 flex justify-center">
-          <CharacterPreview id={value} height={stageHeight} />
+          <ComicPortrait id={value} height={stageHeight} />
         </div>
         <AnimatePresence mode="popLayout">
           <motion.div
@@ -63,7 +63,7 @@ export function FighterSelect({ value, onChange, stageHeight, className = '' }: 
           className="manga-text jitter pointer-events-none absolute top-2 right-3"
           style={{ fontFamily: 'var(--font-display)', fontSize: Math.max(22, stageHeight * 0.09), color: c.color, ['--rot' as string]: '10deg' }}
         >
-          ゴゴゴ
+          POW!
         </span>
       </div>
       <div className="grid grid-cols-5 gap-1.5">

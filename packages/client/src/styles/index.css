@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Dela Gothic One", "ZCOOL QingKe HuangYou", "PingFang SC", sans-serif;
+  /* American comic lettering: Bangers for Latin, Dela Gothic One carries the CJK */
+  --font-comic: "Bangers", "Dela Gothic One", "PingFang SC", sans-serif;
+  --font-display: "Bangers", "Dela Gothic One", "ZCOOL QingKe HuangYou", "PingFang SC", sans-serif;
   --font-cn: "ZCOOL QingKe HuangYou", "Dela Gothic One", "PingFang SC", sans-serif;
   --font-brush: "Ma Shan Zheng", "ZCOOL QingKe HuangYou", "PingFang SC", serif;
-  --font-num: "Anton", "Dela Gothic One", ui-sans-serif, sans-serif;
+  --font-num: "Bangers", "Anton", "Dela Gothic One", ui-sans-serif, sans-serif;
   --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
 
-  /* Macau night: black lacquer, blood crimson, aged gold, neon */
+  /* Macau night in comic primaries: ink black, punchy red, process yellow, cyan */
   --color-ink: #0a0506;
   --color-bg0: #070405;
   --color-bg1: #140709;
   --color-bg2: #220c11;
-  --color-gold: #e8b84a;
+  --color-gold: #ffd23a;
   --color-gold-hi: #fff1c4;
   --color-gold-lo: #8a5a12;
-  --color-crimson: #c8102e;
+  --color-crimson: #e8102e;
   --color-magenta: #ff2a6d;
   --color-cyan: #2de2ff;
   --color-blood: #ff3344;
@@ -84,8 +86,14 @@
 }
 
 .halftone {
-  background-image: radial-gradient(circle, currentColor 1px, transparent 1.6px);
-  background-size: 7px 7px;
+  background-image: radial-gradient(circle, currentColor 1.5px, transparent 2.1px);
+  background-size: 8px 8px;
+}
+
+/* Ben-Day dots for comic panels */
+.benday {
+  background-image: radial-gradient(circle, currentColor 2.2px, transparent 2.8px);
+  background-size: 11px 11px;
 }
 
 .halftone-fade {
@@ -107,7 +115,7 @@
 
 .manga-text {
   font-family: var(--font-display);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   paint-order: stroke fill;
   -webkit-text-stroke: 0.14em var(--color-ink);
   text-shadow:
@@ -152,12 +160,12 @@
   gap: 0.4em;
   color: var(--btn-fg);
   background: var(--btn-bg);
-  border: 2px solid var(--color-ink);
-  border-radius: 10px;
+  border: 3px solid var(--color-ink);
+  border-radius: 8px;
   box-shadow:
-    0 4px 0 var(--btn-edge),
-    0 8px 22px var(--btn-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    4px 5px 0 var(--color-ink),
+    inset 0 -0.35em 0 rgba(0, 0, 0, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
   transition:
     transform 0.08s ease,
     box-shadow 0.08s ease,
@@ -177,11 +185,11 @@
 
 .btn:active:not(:disabled),
 .btn[data-pressed="true"] {
-  transform: translateY(3px);
+  transform: translate(3px, 4px);
   box-shadow:
-    0 1px 0 var(--btn-edge),
-    0 4px 12px var(--btn-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    1px 1px 0 var(--color-ink),
+    inset 0 -0.35em 0 rgba(0, 0, 0, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.3);
 }
 
 .btn:disabled {
@@ -199,39 +207,39 @@
 }
 
 .btn-skew:active:not(:disabled) {
-  transform: skewX(-10deg) translateY(3px);
+  transform: skewX(-10deg) translate(3px, 4px);
 }
 
 .btn-gold {
-  --btn-bg: linear-gradient(180deg, #fff0b8 0%, #e8b84a 45%, #a8701a 100%);
+  --btn-bg: linear-gradient(180deg, #fff3a0 0%, #ffe14d 18%, #ffd23a 58%, #f5a812 58%, #f5a812 100%);
   --btn-fg: #1a0d02;
   --btn-edge: #5a3505;
   --btn-glow: rgba(232, 184, 74, 0.35);
 }
 
 .btn-jade {
-  --btn-bg: linear-gradient(180deg, #4ff0c3 0%, #19c39a 48%, #0d7f63 100%);
+  --btn-bg: linear-gradient(180deg, #8affd8 0%, #3be0a8 18%, #19c39a 58%, #0e9a78 58%, #0e9a78 100%);
   --btn-fg: #021912;
   --btn-edge: #064a3a;
   --btn-glow: rgba(25, 195, 154, 0.3);
 }
 
 .btn-blood {
-  --btn-bg: linear-gradient(180deg, #ff7a86 0%, #ff3b4e 45%, #b3122a 100%);
+  --btn-bg: linear-gradient(180deg, #ff9aa4 0%, #ff4a5c 18%, #ff3b4e 58%, #d8122e 58%, #d8122e 100%);
   --btn-fg: #fff;
   --btn-edge: #5e0715;
   --btn-glow: rgba(255, 59, 78, 0.3);
 }
 
 .btn-crimson {
-  --btn-bg: linear-gradient(180deg, #ff5a6e 0%, #c8102e 50%, #6e0414 100%);
+  --btn-bg: linear-gradient(180deg, #ff7a88 0%, #ff2a40 18%, #e8102e 58%, #a80820 58%, #a80820 100%);
   --btn-fg: #fff;
   --btn-edge: #3a0108;
   --btn-glow: rgba(200, 16, 46, 0.45);
 }
 
 .btn-ash {
-  --btn-bg: linear-gradient(180deg, #4a3f42 0%, #2a2224 50%, #151012 100%);
+  --btn-bg: linear-gradient(180deg, #5a5070 0%, #3a3248 18%, #2e2740 58%, #1e1a2c 58%, #1e1a2c 100%);
   --btn-fg: #f4ece2;
   --btn-edge: #000;
   --btn-glow: rgba(0, 0, 0, 0.4);
@@ -261,8 +269,8 @@
 
 .seg > button {
   min-height: 42px;
-  border-radius: 8px;
-  border: 2px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.04);
   color: var(--color-mute);
   font-family: var(--font-num);
@@ -272,27 +280,40 @@
 }
 
 .seg > button[aria-pressed="true"] {
-  color: #1b1003;
-  border-color: var(--color-ink);
-  background: linear-gradient(180deg, #fff0b8, #e8b84a 55%, #a8701a);
-  box-shadow: 0 3px 0 #5a3505;
-  transform: translateY(-1px);
+  color: var(--color-ink);
+  border: 3px solid var(--color-ink);
+  background: linear-gradient(180deg, #ffe14d 0 58%, #f5a812 58% 100%);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  transform: translate(-1px, -1px);
 }
 
 /* ───────────────────────── Panels / sheets ───────────────────────── */
 
 .panel {
-  background: linear-gradient(180deg, rgba(40, 16, 20, 0.97) 0%, rgba(14, 6, 8, 0.98) 100%);
-  border: 2px solid var(--color-ink);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.045) 1.6px, transparent 2.2px) 0 0 / 10px 10px,
+    linear-gradient(180deg, rgba(38, 18, 44, 0.98) 0%, rgba(16, 8, 20, 0.99) 100%);
+  border: 3px solid var(--color-ink);
   box-shadow:
-    0 0 0 1px rgba(232, 184, 74, 0.22) inset,
-    0 18px 60px rgba(0, 0, 0, 0.75);
+    0 0 0 2px rgba(255, 210, 58, 0.35) inset,
+    7px 8px 0 var(--color-ink),
+    0 18px 50px rgba(0, 0, 0, 0.6);
 }
 
 .panel-hard {
+  border-width: 3px !important;
   box-shadow:
-    0 0 0 1px rgba(246, 197, 68, 0.22) inset,
-    6px 6px 0 rgba(0, 0, 0, 0.85);
+    0 0 0 2px rgba(255, 210, 58, 0.3) inset,
+    7px 7px 0 var(--color-ink);
+}
+
+/* comic narration caption box */
+.caption-box {
+  background: #ffe14d;
+  color: var(--color-ink);
+  border: 3px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  font-weight: 900;
 }
 
 .hud-chip {
@@ -302,45 +323,49 @@
   height: 34px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(10, 6, 18, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  background: rgba(14, 8, 22, 0.92);
+  border: 2px solid var(--color-ink);
+  box-shadow:
+    0 0 0 1px rgba(255, 210, 58, 0.25) inset,
+    3px 3px 0 var(--color-ink);
 }
 
 /* ───────────────────────── Table ───────────────────────── */
 
+/* Comic-inked table: flat cel-shaded leather rail, heavy ink outline, hard drop */
 .table-rail {
   background:
-    radial-gradient(120% 140% at 50% 0%, #3a1a1c 0%, #170709 45%, #070203 100%);
+    radial-gradient(circle, rgba(0, 0, 0, 0.35) 1.6px, transparent 2.2px) 0 0 / 9px 9px,
+    linear-gradient(180deg, #4a1a2a 0%, #4a1a2a 42%, #2a0a16 42%, #1a0610 100%);
   box-shadow:
-    0 40px 90px rgba(0, 0, 0, 0.8),
-    0 0 0 2px #000,
-    0 0 0 4px rgba(232, 184, 74, 0.7),
-    0 0 0 6px #000,
-    0 0 60px rgba(200, 16, 46, 0.25),
-    inset 0 3px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -10px 24px rgba(0, 0, 0, 0.85);
+    10px 14px 0 rgba(0, 0, 0, 0.75),
+    0 0 0 4px var(--color-ink),
+    0 0 0 7px #ffd23a,
+    0 0 0 10px var(--color-ink),
+    inset 0 4px 0 rgba(255, 140, 170, 0.35),
+    inset 0 -6px 0 rgba(0, 0, 0, 0.5);
 }
 
 .table-felt {
   background:
-    radial-gradient(55% 50% at 50% 42%, rgba(255, 210, 160, 0.12) 0%, transparent 70%),
-    radial-gradient(85% 80% at 50% 50%, #7a1420 0%, #520b15 45%, #2c050b 80%, #160205 100%);
+    radial-gradient(60% 55% at 50% 44%, #c8182e 0%, #c8182e 55%, transparent 56%),
+    radial-gradient(85% 80% at 50% 50%, #9a0f22 0%, #9a0f22 70%, #6a0818 71%, #6a0818 100%);
   box-shadow:
-    inset 0 0 0 2px rgba(0, 0, 0, 0.85),
-    inset 0 0 0 4px rgba(232, 184, 74, 0.35),
-    inset 0 0 90px rgba(0, 0, 0, 0.7);
+    inset 0 0 0 4px var(--color-ink),
+    inset 0 0 0 7px rgba(255, 210, 58, 0.45),
+    inset 0 14px 0 rgba(0, 0, 0, 0.35);
 }
 
+/* Ben-Day dots shading the felt toward the rail */
 .table-felt::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.35) 0.8px, transparent 1.2px);
-  background-size: 5px 5px;
-  -webkit-mask-image: radial-gradient(ellipse at center, transparent 45%, #000 100%);
-  mask-image: radial-gradient(ellipse at center, transparent 45%, #000 100%);
+  background-image: radial-gradient(circle, rgba(20, 0, 8, 0.55) 1.8px, transparent 2.4px);
+  background-size: 10px 10px;
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 50%, #000 92%);
+  mask-image: radial-gradient(ellipse at center, transparent 50%, #000 92%);
   pointer-events: none;
 }
 
@@ -460,11 +485,9 @@
 }
 
 .card-front {
-  background: linear-gradient(160deg, #ffffff 0%, #f7f2e8 60%, #ebe2d0 100%);
-  border: 1.5px solid #1a1222;
-  box-shadow:
-    0 0.05em 0 #000,
-    0 0.25em 0.6em rgba(0, 0, 0, 0.45);
+  background: linear-gradient(160deg, #ffffff 0%, #ffffff 62%, #f1e9d8 62%, #f1e9d8 100%);
+  border: 2px solid var(--color-ink);
+  box-shadow: 0.07em 0.09em 0 var(--color-ink);
 }
 
 .card-back {
@@ -475,10 +498,11 @@
     repeating-linear-gradient(45deg, rgba(232, 184, 74, 0.28) 0 1.5px, transparent 1.5px 6px),
     repeating-linear-gradient(-45deg, rgba(232, 184, 74, 0.18) 0 1.5px, transparent 1.5px 6px),
     linear-gradient(160deg, #7a0f1c 0%, #2a0308 100%);
+  border-width: 2px;
   box-shadow:
     inset 0 0 0 3px #2a0308,
-    inset 0 0 0 4.5px rgba(232, 184, 74, 0.7),
-    0 0.25em 0.6em rgba(0, 0, 0, 0.5);
+    inset 0 0 0 4.5px rgba(255, 210, 58, 0.8),
+    0.07em 0.09em 0 var(--color-ink);
 }
 
 .card-glow {
@@ -791,17 +815,18 @@ input[type="range"].bet-slider::-moz-range-thumb {
 
 .brush-gold {
   font-family: var(--font-brush);
-  color: #ffd97a;
-  /* brush strokes are thin: thicken with a same-colour stroke, outline via shadows */
-  -webkit-text-stroke: 0.035em #ffd97a;
+  color: #ffe14d;
+  /* comic lettering: thick ink outline, red then black hard drop */
+  -webkit-text-stroke: 0.035em #ffe14d;
   text-shadow:
-    0.03em 0 0 #000,
-    -0.03em 0 0 #000,
-    0 0.03em 0 #000,
-    0 -0.03em 0 #000,
-    0.06em 0.08em 0 #c8102e,
-    0.1em 0.13em 0 #000,
-    0 0 0.4em rgba(232, 184, 74, 0.35);
+    0.04em 0 0 #000,
+    -0.04em 0 0 #000,
+    0 0.04em 0 #000,
+    0 -0.04em 0 #000,
+    0.03em 0.03em 0 #000,
+    -0.03em -0.03em 0 #000,
+    0.07em 0.09em 0 #e8102e,
+    0.11em 0.14em 0 #000;
 }
 
 .smoke {
@@ -916,4 +941,36 @@ html[data-fx='low'] .smoke,
 html[data-fx='low'] .flicker,
 html[data-fx='low'] .spin-slow {
   animation: none;
+}
+
+/* ───────────────────────── 2D comic figures ───────────────────────── */
+
+@keyframes comic-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.006, 1.012); }
+}
+
+@keyframes comic-sway {
+  0%, 100% { transform: rotate(-0.6deg) translateX(-0.5%); }
+  50% { transform: rotate(0.6deg) translateX(0.5%); }
+}
+
+.comic-breathe {
+  animation: comic-breathe 3.2s ease-in-out infinite;
+}
+
+.comic-sway {
+  animation: comic-sway 6s ease-in-out infinite;
+}
+
+html[data-fx="low"] .comic-breathe,
+html[data-fx="low"] .comic-sway {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-breathe,
+  .comic-sway {
+    animation: none;
+  }
 }

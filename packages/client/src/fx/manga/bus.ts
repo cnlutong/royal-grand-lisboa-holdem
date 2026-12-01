@@ -47,8 +47,8 @@ export const MANGA_VARIANTS: Record<MangaFx['kind'] | 'menace', number> = {
 };
 
 /**
- * Onomatopoeia dictionary: ask for a word by meaning, get one of several
- * spellings (no immediate repeats per key).
+ * Onomatopoeia dictionary (American-comic lettering): ask for a word by
+ * meaning, get one of several spellings (no immediate repeats per key).
  *
  *   check   – tap / knock on the table        (was トン)
  *   raise   – chips slammed forward           (was ドン)
@@ -60,14 +60,14 @@ export const MANGA_VARIANTS: Record<MangaFx['kind'] | 'menace', number> = {
  *   murmur  – crowd murmur                    (was ざわ…)
  */
 export const MANGA_WORDS = {
-  check: ['トン', 'コン', 'タン', 'トンッ'],
-  raise: ['ドン', 'ズドン', 'ドドン', 'バン'],
-  thud: ['ドン', 'ズドン', 'ドドン', 'バン'],
-  reveal: ['ドン!', 'ババン!', 'ジャン!', 'デン!'],
-  menace: ['ゴゴゴ', 'ゴゴゴゴ', 'ズズズ', 'ドドド'],
-  rumble: ['ゴ', 'ズ', 'ギ'],
-  allin: ['ド', 'ズ', 'バ'],
-  murmur: ['ざわ…', 'ざわざわ', 'ザワ…', 'どよ…'],
+  check: ['TAP', 'KNOK', 'TOK!', 'TAP-TAP'],
+  raise: ['BAM!', 'WHAM!', 'THUD!', 'SLAM!'],
+  thud: ['BAM!', 'WHAM!', 'THUD!', 'SLAM!'],
+  reveal: ['POW!', 'KA-POW!', 'ZING!', 'BAM!'],
+  menace: ['RUMBLE', 'GRRRR', 'KRRRK', 'DOOM'],
+  rumble: ['RMBL', 'GRR', 'KRK'],
+  allin: ['BOOM', 'POW', 'WHAM'],
+  murmur: ['MURMUR…', 'oooh…', 'GASP!', 'psst…'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type MangaWordKey = keyof typeof MANGA_WORDS;
