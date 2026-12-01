@@ -151,15 +151,23 @@ export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToo
   return m;
 }
 
+// skinning chunks: heroes are rigidly skinned after batching (see batch.ts)
 const OUTLINE_VERT = /* glsl */ `
+#include <common>
+#include <skinning_pars_vertex>
 uniform float uThick;
 void main() {
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
 #ifdef USE_INSTANCING
-  vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-  vec3 n = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+  vec4 mv = modelViewMatrix * instanceMatrix * vec4(transformed, 1.0);
+  vec3 n = normalize(normalMatrix * mat3(instanceMatrix) * objectNormal);
 #else
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  vec3 n = normalize(normalMatrix * normal);
+  vec4 mv = modelViewMatrix * vec4(transformed, 1.0);
+  vec3 n = normalize(normalMatrix * objectNormal);
 #endif
   // thickness proportional to view depth => roughly constant on screen
   mv.xyz += n * uThick * max(0.5, -mv.z) * 0.0026;
@@ -189,11 +197,18 @@ export function outlineMaterial(thick = 0.55, color = '#06030a'): THREE.ShaderMa
 }
 
 const SPIRIT_VERT = /* glsl */ `
+#include <common>
+#include <skinning_pars_vertex>
 varying vec3 vN;
 varying vec3 vV;
 void main() {
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  vN = normalize(normalMatrix * normal);
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  vec4 mv = modelViewMatrix * vec4(transformed, 1.0);
+  vN = normalize(normalMatrix * objectNormal);
   vV = normalize(-mv.xyz);
   gl_Position = projectionMatrix * mv;
 }
@@ -271,6 +286,7 @@ export function disposeTree(root: THREE.Object3D): void {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (mesh.geometry) mesh.geometry.dispose();
+    (o as THREE.SkinnedMesh).skeleton?.dispose();
     const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
     if (!mat) return;
     const list = Array.isArray(mat) ? mat : [mat];

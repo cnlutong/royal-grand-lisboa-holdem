@@ -6,7 +6,7 @@ import { addHeroLights } from './lights.js';
 import { sfx } from '../../audio/sfxKit.js';
 import { type FighterCue, voice } from '../../audio/voice.js';
 import { type HeroModel, buildHero, poseHero, setEyes } from './models.js';
-import type { Pose } from './rig.js';
+import type { BuildMode, Pose } from './rig.js';
 import { disposeTree, glowSprite, glowTexture } from './toon.js';
 import { type FxTier, capDpr, frameGate, getFxTier, reportFrame } from '../../utils/perf.js';
 
@@ -171,7 +171,10 @@ class CutInDirector {
   private lights: ReturnType<typeof addHeroLights> | null = null;
   private queue: Job[] = [];
   private busy = false;
-  private idleTimer = 0;
+  /** built hero rigs kept between cut-ins (key `${id}:${mode}`), GPU buffers stay uploaded */
+  private pool = new Map<string, HeroModel>();
+  private warmToken = 0;
+  private pinned = new WeakSet<object>();
   /** tier the live renderer was built for (antialias is fixed at creation) */
   private builtFor: FxTier | null = null;
   private sideFlip = false;
@@ -204,9 +207,120 @@ class CutInDirector {
     return this.busy;
   }
 
+  /**
+   * Get the cut-in layer ready before it is needed: create the GL context,
+   * build the rigs for these characters and compile/upload everything in
+   * idle slices, so the first ALL IN / win doesn't hitch on shader compiles.
+   */
+  prewarm(ids: number[]): void {
+    const token = ++this.warmToken;
+    const todo = [...new Set(ids)].flatMap((id) => [`${id}:toon`, `${id}:spirit`]).filter((k) => !this.pool.has(k));
+    const idle = (fn: () => void) =>
+      typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : window.setTimeout(fn, 200);
+    const step = () => {
+      if (token !== this.warmToken) return;
+      if (this.busy) {
+        window.setTimeout(() => idle(step), 1500);
+        return;
+      }
+      if (!this.ensure()) return;
+      const key = todo.shift();
+      if (key) {
+        const [id, mode] = key.split(':');
+        if (!this.pool.has(key)) this.pool.set(key, buildHero(Number(id), mode as BuildMode));
+        idle(step);
+        return;
+      }
+      void this.warmGpu(token);
+    };
+    idle(step);
+  }
+
+  /** Compile every program and upload every buffer for the pooled rigs once. */
+  private async warmGpu(token: number): Promise<void> {
+    const renderer = this.renderer;
+    const scene = this.scene;
+    const cam = this.camera;
+    if (!renderer || !scene || !cam || this.busy) return;
+    const extras: THREE.Object3D[] = [glowSprite('#ffcf3a', 1, 0.01), this.godRays('#ffcf3a')];
+    const models = [...this.pool.values()];
+    for (const m of models) scene.add(m.root);
+    for (const e of extras) scene.add(e);
+    cam.position.set(0, 1, 6);
+    cam.lookAt(0, 1, 0);
+    cam.updateProjectionMatrix();
+    try {
+      await renderer.compileAsync(scene, cam);
+      if (token === this.warmToken && !this.busy && this.renderer === renderer) {
+        // a 1×1 off-DOM draw uploads geometry and textures
+        renderer.setPixelRatio(1);
+        renderer.setSize(1, 1, false);
+        renderer.render(scene, cam);
+        renderer.clear();
+        this.pinPrograms();
+      }
+    } catch {
+      // warming is best-effort
+    }
+    for (const m of models) if (m.root.parent === scene) scene.remove(m.root);
+    for (const e of extras) {
+      scene.remove(e);
+      const mesh = e as THREE.Mesh;
+      mesh.geometry?.dispose();
+      (mesh.material as THREE.Material).dispose();
+    }
+  }
+
+  /**
+   * three.js deletes a shader program as soon as no live material uses it, and
+   * every cut-in disposes its ability / ray / smoke materials, so each cut-in
+   * used to recompile the same programs. Pin them for the context's lifetime.
+   */
+  private pinPrograms(): void {
+    const list = (this.renderer?.info.programs ?? []) as Array<{ usedTimes: number }>;
+    for (const p of list) {
+      if (this.pinned.has(p)) continue;
+      this.pinned.add(p);
+      p.usedTimes++;
+    }
+  }
+
+  /** Free the GL context and pooled rigs (leaving the table). */
+  release(): void {
+    this.warmToken++;
+    this.clear();
+    if (!this.busy) this.teardown();
+  }
+
+  private acquire(id: number, mode: BuildMode): HeroModel {
+    const key = `${id}:${mode}`;
+    const m = this.pool.get(key);
+    if (m) {
+      this.pool.delete(key);
+      return m;
+    }
+    return buildHero(id, mode);
+  }
+
+  /** Return a rig to the pool in its neutral state (or dispose it if one is already pooled). */
+  private stash(m: HeroModel, mode: BuildMode): void {
+    m.root.parent?.remove(m.root);
+    const key = `${m.id}:${mode}`;
+    if (this.pool.has(key) || !this.renderer) {
+      disposeTree(m.root);
+      return;
+    }
+    m.root.visible = true;
+    m.root.position.set(0, 0, 0);
+    m.root.rotation.set(0, 0, 0);
+    m.root.scale.setScalar(1);
+    setEyes(m, 0);
+    for (const g of m.eyeGlows) g.scale.setScalar(0.02);
+    this.pool.set(key, m);
+  }
+
   private ensure(): boolean {
     if (this.failed) return false;
-    window.clearTimeout(this.idleTimer);
     if (this.renderer && this.host && this.builtFor === getFxTier()) return true;
     if (this.renderer) this.teardown();
     injectStyle();
@@ -228,15 +342,9 @@ class CutInDirector {
     return true;
   }
 
-  private scheduleIdle(): void {
-    window.clearTimeout(this.idleTimer);
-    this.idleTimer = window.setTimeout(() => {
-      if (this.busy) return;
-      this.teardown();
-    }, 4000);
-  }
-
   private teardown(): void {
+    for (const m of this.pool.values()) disposeTree(m.root);
+    this.pool.clear();
     this.builtFor = null;
     this.renderer?.dispose();
     this.renderer?.forceContextLoss();
@@ -252,8 +360,9 @@ class CutInDirector {
   private next(): void {
     const job = this.queue.shift();
     if (!job) {
+      // the context stays alive between cut-ins: recreating it meant recompiling
+      // every shader and re-uploading every rig at the moment the cut-in starts
       this.busy = false;
-      this.scheduleIdle();
       return;
     }
     if (!this.ensure()) {
@@ -327,8 +436,8 @@ class CutInDirector {
     else this.frameBrush(overlay, W, H, pal.ink);
 
     /* ── 3D ── */
-    const hero = buildHero(id, 'toon');
-    const spirit = band ? null : buildHero(id, 'spirit');
+    const hero = this.acquire(id, 'toon');
+    const spirit = band ? null : this.acquire(id, 'spirit');
     const scaleTo = 2.0 / hero.height;
     hero.root.scale.setScalar(scaleTo);
     scene.add(hero.root);
@@ -459,14 +568,11 @@ class CutInDirector {
         done = true;
         cancelAnimationFrame(raf);
         this.abort = null;
+        this.pinPrograms();
         ability?.dispose();
         smoke?.dispose();
-        scene.remove(hero.root);
-        disposeTree(hero.root);
-        if (spirit) {
-          scene.remove(spirit.root);
-          disposeTree(spirit.root);
-        }
+        this.stash(hero, 'toon');
+        if (spirit) this.stash(spirit, 'spirit');
         scene.remove(streak);
         streak.material.dispose();
         if (rays) {
@@ -841,4 +947,6 @@ export const cutIn = new CutInDirector() as {
   play(o: CutInOptions): Promise<void>;
   clear(): void;
   isBusy(): boolean;
+  prewarm(ids: number[]): void;
+  release(): void;
 };

@@ -19,6 +19,10 @@ export interface CutInApi {
   play(o: CutInOptions): Promise<void>;
   clear(): void;
   isBusy(): boolean;
+  /** build + compile the rigs for these character ids ahead of time */
+  prewarm(ids: number[]): void;
+  /** drop the GL context and cached rigs */
+  release(): void;
 }
 
 export type DealerAction = 'shuffle' | 'deal' | 'reveal' | 'gasp' | 'announce' | 'celebrate' | 'wink';
@@ -43,6 +47,8 @@ export const cutIn: CutInApi = {
   play: (o) => (cutInImpl ? cutInImpl.play(o) : Promise.resolve()),
   clear: () => cutInImpl?.clear(),
   isBusy: () => cutInImpl?.isBusy() ?? false,
+  prewarm: (ids) => cutInImpl?.prewarm(ids),
+  release: () => cutInImpl?.release(),
 };
 
 export const dealer: DealerApi = {

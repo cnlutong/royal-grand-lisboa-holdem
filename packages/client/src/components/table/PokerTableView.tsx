@@ -6,6 +6,7 @@ import { CasinoHall } from './CasinoHall.js';
 import { DEALER_ID, voice } from '../../audio/voice.js';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
+import { cutIn } from '../../fx/bridge.js';
 import { DealerStage } from '../../fx/heroesBinding.js';
 import { fx3d } from '../../fx/fx3d.js';
 import { manga } from '../../fx/manga/bus.js';
@@ -95,9 +96,13 @@ export function PokerTableView({
   }, []);
   const castKey = snapshot.seats.map((q) => (q ? q.characterId : '-')).join(',');
   useEffect(() => {
-    voice.preload([DEALER_ID, ...new Set(snapshot.seats.flatMap((q) => (q ? [q.characterId] : [])))]);
+    const cast = [DEALER_ID, ...new Set(snapshot.seats.flatMap((q) => (q ? [q.characterId] : [])))];
+    voice.preload(cast);
+    // build + compile the cut-in rigs in idle time so the first cut-in doesn't hitch
+    cutIn.prewarm(cast);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [castKey]);
+  useEffect(() => () => cutIn.release(), []);
 
   // 3D effects host
   useEffect(() => {

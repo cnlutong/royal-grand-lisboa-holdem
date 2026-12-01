@@ -20,6 +20,7 @@ import { comb, mergeStrands, scalpPoint, strandGeometry } from './hair.js';
 import { type HeadOut, buildHead, skinRamp, skinShadow, clumpGeometry, gathered, hairMaterials, sidePart, slickBack, wolfCut } from './heads.js';
 import { cardBackTexture, cardFaceTexture, tattooTexture } from './textures.js';
 import { glowSprite, softGradient } from './toon.js';
+import { batchRig } from './batch.js';
 
 export type PoseName = 'idle' | 'allin' | 'win' | 'win2';
 export type DealerPoseName = 'shuffle' | 'deal' | 'reveal' | 'gasp' | 'announce' | 'celebrate' | 'wink' | 'point';
@@ -1467,6 +1468,10 @@ export function buildHero(id: number, mode: BuildMode): HeroModel {
       u.uShadowTint.value.set(skinShadow(!!c.skinFemale));
     }
   }
+  // bake rigid parts per joint & material: ~170 → far fewer draw calls per hero
+  const keep = new Set<THREE.Object3D>([...c.eyes, r.tip, ...(r.tip2 ? [r.tip2] : []), ...(r.smoke ? [r.smoke] : [])]);
+  // dev-only escape hatch for A/B checks: globalThis.__heroNoBatch = true
+  if (!(import.meta.env.DEV && (globalThis as { __heroNoBatch?: boolean }).__heroNoBatch)) batchRig(root, keep);
   const materials: THREE.Material[] = [...b.materials.values()];
   if (b.outline) materials.push(b.outline);
   if (b.spirit) materials.push(b.spirit);
