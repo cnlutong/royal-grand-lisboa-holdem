@@ -26,7 +26,8 @@ import {
   getUnitPlane,
   toneColor,
 } from './fxAssets.js';
-import { type FxTier, capDpr, frameGate, getFxTier, onFxTier, reportFrame } from '../utils/perf.js';
+import { type FxTier, frameGate, getFxTier, onFxTier, overlayDpr, reportFrame } from '../utils/perf.js';
+import { type GLView, createView } from './glShared.js';
 import { pickVariant } from './variants.js';
 
 export interface FxPoint {
@@ -3711,7 +3712,8 @@ class Engine {
   readonly pixelRatioUniform: THREE.IUniform<number> = { value: 1 };
   width = 1;
   height = 1;
-  private renderer: THREE.WebGLRenderer | null = null;
+  private view: GLView | null = null;
+  private unLost: (() => void) | null = null;
   private envRT: THREE.WebGLRenderTarget | null = null;
   private effects: Fx[] = [];
   private raf = 0;
@@ -3759,7 +3761,7 @@ class Engine {
   }
 
   get ready(): boolean {
-    return this.renderer !== null;
+    return this.view !== null;
   }
 
   mount(host: HTMLElement): () => void {
@@ -3797,42 +3799,20 @@ class Engine {
   }
 
   private createRenderer(host: HTMLElement): boolean {
-    let renderer: THREE.WebGLRenderer;
-    const high = this.quality === 'high';
-    try {
-      renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        // MSAA on a full-screen canvas is the single biggest fill cost; the
-        // effects are mostly additive glows that don't need it on low tier.
-        antialias: high,
-        premultipliedAlpha: true,
-        // 'high-performance' wakes the discrete GPU on laptops and pins mobile
-        // GPUs at max clocks → heat. Default lets the OS pick.
-        powerPreference: 'default',
-      });
-    } catch {
-      return false;
-    }
-    this.renderer = renderer;
+    // MSAA on a full-screen canvas is the single biggest fill cost; the effects
+    // are mostly additive glows that don't need it on low tier. The context is
+    // shared with the cut-in layer where the browser allows (see glShared.ts).
+    const view = createView(this.quality === 'high');
+    if (!view) return false;
+    this.view = view;
     this.builtFor = this.quality;
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NoToneMapping;
-
-    const canvas = renderer.domElement;
-    Object.assign(canvas.style, {
-      position: 'fixed',
-      inset: '0',
-      width: '100%',
-      height: '100%',
-      pointerEvents: 'none',
-      display: 'block',
-    } satisfies Partial<CSSStyleDeclaration>);
-    canvas.setAttribute('aria-hidden', 'true');
-    host.appendChild(canvas);
+    // idle overlay is hidden: a visible full-screen transparent canvas still
+    // costs a full-screen blend on every composited frame
+    view.canvas.style.visibility = 'hidden';
+    host.appendChild(view.canvas);
 
     try {
-      const pmrem = new THREE.PMREMGenerator(renderer);
+      const pmrem = new THREE.PMREMGenerator(view.renderer);
       const room = new RoomEnvironment();
       this.envRT = pmrem.fromScene(room, 0.04);
       this.scene.environment = this.envRT.texture;
@@ -3843,11 +3823,7 @@ class Engine {
       this.scene.environment = null;
     }
 
-    const onLost = (e: Event) => {
-      e.preventDefault();
-      this.clearEffects();
-    };
-    canvas.addEventListener('webglcontextlost', onLost);
+    this.unLost = view.onContextLost(() => this.clearEffects());
     this.resize();
     return true;
   }
@@ -3859,17 +3835,16 @@ class Engine {
     this.scene.environment = null;
     this.envRT?.dispose();
     this.envRT = null;
-    const r = this.renderer;
-    this.renderer = null;
+    this.unLost?.();
+    this.unLost = null;
+    const v = this.view;
+    this.view = null;
     this.builtFor = null;
-    if (!r) return;
-    r.domElement.remove();
-    r.dispose();
-    r.forceContextLoss();
+    v?.dispose();
   }
 
   private unmountInternal(): void {
-    if (!this.renderer) return;
+    if (!this.view) return;
     this.token = null;
     for (const fn of this.cleanup) fn();
     this.cleanup = [];
@@ -3880,7 +3855,7 @@ class Engine {
   setQuality(q: FxTier): void {
     this.quality = q;
     // antialias can only be chosen at context creation: rebuild between effects
-    if (this.renderer && this.host && this.builtFor !== q && this.effects.length === 0) {
+    if (this.view && this.host && this.builtFor !== q && this.effects.length === 0) {
       this.destroyRenderer();
       this.createRenderer(this.host);
       return;
@@ -3889,24 +3864,27 @@ class Engine {
   }
 
   private resize(): void {
-    if (!this.renderer) return;
+    if (!this.view) return;
     this.width = Math.max(1, window.innerWidth);
     this.height = Math.max(1, window.innerHeight);
-    const dpr = capDpr(1.5);
-    this.pixelRatioUniform.value = dpr;
-    this.renderer.setPixelRatio(dpr);
-    this.renderer.setSize(this.width, this.height, false);
+    this.applyDpr();
     const cam = this.camera;
     cam.left = 0;
     cam.right = this.width;
     cam.top = 0;
     cam.bottom = -this.height;
     cam.updateProjectionMatrix();
-    if (!this.raf) this.renderer.render(this.scene, this.camera);
+  }
+
+  /** tier cap × dynamic resolution; the view only reallocates when it changes */
+  private applyDpr(): void {
+    const dpr = overlayDpr();
+    this.pixelRatioUniform.value = dpr;
+    this.view?.setSize(this.width, this.height, dpr);
   }
 
   add(make: () => Fx): void {
-    if (!this.renderer) return;
+    if (!this.view) return;
     let fx: Fx;
     try {
       fx = make();
@@ -3920,14 +3898,15 @@ class Engine {
     if (!this.raf) {
       this.last = performance.now();
       this.lastRaf = 0;
+      this.view.canvas.style.visibility = 'visible';
       this.raf = requestAnimationFrame(this.tick);
     }
   }
 
   private tick = (now: number) => {
     this.raf = 0;
-    const r = this.renderer;
-    if (!r) return;
+    const view = this.view;
+    if (!view) return;
     if (this.lastRaf) reportFrame(now - this.lastRaf, now);
     this.lastRaf = now;
     // 60fps cap: 120Hz phones would otherwise render every effect twice as often
@@ -3950,17 +3929,26 @@ class Engine {
         this.effects.splice(i, 1);
       }
     }
-    r.render(this.scene, this.camera);
+    this.applyDpr();
+    view.render(this.scene, this.camera);
     if (this.effects.length > 0) this.raf = requestAnimationFrame(this.tick);
-    else if (this.builtFor !== this.quality && this.host) this.setQuality(this.quality);
+    else {
+      this.goIdle();
+      if (this.builtFor !== this.quality && this.host) this.setQuality(this.quality);
+    }
   };
+
+  private goIdle(): void {
+    const v = this.view;
+    if (!v) return;
+    if (!v.isContextLost()) v.clear();
+    v.canvas.style.visibility = 'hidden';
+  }
 
   clearEffects(): void {
     for (const fx of this.effects) fx.dispose();
     this.effects = [];
-    if (this.renderer && !this.renderer.getContext().isContextLost()) {
-      this.renderer.render(this.scene, this.camera);
-    }
+    this.goIdle();
   }
 }
 

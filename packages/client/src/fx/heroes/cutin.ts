@@ -8,7 +8,8 @@ import { type FighterCue, voice } from '../../audio/voice.js';
 import { type HeroModel, buildHero, poseHero, setEyes } from './models.js';
 import type { BuildMode, Pose } from './rig.js';
 import { disposeTree, glowSprite, glowTexture } from './toon.js';
-import { type FxTier, capDpr, frameGate, getFxTier, reportFrame } from '../../utils/perf.js';
+import { type FxTier, frameGate, getFxTier, overlayDpr, reportFrame } from '../../utils/perf.js';
+import { type GLView, createView } from '../glShared.js';
 
 export type CutInKind = 'allin' | 'win' | 'dealer';
 
@@ -165,7 +166,8 @@ function fitFont(text: string, width: number, max: number): number {
 
 class CutInDirector {
   private host: HTMLDivElement | null = null;
-  private renderer: THREE.WebGLRenderer | null = null;
+  /** view onto the overlay GL context (shared with fx3d where supported) */
+  private view: GLView | null = null;
   private scene: THREE.Scene | null = null;
   private camera: THREE.PerspectiveCamera | null = null;
   private lights: ReturnType<typeof addHeroLights> | null = null;
@@ -238,10 +240,10 @@ class CutInDirector {
 
   /** Compile every program and upload every buffer for the pooled rigs once. */
   private async warmGpu(token: number): Promise<void> {
-    const renderer = this.renderer;
+    const view = this.view;
     const scene = this.scene;
     const cam = this.camera;
-    if (!renderer || !scene || !cam || this.busy) return;
+    if (!view || !scene || !cam || this.busy) return;
     const extras: THREE.Object3D[] = [glowSprite('#ffcf3a', 1, 0.01), this.godRays('#ffcf3a')];
     const models = [...this.pool.values()];
     for (const m of models) scene.add(m.root);
@@ -250,13 +252,13 @@ class CutInDirector {
     cam.lookAt(0, 1, 0);
     cam.updateProjectionMatrix();
     try {
-      await renderer.compileAsync(scene, cam);
-      if (token === this.warmToken && !this.busy && this.renderer === renderer) {
-        // a 1×1 off-DOM draw uploads geometry and textures
-        renderer.setPixelRatio(1);
-        renderer.setSize(1, 1, false);
-        renderer.render(scene, cam);
-        renderer.clear();
+      await view.renderer.compileAsync(scene, cam);
+      if (token === this.warmToken && !this.busy && this.view === view) {
+        // one unpresented draw uploads geometry and textures
+        // shared context: keep its current buffer size (a resize reallocates it); own context: 1×1 is enough
+        if (view.shared) view.setSize(window.innerWidth, window.innerHeight, overlayDpr());
+        else view.setSize(1, 1, 1);
+        view.renderHidden(scene, cam);
         this.pinPrograms();
       }
     } catch {
@@ -277,7 +279,7 @@ class CutInDirector {
    * used to recompile the same programs. Pin them for the context's lifetime.
    */
   private pinPrograms(): void {
-    const list = (this.renderer?.info.programs ?? []) as Array<{ usedTimes: number }>;
+    const list = (this.view?.renderer.info.programs ?? []) as Array<{ usedTimes: number }>;
     for (const p of list) {
       if (this.pinned.has(p)) continue;
       this.pinned.add(p);
@@ -306,7 +308,7 @@ class CutInDirector {
   private stash(m: HeroModel, mode: BuildMode): void {
     m.root.parent?.remove(m.root);
     const key = `${m.id}:${mode}`;
-    if (this.pool.has(key) || !this.renderer) {
+    if (this.pool.has(key) || !this.view) {
       disposeTree(m.root);
       return;
     }
@@ -321,18 +323,15 @@ class CutInDirector {
 
   private ensure(): boolean {
     if (this.failed) return false;
-    if (this.renderer && this.host && this.builtFor === getFxTier()) return true;
-    if (this.renderer) this.teardown();
+    if (this.view && this.host && this.builtFor === getFxTier() && !this.view.isContextLost()) return true;
+    if (this.view) this.teardown();
     injectStyle();
     this.builtFor = getFxTier();
-    try {
-      this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: this.builtFor === 'high', powerPreference: 'default' });
-    } catch {
+    this.view = createView(this.builtFor === 'high');
+    if (!this.view) {
       this.failed = true;
       return false;
     }
-    this.renderer.setClearColor(0x000000, 0);
-    this.renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     this.host = document.createElement('div');
     this.host.style.cssText = `position:fixed;inset:0;z-index:${Z_INDEX};pointer-events:none;overflow:hidden;contain:strict`;
     document.body.appendChild(this.host);
@@ -346,11 +345,10 @@ class CutInDirector {
     for (const m of this.pool.values()) disposeTree(m.root);
     this.pool.clear();
     this.builtFor = null;
-    this.renderer?.dispose();
-    this.renderer?.forceContextLoss();
+    this.view?.dispose();
     this.host?.remove();
     this.scene?.clear();
-    this.renderer = null;
+    this.view = null;
     this.host = null;
     this.scene = null;
     this.camera = null;
@@ -379,7 +377,7 @@ class CutInDirector {
 
   private run(job: Job): Promise<void> {
     const { o } = job;
-    const renderer = this.renderer!;
+    const view = this.view!;
     const scene = this.scene!;
     const cam = this.camera!;
     const host = this.host!;
@@ -388,8 +386,7 @@ class CutInDirector {
     const portrait = H > W * 1.05;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const q = (this.builtFor === 'low' ? 0.5 : 1) * (reduced ? 0.3 : 1);
-    renderer.setPixelRatio(capDpr(1.5));
-    renderer.setSize(W, H, false);
+    view.setSize(W, H, overlayDpr());
 
     const dealer = o.characterId === 99 || o.kind === 'dealer';
     const id = dealer ? 99 : getCharacter(o.characterId).id;
@@ -409,7 +406,7 @@ class CutInDirector {
     const wrap = el('div', 'position:absolute;inset:0;will-change:transform', host);
     const bg = el('div', 'position:absolute;inset:0;overflow:hidden', wrap);
     const gl = el('div', 'position:absolute;inset:0', wrap);
-    gl.appendChild(renderer.domElement);
+    gl.appendChild(view.canvas);
     const overlay = el('div', 'position:absolute;inset:0;overflow:hidden', wrap);
     const fx = el('div', 'position:absolute;inset:0;pointer-events:none', host);
 
@@ -516,7 +513,7 @@ class CutInDirector {
       },
       split: (angle) => {
         sfx.split(id);
-        return this.split(wrap, bg, renderer, scene, cam, hero, spirit, W, H, angle);
+        return this.split(wrap, bg, view, scene, cam, hero, spirit, W, H, angle);
       },
       project: (v) => {
         const p = v.clone().project(cam);
@@ -580,7 +577,7 @@ class CutInDirector {
           rays.geometry.dispose();
           (rays.material as THREE.Material).dispose();
         }
-        renderer.clear();
+        view.clear();
         host.innerHTML = '';
         document.body.classList.remove('heroes-shake-1', 'heroes-shake-2');
         resolve();
@@ -673,7 +670,9 @@ class CutInDirector {
           if (tier >= 4) ctx.sfx('ゴゴゴ', p.x + (side <= 0 ? -200 : 120), p.y - 220, 46, -12, col);
         }
 
-        renderer.render(scene, cam);
+        // dynamic resolution: the view only reallocates when the ratio steps
+        view.setSize(W, H, overlayDpr());
+        view.render(scene, cam);
       };
       raf = requestAnimationFrame(frame);
     });
@@ -838,7 +837,7 @@ class CutInDirector {
   private split(
     wrap: HTMLElement,
     bg: HTMLElement,
-    renderer: THREE.WebGLRenderer,
+    view: GLView,
     scene: THREE.Scene,
     cam: THREE.PerspectiveCamera,
     hero: HeroModel,
@@ -847,11 +846,11 @@ class CutInDirector {
     H: number,
     angle: number,
   ): void {
-    renderer.render(scene, cam);
+    view.render(scene, cam);
     const snap = document.createElement('canvas');
-    snap.width = renderer.domElement.width;
-    snap.height = renderer.domElement.height;
-    snap.getContext('2d')?.drawImage(renderer.domElement, 0, 0);
+    snap.width = view.canvas.width;
+    snap.height = view.canvas.height;
+    snap.getContext('2d')?.drawImage(view.canvas, 0, 0);
     snap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     hero.root.visible = false;
     if (spirit) spirit.root.visible = false;

@@ -79,8 +79,9 @@ function resetGovernor(): void {
  * If the loop stays below ~36fps for 2.5s straight, auto mode drops to low.
  */
 export function reportFrame(intervalMs: number, now: number): void {
-  if (pref !== 'auto' || autoTier === 'low') return;
   if (intervalMs <= 0 || intervalMs > 250 || document.hidden) return;
+  stepResolution(intervalMs, now);
+  if (pref !== 'auto' || autoTier === 'low') return;
   ema += (intervalMs - ema) * 0.08;
   if (++samples < 45) return;
   if (ema > 28) {
@@ -95,6 +96,42 @@ export function reportFrame(intervalMs: number, now: number): void {
       emit();
     }
   } else slowSince = 0;
+}
+
+/* ───────────── dynamic resolution (full-screen overlays) ───────────── */
+
+let resScale = 1;
+let resEma = 16.7;
+let resChanged = 0;
+
+/**
+ * Fill rate is what full-screen effects cost, so before the tier drops we
+ * trade pixels for frames: shrink the overlay resolution 15% at a time when
+ * frames run long (>21ms ≈ under 48fps), and grow it back 10% at a time after
+ * 4s of smooth frames. Changes are at most once a second (each one
+ * reallocates the drawing buffer).
+ */
+function stepResolution(intervalMs: number, now: number): void {
+  resEma += (intervalMs - resEma) * 0.1;
+  if (now - resChanged < 1000) return;
+  if (resEma > 21 && resScale > 0.6) {
+    resScale = Math.max(0.6, resScale * 0.85);
+    resChanged = now;
+  } else if (resEma < 17.5 && resScale < 1 && now - resChanged > 4000) {
+    resScale = Math.min(1, resScale + 0.1);
+    resChanged = now;
+  }
+}
+
+/** Pixel ratio for full-screen overlay canvases: tier cap × dynamic scale, quantised so it only changes in steps. */
+export function overlayDpr(): number {
+  const d = capDpr(1.5) * resScale;
+  return Math.max(0.75, Math.round(d * 20) / 20);
+}
+
+/** current dynamic resolution factor (diagnostics) */
+export function getResScale(): number {
+  return resScale;
 }
 
 /** Forget a previous automatic demotion (used when the player picks "auto" again). */
