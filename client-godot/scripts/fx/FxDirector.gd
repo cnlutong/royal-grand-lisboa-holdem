@@ -592,9 +592,6 @@ func _on_showdown(results: Array, snap: Dictionary) -> void:
 				if table_fx:
 					table_fx.reveal_burst(_board_pos(ci), UiTheme.GOLD)
 
-		if manga:
-			manga.emit_spot(_seat_pos(main_seat_idx), 78.0, 2.5)
-
 		if not _prev_others_revealed:
 			# Crisp short "开牌！" / "请亮牌。" voice (~0.9–1.1s) while players inspect the revealed cards on table
 			var open_dur := AudioManager.play_voice(Characters.DEALER_ID, "showdown", 1.0, true, _pick_variant([0, 1, 2]))
@@ -606,8 +603,6 @@ func _on_showdown(results: Array, snap: Dictionary) -> void:
 	else:
 		if table_view:
 			table_view.look_dealer_at_seat(main_seat_idx)
-		if manga:
-			manga.emit_spot(_seat_pos(main_seat_idx), 72.0, 1.4)
 		reveal_wait = 0.95
 
 	# ── 延迟进入 STAGE 1 (荷官个性化演绎) -> STAGE 2 (赢家角色演绎) -> STAGE 3 (败者角色演绎) -> STAGE 4 (桌面派奖高潮) ──
@@ -669,13 +664,6 @@ func _start_showdown_performances(
 					AudioManager.play_sfx("win_chime", -1.0, 1.08)
 					if manga:
 						manga.emit_speedlines("gold" if d_mood != "split" else "cyan", 0.85)
-						manga.emit_spot(_seat_pos(main_seat_idx), 74.0, 2.0)
-				elif d_mood in ["consolation", "bust_consolation"]:
-					if manga:
-						manga.emit_spot(_seat_pos(main_seat_idx), 68.0, 1.8)
-				else:
-					if manga:
-						manga.emit_spot(_seat_pos(main_seat_idx), 74.0, 1.8)
 
 			var winner_start_cb := func():
 				if _hand_gen != gen:
@@ -683,8 +671,6 @@ func _start_showdown_performances(
 				if table_view:
 					table_view.look_dealer_at_seat(main_seat_idx)
 					table_view.act_dealer("celebrate", 1.8)
-				if manga:
-					manga.emit_spot(_seat_pos(main_seat_idx), 74.0, 2.0)
 
 			# ── STAGE 1: 荷官（Chief Dealer）按赢家 / 输家 / 平局 / 旁观者分别播放不同演绎 ──
 			cutin.enqueue_cutin({
@@ -774,8 +760,6 @@ func _start_showdown_performances(
 				if table_view:
 					table_view.look_dealer_at_seat(main_seat_idx)
 					table_view.act_dealer(d_pose, 1.6)
-				if manga:
-					manga.emit_spot(_seat_pos(main_seat_idx), 72.0, 1.8)
 
 			cutin.enqueue_cutin({
 				"character_id": Characters.DEALER_ID,
@@ -806,7 +790,6 @@ func _start_showdown_performances(
 		else:
 			AudioManager.play_voice(char_id, "steal", 0.9, true)
 			if manga:
-				manga.emit_spot(_seat_pos(main_seat_idx), 72.0, 1.6)
 				manga.emit_stamp("不战而胜", str(main_w.get("playerName", "")), "gold", 1.15)
 			winner_money_cb.call()
 
@@ -858,7 +841,6 @@ func _run_winner_money_burst(
 					manga.emit_impact_frame(true, "gold")
 				manga.emit_speedlines("gold", 1.3)
 				manga.emit_menace(hero_pos, "ド", "gold", 3, 1.5)
-				manga.emit_count_up(my_won, "大 满 贯" if intensity >= 3 else "赢", 2.1)
 		)
 	elif intensity >= 2:
 		get_tree().create_timer(0.35).timeout.connect(func():

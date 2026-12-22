@@ -57,9 +57,9 @@ func _build_tree() -> void:
 	_stage_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage_root)
 
-	# Global top-layer BottomSheet (layer 40 — strictly above TableView seats & HUD!)
+	# Global top-layer BottomSheet (layer 70 — strictly above TableView, Showdown card & FX overlays!)
 	var sheet_layer := CanvasLayer.new()
-	sheet_layer.layer = 40
+	sheet_layer.layer = 70
 	add_child(sheet_layer)
 	_sheet = BottomSheet.new()
 	sheet_layer.add_child(_sheet)

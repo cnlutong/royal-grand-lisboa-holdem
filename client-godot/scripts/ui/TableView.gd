@@ -67,7 +67,8 @@ var _safe_bottom: float = 14.0
 var _safe_left: int = 12
 var _safe_right: int = 12
 var _status_wrap: CenterContainer
-var _showdown_wrap: HBoxContainer
+var _showdown_layer: CanvasLayer
+var _showdown_wrap: CenterContainer
 var _showdown_panel: PanelContainer
 var _showdown_hdr_lbl: Label
 var _showdown_cd_pill: PanelContainer
@@ -77,7 +78,6 @@ var _showdown_board_cards: HBoxContainer
 var _showdown_rows: VBoxContainer
 var _showdown_tween: Tween
 var _last_showdown_sig: String = ""
-var _showdown_base_y: float = 0.0
 var _showdown_is_revealed: bool = false
 
 
@@ -393,16 +393,25 @@ func _build_ui() -> void:
 	_status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_pill.add_child(_status_lbl)
 
-	# Showdown Hand-Comparison Broadcast Card (elevated upper-center stage — large cards & clear hand types)
-	_showdown_wrap = HBoxContainer.new()
-	_showdown_wrap.alignment = BoxContainer.ALIGNMENT_CENTER
+	# Showdown Hand-Comparison Broadcast Card (dedicated CanvasLayer 50: strictly centered, immune to screen shake, never occluded by table/coins!)
+	_showdown_layer = CanvasLayer.new()
+	_showdown_layer.layer = 50
+	_showdown_layer.visible = visible
+	add_child(_showdown_layer)
+	visibility_changed.connect(func():
+		if _showdown_layer:
+			_showdown_layer.visible = visible
+	)
+
+	_showdown_wrap = CenterContainer.new()
+	_showdown_wrap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_showdown_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_showdown_wrap.z_index = 32
-	_stage_area.add_child(_showdown_wrap)
+	_showdown_layer.add_child(_showdown_wrap)
 
 	_showdown_panel = PanelContainer.new()
 	_showdown_panel.visible = false
-	_showdown_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_showdown_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_showdown_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_showdown_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_showdown_wrap.add_child(_showdown_panel)
 
@@ -1787,26 +1796,17 @@ func _position_showdown_wrap(w: float, h: float) -> void:
 		return
 	var is_portrait_now := bool(_geo.get("portrait", h > w * 0.96))
 	var is_tablet_now := UiTheme.is_tablet_portrait(Vector2(w, h))
-	var board_cy_now := float(_geo.get("board_cy", h * 0.5))
 	var panel_w: float
 	if is_portrait_now:
 		panel_w = clampf(w - 56.0, 440.0, 560.0) if is_tablet_now else clampf(w - 20.0, 310.0, 424.0)
-		var rail_top_y := float(_geo.get("cy", h * 0.5)) - float(_geo.get("ry", h * 0.34))
-		if _showdown_is_revealed:
-			# Upper-center golden zone: clearly below top HUD, comfortably above Hero's cards & action dock
-			_showdown_base_y = clampf(rail_top_y - 12.0, _safe_top + 66.0, h * 0.19)
-		else:
-			# Fold-win summary is compact — float gracefully near upper-middle felt
-			_showdown_base_y = clampf(board_cy_now - 110.0, _safe_top + 96.0, h * 0.30)
 	else:
 		panel_w = clampf(w * 0.56, 460.0, 620.0)
-		_showdown_base_y = clampf(h * 0.11, _safe_top + 60.0, 108.0) if _showdown_is_revealed else clampf(board_cy_now - 100.0, _safe_top + 80.0, h * 0.28)
 	_showdown_panel.custom_minimum_size = Vector2(panel_w, 0.0)
-	if not (_showdown_tween and _showdown_tween.is_valid() and _showdown_tween.is_running()):
-		_showdown_wrap.position = Vector2(0.0, _showdown_base_y)
-	else:
-		_showdown_wrap.position.x = 0.0
-	_showdown_wrap.size = Vector2(w, 0.0)
+	var pad_v := maxf(_safe_top, _safe_bottom) + 52.0
+	_showdown_wrap.offset_left = 0.0
+	_showdown_wrap.offset_right = 0.0
+	_showdown_wrap.offset_top = pad_v
+	_showdown_wrap.offset_bottom = -pad_v
 
 
 func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary, best_ids: Array = []) -> void:
@@ -2154,12 +2154,10 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary, 
 	if sig != _last_showdown_sig:
 		_last_showdown_sig = sig
 		_showdown_panel.modulate.a = 0.0
-		_showdown_wrap.position.y = _showdown_base_y + 12.0
 		if _showdown_tween and _showdown_tween.is_valid():
 			_showdown_tween.kill()
 		_showdown_tween = create_tween()
-		_showdown_tween.tween_property(_showdown_panel, "modulate:a", 1.0, 0.22)
-		_showdown_tween.parallel().tween_property(_showdown_wrap, "position:y", _showdown_base_y, 0.26).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_showdown_tween.tween_property(_showdown_panel, "modulate:a", 1.0, 0.18)
 
 
 func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) -> void:
