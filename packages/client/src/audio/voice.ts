@@ -85,6 +85,7 @@ class VoiceBank {
   private raw = new Map<string, Promise<ArrayBuffer | null>>();
   private decoded = new Map<string, Promise<AudioBuffer | null>>();
   private last = new Map<string, number>();
+  private bags = new Map<string, number[]>();
   private playing = new Map<number, Playing>();
   private cooldown = new Map<number, number>();
   private out: GainNode | null = null;
@@ -172,9 +173,7 @@ class VoiceBank {
     if (!list?.length) return 0;
     const key = `${id}|${cue}`;
     const lo = Math.min(list.length - 1, Math.max(0, o.from ?? 0));
-    const span = list.length - lo;
-    let v = o.variant ?? lo + Math.floor(Math.random() * span);
-    if (o.variant === undefined && span > 1 && v === this.last.get(key)) v = lo + ((v - lo + 1) % span);
+    let v = o.variant ?? this.nextVariant(key, lo, list.length);
     v = Math.min(list.length - 1, Math.max(0, v));
     this.last.set(key, v);
     const clip = list[v];
@@ -192,6 +191,27 @@ class VoiceBank {
     if (o.delay) window.setTimeout(go, o.delay);
     else go();
     return clip.d;
+  }
+
+  private nextVariant(key: string, lo: number, total: number): number {
+    const span = total - lo;
+    if (span <= 1) return lo;
+    const bagKey = `${key}|${lo}`;
+    let bag = this.bags.get(bagKey);
+    if (!bag || bag.length === 0) {
+      bag = Array.from({ length: span }, (_, idx) => lo + idx);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      const prev = this.last.get(key);
+      if (prev !== undefined && bag[bag.length - 1] === prev) {
+        const swap = Math.floor(Math.random() * (bag.length - 1));
+        [bag[swap], bag[bag.length - 1]] = [bag[bag.length - 1], bag[swap]];
+      }
+      this.bags.set(bagKey, bag);
+    }
+    return bag.pop()!;
   }
 
   private start(b: NonNullable<ReturnType<typeof soundEngine.bus>>, id: number, buf: AudioBuffer, o: PlayOpts): void {

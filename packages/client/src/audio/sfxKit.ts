@@ -440,6 +440,23 @@ export const sfx = {
           for (let i = 0; i < 3; i++) cardFlick(b, t + 0.12 + i * 0.07, (i - 1) * 0.4);
           bell(b, t + 0.36, 2093, 0.07);
           break;
+        case 5: // 白石: delicate koto run + crystalline sakura chimes + crisp bell
+          kotoArp(b, t + 0.04, 6, 0.055, false);
+          chimes(b, t + 0.22, 6);
+          bell(b, t + 0.38, 1760, 0.07);
+          break;
+        case 6: // 浅田美: bold punchy beat + passionate fast koto sweep + sparkling chimes & bright bell
+          taiko(b, t + 0.02, 0.72);
+          kotoArp(b, t + 0.06, 8, 0.045, true);
+          chimes(b, t + 0.24, 7);
+          bell(b, t + 0.38, 2217, 0.08);
+          break;
+        case 7: // 银成文: soft rain-hush noise + sparse melancholic C-minor bell notes
+          noise(b, t + 0.02, { filter: 'bandpass', f: 1100, q: 0.7, peak: 0.14, d: 0.42 });
+          bell(b, t + 0.08, 523.25, 0.075);
+          bell(b, t + 0.22, 622.25, 0.065);
+          bell(b, t + 0.36, 783.99, 0.06);
+          break;
         default: // dealer: riffle + bell
           soundEngine.playShuffle();
           bell(b, t + 0.18, 1568, 0.08);

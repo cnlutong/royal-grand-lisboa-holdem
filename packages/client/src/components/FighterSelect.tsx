@@ -66,7 +66,7 @@ export function FighterSelect({ value, onChange, stageHeight, className = '' }: 
           ゴゴゴ
         </span>
       </div>
-      <div className="grid grid-cols-5 gap-1.5">
+      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
         {CHARACTERS.map((ch) => {
           const on = ch.id === value;
           return (

@@ -61,7 +61,7 @@ export interface SeatPlayerView {
   seatIndex: number;
   name: string;
   avatarId: number;
-  /** Chosen fighter for cut-in performances (0..4) */
+  /** Chosen fighter for cut-in performances (0..7) */
   characterId: number;
   chips: number;
   totalBuyIn: number;

@@ -5,6 +5,7 @@
  */
 
 export type CutInKind = 'allin' | 'win' | 'dealer';
+export type DealerMood = 'fortune' | 'wink' | 'win' | 'split' | 'consolation' | 'bust_consolation' | 'announce';
 
 export interface CutInOptions {
   characterId: number;
@@ -12,6 +13,8 @@ export interface CutInOptions {
   tier: 1 | 2 | 3 | 4;
   playerName: string;
   caption?: string;
+  subtitle?: string;
+  dealerMood?: DealerMood;
   amount?: number;
 }
 
@@ -25,10 +28,24 @@ export interface CutInApi {
   release(): void;
 }
 
-export type DealerAction = 'shuffle' | 'deal' | 'reveal' | 'gasp' | 'announce' | 'celebrate' | 'wink';
+export type DealerAction =
+  | 'shuffle'
+  | 'deal'
+  | 'reveal'
+  | 'gasp'
+  | 'announce'
+  | 'celebrate'
+  | 'wink'
+  | 'kiss'
+  | 'beckon'
+  | 'nod'
+  | 'excited'
+  | 'pity'
+  | 'hurry';
 
 export interface DealerApi {
   act(a: DealerAction): void;
+  lookAt(normX: number, normY?: number): void;
   handPoint(): { x: number; y: number } | null;
 }
 
@@ -53,6 +70,7 @@ export const cutIn: CutInApi = {
 
 export const dealer: DealerApi = {
   act: (a) => dealerImpl?.act(a),
+  lookAt: (x, y) => dealerImpl?.lookAt(x, y),
   handPoint: () => dealerImpl?.handPoint() ?? null,
 };
 

@@ -2719,12 +2719,511 @@ class CardMagic implements Ability {
   }
 }
 
+/* ════════════════════════ 5 白石 — NIGHT SAKURA ════════════════════════ */
+
+const SAKURA_THEMES = [
+  { petals: ['#ffb7cf', '#ff4d7d', '#ffe5ee', '#8fb4ff'], shard: '#9ec4ff', ringA: '#ff4d7d', ringB: '#70a8ff', flash: '#ff9ec0', sfx: '満開!!', sfxCol: '#ffb7cf' },
+  { petals: ['#ffd0e4', '#ff2a68', '#ffffff', '#6d9cff'], shard: '#ffd6e8', ringA: '#ff2a68', ringB: '#a2c2ff', flash: '#ffd6e8', sfx: 'ヒラッ', sfxCol: '#ff709e' },
+  { petals: ['#e8f2ff', '#9ec4ff', '#ffb7cf', '#ffffff'], shard: '#c8e4ff', ringA: '#8fb4ff', ringB: '#ff6e99', flash: '#c8e4ff', sfx: '終電!!', sfxCol: '#a6c8ff' },
+  { petals: ['#ff7ca8', '#ff3070', '#ffdfeb', '#7aa4ff'], shard: '#ffb7cf', ringA: '#ff5c8a', ringB: '#ffe29a', flash: '#ffb7cf', sfx: 'ドキッ', sfxCol: '#ffe2ee' },
+];
+
+class NightSakura implements Ability {
+  private group = new THREE.Group();
+  private petals: PetalWind;
+  private chips: ChipSwarm;
+  private bills: BillSwarm;
+  private shardGeo = new THREE.PlaneGeometry(0.11, 0.2);
+  private shardMat: THREE.MeshBasicMaterial;
+  private shards: THREE.InstancedMesh;
+  private shardItems: Array<{ a: number; r: number; y: number; spd: number; ph: number; s: number; p: THREE.Vector3; v: THREE.Vector3 }> = [];
+  private ringGeo = new THREE.TorusGeometry(0.95, 0.045, 10, 44);
+  private rings: Array<{ m: THREE.Mesh; mat: THREE.MeshBasicMaterial; t0: number }> = [];
+  private v: number;
+  private theme: (typeof SAKURA_THEMES)[number];
+  private burstDone = false;
+  private pTmp = new THREE.Vector3();
+
+  constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % SAKURA_THEMES.length;
+    this.theme = SAKURA_THEMES[this.v];
+    ctx.scene.add(this.group);
+
+    this.petals = new PetalWind(this.group, count(ctx, [36, 26, 40, 56, 72]), this.theme.petals, ctx.side === 0 ? 1 : -ctx.side);
+    this.chips = new ChipSwarm(this.group, count(ctx, [26, 16, 26, 36, 48]), -3.2);
+    this.bills = new BillSwarm(this.group, count(ctx, [16, 10, 16, 22, 30]));
+
+    const nShards = count(ctx, [22, 16, 24, 32, 42]);
+    this.shardMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(this.theme.shard),
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    this.shards = new THREE.InstancedMesh(this.shardGeo, this.shardMat, nShards);
+    this.shards.frustumCulled = false;
+    this.shards.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    for (let i = 0; i < nShards; i++) {
+      this.shardItems.push({
+        a: (i / nShards) * Math.PI * 2 + rand(-0.2, 0.2),
+        r: rand(0.55, 1.65),
+        y: rand(0.35, 2.25),
+        spd: rand(2.2, 4.2) * (this.v % 2 === 0 ? 1 : -1),
+        ph: rand(0, Math.PI * 2),
+        s: rand(0.65, 1.35),
+        p: new THREE.Vector3(),
+        v: new THREE.Vector3(),
+      });
+      hide(this.shards, i);
+    }
+    this.group.add(this.shards);
+
+    for (let k = 0; k < 3; k++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(k % 2 === 0 ? this.theme.ringA : this.theme.ringB),
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const m = new THREE.Mesh(this.ringGeo, mat);
+      m.position.set(0, 1.0 + k * 0.26, 0.2);
+      m.rotation.set(1.18 + (k - 1) * 0.25, (k - 1) * 0.3, k * 0.6);
+      this.group.add(m);
+      this.rings.push({ m, mat, t0: 0.08 + k * 0.16 });
+    }
+  }
+
+  update(t: number, dt: number): void {
+    const ctx = this.ctx;
+    const out = clamp01((t - (ctx.dur - 0.22)) / 0.22);
+    const burstAt = Math.min(0.42, ctx.dur * 0.32);
+
+    this.petals.update(t);
+
+    if (!this.burstDone && t >= burstAt) {
+      this.burstDone = true;
+      ctx.flash(this.theme.flash, 95);
+      ctx.shake(ctx.kind === 'win' && ctx.tier >= 3 ? 2 : 1);
+      const p = ctx.project(this.pTmp.set(0, 1.45, 0));
+      ctx.sfx(this.theme.sfx, p.x + (ctx.side <= 0 ? 45 : -210), p.y - 70, 56, -8, this.theme.sfxCol);
+      this.spawnSakuraBloom(p.x, p.y);
+      this.chips.bodies.forEach((_, i) => {
+        const a = rand(0, Math.PI * 2);
+        this.chips.launch(i, t + rand(0, 0.14), new THREE.Vector3(rand(-0.5, 0.5), rand(0.9, 1.6), 0.1), new THREE.Vector3(Math.cos(a) * rand(1.2, 2.8), rand(1.1, 3.1), rand(-0.6, 1.4)), 1.3, rand(0.85, 1.2));
+      });
+      this.bills.bodies.forEach((_, i) => {
+        this.bills.launch(i, t + rand(0, 0.18), new THREE.Vector3(rand(-0.7, 0.7), rand(1.1, 2.0), 0.15), new THREE.Vector3(rand(-2.1, 2.1), rand(0.5, 2.0), rand(-0.4, 1.1)), 1.6);
+      });
+    }
+
+    this.rings.forEach((r) => {
+      const age = t - r.t0;
+      if (age < 0 || age > 0.75) {
+        r.m.visible = false;
+        return;
+      }
+      r.m.visible = true;
+      const k = age / 0.75;
+      r.m.scale.setScalar(0.3 + easeOutCubic(k) * 1.45);
+      r.m.rotation.z += dt * 3.8;
+      r.mat.opacity = Math.sin(k * Math.PI) * 0.85 * (1 - out);
+    });
+
+    this.shardItems.forEach((s, i) => {
+      const ang = s.a + t * s.spd;
+      const rad = s.r * (0.35 + 0.65 * easeOutCubic(clamp01(t / 0.35))) * (t >= burstAt ? 1 + (t - burstAt) * 0.9 : 1);
+      tmpObj.position.set(Math.cos(ang) * rad, s.y + Math.sin(t * 2.5 + s.ph) * 0.22 + t * 0.25, Math.sin(ang) * rad * 0.65 + 0.1);
+      tmpObj.rotation.set(t * 3.5 + s.ph, -ang, Math.sin(t * 6 + s.ph) * 0.7);
+      tmpObj.scale.setScalar(Math.max(0.0001, s.s * clamp01(t / 0.18) * (1 - out)));
+      tmpObj.updateMatrix();
+      this.shards.setMatrixAt(i, tmpObj.matrix);
+    });
+    this.shards.instanceMatrix.needsUpdate = true;
+
+    this.chips.update(t, dt);
+    this.bills.update(t, dt);
+  }
+
+  private spawnSakuraBloom(x: number, y: number): void {
+    const s = svgEl('svg', { width: 220, height: 220, viewBox: '-110 -110 220 220' });
+    s.style.cssText = `position:absolute;left:${x - 110}px;top:${y - 110}px;pointer-events:none;overflow:visible;animation:heroes-pop 0.24s ease-out`;
+    for (let i = 0; i < 5; i++) {
+      const deg = i * 72 - 18;
+      const g = svgEl('g', { transform: `rotate(${deg})` });
+      g.appendChild(
+        svgEl('path', {
+          d: 'M0 -14 C24 -30 34 -74 8 -92 L0 -80 L-8 -92 C-34 -74 -24 -30 0 -14 Z',
+          fill: this.theme.ringA,
+          'fill-opacity': '0.32',
+          stroke: '#fff2f7',
+          'stroke-width': '2.4',
+        }),
+      );
+      s.appendChild(g);
+    }
+    this.ctx.overlay.appendChild(s);
+  }
+
+  dispose(): void {
+    this.ctx.scene.remove(this.group);
+    this.petals.dispose();
+    this.chips.dispose();
+    this.bills.dispose();
+    this.shards.dispose();
+    this.shardGeo.dispose();
+    this.shardMat.dispose();
+    for (const r of this.rings) r.mat.dispose();
+    this.ringGeo.dispose();
+  }
+}
+
+/* ════════════════════════ 6 浅田美 — FINAL INTERVIEW ════════════════════════ */
+
+const INTERVIEW_THEMES = [
+  { slashA: '#e61e6e', slashB: '#ff9e3d', spark: '#ff9e3d', flash: '#ff6ba8', stamp: '不合格!!', stampCol: '#ff3b8d', sfx: 'バツッ!!' },
+  { slashA: '#ff3b8d', slashB: '#ffe29a', spark: '#ff5b2e', flash: '#ffd39a', stamp: '全員淘汰', stampCol: '#ff9e3d', sfx: 'ドォン!!' },
+  { slashA: '#c8102e', slashB: '#ff4d94', spark: '#ffcf3a', flash: '#ff5278', stamp: '即・却下', stampCol: '#ff2a55', sfx: 'ズバッ!!' },
+  { slashA: '#ff2a7a', slashB: '#ffa84c', spark: '#ffd34d', flash: '#ff8ec0', stamp: '終面支配', stampCol: '#ffe29a', sfx: 'バシッ!!' },
+];
+
+class FinalInterview implements Ability {
+  private group = new THREE.Group();
+  private chips: ChipSwarm;
+  private bills: BillSwarm;
+  private pageGeo = new THREE.PlaneGeometry(0.2, 0.28, 3, 2);
+  private pageMat: THREE.MeshBasicMaterial;
+  private pages: THREE.InstancedMesh;
+  private pageItems: Array<{ p: THREE.Vector3; v: THREE.Vector3; ph: number; s: number }> = [];
+  private sparkGeo = new THREE.PlaneGeometry(0.14, 0.14);
+  private sparkMat: THREE.MeshBasicMaterial;
+  private sparks: THREE.InstancedMesh;
+  private sparkItems: Array<{ a: number; r: number; y: number; spd: number; ph: number; s: number }> = [];
+  private slashGeo = new THREE.TorusGeometry(1.05, 0.06, 10, 44);
+  private slashes: Array<{ m: THREE.Mesh; mat: THREE.MeshBasicMaterial; t0: number; fired: boolean }> = [];
+  private v: number;
+  private theme: (typeof INTERVIEW_THEMES)[number];
+  private stamped = false;
+  private pTmp = new THREE.Vector3();
+
+  constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % INTERVIEW_THEMES.length;
+    this.theme = INTERVIEW_THEMES[this.v];
+    ctx.scene.add(this.group);
+
+    // gently curl the flying resume sheets so they catch silhouette depth
+    const pos = this.pageGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      pos.setZ(i, Math.sin((pos.getY(i) / 0.28) * Math.PI) * 0.025);
+    }
+    this.pageMat = new THREE.MeshBasicMaterial({ color: '#fff4f8', side: THREE.DoubleSide, transparent: true, opacity: 0.94 });
+    const nPages = count(ctx, [24, 16, 24, 34, 44]);
+    this.pages = new THREE.InstancedMesh(this.pageGeo, this.pageMat, nPages);
+    this.pages.frustumCulled = false;
+    this.pages.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const dir = ctx.side === 0 ? 1 : -ctx.side;
+    for (let i = 0; i < nPages; i++) {
+      this.pages.setColorAt(i, new THREE.Color(i % 4 === 0 ? '#ffd8e8' : '#fff8fa'));
+      this.pageItems.push({
+        p: new THREE.Vector3(rand(-2.8, 1.0) * dir, rand(0.15, 2.65), rand(-0.6, 1.4)),
+        v: new THREE.Vector3(rand(1.8, 3.6) * dir, rand(-0.35, 0.45), rand(-0.2, 0.3)),
+        ph: rand(0, Math.PI * 2),
+        s: rand(0.75, 1.35),
+      });
+    }
+    this.group.add(this.pages);
+
+    const nSparks = count(ctx, [24, 16, 24, 34, 46]);
+    this.sparkMat = glowPlaneMat(this.theme.spark, 0.95);
+    this.sparks = new THREE.InstancedMesh(this.sparkGeo, this.sparkMat, nSparks);
+    this.sparks.frustumCulled = false;
+    this.sparks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    for (let i = 0; i < nSparks; i++) {
+      this.sparkItems.push({
+        a: rand(0, Math.PI * 2),
+        r: rand(0.6, 1.85),
+        y: rand(0.35, 2.2),
+        spd: rand(2.8, 5.2),
+        ph: rand(0, Math.PI * 2),
+        s: rand(0.7, 1.45),
+      });
+    }
+    this.group.add(this.sparks);
+
+    for (let k = 0; k < 3; k++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(k % 2 === 0 ? this.theme.slashA : this.theme.slashB),
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const m = new THREE.Mesh(this.slashGeo, mat);
+      m.position.set(0, 1.25 + (k - 1) * 0.16, 0.42);
+      m.rotation.set(rand(-0.4, 0.4), rand(-0.4, 0.4), k % 2 === 0 ? Math.PI / 4 : -Math.PI / 4);
+      this.group.add(m);
+      this.slashes.push({ m, mat, t0: 0.1 + k * 0.14, fired: false });
+    }
+
+    this.chips = new ChipSwarm(this.group, count(ctx, [30, 18, 28, 40, 52]), -3.4);
+    this.bills = new BillSwarm(this.group, count(ctx, [18, 12, 18, 24, 32]));
+  }
+
+  update(t: number, dt: number): void {
+    const ctx = this.ctx;
+    const out = clamp01((t - (ctx.dur - 0.22)) / 0.22);
+
+    this.slashes.forEach((sl, idx) => {
+      const age = t - sl.t0;
+      if (age < 0 || age > 0.56) {
+        sl.m.visible = false;
+        return;
+      }
+      if (!sl.fired) {
+        sl.fired = true;
+        ctx.shake(1);
+        if (idx === 1) ctx.flash(this.theme.flash, 85);
+      }
+      sl.m.visible = true;
+      const k = age / 0.56;
+      sl.m.scale.setScalar(0.26 + easeOutCubic(k) * 1.45);
+      sl.m.rotation.z += dt * 5.2;
+      sl.mat.opacity = (1 - k) * 0.95 * (1 - out);
+    });
+
+    const stampAt = Math.min(0.46, ctx.dur * 0.36);
+    if (!this.stamped && t >= stampAt) {
+      this.stamped = true;
+      ctx.shake(ctx.kind === 'win' && ctx.tier >= 3 ? 2 : 1);
+      ctx.flash(this.theme.flash, 100);
+      const p = ctx.project(this.pTmp.set(0, 1.38, 0));
+      this.spawnRedMark(p.x, p.y);
+      ctx.sfx(this.theme.sfx, p.x + (ctx.side <= 0 ? 50 : -220), p.y - 80, 58, -10, this.theme.stampCol);
+      this.chips.bodies.forEach((_, i) => {
+        const a = rand(0, Math.PI * 2);
+        this.chips.launch(i, t + rand(0, 0.14), new THREE.Vector3(rand(-0.55, 0.55), rand(0.95, 1.7), 0.12), new THREE.Vector3(Math.cos(a) * rand(1.4, 3.0), rand(1.2, 3.2), rand(-0.6, 1.4)), 1.3, rand(0.85, 1.25));
+      });
+      this.bills.bodies.forEach((_, i) => {
+        this.bills.launch(i, t + rand(0, 0.18), new THREE.Vector3(rand(-0.75, 0.75), rand(1.15, 2.05), 0.15), new THREE.Vector3(rand(-2.3, 2.3), rand(0.5, 2.2), rand(-0.4, 1.2)), 1.6);
+      });
+    }
+
+    this.pageItems.forEach((pg, i) => {
+      pg.p.addScaledVector(pg.v, dt);
+      if (pg.p.x > 3.0) pg.p.x = -2.6;
+      if (pg.p.x < -3.0) pg.p.x = 2.6;
+      tmpObj.position.set(pg.p.x, pg.p.y + Math.sin(t * 3.2 + pg.ph) * 0.12, pg.p.z);
+      tmpObj.rotation.set(t * 3.4 + pg.ph, t * 2.6 + pg.ph, Math.sin(t * 4.5 + pg.ph));
+      tmpObj.scale.setScalar(Math.max(0.0001, pg.s * clamp01(t / 0.18) * (1 - out)));
+      tmpObj.updateMatrix();
+      this.pages.setMatrixAt(i, tmpObj.matrix);
+    });
+    this.pages.instanceMatrix.needsUpdate = true;
+
+    this.sparkItems.forEach((sp, i) => {
+      const ang = sp.a + t * sp.spd;
+      const rad = sp.r * (0.4 + 0.6 * clamp01(t / 0.3));
+      tmpObj.position.set(Math.cos(ang) * rad, sp.y + Math.sin(ang * 2) * 0.24, Math.sin(ang) * rad * 0.65);
+      tmpObj.rotation.set(0, 0, t * 5 + sp.ph);
+      tmpObj.scale.setScalar(Math.max(0.0001, sp.s * clamp01(t / 0.2) * (1 - out)));
+      tmpObj.updateMatrix();
+      this.sparks.setMatrixAt(i, tmpObj.matrix);
+    });
+    this.sparks.instanceMatrix.needsUpdate = true;
+
+    this.chips.update(t, dt);
+    this.bills.update(t, dt);
+  }
+
+  private spawnRedMark(x: number, y: number): void {
+    const s = svgEl('svg', { width: 260, height: 260, viewBox: '-130 -130 260 260' });
+    s.style.cssText = `position:absolute;left:${x - 130}px;top:${y - 130}px;pointer-events:none;overflow:visible;animation:heroes-pop 0.18s ease-out`;
+    // bold crimson scoring slash cross (X) + circular stamp ring
+    s.appendChild(svgEl('circle', { cx: 0, cy: 0, r: 86, fill: 'none', stroke: this.theme.slashA, 'stroke-width': 7, 'stroke-dasharray': '18 10', opacity: '0.78' }));
+    s.appendChild(svgEl('path', { d: 'M-64 -64 L64 64 M64 -64 L-64 64', stroke: '#140208', 'stroke-width': 20, 'stroke-linecap': 'round', opacity: '0.65' }));
+    s.appendChild(svgEl('path', { d: 'M-64 -64 L64 64 M64 -64 L-64 64', stroke: this.theme.slashA, 'stroke-width': 11, 'stroke-linecap': 'round' }));
+    s.appendChild(svgEl('path', { d: 'M-64 -64 L64 64 M64 -64 L-64 64', stroke: '#fff2f7', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: '0.85' }));
+    this.ctx.overlay.appendChild(s);
+  }
+
+  dispose(): void {
+    this.ctx.scene.remove(this.group);
+    this.chips.dispose();
+    this.bills.dispose();
+    this.pages.dispose();
+    this.pageGeo.dispose();
+    this.pageMat.dispose();
+    this.sparks.dispose();
+    this.sparkGeo.dispose();
+    this.sparkMat.dispose();
+    for (const sl of this.slashes) sl.mat.dispose();
+    this.slashGeo.dispose();
+  }
+}
+
+/* ════════════════════════ 7 银成文 — COLD RAIN ════════════════════════ */
+
+const RAIN_THEMES = [
+  { rain: '#9bd4ea', ringA: '#5fa8c4', ringB: '#dce7f2', flash: '#b9e3f5', stamp: '계산 완료', stampCol: '#9bd4ea', sfx: 'シーン…' },
+  { rain: '#b8d8e8', ringA: '#7fc2dc', ringB: '#eef5fa', flash: '#d8eef8', stamp: '오차 제로', stampCol: '#dce7f2', sfx: 'ポツン…' },
+  { rain: '#7ebad2', ringA: '#4e91ad', ringB: '#c8d0dc', flash: '#9fd4e8', stamp: '정산 끝', stampCol: '#7fc2dc', sfx: 'スッ…' },
+  { rain: '#cbe6f2', ringA: '#6ab4cf', ringB: '#ffffff', flash: '#e4f3fa', stamp: '雨停散场', stampCol: '#dce7f2', sfx: '静寂…' },
+];
+
+class ColdRain implements Ability {
+  private group = new THREE.Group();
+  private chips: ChipSwarm;
+  private bills: BillSwarm;
+  private rainGeo = new THREE.PlaneGeometry(0.018, 0.56);
+  private rainMat: THREE.MeshBasicMaterial;
+  private drops: THREE.InstancedMesh;
+  private rainItems: Array<{ p: THREE.Vector3; spd: number; s: number }> = [];
+  private ringGeo = new THREE.RingGeometry(0.72, 0.78, 48);
+  private rings: Array<{ m: THREE.Mesh; mat: THREE.MeshBasicMaterial; t0: number; fired: boolean }> = [];
+  private v: number;
+  private theme: (typeof RAIN_THEMES)[number];
+  private settled = false;
+  private pTmp = new THREE.Vector3();
+
+  constructor(private ctx: AbilityCtx) {
+    this.v = ctx.variant % RAIN_THEMES.length;
+    this.theme = RAIN_THEMES[this.v];
+    ctx.scene.add(this.group);
+
+    this.rainMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(this.theme.rain),
+      transparent: true,
+      opacity: 0.76,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const nRain = count(ctx, [46, 32, 48, 64, 80]);
+    this.drops = new THREE.InstancedMesh(this.rainGeo, this.rainMat, nRain);
+    this.drops.frustumCulled = false;
+    this.drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    for (let i = 0; i < nRain; i++) {
+      this.rainItems.push({
+        p: new THREE.Vector3(rand(-2.8, 2.8), rand(-0.2, 3.2), rand(-0.9, 1.5)),
+        spd: rand(4.2, 6.8),
+        s: rand(0.65, 1.35),
+      });
+    }
+    this.group.add(this.drops);
+
+    for (let k = 0; k < 3; k++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(k % 2 === 0 ? this.theme.ringA : this.theme.ringB),
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const m = new THREE.Mesh(this.ringGeo, mat);
+      m.position.set(0, 0.08 + k * 0.03, 0.15);
+      m.rotation.set(-Math.PI / 2, 0, 0);
+      this.group.add(m);
+      this.rings.push({ m, mat, t0: 0.12 + k * 0.18, fired: false });
+    }
+
+    this.chips = new ChipSwarm(this.group, count(ctx, [26, 16, 24, 34, 44]), -3.1);
+    this.bills = new BillSwarm(this.group, count(ctx, [14, 10, 14, 20, 26]));
+  }
+
+  update(t: number, dt: number): void {
+    const ctx = this.ctx;
+    const out = clamp01((t - (ctx.dur - 0.24)) / 0.24);
+
+    this.rings.forEach((rg, idx) => {
+      const age = t - rg.t0;
+      if (age < 0 || age > 0.72) {
+        rg.m.visible = false;
+        return;
+      }
+      if (!rg.fired) {
+        rg.fired = true;
+        if (idx === 0) ctx.flash(this.theme.flash, 65);
+      }
+      rg.m.visible = true;
+      const k = age / 0.72;
+      rg.m.scale.setScalar(0.35 + easeOutCubic(k) * 2.15);
+      rg.mat.opacity = (1 - k) * 0.8 * (1 - out);
+    });
+
+    const settleAt = Math.min(0.46, ctx.dur * 0.36);
+    if (!this.settled && t >= settleAt) {
+      this.settled = true;
+      ctx.shake(1);
+      ctx.flash(this.theme.flash, 75);
+      const p = ctx.project(this.pTmp.set(0, 1.42, 0));
+      this.spawnReticle(p.x, p.y);
+      ctx.sfx(this.theme.sfx, p.x + (ctx.side <= 0 ? 52 : -210), p.y - 72, 48, -4, this.theme.stampCol);
+      this.chips.bodies.forEach((_, i) => {
+        const a = rand(0, Math.PI * 2);
+        this.chips.launch(i, t + rand(0, 0.16), new THREE.Vector3(rand(-0.5, 0.5), rand(1.0, 1.75), 0.12), new THREE.Vector3(Math.cos(a) * rand(1.0, 2.2), rand(0.9, 2.3), rand(-0.45, 1.0)), 1.1, rand(0.85, 1.15));
+      });
+      this.bills.bodies.forEach((_, i) => {
+        this.bills.launch(i, t + rand(0, 0.2), new THREE.Vector3(rand(-0.7, 0.7), rand(1.2, 2.0), 0.15), new THREE.Vector3(rand(-1.6, 1.6), rand(0.3, 1.5), rand(-0.35, 0.9)), 1.4);
+      });
+    }
+
+    this.rainItems.forEach((rd, i) => {
+      rd.p.y -= rd.spd * dt;
+      rd.p.x -= rd.spd * 0.18 * dt;
+      if (rd.p.y < -0.3) {
+        rd.p.y = 3.2;
+        rd.p.x = rand(-2.4, 3.2);
+      }
+      tmpObj.position.copy(rd.p);
+      tmpObj.rotation.set(0, 0, -0.18);
+      tmpObj.scale.set(rd.s, rd.s * clamp01(t / 0.16) * (1 - out), 1);
+      tmpObj.updateMatrix();
+      this.drops.setMatrixAt(i, tmpObj.matrix);
+    });
+    this.drops.instanceMatrix.needsUpdate = true;
+
+    this.chips.update(t, dt);
+    this.bills.update(t, dt);
+  }
+
+  private spawnReticle(x: number, y: number): void {
+    const s = svgEl('svg', { width: 240, height: 240, viewBox: '-120 -120 240 240' });
+    s.style.cssText = `position:absolute;left:${x - 120}px;top:${y - 120}px;pointer-events:none;overflow:visible;animation:heroes-pop 0.2s ease-out`;
+    s.appendChild(svgEl('circle', { cx: 0, cy: 0, r: 82, fill: 'none', stroke: this.theme.ringA, 'stroke-width': 2.5, 'stroke-dasharray': '10 8', opacity: '0.72' }));
+    s.appendChild(svgEl('circle', { cx: 0, cy: 0, r: 52, fill: 'none', stroke: this.theme.ringB, 'stroke-width': 1.6, opacity: '0.68' }));
+    s.appendChild(svgEl('path', { d: 'M-96 0 L-62 0 M62 0 L96 0 M0 -96 L0 -62 M0 62 L0 96', stroke: this.theme.ringB, 'stroke-width': 2.2, opacity: '0.78' }));
+    this.ctx.overlay.appendChild(s);
+  }
+
+  dispose(): void {
+    this.ctx.scene.remove(this.group);
+    this.chips.dispose();
+    this.bills.dispose();
+    this.drops.dispose();
+    this.rainGeo.dispose();
+    this.rainMat.dispose();
+    for (const rg of this.rings) rg.mat.dispose();
+    this.ringGeo.dispose();
+  }
+}
+
 /** How many visual variants each signature ability has (ctx.variant is 0..n-1). */
 export function abilityVariants(id: number): number {
   switch (id) {
     case 99:
     case 4:
       return 4;
+    case 5:
+      return SAKURA_THEMES.length;
+    case 6:
+      return INTERVIEW_THEMES.length;
+    case 7:
+      return RAIN_THEMES.length;
     case 1:
       return 4;
     case 2:
@@ -2742,6 +3241,12 @@ export function makeAbility(id: number, ctx: AbilityCtx): Ability {
       return new DealerGlam(ctx);
     case 4:
       return new CardMagic(ctx);
+    case 5:
+      return new NightSakura(ctx);
+    case 6:
+      return new FinalInterview(ctx);
+    case 7:
+      return new ColdRain(ctx);
     case 1:
       return new InkTiger(ctx);
     case 2:

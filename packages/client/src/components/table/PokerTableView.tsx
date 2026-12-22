@@ -6,7 +6,7 @@ import { CasinoHall } from './CasinoHall.js';
 import { DEALER_ID, voice } from '../../audio/voice.js';
 import { soundEngine } from '../../audio/soundEngine.js';
 import { dealOrder, isDramatic, useTableDirector } from '../../fx/director.js';
-import { cutIn } from '../../fx/bridge.js';
+import { cutIn, dealer } from '../../fx/bridge.js';
 import { DealerStage } from '../../fx/heroesBinding.js';
 import { fx3d } from '../../fx/fx3d.js';
 import { manga } from '../../fx/manga/bus.js';
@@ -138,7 +138,10 @@ export function PokerTableView({
       if (secs > 0 && secs <= 5 && secs !== last) {
         last = secs;
         soundEngine.playTick();
-        if (secs === 5) voice.play(DEALER_ID, 'hurry', { chance: 0.7, interrupt: false });
+        if (secs === 5) {
+          dealer.act('hurry');
+          voice.play(DEALER_ID, 'hurry', { chance: 0.7, interrupt: false });
+        }
       }
     }, 200);
     return () => clearInterval(iv);
@@ -161,13 +164,35 @@ export function PokerTableView({
     return m;
   }, [snapshot.showdownResults]);
 
+  const splitWinners = useMemo(() => {
+    const s = new Set<string>();
+    for (const pot of snapshot.showdownResults ?? []) {
+      if (pot.winners.length > 1) for (const w of pot.winners) s.add(w.playerId);
+    }
+    return s;
+  }, [snapshot.showdownResults]);
+
   const winningCardIds = useMemo(() => {
     const ids = new Set<string>();
     if (snapshot.street === 'showdown') {
-      for (const pot of snapshot.showdownResults ?? []) for (const w of pot.winners) for (const id of w.hand?.bestFiveIds ?? []) ids.add(id);
+      const pots = snapshot.showdownResults ?? [];
+      let heroWonPot = false;
+      for (const pot of pots) {
+        for (const w of pot.winners) {
+          if (w.playerId === snapshot.myPlayerId && w.hand?.bestFiveIds?.length) {
+            heroWonPot = true;
+            for (const id of w.hand.bestFiveIds) ids.add(id);
+          }
+        }
+      }
+      if (!heroWonPot && pots.length > 0) {
+        for (const w of pots[0].winners) {
+          for (const id of w.hand?.bestFiveIds ?? []) ids.add(id);
+        }
+      }
     }
     return ids;
-  }, [snapshot.street, snapshot.showdownResults]);
+  }, [snapshot.street, snapshot.showdownResults, snapshot.myPlayerId]);
 
   const total = snapshot.config.maxPlayers;
   const anchor = snapshot.mySeatIndex ?? 0;
@@ -322,6 +347,7 @@ export function PokerTableView({
                     turnDeadline={snapshot.turnDeadline}
                     turnDurationMs={snapshot.turnDurationMs}
                     winner={Boolean(player && winners.has(player.id))}
+                    splitWinner={Boolean(player && splitWinners.has(player.id))}
                     winAmount={player ? (winners.get(player.id) ?? 0) : 0}
                     winningCardIds={winningCardIds}
                     fourColor={settings.fourColor}
@@ -332,7 +358,11 @@ export function PokerTableView({
                     onAddBot={isHost && snapshot.mySeatIndex !== null ? openAddBot : undefined}
                     onEditBot={isHost ? openEditBot : undefined}
                     onHeroStackClick={hero ? () => setBuyOpen(true) : undefined}
-                    handLabel={hero ? (snapshot.myEvaluatedHand?.categoryName ?? null) : null}
+                    handLabel={
+                      hero
+                        ? (snapshot.myEvaluatedHand?.detailName ?? snapshot.myEvaluatedHand?.categoryName ?? null)
+                        : null
+                    }
                     revealBelow={!hero && Math.sin((g.a * Math.PI) / 180) < -0.35}
                   />
                 </div>

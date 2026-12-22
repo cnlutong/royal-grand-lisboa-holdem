@@ -12,14 +12,17 @@ import { type FxTier, frameGate, getFxTier, overlayDpr, reportFrame } from '../.
 import { type GLView, createView } from '../glShared.js';
 
 export type CutInKind = 'allin' | 'win' | 'dealer';
+export type DealerMood = 'fortune' | 'wink' | 'win' | 'split' | 'consolation' | 'bust_consolation' | 'announce';
 
 export interface CutInOptions {
-  /** 0..4 fighters, 99 = the dealer on duty */
+  /** 0..7 fighters, 99 = the dealer on duty */
   characterId: number;
   kind: CutInKind;
   tier: 1 | 2 | 3 | 4;
   playerName: string;
   caption?: string;
+  subtitle?: string;
+  dealerMood?: DealerMood;
   amount?: number;
 }
 
@@ -66,10 +69,32 @@ const PALETTES: Record<number, { win: Palette; allin: Palette }> = {
     win: { base: ['#12010a', '#6a0820'], neonA: '#ffd34d', neonB: '#ff4d6d', lines: 'rgba(255,77,109,.36)', ink: '#060104' },
     allin: { base: ['#fff1b0', '#e8243f'], neonA: '#12010a', neonB: '#ffffff', lines: 'rgba(18,1,10,.5)', ink: '#12010a' },
   },
+  5: {
+    win: { base: ['#070b1c', '#1e3570'], neonA: '#ff4d7d', neonB: '#8fb4ff', lines: 'rgba(255,77,125,.36)', ink: '#040712' },
+    allin: { base: ['#ff4d7d', '#243c7a'], neonA: '#ffe5ee', neonB: '#ffffff', lines: 'rgba(9,14,34,.52)', ink: '#090e22' },
+  },
+  6: {
+    win: { base: ['#1e0412', '#7e1428'], neonA: '#ff3b8d', neonB: '#ff9e3d', lines: 'rgba(255,59,141,.4)', ink: '#12020a' },
+    allin: { base: ['#ff3b8d', '#7e1428'], neonA: '#ffe29a', neonB: '#ffffff', lines: 'rgba(32,6,20,.5)', ink: '#200614' },
+  },
+  7: {
+    win: { base: ['#070d14', '#162838'], neonA: '#5fa8c4', neonB: '#dce7f2', lines: 'rgba(95,168,196,.34)', ink: '#04080e' },
+    allin: { base: ['#1d3548', '#5fa8c4'], neonA: '#dce7f2', neonB: '#ffffff', lines: 'rgba(11,16,24,.52)', ink: '#0b1018' },
+  },
   99: {
     win: { base: ['#140106', '#5a0a18'], neonA: '#ffcf3a', neonB: '#ff4d6d', lines: 'rgba(255,207,58,.35)', ink: '#080102' },
     allin: { base: ['#140106', '#5a0a18'], neonA: '#ffcf3a', neonB: '#ff4d6d', lines: 'rgba(255,207,58,.35)', ink: '#080102' },
   },
+};
+
+const DEALER_MOOD_PALETTES: Record<DealerMood, Palette> = {
+  fortune: { base: ['#240506', '#8c1d08'], neonA: '#ffe14d', neonB: '#fff2b0', lines: 'rgba(255,225,77,.42)', ink: '#0c0102' },
+  wink: { base: ['#1e0410', '#6e1238'], neonA: '#ffd966', neonB: '#ff7aa8', lines: 'rgba(255,122,168,.38)', ink: '#090106' },
+  win: { base: ['#180408', '#640e1e'], neonA: '#ffcf3a', neonB: '#ff4d6d', lines: 'rgba(255,207,58,.36)', ink: '#080102' },
+  split: { base: ['#061a18', '#124a44'], neonA: '#3df5d8', neonB: '#ffcf3a', lines: 'rgba(61,245,216,.36)', ink: '#020c0a' },
+  consolation: { base: ['#0a0a1c', '#24183a'], neonA: '#8fb4ff', neonB: '#f5bc78', lines: 'rgba(143,180,255,.28)', ink: '#04040c' },
+  bust_consolation: { base: ['#070816', '#220e28'], neonA: '#7aa4ff', neonB: '#ff6b8a', lines: 'rgba(122,164,255,.26)', ink: '#03030a' },
+  announce: { base: ['#14040a', '#4a0c1c'], neonA: '#ffcf3a', neonB: '#ff6b8a', lines: 'rgba(255,207,58,.32)', ink: '#080102' },
 };
 
 /* ───────────────────────── one-time CSS ───────────────────────── */
@@ -392,14 +417,17 @@ class CutInDirector {
     const id = dealer ? 99 : getCharacter(o.characterId).id;
     const def = getCharacter(id);
     const kind: CutInKind = dealer ? 'dealer' : o.kind;
-    const tier = (kind === 'win' ? o.tier : 2) as 1 | 2 | 3 | 4;
-    const band = (kind === 'win' && tier === 1) || kind === 'dealer';
-    const base = kind === 'allin' ? 2.0 : kind === 'dealer' ? 1.4 : [0, 1.5, 2.2, 2.8, 3.4][tier];
+    const dealerMood: DealerMood = o.dealerMood ?? 'announce';
+    const dealerGrand = kind === 'dealer' && dealerMood === 'fortune';
+    const dealerSoft = kind === 'dealer' && (dealerMood === 'consolation' || dealerMood === 'bust_consolation');
+    const tier = (kind === 'win' ? o.tier : dealerGrand ? 4 : 2) as 1 | 2 | 3 | 4;
+    const band = (kind === 'win' && tier === 1) || (kind === 'dealer' && !dealerGrand);
+    const base = kind === 'allin' ? 2.0 : kind === 'dealer' ? (dealerGrand ? 2.1 : 1.6) : [0, 1.5, 2.2, 2.8, 3.4][tier];
     const T = (base * (reduced ? 0.75 : 1)) / job.speed;
     this.sideFlip = !this.sideFlip;
     const side: -1 | 0 | 1 = portrait ? 0 : this.sideFlip ? -1 : 1;
-    const pal = (PALETTES[id] ?? PALETTES[0])[kind === 'allin' ? 'allin' : 'win'];
-    this.lights?.rim.color.set(kind === 'allin' ? pal.neonA : def.color);
+    const pal = kind === 'dealer' ? DEALER_MOOD_PALETTES[dealerMood] : (PALETTES[id] ?? PALETTES[0])[kind === 'allin' ? 'allin' : 'win'];
+    this.lights?.rim.color.set(kind === 'allin' || kind === 'dealer' ? pal.neonA : def.color);
 
     /* ── DOM layers ── */
     host.innerHTML = '';
@@ -447,8 +475,8 @@ class CutInDirector {
     streak.scale.set(1.2, 0.06, 1);
     scene.add(streak);
     let rays: THREE.Mesh | null = null;
-    if (kind === 'win' && tier >= 4) {
-      rays = this.godRays(def.accent === '#c8102e' ? '#ffcf3a' : '#ffcf3a');
+    if ((kind === 'win' && tier >= 4) || dealerGrand) {
+      rays = this.godRays('#ffcf3a');
       rays.position.set(0, 1.2, -1.6);
       scene.add(rays);
     }
@@ -467,7 +495,20 @@ class CutInDirector {
     else cam.clearViewOffset();
     cam.updateProjectionMatrix();
 
-    const poseKey = kind === 'allin' ? 'allin' : kind === 'dealer' ? (Math.random() < 0.5 ? 'wink' : 'point') : tier === 2 ? 'win2' : 'win';
+    const poseKey =
+      kind === 'allin'
+        ? 'allin'
+        : kind === 'dealer'
+          ? dealerMood === 'wink'
+            ? 'wink'
+            : dealerMood === 'fortune' || dealerMood === 'win' || dealerMood === 'split'
+              ? 'celebrate'
+              : dealerSoft
+                ? 'idle'
+                : 'point'
+          : tier === 2
+            ? 'win2'
+            : 'win';
     const to: Pose = (hero.poses as unknown as Record<string, Pose>)[poseKey] ?? hero.poses.win;
     const from = hero.poses.idle;
 
@@ -537,7 +578,7 @@ class CutInDirector {
     const titles = this.buildTitles(overlay, o, kind, def.moves[tier - 1], def.allinLine, W, H, portrait, side, band, pal);
 
     /* ── animate ── */
-    sfx.cutInStart(id, kind, tier);
+    if (!dealerSoft) sfx.cutInStart(id, kind, tier);
     // character voice: battle cry on ALL IN; move-name shout on the title, then a gloat
     if (kind === 'allin') voice.play(id, 'allin', { delay: 260 / job.speed });
     else if (kind === 'win') {
@@ -628,22 +669,29 @@ class CutInDirector {
             spirit.spiritMat.uniforms.uTime.value = t;
           }
         }
-        // dealer wink (莉莎 winks at the table when she wins, too)
-        if (kind === 'dealer' || (id === 4 && kind === 'win')) setEyes(hero, clamp01(1 - Math.abs(t - 0.75) / 0.25), 'right');
-
-        // eye flash + lens streak
-        const ef = clamp01(1 - Math.abs(t - 0.42) / 0.16);
-        if (!flashed && t > 0.34) {
-          flashed = true;
-          sfx.eyeFlash();
+        // dealer wink (莉莎 winks when celebrating wins or playing as fighter 4)
+        if ((kind === 'dealer' && (dealerMood === 'wink' || dealerMood === 'win' || dealerMood === 'fortune')) || (id === 4 && kind === 'win')) {
+          setEyes(hero, clamp01(1 - Math.abs(t - 0.75) / 0.25), 'right');
         }
-        for (const g of hero.eyeGlows) g.scale.setScalar(0.02 + ef * 0.24);
-        hero.joints.head.updateWorldMatrix(true, false);
-        hero.joints.head.getWorldPosition(streak.position);
-        streak.position.y += 0.2 * scaleTo;
-        streak.position.z += 0.2;
-        streak.material.opacity = ef * 0.9;
-        streak.scale.set(0.4 + ef * 2.2, 0.05, 1);
+
+        // eye flash + lens streak (suppressed on gentle dealer consolation cut-ins)
+        if (!dealerSoft) {
+          const ef = clamp01(1 - Math.abs(t - 0.42) / 0.16);
+          if (!flashed && t > 0.34) {
+            flashed = true;
+            sfx.eyeFlash();
+          }
+          for (const g of hero.eyeGlows) g.scale.setScalar(0.02 + ef * 0.24);
+          hero.joints.head.updateWorldMatrix(true, false);
+          hero.joints.head.getWorldPosition(streak.position);
+          streak.position.y += 0.2 * scaleTo;
+          streak.position.z += 0.2;
+          streak.material.opacity = ef * 0.9;
+          streak.scale.set(0.4 + ef * 2.2, 0.05, 1);
+        } else {
+          for (const g of hero.eyeGlows) g.scale.setScalar(0.02);
+          streak.material.opacity = 0;
+        }
 
         if (rays) {
           rays.rotation.z = t * 0.4;
@@ -652,7 +700,7 @@ class CutInDirector {
 
         if (smoke && hero.smoke) smoke.update(t, dt, hero.smoke);
 
-        if (!ability && t >= abilityAt) ability = makeAbility(id, ctx);
+        if (!ability && t >= abilityAt && !dealerSoft) ability = makeAbility(id, ctx);
         ability?.update(t - abilityAt, dt);
 
         if (!titled && t >= titleAt) {
@@ -805,8 +853,16 @@ class CutInDirector {
     const maxBig = portrait ? H * (band ? 0.08 : 0.1) : Math.min(H * (band ? 0.13 : 0.17), 160);
     if (kind === 'dealer') {
       const cap = o.caption ?? '开牌！';
-      line(cap, fitFont(cap, areaW, maxBig * 1.15), 'brush', 'gold', 0, -6);
-      line(getCharacter(99).name + ' · ' + getCharacter(99).title, Math.max(14, maxBig * 0.22), 'brush', '#ffffff', 0.12, -3);
+      const mood = o.dealerMood ?? 'announce';
+      const mainColor =
+        mood === 'consolation' ? '#b8d4ff' : mood === 'bust_consolation' ? '#ff8da8' : mood === 'split' ? '#7efae0' : 'gold';
+      const roleLine = o.playerName || `${getCharacter(99).name} · ${getCharacter(99).title}`;
+      line(roleLine, Math.max(14, maxBig * 0.22), 'brush', '#ffffff', 0, -2);
+      line(cap, fitFont(cap, areaW, maxBig * 1.12), 'brush', mainColor, 0.08, -5);
+      if (o.subtitle) line(o.subtitle, fitFont(o.subtitle, areaW, maxBig * 0.36), 'brush', pal.neonB, 0.16, -2);
+      if (o.amount !== undefined && o.amount > 0 && mood === 'fortune') {
+        line(`+${o.amount.toLocaleString('en-US')}`, fitFont(`+${o.amount}`, areaW * 0.8, maxBig * 0.56), 'num', 'gold', 0.22, -4);
+      }
     } else if (kind === 'allin') {
       line(allinLine, fitFont(allinLine, areaW, maxBig * 0.6), 'brush', '#ffffff', 0, -5);
       line('ALL IN!!', fitFont('ALL IN!!', areaW, maxBig * 1.1), 'disp', 'gold', 0.1, -6);

@@ -11,3 +11,16 @@ coverage/
 
 # raw TTS output (re-processable locally, not shipped)
 scripts/voices/.masters/
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Rust & Godot build artifacts
+backend/target/
+client-godot/.godot/
+client-godot/build/
+client-godot/assets/voices/*/*.wav
+client-godot/assets/voices/*/*.ogg
+client-godot/assets/voices/*/*.import
+client-godot/assets/voices/manifest.json

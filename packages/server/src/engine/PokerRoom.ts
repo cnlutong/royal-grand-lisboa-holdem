@@ -74,9 +74,9 @@ export interface PokerRoomOptions {
 }
 
 const DEFAULT_RUNOUT_STEP_MS = 2200;
-const DEFAULT_NEXT_HAND_DELAY_MS = 8500;
+const DEFAULT_NEXT_HAND_DELAY_MS = 14500;
 const MAX_ACTION_LOG = 30;
-const CHARACTER_COUNT = 5;
+const CHARACTER_COUNT = 8;
 const AVATAR_COUNT = 12;
 
 export interface BotThinkContext {

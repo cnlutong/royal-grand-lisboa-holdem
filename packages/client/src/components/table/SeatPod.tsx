@@ -24,6 +24,7 @@ export interface SeatPodProps {
   turnDeadline: number | null;
   turnDurationMs: number | null;
   winner: boolean;
+  splitWinner?: boolean;
   winAmount: number;
   winningCardIds: Set<string>;
   fourColor: boolean;
@@ -144,6 +145,7 @@ export function SeatPod(props: SeatPodProps) {
     turnDeadline,
     turnDurationMs,
     winner,
+    splitWinner = false,
     winAmount,
     winningCardIds,
     fourColor,
@@ -360,23 +362,30 @@ export function SeatPod(props: SeatPodProps) {
       <motion.div
         initial={{ scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 600, damping: 20, delay: 0.4 }}
+        transition={{ type: 'spring', stiffness: 600, damping: 20, delay: 0.25 }}
         className={`mt-1 rounded border-2 border-ink px-2 py-[3px] font-extrabold leading-none whitespace-nowrap ${
-          winner ? 'bg-gold text-ink' : 'bg-[#2a2238] text-bone'
+          winner
+            ? splitWinner
+              ? 'bg-jade text-ink'
+              : 'bg-gold text-ink'
+            : 'bg-[#3a1524] text-[#ffb8c8]'
         }`}
-        style={{ fontSize: Math.max(13, avatar * 0.25), boxShadow: '0 2px 0 #000' }}
+        style={{ fontSize: Math.max(12, avatar * 0.23), boxShadow: '0 2px 0 #000' }}
       >
-        {player.evaluatedHand.categoryName}
+        {winner ? (splitWinner ? '★ 平 · ' : '★ 胜 · ') : '负 · '}
+        {player.evaluatedHand.detailName || player.evaluatedHand.categoryName}
       </motion.div>
     ) : null;
 
+  // Lift opponent +amount above revealed face-up hole cards when cards sit above the avatar
+  const winTagTop = !hero && faceUp && !revealBelow ? -(Math.round(w * 1.4) + avatar * 0.52) : -avatar * 0.5;
   const winTag = (
     <AnimatePresence>
       {winner && winAmount > 0 && (
         <motion.div
           key="win"
           className="manga-text pointer-events-none absolute left-1/2 z-30 whitespace-nowrap text-gold"
-          style={{ top: -avatar * 0.5, fontFamily: 'var(--font-num)', fontSize: Math.max(18, avatar * 0.46) }}
+          style={{ top: winTagTop, fontFamily: 'var(--font-num)', fontSize: Math.max(18, avatar * 0.46) }}
           initial={{ x: '-50%', y: 20, scale: 0.4, opacity: 0 }}
           animate={{ x: '-50%', y: 0, scale: 1, opacity: 1 }}
           exit={{ opacity: 0, y: -20 }}
@@ -409,10 +418,17 @@ export function SeatPod(props: SeatPodProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 className={`absolute -top-1 left-1/2 z-20 -translate-x-1/2 -translate-y-full rounded-md border-2 border-ink px-2 py-[3px] font-extrabold leading-none whitespace-nowrap ${
-                  winner ? 'bg-gold text-ink' : 'bg-crimson text-white'
+                  winner
+                    ? splitWinner
+                      ? 'bg-jade text-ink'
+                      : 'bg-gold text-ink'
+                    : isShowdown
+                      ? 'bg-[#3a1524] text-[#ffb8c8]'
+                      : 'bg-crimson text-white'
                 }`}
                 style={{ fontSize: Math.max(12, cardW * 0.2), boxShadow: '0 2px 0 #000' }}
               >
+                {isShowdown ? (winner ? (splitWinner ? '★ 平 · ' : '★ 胜 · ') : '负 · ') : ''}
                 {handLabel}
               </motion.div>
             )}
