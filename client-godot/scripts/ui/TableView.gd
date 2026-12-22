@@ -70,11 +70,15 @@ var _status_wrap: CenterContainer
 var _showdown_wrap: HBoxContainer
 var _showdown_panel: PanelContainer
 var _showdown_hdr_lbl: Label
+var _showdown_cd_pill: PanelContainer
 var _showdown_cd_lbl: Label
+var _showdown_board_box: PanelContainer
+var _showdown_board_cards: HBoxContainer
 var _showdown_rows: VBoxContainer
 var _showdown_tween: Tween
 var _last_showdown_sig: String = ""
 var _showdown_base_y: float = 0.0
+var _showdown_is_revealed: bool = false
 
 
 func bind_sheet(sheet: BottomSheet) -> void:
@@ -389,11 +393,11 @@ func _build_ui() -> void:
 	_status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_pill.add_child(_status_lbl)
 
-	# Showdown Hand-Comparison Reveal Card (snugly top-aligned directly below community cards — zero vertical drift!)
+	# Showdown Hand-Comparison Broadcast Card (elevated upper-center stage — large cards & clear hand types)
 	_showdown_wrap = HBoxContainer.new()
 	_showdown_wrap.alignment = BoxContainer.ALIGNMENT_CENTER
 	_showdown_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_showdown_wrap.z_index = 29
+	_showdown_wrap.z_index = 32
 	_stage_area.add_child(_showdown_wrap)
 
 	_showdown_panel = PanelContainer.new()
@@ -403,31 +407,64 @@ func _build_ui() -> void:
 	_showdown_wrap.add_child(_showdown_panel)
 
 	var sd_col := VBoxContainer.new()
-	sd_col.add_theme_constant_override("separation", 5)
+	sd_col.add_theme_constant_override("separation", 8)
 	sd_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_showdown_panel.add_child(sd_col)
 
 	var sd_hdr := HBoxContainer.new()
-	sd_hdr.add_theme_constant_override("separation", 8)
+	sd_hdr.add_theme_constant_override("separation", 10)
+	sd_hdr.alignment = BoxContainer.ALIGNMENT_CENTER
 	sd_hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sd_col.add_child(sd_hdr)
 
 	_showdown_hdr_lbl = Label.new()
 	_showdown_hdr_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_showdown_hdr_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_showdown_hdr_lbl.add_theme_font_override("font", UiTheme.font_ui())
-	_showdown_hdr_lbl.add_theme_font_size_override("font_size", 13)
+	_showdown_hdr_lbl.add_theme_font_size_override("font_size", 16)
 	_showdown_hdr_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sd_hdr.add_child(_showdown_hdr_lbl)
 
+	_showdown_cd_pill = PanelContainer.new()
+	_showdown_cd_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_showdown_cd_pill.add_theme_stylebox_override("panel", UiTheme.make_panel(Color("#0c0512cc"), Color("#e8b84a66"), 99, 1, 9, 2))
+	sd_hdr.add_child(_showdown_cd_pill)
+
 	_showdown_cd_lbl = Label.new()
 	_showdown_cd_lbl.add_theme_font_override("font", UiTheme.font_num())
-	_showdown_cd_lbl.add_theme_font_size_override("font_size", 12)
-	_showdown_cd_lbl.add_theme_color_override("font_color", UiTheme.MUTE)
+	_showdown_cd_lbl.add_theme_font_size_override("font_size", 13)
+	_showdown_cd_lbl.add_theme_color_override("font_color", UiTheme.GOLD_HI)
 	_showdown_cd_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sd_hdr.add_child(_showdown_cd_lbl)
+	_showdown_cd_pill.add_child(_showdown_cd_lbl)
+
+	# Integrated Community Cards strip so players compare board + every contender's hand in one glance
+	_showdown_board_box = PanelContainer.new()
+	_showdown_board_box.visible = false
+	_showdown_board_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_showdown_board_box.add_theme_stylebox_override("panel", UiTheme.make_panel(Color("#0c0610c8"), Color("#e8b84a44"), 10, 1, 10, 7))
+	sd_col.add_child(_showdown_board_box)
+
+	var sd_board_h := HBoxContainer.new()
+	sd_board_h.alignment = BoxContainer.ALIGNMENT_CENTER
+	sd_board_h.add_theme_constant_override("separation", 8)
+	sd_board_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_showdown_board_box.add_child(sd_board_h)
+
+	var sd_board_tag := Label.new()
+	sd_board_tag.text = "公共牌"
+	sd_board_tag.add_theme_font_override("font", UiTheme.font_ui())
+	sd_board_tag.add_theme_font_size_override("font_size", 12)
+	sd_board_tag.add_theme_color_override("font_color", UiTheme.GOLD)
+	sd_board_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sd_board_h.add_child(sd_board_tag)
+
+	_showdown_board_cards = HBoxContainer.new()
+	_showdown_board_cards.add_theme_constant_override("separation", 5)
+	_showdown_board_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sd_board_h.add_child(_showdown_board_cards)
 
 	_showdown_rows = VBoxContainer.new()
-	_showdown_rows.add_theme_constant_override("separation", 4)
+	_showdown_rows.add_theme_constant_override("separation", 6)
 	_showdown_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sd_col.add_child(_showdown_rows)
 
@@ -800,7 +837,7 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	var my_turn_now := GameState.is_my_turn()
 	_table_felt.is_my_turn = my_turn_now
 	_table_felt.queue_redraw()
-	_update_showdown_panel(snap, is_sd, win_map)
+	_update_showdown_panel(snap, is_sd, win_map, best_ids)
 	_update_status_pill(snap, street, my_turn_now)
 
 	_relayout()
@@ -1084,12 +1121,7 @@ func _relayout() -> void:
 		_status_wrap.position = Vector2(0.0, board_cy + bh * 0.5 + 14.0)
 		_status_wrap.size = Vector2(w, 28.0)
 
-	if _showdown_wrap:
-		var panel_w := clampf(w - 28.0, 260.0, 500.0 if UiTheme.is_tablet_portrait(Vector2(w, h)) else 392.0)
-		_showdown_panel.custom_minimum_size = Vector2(panel_w, 0.0)
-		_showdown_base_y = board_cy + bh * 0.5 + 8.0
-		_showdown_wrap.position = Vector2(0.0, _showdown_base_y)
-		_showdown_wrap.size = Vector2(w, 0.0)
+	_position_showdown_wrap(w, h)
 
 	# Rotate seats so viewer sits at visual index 0 (bottom)
 	var anchor := 0
@@ -1750,16 +1782,45 @@ func _tiebreaker_diff_tag(win_ev: Variant, lose_ev: Variant) -> String:
 	return ""
 
 
-func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) -> void:
+func _position_showdown_wrap(w: float, h: float) -> void:
+	if _showdown_wrap == null or _showdown_panel == null:
+		return
+	var is_portrait_now := bool(_geo.get("portrait", h > w * 0.96))
+	var is_tablet_now := UiTheme.is_tablet_portrait(Vector2(w, h))
+	var board_cy_now := float(_geo.get("board_cy", h * 0.5))
+	var panel_w: float
+	if is_portrait_now:
+		panel_w = clampf(w - 56.0, 440.0, 560.0) if is_tablet_now else clampf(w - 20.0, 310.0, 424.0)
+		var rail_top_y := float(_geo.get("cy", h * 0.5)) - float(_geo.get("ry", h * 0.34))
+		if _showdown_is_revealed:
+			# Upper-center golden zone: clearly below top HUD, comfortably above Hero's cards & action dock
+			_showdown_base_y = clampf(rail_top_y - 12.0, _safe_top + 66.0, h * 0.19)
+		else:
+			# Fold-win summary is compact — float gracefully near upper-middle felt
+			_showdown_base_y = clampf(board_cy_now - 110.0, _safe_top + 96.0, h * 0.30)
+	else:
+		panel_w = clampf(w * 0.56, 460.0, 620.0)
+		_showdown_base_y = clampf(h * 0.11, _safe_top + 60.0, 108.0) if _showdown_is_revealed else clampf(board_cy_now - 100.0, _safe_top + 80.0, h * 0.28)
+	_showdown_panel.custom_minimum_size = Vector2(panel_w, 0.0)
+	if not (_showdown_tween and _showdown_tween.is_valid() and _showdown_tween.is_running()):
+		_showdown_wrap.position = Vector2(0.0, _showdown_base_y)
+	else:
+		_showdown_wrap.position.x = 0.0
+	_showdown_wrap.size = Vector2(w, 0.0)
+
+
+func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary, best_ids: Array = []) -> void:
 	if _showdown_panel == null:
 		return
 	if not is_sd:
 		_showdown_panel.visible = false
+		_showdown_is_revealed = false
 		_last_showdown_sig = ""
 		return
 	var res_arr: Variant = snap.get("showdownResults", null)
 	if not (res_arr is Array) or (res_arr as Array).is_empty():
 		_showdown_panel.visible = false
+		_showdown_is_revealed = false
 		return
 
 	var revealed := false
@@ -1767,6 +1828,7 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 	var main_winner_name := ""
 	var main_win_amt := 0
 	var split_winner_ids: Dictionary = {}
+	var winner_hand_map: Dictionary = {}
 	for pot in res_arr:
 		if not (pot is Dictionary):
 			continue
@@ -1776,13 +1838,24 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 		for w in pw:
 			if not (w is Dictionary):
 				continue
+			var wid := str(w.get("playerId", ""))
 			if pw.size() > 1:
-				split_winner_ids[str(w.get("playerId", ""))] = true
+				split_winner_ids[wid] = true
 			if main_winner_name.is_empty():
 				main_winner_name = str(w.get("playerName", "赢家"))
 				main_win_amt = int(w.get("amount", 0))
 			if w.get("hand") is Dictionary:
 				revealed = true
+				if not winner_hand_map.has(wid):
+					winner_hand_map[wid] = w.get("hand")
+
+	_showdown_is_revealed = revealed
+
+	var vp_w := _stage_area.size.x if (_stage_area and _stage_area.size.x > 60.0) else (size.x if size.x > 60.0 else 430.0)
+	var vp_h := _stage_area.size.y if (_stage_area and _stage_area.size.y > 60.0) else (size.y if size.y > 120.0 else 932.0)
+	var is_tablet_sd := UiTheme.is_tablet_portrait(Vector2(vp_w, vp_h))
+	var is_landscape_sd := vp_w >= vp_h * 0.96
+	var is_spacious := is_tablet_sd or (is_landscape_sd and vp_h >= 680.0)
 
 	var my_id := GameState.my_player_id
 	var my_won := int(win_map.get(my_id, 0))
@@ -1795,29 +1868,29 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 	var hdr_txt := ""
 	var hdr_col := UiTheme.GOLD_HI
 	var border_col := UiTheme.GOLD
-	var bg_col := Color("#130812e8")
+	var bg_col := Color("#120711f5")
 	if revealed:
 		if i_won and my_is_split:
-			hdr_txt = "✦ 开牌结果 · 平分底池 +%s" % UiTheme.format_chips(my_won)
+			hdr_txt = "✦ 开牌结算 · 平分底池 +%s" % UiTheme.format_chips(my_won)
 			hdr_col = Color("#6ef7dc")
 			border_col = UiTheme.JADE
-			bg_col = Color("#081918e8")
+			bg_col = Color("#071817f5")
 		elif i_won:
-			hdr_txt = "★ 开牌结果 · 你赢了 +%s" % UiTheme.format_chips(my_won)
+			hdr_txt = "★ 开牌结算 · 你赢了 +%s" % UiTheme.format_chips(my_won)
 			hdr_col = UiTheme.GOLD_HI
 			border_col = UiTheme.GOLD
-			bg_col = Color("#1b0d08eb")
+			bg_col = Color("#1b0d07f5")
 		elif i_lost:
-			hdr_txt = "✕ 开牌结果 · 惜败（%s 胜出）" % main_winner_name
+			hdr_txt = "✕ 开牌结算 · 惜败（%s 胜出）" % main_winner_name
 			hdr_col = Color("#ff8da1")
 			border_col = Color("#d94868")
-			bg_col = Color("#180a16eb")
+			bg_col = Color("#180a16f5")
 		elif is_split:
-			hdr_txt = "✦ 开牌结果 · 平分底池"
+			hdr_txt = "✦ 开牌结算 · 平分底池"
 			hdr_col = Color("#6ef7dc")
 			border_col = UiTheme.JADE
 		else:
-			hdr_txt = "✦ 开牌结果 · %s 胜出" % main_winner_name
+			hdr_txt = "✦ 开牌结算 · %s 胜出" % main_winner_name
 			hdr_col = UiTheme.GOLD_HI
 	else:
 		if i_won:
@@ -1826,17 +1899,21 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 		else:
 			hdr_txt = "✦ %s 不战而胜 · +%s" % [main_winner_name, UiTheme.format_chips(main_win_amt)]
 			hdr_col = UiTheme.BONE
-			border_col = Color("#e8b84a88")
+			border_col = Color("#e8b84a99")
 
 	_showdown_hdr_lbl.text = hdr_txt
+	_showdown_hdr_lbl.add_theme_font_size_override("font_size", 18 if is_spacious else 16)
 	_showdown_hdr_lbl.add_theme_color_override("font_color", hdr_col)
-	var sb := UiTheme.make_panel(bg_col, border_col, 10, 2, 9, 6)
-	sb.shadow_color = Color(0, 0, 0, 0.72)
-	sb.shadow_offset = Vector2(0, 4)
+	var sb := UiTheme.make_panel(bg_col, border_col, 14, 2, 14, 12)
+	sb.shadow_color = Color(0, 0, 0, 0.82)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 6)
 	_showdown_panel.add_theme_stylebox_override("panel", sb)
 
 	# Build rows comparing every contender's revealed hole cards & detailed hand rank
 	for c in _showdown_rows.get_children():
+		c.queue_free()
+	for c in _showdown_board_cards.get_children():
 		c.queue_free()
 
 	if revealed:
@@ -1853,8 +1930,20 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 			var pid := str(s.get("id", ""))
 			var w_amt := int(win_map.get(pid, 0))
 			var ev: Variant = s.get("evaluatedHand", null)
+			if not (ev is Dictionary) and winner_hand_map.has(pid):
+				ev = winner_hand_map[pid]
+			if not (ev is Dictionary) and pid == my_id:
+				var mev: Variant = snap.get("myEvaluatedHand", null)
+				if mev is Dictionary:
+					ev = mev
 			var score := int(ev.get("score", 0)) if (ev is Dictionary) else 0
-			var detail := str(ev.get("detailName", ev.get("categoryName", ""))) if (ev is Dictionary) else ""
+			var detail := ""
+			if ev is Dictionary:
+				detail = str(ev.get("detailName", ""))
+				if detail.is_empty():
+					detail = str(ev.get("categoryName", ""))
+			if detail.is_empty():
+				detail = "已亮牌"
 			var b5: Array = ev.get("bestFiveIds", []) if (ev is Dictionary) else []
 			contenders.append({
 				"id": pid,
@@ -1875,9 +1964,13 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 				return int(a["score"]) > int(b["score"])
 			return bool(a["is_me"]) and not bool(b["is_me"])
 		)
-		# Keep at most 4 rows on compact portrait screen while guaranteeing Hero is shown if Hero reached showdown
-		if contenders.size() > 4:
-			var trimmed: Array[Dictionary] = contenders.slice(0, 4)
+
+		var total_contenders := contenders.size()
+		var max_rows := 5 if is_tablet_sd else 4
+		var omitted_cnt := 0
+		if total_contenders > max_rows:
+			omitted_cnt = total_contenders - max_rows
+			var trimmed: Array[Dictionary] = contenders.slice(0, max_rows)
 			var has_hero := false
 			for item in trimmed:
 				if bool(item["is_me"]):
@@ -1886,11 +1979,28 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 			if not has_hero:
 				for item in contenders:
 					if bool(item["is_me"]):
-						trimmed[3] = item
+						trimmed[max_rows - 1] = item
 						break
 			contenders = trimmed
 
-		# If winner and best loser share the exact same detailName (e.g. both 一对K), show kicker diff!
+		var compact_rows := contenders.size() >= 4 and vp_h < 760.0
+		var card_sz := Vector2(46, 62) if is_spacious else (Vector2(36, 48) if compact_rows else Vector2(40, 54))
+
+		# Populate integrated Community Cards strip with best-5 gold highlights
+		var comm: Array = snap.get("communityCards", [])
+		_showdown_board_box.visible = not comm.is_empty()
+		if _showdown_board_box.visible:
+			var has_best := not best_ids.is_empty()
+			for c_var in comm:
+				if not (c_var is Dictionary):
+					continue
+				var cid := str(c_var.get("id", ""))
+				var in_best := has_best and best_ids.has(cid)
+				var cv := PlayingCardView.new(card_sz)
+				cv.set_card(c_var, in_best, has_best and not in_best, false, _four_color)
+				_showdown_board_cards.add_child(cv)
+
+		# If winner and best loser share the exact same detailName (e.g. both 一对 · 一对K), show kicker diff!
 		var kicker_note := ""
 		if contenders.size() >= 2 and int(contenders[0]["won"]) > 0:
 			var top_ev: Variant = contenders[0]["ev"]
@@ -1905,84 +2015,151 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary) 
 			var row_split := bool(item["is_split_w"])
 			var row_panel := PanelContainer.new()
 			row_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var rbg := Color("#362507cc") if (is_w and not row_split) else (Color("#0d2c28cc") if is_w else Color("#1c1224b8"))
-			var rbd := Color("#f0c04888") if (is_w and not row_split) else (Color("#3df5d866") if is_w else Color("#ffffff1a"))
-			row_panel.add_theme_stylebox_override("panel", UiTheme.make_panel(rbg, rbd, 6, 1, 6, 2))
+			var rbg := Color("#3a2606dc") if (is_w and not row_split) else (Color("#0b302adc") if is_w else Color("#1d1226cc"))
+			var rbd := Color("#f2c44ecc") if (is_w and not row_split) else (Color("#3df5d899") if is_w else Color("#ffffff24"))
+			var rbw := 2 if is_w else 1
+			row_panel.add_theme_stylebox_override("panel", UiTheme.make_panel(rbg, rbd, 10, rbw, 10, 6 if compact_rows else 8))
 			_showdown_rows.add_child(row_panel)
 
 			var rh := HBoxContainer.new()
-			rh.add_theme_constant_override("separation", 5)
+			rh.alignment = BoxContainer.ALIGNMENT_CENTER
+			rh.add_theme_constant_override("separation", 9)
 			rh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row_panel.add_child(rh)
 
+			# Left: Clear Result Badge (胜 / 平 / 负)
 			var tag := PanelContainer.new()
+			tag.custom_minimum_size = Vector2(30.0, 28.0)
+			tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var tbg := (UiTheme.JADE if row_split else UiTheme.GOLD) if is_w else Color("#4a1a2e")
-			var tfg := UiTheme.INK if is_w else Color("#ff9cb0")
-			tag.add_theme_stylebox_override("panel", UiTheme.make_panel(tbg, UiTheme.INK, 5, 1, 5, 1))
+			var tbg := (UiTheme.JADE if row_split else UiTheme.GOLD) if is_w else Color("#521b33")
+			var tfg := UiTheme.INK if is_w else Color("#ff9cb4")
+			tag.add_theme_stylebox_override("panel", UiTheme.make_panel(tbg, UiTheme.INK, 7, 1, 4, 2))
 			var tl := Label.new()
 			tl.text = ("平" if row_split else "胜") if is_w else "负"
+			tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			tl.add_theme_font_override("font", UiTheme.font_ui())
-			tl.add_theme_font_size_override("font_size", 10)
+			tl.add_theme_font_size_override("font_size", 13)
 			tl.add_theme_color_override("font_color", tfg)
 			tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			tag.add_child(tl)
 			rh.add_child(tag)
 
+			# Middle-Left: 2 Large Crisp PlayingCardView Hole Cards
+			var hole_row := HBoxContainer.new()
+			hole_row.add_theme_constant_override("separation", 5)
+			hole_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			hole_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var b5_arr: Array = item["best5"]
+			var has_b5 := not b5_arr.is_empty()
+			for c_var in item["cards"]:
+				if not (c_var is Dictionary):
+					continue
+				var cid := str(c_var.get("id", ""))
+				var in_b5 := has_b5 and b5_arr.has(cid)
+				var cv := PlayingCardView.new(card_sz)
+				cv.set_card(c_var, is_w and in_b5, has_b5 and not in_b5, false, _four_color)
+				hole_row.add_child(cv)
+			rh.add_child(hole_row)
+
+			# Right: 2-Line Structured Info (Line 1: Name + Chips, Line 2: Prominent Hand Type Badge + Kicker)
+			var info_col := VBoxContainer.new()
+			info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			info_col.add_theme_constant_override("separation", 5)
+			info_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rh.add_child(info_col)
+
+			var top_line := HBoxContainer.new()
+			top_line.add_theme_constant_override("separation", 6)
+			top_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			info_col.add_child(top_line)
+
 			var nl := Label.new()
-			nl.text = str(item["name"]) + ("(你)" if bool(item["is_me"]) else "")
-			nl.custom_minimum_size = Vector2(54.0, 0.0)
+			nl.text = str(item["name"]) + (" (你)" if bool(item["is_me"]) else "")
+			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			nl.add_theme_font_override("font", UiTheme.font_ui())
-			nl.add_theme_font_size_override("font_size", 11)
-			nl.add_theme_color_override("font_color", UiTheme.GOLD_HI if is_w else UiTheme.BONE)
+			nl.add_theme_font_size_override("font_size", 15 if is_spacious else 14)
+			nl.add_theme_color_override("font_color", UiTheme.GOLD_HI if is_w else (Color("#8efce6") if bool(item["is_me"]) else UiTheme.BONE))
 			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rh.add_child(nl)
-
-			var mini_cards := _build_mini_cards_row(item["cards"], item["best5"], is_w)
-			rh.add_child(mini_cards)
-
-			var detail_str := str(item["detail"])
-			if idx_r == 0 and is_w and not kicker_note.is_empty():
-				detail_str += "·%s" % kicker_note
-			var dl := Label.new()
-			dl.text = detail_str
-			dl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			dl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			dl.add_theme_font_override("font", UiTheme.font_ui())
-			dl.add_theme_font_size_override("font_size", 11)
-			dl.add_theme_color_override("font_color", Color.WHITE if is_w else Color("#c9bed6"))
-			dl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rh.add_child(dl)
+			top_line.add_child(nl)
 
 			if is_w:
 				var al := Label.new()
-				al.text = "+%s" % UiTheme.format_short(int(item["won"]))
+				al.text = "+%s" % UiTheme.format_chips(int(item["won"]))
 				al.add_theme_font_override("font", UiTheme.font_num())
-				al.add_theme_font_size_override("font_size", 12)
-				al.add_theme_color_override("font_color", UiTheme.GOLD_HI)
+				al.add_theme_font_size_override("font_size", 18 if is_spacious else 16)
+				al.add_theme_color_override("font_color", Color("#7efae0") if row_split else UiTheme.GOLD_HI)
 				al.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				rh.add_child(al)
+				top_line.add_child(al)
+
+			var bot_line := HBoxContainer.new()
+			bot_line.add_theme_constant_override("separation", 6)
+			bot_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			info_col.add_child(bot_line)
+
+			# Prominent Hand Type Pill Badge (never truncated!)
+			var hand_pill := PanelContainer.new()
+			hand_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var hp_bg := (Color("#0a4a3fee") if row_split else Color("#5e3c07ee")) if is_w else Color("#2e1d3cee")
+			var hp_bd := (UiTheme.JADE if row_split else UiTheme.GOLD) if is_w else Color("#b89ce077")
+			var hp_fg := Color("#a8fff0") if (is_w and row_split) else (UiTheme.GOLD_HI if is_w else Color("#f3ecff"))
+			hand_pill.add_theme_stylebox_override("panel", UiTheme.make_panel(hp_bg, hp_bd, 7, 1, 9, 3))
+			var dl := Label.new()
+			dl.text = str(item["detail"])
+			dl.add_theme_font_override("font", UiTheme.font_ui())
+			dl.add_theme_font_size_override("font_size", 14 if is_spacious else 13)
+			dl.add_theme_color_override("font_color", hp_fg)
+			dl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			hand_pill.add_child(dl)
+			bot_line.add_child(hand_pill)
+
+			if idx_r == 0 and is_w and not kicker_note.is_empty():
+				var kick_pill := PanelContainer.new()
+				kick_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				kick_pill.add_theme_stylebox_override("panel", UiTheme.make_panel(Color("#3a1b04ee"), Color("#ffcf4d99"), 7, 1, 7, 3))
+				var kl := Label.new()
+				kl.text = kicker_note
+				kl.add_theme_font_override("font", UiTheme.font_ui())
+				kl.add_theme_font_size_override("font_size", 12)
+				kl.add_theme_color_override("font_color", UiTheme.GOLD_HI)
+				kl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				kick_pill.add_child(kl)
+				bot_line.add_child(kick_pill)
+
+		if omitted_cnt > 0:
+			var more_l := Label.new()
+			more_l.text = "另有 %d 位摊牌玩家 · 点右上角「日志」查看完整开牌" % omitted_cnt
+			more_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			more_l.add_theme_font_override("font", UiTheme.font_ui())
+			more_l.add_theme_font_size_override("font_size", 11)
+			more_l.add_theme_color_override("font_color", UiTheme.MUTE)
+			more_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_showdown_rows.add_child(more_l)
 	else:
+		_showdown_board_box.visible = false
 		var sub_l := Label.new()
 		sub_l.text = "其余玩家全数弃牌，直接收下底池"
 		sub_l.add_theme_font_override("font", UiTheme.font_ui())
-		sub_l.add_theme_font_size_override("font_size", 11)
+		sub_l.add_theme_font_size_override("font_size", 13)
 		sub_l.add_theme_color_override("font_color", UiTheme.MUTE)
 		sub_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_showdown_rows.add_child(sub_l)
 
 	_showdown_panel.visible = true
+	_position_showdown_wrap(vp_w, vp_h)
 	var sig := "%d|%s|%d" % [int(snap.get("handNumber", 0)), str(revealed), win_map.size()]
 	if sig != _last_showdown_sig:
 		_last_showdown_sig = sig
 		_showdown_panel.modulate.a = 0.0
-		_showdown_wrap.position.y = _showdown_base_y + 8.0
+		_showdown_wrap.position.y = _showdown_base_y + 12.0
 		if _showdown_tween and _showdown_tween.is_valid():
 			_showdown_tween.kill()
 		_showdown_tween = create_tween()
 		_showdown_tween.tween_property(_showdown_panel, "modulate:a", 1.0, 0.22)
-		_showdown_tween.parallel().tween_property(_showdown_wrap, "position:y", _showdown_base_y, 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_showdown_tween.parallel().tween_property(_showdown_wrap, "position:y", _showdown_base_y, 0.26).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 
 func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) -> void:
