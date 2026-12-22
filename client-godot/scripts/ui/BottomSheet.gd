@@ -63,8 +63,8 @@ func _build_ui() -> void:
 	_sheet_style.corner_radius_bottom_left = 0
 	_sheet_style.corner_radius_bottom_right = 0
 	_sheet_style.content_margin_bottom = _bottom_inset
-	_sheet_style.shadow_size = 24
-	_sheet_style.shadow_offset = Vector2(0, -6)
+	_sheet_style.shadow_size = 12
+	_sheet_style.shadow_offset = Vector2(0, -4)
 	_sheet_panel.add_theme_stylebox_override("panel", _sheet_style)
 	anchor.add_child(_sheet_panel)
 
@@ -129,10 +129,14 @@ func open_sheet(title: String, max_h: float = 520.0) -> VBoxContainer:
 		c.queue_free()
 	_footer_box.visible = false
 	_title_lbl.text = title
-	var vp_h := get_viewport_rect().size.y
-	if vp_h < 100.0:
-		vp_h = 932.0
+	var vp_sz := get_viewport_rect().size
+	var vp_w := vp_sz.x if vp_sz.x > 100.0 else 430.0
+	var vp_h := vp_sz.y if vp_sz.y > 100.0 else 932.0
 	_scroll.custom_minimum_size.y = minf(max_h, vp_h * 0.62)
+
+	var side_pad := float(UiTheme.centered_side_pad(vp_w, 0, 560.0))
+	_sheet_panel.offset_left = side_pad
+	_sheet_panel.offset_right = -side_pad
 
 	visible = true
 	if _tween and _tween.is_valid():

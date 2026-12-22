@@ -52,13 +52,28 @@ func bind_sheet(sheet: BottomSheet) -> void:
 	_sheet = sheet
 
 
+var _safe_left: int = 14
+var _safe_right: int = 14
+
+
 func apply_safe_insets(top_pad: int, bottom_pad: int, left_pad: int, right_pad: int) -> void:
+	_safe_left = maxi(14, left_pad + 12)
+	_safe_right = maxi(14, right_pad + 12)
 	if _pad == null:
 		return
-	_pad.add_theme_constant_override("margin_left", maxi(14, left_pad + 12))
-	_pad.add_theme_constant_override("margin_right", maxi(14, right_pad + 12))
 	_pad.add_theme_constant_override("margin_top", maxi(10, top_pad + 8))
 	_pad.add_theme_constant_override("margin_bottom", maxi(14, bottom_pad + 10))
+	_update_side_padding()
+
+
+func _update_side_padding() -> void:
+	if _pad == null:
+		return
+	var w := size.x if size.x > 60.0 else get_viewport_rect().size.x
+	var min_side := maxi(_safe_left, _safe_right)
+	var side := UiTheme.centered_side_pad(w, min_side, 540.0)
+	_pad.add_theme_constant_override("margin_left", maxi(_safe_left, side))
+	_pad.add_theme_constant_override("margin_right", maxi(_safe_right, side))
 
 
 func on_entered_home() -> void:
@@ -72,6 +87,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
 	_connect_signals()
+	resized.connect(_update_side_padding)
+	_update_side_padding()
 	on_entered_home()
 
 
@@ -258,7 +275,7 @@ func _build_ui() -> void:
 	pedestal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(pedestal)
 
-	var vp_bundle := HeroRig3D.create_hidpi_viewport(stage, true, Viewport.MSAA_4X)
+	var vp_bundle := HeroRig3D.create_hidpi_viewport(stage, true, Viewport.MSAA_2X)
 	_hero_vp = vp_bundle["viewport"] as SubViewport
 
 	var rig_info := HeroRig3D.setup_cinematic_stage(

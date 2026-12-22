@@ -215,3 +215,18 @@ static func format_short(amount: int) -> String:
 	if abs_v >= 1_000 and abs_v % 1000 == 0:
 		return "%s%dk" % [sign_s, abs_v / 1000]
 	return "%s%d" % [sign_s, abs_v]
+
+
+## Responsive layout helpers (phone portrait / tablet portrait / landscape)
+static func is_tablet_portrait(vp_size: Vector2) -> bool:
+	if vp_size.y <= 1.0:
+		return false
+	var aspect := vp_size.x / vp_size.y
+	return aspect >= 0.62 and aspect < 0.95
+
+
+static func centered_side_pad(vp_w: float, min_pad: int, max_content_w: float = 540.0) -> int:
+	if vp_w <= max_content_w + float(min_pad * 2):
+		return min_pad
+	var extra := int(floor((vp_w - max_content_w) * 0.5))
+	return maxi(min_pad, extra)

@@ -64,6 +64,8 @@ var _four_color: bool = false
 var _geo: Dictionary = {}
 var _safe_top: float = 12.0
 var _safe_bottom: float = 14.0
+var _safe_left: int = 12
+var _safe_right: int = 12
 var _status_wrap: CenterContainer
 var _showdown_wrap: HBoxContainer
 var _showdown_panel: PanelContainer
@@ -82,17 +84,29 @@ func bind_sheet(sheet: BottomSheet) -> void:
 func apply_safe_insets(top_pad: int, bottom_pad: int, left_pad: int, right_pad: int) -> void:
 	_safe_top = float(maxi(10, top_pad + 6))
 	_safe_bottom = float(maxi(10, bottom_pad + 8))
+	_safe_left = maxi(12, left_pad + 8)
+	_safe_right = maxi(12, right_pad + 8)
 	if _hud_pad:
-		_hud_pad.add_theme_constant_override("margin_left", maxi(12, left_pad + 8))
-		_hud_pad.add_theme_constant_override("margin_right", maxi(12, right_pad + 8))
 		_hud_pad.add_theme_constant_override("margin_top", int(_safe_top))
 		_hud_pad.add_theme_constant_override("margin_bottom", 0)
 	if _dock_pad:
-		_dock_pad.add_theme_constant_override("margin_left", maxi(12, left_pad + 8))
-		_dock_pad.add_theme_constant_override("margin_right", maxi(12, right_pad + 8))
 		_dock_pad.add_theme_constant_override("margin_top", 0)
 		_dock_pad.add_theme_constant_override("margin_bottom", int(_safe_bottom))
+	_update_chrome_padding()
 	call_deferred("_relayout")
+
+
+func _update_chrome_padding() -> void:
+	var w := size.x if size.x > 60.0 else get_viewport_rect().size.x
+	var min_side := maxi(_safe_left, _safe_right)
+	var hud_side := UiTheme.centered_side_pad(w, min_side, 640.0)
+	var dock_side := UiTheme.centered_side_pad(w, min_side, 540.0)
+	if _hud_pad:
+		_hud_pad.add_theme_constant_override("margin_left", maxi(_safe_left, hud_side))
+		_hud_pad.add_theme_constant_override("margin_right", maxi(_safe_right, hud_side))
+	if _dock_pad:
+		_dock_pad.add_theme_constant_override("margin_left", maxi(_safe_left, dock_side))
+		_dock_pad.add_theme_constant_override("margin_right", maxi(_safe_right, dock_side))
 
 
 func on_entered_table() -> void:
@@ -305,8 +319,8 @@ func _build_ui() -> void:
 	_stage_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage_area)
 
-	# 3D Chief Dealer Lisa centered behind top rail (native HiDPI resolution)
-	var d_bundle := HeroRig3D.create_hidpi_viewport(_stage_area, false, Viewport.MSAA_4X)
+	# 3D Chief Dealer Lisa centered behind top rail (bounded HiDPI + auto-pause when hidden)
+	var d_bundle := HeroRig3D.create_hidpi_viewport(_stage_area, false, Viewport.MSAA_2X)
 	_dealer_vpc = d_bundle["display"] as Control
 	_dealer_vp = d_bundle["viewport"] as SubViewport
 
@@ -884,19 +898,21 @@ func _compute_geo(w: float, h: float, total_seats: int) -> Dictionary:
 	var dealer_rect: Rect2
 
 	if portrait:
-		# Full-bleed spacious flat rounded-stadium table (NO cramped top-down oval!)
+		# Constrain effective table width on tablet portrait (e.g. iPad 3:4) so the oval never stretches too wide
+		var is_tablet := UiTheme.is_tablet_portrait(Vector2(w, h))
+		var eff_w := minf(w, h * 0.60) if is_tablet else w
 		var rail_top := maxf(_safe_top + 118.0, h * 0.162)
 		var rail_bot := h - maxf(_safe_bottom + 14.0, 24.0)
-		rx = w * 0.435
+		rx = eff_w * 0.435
 		ry = (rail_bot - rail_top) * 0.5
 		cy = (rail_top + rail_bot) * 0.5
 		board_cy = lerpf(rail_top + 100.0, rail_bot - 175.0, 0.52)
 
-		avatar = clampf(w * 0.110, 44.0, 52.0)
-		opp_cw = clampf(w * 0.064, 24.0, 30.0)
-		var max_bw := 54.0 if total_seats <= 6 else 48.0
-		board_cw = clampf(w * 0.126, 44.0, max_bw)
-		hero_cw = clampf(w * 0.158, 62.0, 74.0)
+		avatar = clampf(eff_w * 0.110, 44.0, 62.0 if is_tablet else 52.0)
+		opp_cw = clampf(eff_w * 0.064, 24.0, 36.0 if is_tablet else 30.0)
+		var max_bw := (64.0 if total_seats <= 6 else 56.0) if is_tablet else (54.0 if total_seats <= 6 else 48.0)
+		board_cw = clampf(eff_w * 0.126, 44.0, max_bw)
+		hero_cw = clampf(eff_w * 0.158, 62.0, 84.0 if is_tablet else 74.0)
 
 		# Hero sits cleanly above the floating translucent bottom action buttons
 		var y_hero := rail_bot - 148.0
@@ -953,8 +969,8 @@ func _compute_geo(w: float, h: float, total_seats: int) -> Dictionary:
 				seat_geos.append({"x": sx, "y": sy, "bx": bx, "by": by})
 
 		# Chief Dealer Lisa centered majestically behind top rail (100% clear of top HUD & Top-Center seat!)
-		var dh := clampf(rail_top + 28.0, 148.0, 198.0)
-		var dw := minf(w * 0.48, dh * 1.05)
+		var dh := clampf(rail_top + 28.0, 148.0, 208.0 if is_tablet else 198.0)
+		var dw := minf(eff_w * 0.52, dh * 1.05)
 		dealer_rect = Rect2(cx - dw * 0.5, rail_top + 24.0 - dh, dw, dh)
 	else:
 		# Clean spacious landscape stadium table
@@ -1023,6 +1039,7 @@ func _relayout() -> void:
 	if w < 60.0 or h < 60.0:
 		w = size.x if size.x > 60.0 else 430.0
 		h = size.y if size.y > 120.0 else 932.0
+	_update_chrome_padding()
 
 	var n := _seat_pods.size()
 	_geo = _compute_geo(w, h, n)
@@ -1055,12 +1072,12 @@ func _relayout() -> void:
 	var total_bw := bw * 5.0 + 20.0
 	_center_root.position = Vector2(cx, board_cy)
 	_board_row.position = Vector2(-total_bw * 0.5, -bh * 0.5)
-	_pot_center.position = Vector2(-110.0, -bh * 0.5 - 48.0)
-	_side_pots_row.position = Vector2(-100.0, -bh * 0.5 - 72.0)
-	_side_pots_row.custom_minimum_size = Vector2(200.0, 20.0)
-	_waiting_box.position = Vector2(-100.0, -68.0)
-	_waiting_box.custom_minimum_size = Vector2(200.0, 140.0)
-	_next_hand_pill.position = Vector2(-24.0, bh * 0.5 + 14.0)
+	_pot_center.position = Vector2(-_pot_center.custom_minimum_size.x * 0.5, -bh * 0.5 - 48.0)
+	_side_pots_row.custom_minimum_size = Vector2(maxf(200.0, total_bw), 20.0)
+	_side_pots_row.position = Vector2(-_side_pots_row.custom_minimum_size.x * 0.5, -bh * 0.5 - 72.0)
+	_waiting_box.custom_minimum_size = Vector2(maxf(200.0, minf(w - 40.0, 300.0)), 140.0)
+	_waiting_box.position = Vector2(-_waiting_box.custom_minimum_size.x * 0.5, -68.0)
+	_next_hand_pill.position = Vector2(-maxf(24.0, _next_hand_pill.size.x * 0.5), bh * 0.5 + 14.0)
 
 	if _status_wrap:
 		# Placed cleanly in the wide-open corridor BELOW the 5 community cards (zero overlap with bet chips, side pots, or seats!)
@@ -1068,7 +1085,7 @@ func _relayout() -> void:
 		_status_wrap.size = Vector2(w, 28.0)
 
 	if _showdown_wrap:
-		var panel_w := clampf(w - 28.0, 260.0, 392.0)
+		var panel_w := clampf(w - 28.0, 260.0, 500.0 if UiTheme.is_tablet_portrait(Vector2(w, h)) else 392.0)
 		_showdown_panel.custom_minimum_size = Vector2(panel_w, 0.0)
 		_showdown_base_y = board_cy + bh * 0.5 + 8.0
 		_showdown_wrap.position = Vector2(0.0, _showdown_base_y)

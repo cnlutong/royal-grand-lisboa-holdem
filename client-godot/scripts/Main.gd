@@ -26,6 +26,8 @@ var _shake_tween: Tween
 
 
 func _ready() -> void:
+	# Cap at 60 FPS so ProMotion (120Hz) iPads do not overheat rendering 3D stages
+	Engine.max_fps = 60
 	_setup_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

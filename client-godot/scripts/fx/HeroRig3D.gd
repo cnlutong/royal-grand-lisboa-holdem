@@ -2059,9 +2059,14 @@ static func setup_cinematic_stage(vp: SubViewport, rim_color: Color, cam_pos: Ve
 	return {"camera": cam, "rim": rim, "key": key}
 
 
-## Creates a physical-pixel HiDPI 3D SubViewport + TextureRect display so 3D heroes render at native
-## device resolution (e.g. 1080x2376 -> 2.51x) instead of blurry 430x932 logical canvas_items pixels!
-static func create_hidpi_viewport(parent: Control, full_rect: bool = true, msaa: Viewport.MSAA = Viewport.MSAA_4X) -> Dictionary:
+## Creates a crisp HiDPI 3D SubViewport + TextureRect display with bounded resolution so 3D heroes
+## stay sharp on phones without overheating high-DPI iPads, and auto-pauses when hidden in tree.
+static func create_hidpi_viewport(
+	parent: Control,
+	full_rect: bool = true,
+	msaa: Viewport.MSAA = Viewport.MSAA_2X,
+	auto_pause: bool = true
+) -> Dictionary:
 	var display := TextureRect.new()
 	if full_rect:
 		display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2077,7 +2082,7 @@ static func create_hidpi_viewport(parent: Control, full_rect: bool = true, msaa:
 	vp.msaa_3d = msaa
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = 1.0
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if auto_pause else SubViewport.UPDATE_DISABLED
 	display.add_child(vp)
 
 	display.texture = vp.get_texture()
@@ -2089,22 +2094,43 @@ static func create_hidpi_viewport(parent: Control, full_rect: bool = true, msaa:
 		if sz.x < 2.0 or sz.y < 2.0:
 			return
 		var win := display.get_window()
-		var dpr := 2.5
+		var dpr := 2.0
 		if win != null:
 			var win_px := Vector2(win.size)
 			var root_sz := display.get_viewport_rect().size
 			if root_sz.x > 1.0 and root_sz.y > 1.0 and win_px.x > 1.0 and win_px.y > 1.0:
-				dpr = clampf(maxf(win_px.x / root_sz.x, win_px.y / root_sz.y), 1.0, 3.0)
+				dpr = clampf(maxf(win_px.x / root_sz.x, win_px.y / root_sz.y), 1.0, 2.0)
+		var tw := sz.x * dpr
+		var th := sz.y * dpr
+		var max_side := maxf(tw, th)
+		if max_side > 1024.0:
+			var k := 1024.0 / max_side
+			tw *= k
+			th *= k
 		var target := Vector2i(
-			maxi(64, int(round(sz.x * dpr))),
-			maxi(64, int(round(sz.y * dpr)))
+			maxi(64, int(round(tw))),
+			maxi(64, int(round(th)))
 		)
 		if vp.size != target:
 			vp.size = target
 
+	var sync_vis := func() -> void:
+		if not auto_pause or not is_instance_valid(display) or not is_instance_valid(vp):
+			return
+		if display.is_visible_in_tree():
+			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			sync_size.call()
+		else:
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
 	display.resized.connect(sync_size)
-	display.tree_entered.connect(func(): sync_size.call_deferred())
-	sync_size.call_deferred()
+	if auto_pause:
+		display.visibility_changed.connect(sync_vis)
+		display.tree_entered.connect(func(): sync_vis.call_deferred())
+		sync_vis.call_deferred()
+	else:
+		display.tree_entered.connect(func(): sync_size.call_deferred())
+		sync_size.call_deferred()
 
 	return {"display": display, "viewport": vp}
 

@@ -70,13 +70,28 @@ func bind_sheet(sheet: BottomSheet) -> void:
 	_sheet = sheet
 
 
+var _safe_left: int = 14
+var _safe_right: int = 14
+
+
 func apply_safe_insets(top_pad: int, bottom_pad: int, left_pad: int, right_pad: int) -> void:
+	_safe_left = maxi(14, left_pad + 12)
+	_safe_right = maxi(14, right_pad + 12)
 	if _pad == null:
 		return
-	_pad.add_theme_constant_override("margin_left", maxi(14, left_pad + 12))
-	_pad.add_theme_constant_override("margin_right", maxi(14, right_pad + 12))
 	_pad.add_theme_constant_override("margin_top", maxi(10, top_pad + 6))
 	_pad.add_theme_constant_override("margin_bottom", maxi(12, bottom_pad + 10))
+	_update_side_padding()
+
+
+func _update_side_padding() -> void:
+	if _pad == null:
+		return
+	var w := size.x if size.x > 60.0 else get_viewport_rect().size.x
+	var min_side := maxi(_safe_left, _safe_right)
+	var side := UiTheme.centered_side_pad(w, min_side, 540.0)
+	_pad.add_theme_constant_override("margin_left", maxi(_safe_left, side))
+	_pad.add_theme_constant_override("margin_right", maxi(_safe_right, side))
 
 
 func open_create_room_sheet() -> void:
@@ -112,6 +127,8 @@ func _ready() -> void:
 	_selected_avatar = AppSettings.avatar_id
 	_build_ui()
 	_connect_signals()
+	resized.connect(_update_side_padding)
+	_update_side_padding()
 	_select_fighter(_selected_char, false)
 	_refresh_connection_ui()
 
@@ -408,7 +425,7 @@ func _build_fighter_showcase() -> Control:
 	stage_inner.add_child(_stage_bg_rect)
 
 	# Live 3D Hero HiDPI SubViewport (native physical screen resolution!)
-	var vp_bundle := HeroRig3D.create_hidpi_viewport(stage_inner, true, Viewport.MSAA_4X)
+	var vp_bundle := HeroRig3D.create_hidpi_viewport(stage_inner, true, Viewport.MSAA_2X)
 	_hero_vp = vp_bundle["viewport"] as SubViewport
 
 	var rig_info := HeroRig3D.setup_cinematic_stage(

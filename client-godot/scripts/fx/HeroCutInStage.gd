@@ -158,7 +158,7 @@ func _build_ui() -> void:
 	_video_clip.add_child(_video_player)
 
 	# 2. Live 3D Hero + Spirit Stand + Character Signature Ability HiDPI SubViewport
-	var cut_bundle := HeroRig3D.create_hidpi_viewport(self, true, Viewport.MSAA_4X)
+	var cut_bundle := HeroRig3D.create_hidpi_viewport(self, true, Viewport.MSAA_2X, false)
 	_vpc = cut_bundle["display"] as Control
 	_vp = cut_bundle["viewport"] as SubViewport
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
