@@ -7,7 +7,7 @@
 
 ## 一、全局统一规范（面向四视图出图与 3D 建模）
 
-为确保第 2 步生成的四视图能直接产出高质量 3D 模型并无缝接入 `HeroRig3D.gd` 骨骼动画，6 套角色严格遵守以下工程与美术规范：
+为确保第 2 步生成的四视图能直接产出高质量 3D 模型并无缝接入 `HeroRig3D.gd` 骨骼动画，9 套角色严格遵守以下工程与美术规范：
 
 | 规范项 | 统一标准 | 原因说明 |
 | :--- | :--- | :--- |
@@ -185,8 +185,14 @@
 
 ## 三、后续执行计划
 
-1. **当前阶段（等待你确认人设）**：请审阅以上 6 套人设的造型、配色、服饰细节与 A-Pose 规范；如有任何想调整的地方（如发型、裙长、纹身、颜色、配饰等），请直接提出。
-2. **第 2 步（四视图渲染出图）**：人设确认后，我们将按统一的《绝区零》级高精三渲二风格，为 6 套角色逐一生成**标准 A-Pose 前/后/左/右四视图渲染图**（先生成高精四视图参考总表并校验前后左右一致性，同时切分/保存独立的 `front / back / left / right` PNG 文件至 `docs/characters/renders/hero_<id>/`）。
-3. **第 3 步（多视图图生 3D + Blender 绑骨接入 Godot）**：
-   - 将每套角色的四视图提交至多视图图生 3D 服务（如 Tripo3D / Meshy / 混元 3D —— 届时你可以选择偏好的平台或提供 API Key，也可由我们协助对接）；
-   - 通过自动化 Blender 管线对生成的高精 `.glb` 进行规范化缩放、拓扑减面（适配移动端 OLED 流畅帧率）、绑定 `HeroRig3D.gd` 完整骨骼（`hips/spine/chest/head/shoulderL/R/elbowL/R/handL/R/...`）、装配分离道具，并替换 `client-godot/assets/models/hero_{0,1,2,3,4,99}.glb` 完成实机验收！
+> 最近更新：2026-12-22
+
+| 阶段 | 状态 | 产物 |
+| --- | --- | --- |
+| 1. 人设确认 | ✅ 已完成（9 套） | 本文档 |
+| 2. A-Pose 四视图出图 | ✅ 已完成（9 套） | `docs/characters/renders/hero_<id>_<name>/{front,back,left,right,turnaround_4view}.png` |
+| 3. 多视图生 3D | ✅ 已完成（9 套） | `docs/characters/raw_glb/hero_<id>.glb` |
+| 4. Humanoid 绑骨 + 表情 + 道具 + Mixamo 动画，接入 Godot | ✅ 已完成（9 套） | `client-godot/assets/models/`、`client-godot/assets/animations/` |
+| 5. 视频 Cut-In | 🧪 实验中：0 号已接入 `hero_0_ult.ogv`，2 号已准备首帧图与 Prompt | `docs/characters/cutin_poc/`、`client-godot/assets/videos/cutin/` |
+
+具体的脚本与命令见 [资产管线文档](../asset-pipeline.md)。

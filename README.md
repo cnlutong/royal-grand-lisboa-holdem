@@ -1,55 +1,53 @@
 # 皇家新葡京德普 · Royal Grand Lisboa Hold'em
 
-专为局域网多设备联机打造的国际 3A 级质感网页德州扑克游戏，支持手机与平板触摸屏交互，默认横屏牌桌并自动适配竖屏模式。
+澳门赌场 × 黑帮 × 写实夸张漫画风的局域网多人德州扑克。同一 Wi-Fi 下多台手机 / 平板即可开桌，支持机器人补位、9 名可选 3D 角色、必杀 Cut-In 演出与角色语音。
 
-## 核心特性
+## 技术栈与当前状态
 
-- **局域网零门槛直连**：同一 Wi-Fi 下启动服务后，终端自动输出本机局域网 IPv4 地址与二维码，手机浏览器直接访问或扫码即可游玩。
-- **创建房间 & 房间号加入**：房主可自定义每人初始筹码、盲注级别、前注（Ante）、最大人数（2–9 人）及思考时间；其他玩家输入 6 位房间号即可加入。
-- **机器人玩家**：人不够也能开局。创建牌桌时可直接带上 1–8 名电脑玩家；房主在牌桌上点空座位的机器人图标或「添加机器人」随时加人；点牌桌上的机器人或「战绩」页里它的标签可随时调整或移除。每个机器人可设 **水平**（新手 / 普通 / 高手：新手看不准牌、常犯错，高手算得准、懂位置、会慢打和诈唬）和 **风格**（稳健 / 激进 / 保守 / 跟注站 / 疯子，或随机），头像角标颜色表示水平。机器人由服务端用蒙特卡洛胜率 + 底池赔率决策，输光后自动补码；所有真人都离线时会暂停自动发牌。
-- **中途入座 & 购买筹码**：支持玩家在牌局进行期间随时加入等待下一手自动发牌，支持随时购买/补充筹码（非当前行动局立即到账，进行中则下局生效），并提供实时买入与盈亏账单。
-- **横屏默认 & 竖屏自适应**：横屏下呈现奢华椭圆牌桌，自动将当前玩家固定于下方主视角；手机竖立时自动切换为竖屏布局，底部操作区专为单手拇指触控优化。
-- **权威发牌与完整规则**：服务端采用 `crypto.randomInt` 洗牌与权威状态机，支持双人单挑/多人庄位盲注流转、多层边池（Side Pot）自动拆分、All-In 全员亮牌逐街发牌、平分底池与实时最佳 5 张牌高亮。
-- **澳门赌场 × 黑帮 × 写实夸张漫画风**：霓虹夜景大厅、毛笔书法标题、暗红牌桌与烟雾氛围；牌桌主体为 2D，特效层基于 three.js 实时渲染。
-- **五名可选角色 + 首席荷官**：龙哥（金龙）、刃（刺青墨虎）、蝶姐（血蝶）、红玫（双枪）、莉莎（千牌荷官：下班上桌的首席荷官，飞牌钉屏、皇家同花顺翻牌、千牌龙卷、牌瀑与红唇飞吻）。All-In 与胜利时按牌型强弱播放 3D 角色登场必杀演出；荷官站在牌桌后发牌、翻牌、开牌并为大赢家祝贺。
-- **夸张金钱特效**：筹码洪流、金币喷泉、钞票雨、大满贯爆发与金额滚动计数；ざわ…ざわ… 压迫、墨迹飞溅、反色冲击帧与定格演出。
-- **角色语音与音效**：每名角色与荷官都有专属声线（小米 MiMo TTS 生成），All-In 呐喊、必杀技喊招、加注/跟注/弃牌台词、荷官发牌/翻牌/开牌/恭喜发财等实时配合合成音效（锣、太鼓、龙吼、拔刀、枪声、古筝、鞭炮）与赌场环境声播放；设置中可单独关闭角色语音。
-- **高频操作优化**：常用加注额一键选择、大号按钮、预选操作（过/弃、自动过牌、跟任何）、键盘快捷键（F/C/R/1-5），断线重连。
+| 模块 | 目录 | 技术 | 状态 |
+| --- | --- | --- | --- |
+| 手游客户端 | [`client-godot/`](client-godot/) | Godot 4.8（Mobile 渲染器，iOS / Android） | **主线** |
+| 权威服务端 | [`backend/`](backend/) | Rust（axum WebSocket + tokio） | **主线** |
+| 资产管线 | [`scripts/`](scripts/) | Blender 5.3 Python、Node、ffmpeg | 主线 |
+| 网页客户端 | [`packages/client/`](packages/client/) | React + Vite + three.js | Legacy |
+| Node 服务端 | [`packages/server/`](packages/server/)、[`packages/shared/`](packages/shared/) | Node + socket.io | Legacy，已被 Rust 服务端取代 |
 
-## 快速启动
+> Legacy 模块保留用于参考与语音素材来源（`packages/client/public/voices/`），不再作为新功能的开发目标。详见 [docs/legacy-web.md](docs/legacy-web.md)。
+
+## 快速开始
 
 ```bash
-# 1. 安装依赖（首次）
-npm install
+# 1. 启动 Rust 服务端（默认 0.0.0.0:3000，自动开启局域网 UDP 广播）
+cd backend && cargo run --release --bin poker-server
 
-# 2. 构建前后端成品
-npm run build
-
-# 3. 启动局域网服务器（默认端口 3000，可通过 PORT=8080 修改）
-npm start
+# 2. 用 Godot 4.8 打开 client-godot/ 运行；或导出 iOS / Android 包安装到设备
+#    客户端会通过 UDP 41234 自动发现同一局域网内的服务端
 ```
 
-启动后，终端会打印本机局域网直连地址（例如 `http://192.168.1.x:3000`）与二维码。在同一 Wi-Fi 下的手机浏览器打开该地址即可开玩！
-
-## 开发与测试
+首次在本机运行 Godot 客户端前，需要先生成 Godot 版语音（产物未纳入 git）：
 
 ```bash
-# 同时启动前后端开发服务
-npm run dev
-
-# 运行核心牌型评估、边池计算与房间状态机单元测试
-npm test
+node scripts/convert-voices-godot.mjs
 ```
 
-### 重新生成角色语音
+更多细节：
 
-台词与声线描述在 `scripts/voices/script.json`，各角色的参考声线保存在 `scripts/voices/refs/`（保证每次生成声音一致）。修改台词后运行（需 macOS 的 `afconvert` 转码）：
+- 服务端配置、协议与测试 → [docs/backend.md](docs/backend.md)
+- Godot 客户端结构与打包 → [docs/client-godot.md](docs/client-godot.md)
+- 角色模型 / 动画 / 语音 / 视频的生成流程 → [docs/asset-pipeline.md](docs/asset-pipeline.md)
+- 全部文档索引 → [docs/README.md](docs/README.md)
 
-```bash
-MIMO_API_KEY=你的密钥 node scripts/voices/generate.mjs
+## 目录结构
+
+```text
+.
+├── backend/            Rust 工作区：poker-core（规则引擎）+ poker-server（WebSocket 服务）
+├── client-godot/       Godot 4.8 手游客户端（scenes / scripts / assets）
+├── scripts/            资产管线脚本（Blender 绑骨与动画、语音生成与转码、Cut-In 视频转码）
+├── docs/               项目文档与角色美术源素材（设定集、四视图、原始 GLB）
+├── packages/           [Legacy] 网页客户端 + Node 服务端 + 共享 TS 规则库
+└── .claude/launch.json 预览面板用的 legacy 网页版 dev server 配置
 ```
-
-只会重新生成改动过的台词；`--force` 全部重做，`--only=4,99` 只处理指定角色。角色可用 `"voice": "99"` 复用其他角色的参考声线（玩家版莉莎与荷官同一声线）。生成结果写入 `packages/client/public/voices/`。
 
 ## 开源协议
 
