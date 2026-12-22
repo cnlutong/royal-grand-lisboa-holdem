@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#7a1124"/>
+      <stop offset="65%" stop-color="#33060f"/>
+      <stop offset="100%" stop-color="#120408"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff2b2"/>
+      <stop offset="45%" stop-color="#f5c443"/>
+      <stop offset="100%" stop-color="#b87b14"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <rect x="22" y="22" width="468" height="468" rx="90" fill="none" stroke="url(#gold)" stroke-width="12"/>
+  <rect x="40" y="40" width="432" height="432" rx="74" fill="none" stroke="#ffd15c55" stroke-width="3"/>
+  <!-- Stylized Royal Spade -->
+  <path d="M256 96 C256 96 120 218 120 296 C120 350 162 382 206 382 C230 382 246 368 256 352 C266 368 282 382 306 382 C350 382 392 350 392 296 C392 218 256 96 256 96 Z" fill="url(#gold)"/>
+  <path d="M242 346 L210 426 L302 426 L270 346 Z" fill="url(#gold)"/>
+  <!-- Inner crimson diamond glint -->
+  <polygon points="256,216 292,272 256,322 220,272" fill="#4a0714"/>
+  <polygon points="256,232 280,272 256,306 232,272" fill="#e11d48"/>
+</svg>

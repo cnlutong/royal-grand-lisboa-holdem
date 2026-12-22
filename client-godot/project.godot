@@ -1,0 +1,51 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="皇家新葡京德普"
+config/description="Royal Grand Lisboa Hold'em — 澳门赌场 × 漫画风 德州扑克手游"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.8", "Mobile")
+config/icon="res://icon.svg"
+boot_splash/image="res://assets/art/splash_bg.png"
+boot_splash/bg_color=Color(0.04, 0.015, 0.02, 1)
+boot_splash/fullsize=true
+boot_splash/use_filter=true
+
+[autoload]
+
+Characters="*res://scripts/autoload/Characters.gd"
+AppSettings="*res://scripts/autoload/AppSettings.gd"
+AudioManager="*res://scripts/autoload/AudioManager.gd"
+NetworkClient="*res://scripts/autoload/NetworkClient.gd"
+GameState="*res://scripts/autoload/GameState.gd"
+
+[display]
+
+window/size/viewport_width=430
+window/size/viewport_height=932
+window/size/resizable=true
+window/dpi/allow_hidpi=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/stretch/scale_mode="fractional"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=4
+anti_aliasing/quality/msaa_3d=1
