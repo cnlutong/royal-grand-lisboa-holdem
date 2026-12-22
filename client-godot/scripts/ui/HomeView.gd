@@ -526,7 +526,7 @@ func _refresh_profile() -> void:
 	_profile_name_lbl.text = AppSettings.player_name
 	_profile_sub_lbl.text = str(f["title"]) + " · " + str(f["name"])
 
-	_hero_tag_lbl.text = "✦ " + str(f["title"])
+	_hero_tag_lbl.text = "◆ " + str(f["title"])
 	_hero_name_lbl.text = str(f["name"])
 	if _hero_rig:
 		_hero_rig.load_hero(fid)

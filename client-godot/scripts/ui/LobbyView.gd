@@ -658,14 +658,14 @@ func _select_fighter(fid: int, play_fx: bool) -> void:
 			UiTheme.style_button(b, Color("#0c060ad8"), Color("#ffffff22"), UiTheme.MUTE, 12, 12)
 
 	if _action_badge_lbl:
-		_action_badge_lbl.text = "✦ 站姿 · %s" % _hero_rig.get_current_stance_name()
+		_action_badge_lbl.text = "◆ 站姿 · %s" % _hero_rig.get_current_stance_name()
 
 	if play_fx:
 		AudioManager.play_sfx("click")
 		AudioManager.play_voice(fid, "select", 1.0, true)
 		var info := _hero_rig.play_expression("smug", 0, 1.6)
 		if _action_badge_lbl:
-			_action_badge_lbl.text = "✦ %s · %s" % [str(info["emotion_label"]), str(info["label"])]
+			_action_badge_lbl.text = "◆ %s · %s" % [str(info["emotion_label"]), str(info["label"])]
 
 
 func _on_cycle_stance() -> void:
@@ -675,7 +675,7 @@ func _on_cycle_stance() -> void:
 	AudioManager.play_sfx("click")
 	var sname := _hero_rig.cycle_idle_stance()
 	if _action_badge_lbl:
-		_action_badge_lbl.text = "✦ 站姿 · %s" % sname
+		_action_badge_lbl.text = "◆ 站姿 · %s" % sname
 
 
 func _on_cycle_expression() -> void:
@@ -686,7 +686,7 @@ func _on_cycle_expression() -> void:
 	var info := _hero_rig.play_expression("", -1, 1.8)
 	AudioManager.play_voice(_selected_char, str(info["voice"]), 1.0, true)
 	if _action_badge_lbl:
-		_action_badge_lbl.text = "✦ 表情[%s %d/3] · %s" % [str(info["emotion_label"]), int(info["variant"]) + 1, str(info["label"])]
+		_action_badge_lbl.text = "◆ 表情[%s %d/3] · %s" % [str(info["emotion_label"]), int(info["variant"]) + 1, str(info["label"])]
 
 
 func _on_cycle_ultimate() -> void:

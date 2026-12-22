@@ -649,16 +649,16 @@ func _trigger_emote_vfx(emote_kind: String, col: Color, duration: float) -> void
 	_emote_timer = 0.0
 	if _emote_lbl:
 		match emote_kind:
-			"spark": _emote_lbl.text = "✦"
+			"spark": _emote_lbl.text = "◆"
 			"star":  _emote_lbl.text = "★"
-			"crown": _emote_lbl.text = "♛"
+			"crown": _emote_lbl.text = "王"
 			"music": _emote_lbl.text = "♪"
 			"heart": _emote_lbl.text = "♥"
-			"anger": _emote_lbl.text = "💢"
+			"anger": _emote_lbl.text = "怒"
 			"bang":  _emote_lbl.text = "!!"
 			"think": _emote_lbl.text = "…?"
-			"drop":  _emote_lbl.text = "💧"
-			"eye_flash": _emote_lbl.text = "✦"
+			"drop":  _emote_lbl.text = "汗"
+			"eye_flash": _emote_lbl.text = "◆"
 			_: _emote_lbl.text = ""
 		_emote_lbl.modulate = col
 		_emote_lbl.visible = not _emote_lbl.text.is_empty()

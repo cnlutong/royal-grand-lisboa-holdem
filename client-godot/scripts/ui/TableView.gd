@@ -289,9 +289,9 @@ func _process(_delta: float) -> void:
 			_showdown_cd_lbl.text = "%ds" % remain if remain > 0 else "下一手"
 		if _status_pill and _status_pill.visible:
 			if remain > 0:
-				_status_lbl.text = "✦ 摊牌结算 · %ds 后发下一手" % remain
+				_status_lbl.text = "◆ 摊牌结算 · %ds 后发下一手" % remain
 			else:
-				_status_lbl.text = "✦ 摊牌结算 · 筹码派奖中"
+				_status_lbl.text = "◆ 摊牌结算 · 筹码派奖中"
 
 	# Last-5s danger red vignette when it's Hero's turn + dealer playful hurry gesture
 	var danger := 0.0
@@ -507,7 +507,7 @@ func _build_ui() -> void:
 
 	var menu_btn := Button.new()
 	menu_btn.focus_mode = Control.FOCUS_NONE
-	menu_btn.text = "☰"
+	menu_btn.text = "≡"
 	menu_btn.custom_minimum_size = Vector2(40, 38)
 	UiTheme.style_button(menu_btn, Color("#0c0614c8"), Color("#e8b84a55"), UiTheme.GOLD_HI, 11, 17)
 	menu_btn.pressed.connect(_open_menu_sheet)
@@ -1871,7 +1871,7 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary, 
 	var bg_col := Color("#120711f5")
 	if revealed:
 		if i_won and my_is_split:
-			hdr_txt = "✦ 开牌结算 · 平分底池 +%s" % UiTheme.format_chips(my_won)
+			hdr_txt = "◆ 开牌结算 · 平分底池 +%s" % UiTheme.format_chips(my_won)
 			hdr_col = Color("#6ef7dc")
 			border_col = UiTheme.JADE
 			bg_col = Color("#071817f5")
@@ -1881,23 +1881,23 @@ func _update_showdown_panel(snap: Dictionary, is_sd: bool, win_map: Dictionary, 
 			border_col = UiTheme.GOLD
 			bg_col = Color("#1b0d07f5")
 		elif i_lost:
-			hdr_txt = "✕ 开牌结算 · 惜败（%s 胜出）" % main_winner_name
+			hdr_txt = "× 开牌结算 · 惜败（%s 胜出）" % main_winner_name
 			hdr_col = Color("#ff8da1")
 			border_col = Color("#d94868")
 			bg_col = Color("#180a16f5")
 		elif is_split:
-			hdr_txt = "✦ 开牌结算 · 平分底池"
+			hdr_txt = "◆ 开牌结算 · 平分底池"
 			hdr_col = Color("#6ef7dc")
 			border_col = UiTheme.JADE
 		else:
-			hdr_txt = "✦ 开牌结算 · %s 胜出" % main_winner_name
+			hdr_txt = "◆ 开牌结算 · %s 胜出" % main_winner_name
 			hdr_col = UiTheme.GOLD_HI
 	else:
 		if i_won:
 			hdr_txt = "★ 不战而胜 · 你收下底池 +%s" % UiTheme.format_chips(my_won)
 			hdr_col = UiTheme.GOLD_HI
 		else:
-			hdr_txt = "✦ %s 不战而胜 · +%s" % [main_winner_name, UiTheme.format_chips(main_win_amt)]
+			hdr_txt = "◆ %s 不战而胜 · +%s" % [main_winner_name, UiTheme.format_chips(main_win_amt)]
 			hdr_col = UiTheme.BONE
 			border_col = Color("#e8b84a99")
 
@@ -2173,7 +2173,7 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 		_status_pill.add_theme_stylebox_override("panel", UiTheme.make_panel(Color("#3a1b04e8"), UiTheme.GOLD, 99, 1, 12, 3))
 		_status_lbl.add_theme_color_override("font_color", UiTheme.GOLD_HI)
 	elif street == "showdown":
-		msg = "✦ 摊牌结算 · 筹码派奖中"
+		msg = "◆ 摊牌结算 · 筹码派奖中"
 		_status_pill.add_theme_stylebox_override("panel", UiTheme.make_panel(Color("#2a0b14e0"), UiTheme.GOLD, 99, 1, 12, 3))
 		_status_lbl.add_theme_color_override("font_color", UiTheme.GOLD)
 	else:

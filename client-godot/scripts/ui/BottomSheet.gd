@@ -96,7 +96,7 @@ func _build_ui() -> void:
 	hdr.add_child(_title_lbl)
 
 	var close_btn := Button.new()
-	close_btn.text = "✕"
+	close_btn.text = "×"
 	close_btn.custom_minimum_size = Vector2(36, 36)
 	close_btn.focus_mode = Control.FOCUS_NONE
 	UiTheme.style_button(close_btn, Color("#30131d"), Color("#ffffff28"), UiTheme.BONE, 18, 15)
