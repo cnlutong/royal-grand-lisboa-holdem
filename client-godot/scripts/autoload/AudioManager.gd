@@ -16,6 +16,7 @@ var _voice_player: AudioStreamPlayer
 var _current_voice_char: int = -1
 var _current_voice_cue: String = ""
 var _sfx_pool: Array[AudioStreamPlayer] = []
+var _hero_sfx_player: AudioStreamPlayer
 var _sfx_cache: Dictionary = {} # name -> AudioStreamWAV
 
 
@@ -169,6 +170,12 @@ func stop_all_voices() -> void:
 		_voice_player.stop()
 	_current_voice_char = -1
 	_current_voice_cue = ""
+	stop_hero_sfx()
+
+
+func stop_hero_sfx() -> void:
+	if _hero_sfx_player != null and is_instance_valid(_hero_sfx_player):
+		_hero_sfx_player.stop()
 
 
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
@@ -193,14 +200,28 @@ func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> v
 
 
 func play_hero_sfx(char_id: int, volume_db: float = 0.0) -> void:
+	if AppSettings.muted:
+		return
 	var key := "hero_%d" % char_id
-	if _sfx_cache.has(key):
-		play_sfx(key, volume_db, 1.0)
-	else:
-		play_sfx("allin_gong", volume_db, 1.0)
+	var stream: AudioStream = _sfx_cache.get(key, _sfx_cache.get("allin_gong", null))
+	if stream == null:
+		return
+	if _hero_sfx_player == null or not is_instance_valid(_hero_sfx_player):
+		_hero_sfx_player = AudioStreamPlayer.new()
+		_hero_sfx_player.bus = "SFX"
+		add_child(_hero_sfx_player)
+	if _hero_sfx_player.playing:
+		_hero_sfx_player.stop()
+	_hero_sfx_player.stream = stream
+	_hero_sfx_player.volume_db = volume_db
+	_hero_sfx_player.pitch_scale = 1.0
+	_hero_sfx_player.play()
 
 
 func _build_sfx_pool() -> void:
+	_hero_sfx_player = AudioStreamPlayer.new()
+	_hero_sfx_player.bus = "SFX"
+	add_child(_hero_sfx_player)
 	for _i in range(8):
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"

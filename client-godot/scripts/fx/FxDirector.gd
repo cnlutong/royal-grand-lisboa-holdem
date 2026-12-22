@@ -99,15 +99,35 @@ func _has_others_revealed(snap: Dictionary) -> bool:
 	return false
 
 
+func _is_cutin_busy() -> bool:
+	return cutin != null and cutin.is_playing_or_queued()
+
+
+func _run_after_cutin(gen: int, cb: Callable) -> void:
+	if not _is_cutin_busy():
+		cb.call()
+		return
+	cutin.queue_drained.connect(func():
+		if _hand_gen != gen:
+			return
+		cb.call()
+	, CONNECT_ONE_SHOT)
+
+
 func _on_hand_started(_hand_num: int) -> void:
 	_hand_gen += 1
+	var gen := _hand_gen
 	if manga:
 		manga.reset_all()
-	if cutin:
-		cutin.clear_all()
-	AudioManager.stop_all_voices()
 	AudioManager.play_sfx("card")
-	AudioManager.play_voice(Characters.DEALER_ID, "deal", 0.70, true)
+	if _is_cutin_busy():
+		cutin.trim_pending()
+		_run_after_cutin(gen, func():
+			AudioManager.play_voice(Characters.DEALER_ID, "deal", 0.70, true)
+		)
+	else:
+		AudioManager.stop_all_voices()
+		AudioManager.play_voice(Characters.DEALER_ID, "deal", 0.70, true)
 
 	# 3D spinning cards dealt from Chief Dealer's hands to every active player (2 rounds)
 	var snap := GameState.snapshot
@@ -126,7 +146,7 @@ func _on_street_changed(street: String, cards: Array) -> void:
 	if not (street in ["flop", "turn", "river"]):
 		return
 	AudioManager.play_sfx("card")
-	AudioManager.play_voice(Characters.DEALER_ID, street, 0.85, true)
+	AudioManager.play_voice(Characters.DEALER_ID, street, 0.85, not _is_cutin_busy())
 
 	var col := UiTheme.MAGENTA if street == "river" else (UiTheme.CYAN if street == "turn" else UiTheme.GOLD)
 	var idx := clampi(cards.size() - 1, 0, 4)
@@ -152,19 +172,20 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 	var at := _seat_pos(s_idx)
 	var bet := _bet_pos(s_idx)
 
-	# User's own actions ALWAYS interrupt any currently playing voice immediately!
+	# User's own actions interrupt normal dialogue only when no cut-in ultimate is playing!
+	var can_interrupt := is_me and not _is_cutin_busy()
 	match action_type:
 		"fold":
 			AudioManager.play_sfx("fold")
-			AudioManager.bark(char_id, "fold", 0.75 if is_me else 0.5, true)
+			AudioManager.bark(char_id, "fold", 0.75 if is_me else 0.5, can_interrupt)
 		"check":
 			AudioManager.play_sfx("check")
-			AudioManager.bark(char_id, "check", 0.65 if is_me else 0.4, true)
+			AudioManager.bark(char_id, "check", 0.65 if is_me else 0.4, can_interrupt)
 			if manga:
 				manga.emit_sfx("トン", at + Vector2(26, -30), "cyan", 22, 10.0, 0.65)
 		"call":
 			AudioManager.play_sfx("chip")
-			AudioManager.bark(char_id, "call", 0.75 if is_me else 0.5, true)
+			AudioManager.bark(char_id, "call", 0.75 if is_me else 0.5, can_interrupt)
 			if table_fx:
 				table_fx.chips_fly(at, bet, 6, 1)
 		"raise":
@@ -178,14 +199,14 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 			if manga:
 				manga.emit_sfx("ドン", at + Vector2(-28, -34), "gold", 26, -12.0, 0.85)
 			if big:
-				AudioManager.bark(char_id, "bigraise", 1.0, true)
+				AudioManager.bark(char_id, "bigraise", 1.0, can_interrupt)
 				if manga:
 					manga.emit_speedlines("gold", 0.6)
 					manga.emit_impact_frame(false, "gold")
 				if table_fx:
 					table_fx.impact(at, UiTheme.GOLD, 1.05)
 			else:
-				AudioManager.bark(char_id, "raise", 0.85 if is_me else 0.65, true)
+				AudioManager.bark(char_id, "raise", 0.85 if is_me else 0.65, can_interrupt)
 
 
 func _on_allin(seat_view: Dictionary, amount: int) -> void:
@@ -196,7 +217,6 @@ func _on_allin(seat_view: Dictionary, amount: int) -> void:
 	var fighter := Characters.get_fighter(char_id)
 
 	Input.vibrate_handheld(65)
-	AudioManager.play_sfx("allin_gong", 2.0)
 
 	if manga:
 		manga.emit_impact_frame(true, "magenta")
@@ -209,6 +229,7 @@ func _on_allin(seat_view: Dictionary, amount: int) -> void:
 		table_fx.chips_fly(at, bet, 36, 3)
 		table_fx.coin_fountain(at, 2)
 	if cutin:
+		var gen := _hand_gen
 		cutin.enqueue_cutin({
 			"character_id": char_id,
 			"kind": "allin",
@@ -219,8 +240,13 @@ func _on_allin(seat_view: Dictionary, amount: int) -> void:
 			"amount": 0,
 			"voice_char": char_id,
 			"voice_cue": "allin",
+			"on_start": func():
+				if _hand_gen != gen:
+					return
+				AudioManager.play_sfx("allin_gong", 2.0),
 		})
 	else:
+		AudioManager.play_sfx("allin_gong", 2.0)
 		AudioManager.play_voice(char_id, "allin", 1.0, true)
 
 
@@ -468,10 +494,21 @@ func _on_showdown(results: Array, snap: Dictionary) -> void:
 	if winners.is_empty():
 		return
 
-	# Cancel any stale pre-showdown cut-in so the table stays 100% unobstructed during card reveal!
-	if cutin:
-		cutin.clear_all()
-	else:
+	# Wait for any active/queued pre-showdown cut-in (e.g. All-In ultimate) to finish
+	# so the first character's animation & audio are never cut off or overlapped!
+	_run_after_cutin(gen, func():
+		_begin_showdown_sequence(results, snap, gen)
+	)
+
+
+func _begin_showdown_sequence(results: Array, snap: Dictionary, gen: int) -> void:
+	if _hand_gen != gen or results.is_empty():
+		return
+	var first_pot: Dictionary = results[0]
+	var winners: Array = first_pot.get("winners", [])
+	if winners.is_empty():
+		return
+	if not cutin:
 		AudioManager.stop_all_voices()
 
 	var my_id := GameState.my_player_id

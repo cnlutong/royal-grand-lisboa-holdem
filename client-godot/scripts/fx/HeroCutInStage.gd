@@ -27,6 +27,7 @@ const VIDEO_CUTIN_HEROES: Array[int] = [2]
 
 signal shake_requested(strength: float)
 signal cutin_finished(meta: Dictionary)
+signal queue_drained()
 
 const PALETTES := {
 	0: {
@@ -97,9 +98,11 @@ var _flash_rect: ColorRect
 
 var _queue: Array[Dictionary] = []
 var _playing: bool = false
+var _transitioning: bool = false
 var _cur: Dictionary = {}
 var _t: float = 0.0
 var _dur: float = 2.0
+var _voice_char: int = -1
 var _band_mode: bool = false
 var _ability_parts: Array[Dictionary] = []
 var _dragon_segs: Array[MeshInstance3D] = []
@@ -258,13 +261,21 @@ func _build_ui() -> void:
 	add_child(_flash_rect)
 
 
+func is_playing_or_queued() -> bool:
+	return _playing or _transitioning or not _queue.is_empty()
+
+
+func trim_pending() -> void:
+	_queue.clear()
+
+
 func enqueue_cutin(opts: Dictionary) -> void:
 	# opts: { character_id, kind ("allin"|"win"|"dealer"|"lose"), tier (1..4), player_name, caption, move_name,
 	#         amount, voice_char, voice_cue, on_start (Callable), callback (Callable) }
 	if _queue.size() >= 6:
 		_queue.pop_front()
 	_queue.append(opts)
-	if not _playing:
+	if not _playing and not _transitioning:
 		_start_next()
 
 
@@ -277,8 +288,10 @@ func clear_all() -> void:
 func _start_next() -> void:
 	if _queue.is_empty():
 		_playing = false
+		_voice_char = -1
 		visible = false
 		_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		queue_drained.emit()
 		return
 	_cur = _queue.pop_front()
 	_playing = true
@@ -309,11 +322,14 @@ func _start_next() -> void:
 
 	# Play this stage's exclusive voice (interrupting any lingering voice) and sync duration so voice finishes before next stage!
 	var voice_dur := 0.0
+	_voice_char = -1
 	var v_cue := str(_cur.get("voice_cue", ""))
 	if not v_cue.is_empty():
 		var v_cid := int(_cur.get("voice_char", cid))
 		var v_variant := int(_cur.get("voice_variant", -1))
 		voice_dur = AudioManager.play_voice(v_cid, v_cue, 1.0, true, v_variant)
+		if voice_dur > 0.0:
+			_voice_char = v_cid
 	_dur = maxf(base_dur, voice_dur + 0.22) if voice_dur > 0.0 else base_dur
 
 	var pal: Dictionary
@@ -1172,6 +1188,7 @@ func _trigger_flash(col: Color, dur: float) -> void:
 func _stop_current(emit_done: bool) -> void:
 	if not _playing:
 		return
+	_transitioning = true
 	var finished_meta := _cur
 	_clear_ability()
 	if _video_player:
@@ -1185,11 +1202,15 @@ func _stop_current(emit_done: bool) -> void:
 	_eye_streak.visible = false
 	_title_ribbon.visible = false
 	_playing = false
+	_voice_char = -1
+	if not emit_done:
+		AudioManager.stop_hero_sfx()
 	if emit_done:
 		var cb: Variant = finished_meta.get("callback", null)
 		if cb is Callable and (cb as Callable).is_valid():
 			(cb as Callable).call()
 		cutin_finished.emit(finished_meta)
+	_transitioning = false
 	_start_next()
 
 
@@ -1289,8 +1310,10 @@ func _process(delta: float) -> void:
 		return
 
 	if _t >= _dur:
-		_stop_current(true)
-		return
+		var voice_still_on := _voice_char >= 0 and AudioManager.is_char_speaking(_voice_char)
+		if not voice_still_on or _t >= _dur + 1.2:
+			_stop_current(true)
+			return
 
 	# 1. Panel wipe open / close
 	var open_k := 1.0 - pow(1.0 - clampf(_t / 0.18, 0.0, 1.0), 3.0)
