@@ -1,0 +1,5 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>九人桌 · 设计图集</title>
+<style>body{background:#111613;color:#faf1df;max-width:1450px;margin:4vw auto;padding:0 4vw;font:15px system-ui}a{color:#efc586;text-decoration:none}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}img{width:100%;display:block;margin-top:12px}h2{grid-column:1/-1;margin:24px 0 0;font-weight:500}b{color:#fff3dd;margin-left:12px}</style>
+<h1>九人桌 · 设计图集</h1><a href="index.html">打开交互预览 ↗</a><main></main><script>
+document.querySelector('main').innerHTML='等待开局 观战入座 机器人管理 牌桌菜单 补充筹码 回合日志 三人全下 主池与边池 公开底牌 主池结算 平分底池 主动亮牌 下一手倒计时 边池结算 补码待到账 实时账单 首手发牌 已公开底牌 下一手翻牌前'.split(' ').map((t,j)=>{let n=String(j+1).padStart(2,'0');return ([0,6,13].includes(j)?'<h2>'+({0:'第二轮 · 房间与管理',6:'第三轮 · 全下与结算',13:'操作后的状态'})[j]+'</h2>':'')+'<a href="'+n+'.png">'+n+'<b>'+t+'</b><img alt="'+t+'" src="'+n+'.png"></a>'}).join('')
+</script></html>

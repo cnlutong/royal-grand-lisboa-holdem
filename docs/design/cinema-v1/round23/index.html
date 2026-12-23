@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>九人桌 · 第 28 手</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101412;color:#fff7e9;display:flex;align-items:center;justify-content:center;gap:6vw;min-height:100dvh;font:15px system-ui}main{width:278px}h1{font-size:27px;margin:6px 0 24px}small{color:#d7ad79;letter-spacing:1px}button{font:inherit;color:inherit;background:#211f1d;border:none;border-radius:6px;cursor:pointer}button:disabled{cursor:default}button:hover:enabled{filter:brightness(1.22)}nav button{display:flex;gap:15px;align-items:center;border:1px solid #ffffff14;background:#1a201e;padding:15px;width:100%;margin-bottom:8px}nav button b{font:13px monospace;color:#c3a887}button.on{border-color:#e8ad61;color:#ffcd84;background:#382b1b}p{line-height:1.75;color:#cec9bc;min-height:82px}main a{color:#dcbd89}#box{position:relative;overflow:hidden}#game{position:absolute;transform-origin:top left;width:426px;height:922px;background:#050504 url(table.png) center/100% 100%;font:600 15px/1.2 'Helvetica Neue','PingFang SC',sans-serif;font-variant-numeric:tabular-nums;text-align:center;user-select:none}#game>*{position:absolute}
+header{width:100%;display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(#0009,transparent);text-shadow:0 1px 5px #000;font-size:14px}header svg{width:20px;height:20px}header span{margin-left:auto}
+.seat{width:78px;font-size:13px;text-shadow:0 1px 3px #000}.face{width:49px;height:49px;margin:auto;border-radius:50%;background-image:url(faces.png);background-size:400% 200%;box-shadow:0 0 0 1px #cfb791}.name{background:#0007;padding:4px 1px 3px;border-radius:6px;margin-top:3px}.seat b{display:block;font-size:16px;margin-top:1px}.fold .face{filter:brightness(.62)}.fold .name{color:#cbc9c4}.seat em{font:500 11px system-ui;color:#b1aea6;margin-left:4px}.playing .face{outline:2.5px solid #ffbc54;outline-offset:2px;box-shadow:0 0 18px #ffa22a6b}.role{position:absolute;top:-3px;right:3px;line-height:17px;font-size:10px;padding:0 4px;color:#0c1416;background:#d4dfdc;border-radius:10px;text-shadow:none}.back{position:absolute;left:8px;top:33px;width:10px;height:15px;border:1px solid ivory;transform:rotate(-13deg);background:#872b30;box-shadow:5px 0 #852729,6px 0 ivory,5px 1px ivory,5px -1px ivory;border-radius:2px}
+.bet{position:absolute;width:72px;top:16px;font-size:12px;color:#ecd1a6}.bet strong{display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;color:white;margin-top:4px}
+.chip{display:inline-block;width:22px;height:14px;border-radius:50%;background:repeating-conic-gradient(var(--c,#ba201b) 0 45deg,#f6ead6 45deg 60deg);position:relative;box-shadow:inset 0 1px 1px #fff7,0 2px #4e3229,0 4px var(--c,#a01c12),0 6px 4px #0009;transform:translateY(-2px)}.chip:after{content:'';position:absolute;inset:2px 3px;border-radius:50%;background:var(--c,#b51a14);box-shadow:inset 0 0 0 .6px #fff9}
+.center{width:100%;left:0;pointer-events:none}.street{top:312px;color:#c8c8b7;font-size:13px;letter-spacing:.8px}.pot{top:343px;display:flex;gap:9px;justify-content:center;align-items:center;font-size:16px}.pot b{font-size:24px}.board,.hand{display:flex;justify-content:center;gap:4px;top:390px}.card{width:40px;height:62px;background:linear-gradient(130deg,#fffef9,#eee9df);color:#101011;border-radius:4px;text-align:left;box-shadow:1px 4px 5px #0006;font:bold 24px/1 Arial;padding:2px 4px;position:relative}.card i,.card strong{position:absolute;font:20px/1 Arial;left:4px;top:23px}.card strong{left:auto;top:auto;bottom:2px;right:3px;font-size:32px}.empty{box-shadow:none;background:#0001;border:1px dashed #ffffff52}.red{color:#c21b21}.turn{top:500px;font-size:18px;color:#ffbc5d}.turn b{display:inline-block;color:white;margin-left:12px;font-size:21px}.bar{height:6px;width:157px;margin:9px auto;background:#ffffff30;border-radius:5px;overflow:hidden}.bar div{height:100%;background:#ffbb5b;border-radius:5px}
+.rank{top:582px;color:#ffdfa9;font-size:16px;letter-spacing:1px}.hand{top:628px;gap:0}.hand .card{width:63px;height:100px;border-radius:7px;transform:rotate(-10deg) translateX(8px);font-size:35px}.hand .card:last-child{transform:rotate(11deg) translateX(-8px)}.hand .card i{top:34px;font-size:27px}.hand .card strong{font-size:49px;right:4px;bottom:3px}.money{top:665px;left:294px;width:93px;font-size:19px}.money b{display:block;margin-top:10px}.money i{margin:0 2px}.hero{bottom:182px;left:0;width:157px;color:white;text-shadow:0 1px 3px black;background:linear-gradient(transparent,#080807d9);padding:11px 0 7px}.hero span{position:absolute;right:13px;font-size:12px;line-height:18px;background:#faf0d9;color:black;width:18px;text-shadow:none;border-radius:50%}
+footer{bottom:0;background:linear-gradient(#060604c9,#060604 30%);width:100%;height:183px;padding:6px 9px 13px;display:flex;flex-direction:column;justify-content:space-between}.row{display:flex;gap:6px}.row button{flex:1;padding:0;border:1px solid #ffffff21;font-size:17px;height:53px}.row button b{display:block;font-size:13px;margin-top:3px}.preset button{height:46px;font-size:14px}.row button.on{border-color:#fac271}.range{display:flex;align-items:center;gap:9px}.range button{font-size:22px;width:32px;height:32px}.range output{font-size:17px;min-width:64px}input{width:100%;min-width:0;accent-color:#ea332d}.row .call{background:#fff5e3;color:#171514}.row .raise{background:#c31b15;flex:1.28}.pre{padding:21px 0 18px;font-size:14px;color:#e5ceb1}.pre .row{margin:15px 0;color:#fff8e9}.pre .row button{font-size:16px}.pre small{color:#b7b9b6;font-size:12px}.pre .row button.on{color:#ffc870}
+@media(max-width:735px){body{flex-direction:column-reverse;gap:5px}main{width:99%}main>*:not(nav){display:none}nav{display:flex;gap:3px}nav button{justify-content:center;padding:11px 0;margin:0;font-size:13px}nav b{display:none}}
+body.export main{display:none}
+</style>
+<main><small>葡京贵宾厅　/　九人桌</small><h1>牌桌预览</h1><nav></nav><p></p><small>演示数据 · 不会提交操作</small></main>
+<div id="box"><div id="game"></div></div>
+<script>
+const $=q=>document.querySelector(q),game=$('#game'),box=$('#box'),params=new URLSearchParams(location.search),ex=params.has('export')
+if(ex)document.body.classList.add('export')
+const titles=['等待行动','轮到你','多人下注','河牌圈'],notes=['翻牌圈有四人仍在牌局。轮到小盲蝶姐，龙哥可提前选择操作，再点一次取消。','蝶姐下注 200，白石跟注，银成文弃牌。龙哥面对 200 的跟注额。快捷按钮显示加注后的总额。','龙哥跟注后底池为 1,000。转牌发出 9♥，蝶姐下注 100，白石加注至 300。三条 A 升为葫芦。','转牌圈三家各投入 300。河牌发出 A♣，两位对手过牌。龙哥持四条 A，可过牌或下注。']
+const names=['蝶姐','刃','老周','莉莎','白石','红玫','银成文','浅田美'],num=v=>v.toLocaleString('en-US'),chip='<i class="chip"></i>'
+let scene=0,value,adjust=false,pre=-1
+function fit(){let s=Math.min(innerWidth/426,(innerHeight-(innerWidth<=735&&!ex?62:0))/922,innerWidth>735&&!ex?(innerWidth*.94-300)/426:2);game.style.transform='scale('+s+')';box.style.width=426*s+'px';box.style.height=922*s+'px'}
+onresize=fit;fit()
+function card(v){if(!v)return '<div class="card empty"></div>';let [r,s]=v;return '<div class="card '+('♥♦'.includes(s)?'red':'')+'">'+r+'<i>'+s+'</i><strong>'+s+'</strong></div>'}
+function show(i){
+scene=(i+4)%4;i=scene;adjust=false;pre=-1
+$('nav').innerHTML=titles.map((t,j)=>'<button class="'+(j==i?'on':'')+'" onclick="show('+j+')"><b>0'+(j+1)+'</b>'+t+'</button>').join('')
+$('p').textContent=notes[i]
+let h='<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2h6l.6 2.5 2 1.2 2.5-.7 2.4 4.5-2 1.6v2l2 1.6-2.5 4.5-2.5-.7-2 1.1L15 22H9l-.6-2.4-2-1.1-2.5.7-2.5-4.5 2-1.6v-2l-2-1.6L4 5l2.4.7 2-1.2Z"/><circle cx="12" cy="12" r="3.3"/></svg>#862519<span>盲注 10/20</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h8M8 17h5"/></svg></header>'
+let bets=[[0,0],[200,200],[100,300],[0,0]][i],pot=[400,800,1400,1900][i],cash=[1800,1800,1600,1300][i],call=bets[1]
+names.forEach((name,j)=>{
+const left=j<4,fold=!(j===0||j===4||(!i&&j===6)),amt=j===0?bets[0]:j===4?bets[1]:0
+let stack=[1800,2280,2040,2160,1920,2100,1950,1550][j]-(j===0||j===4?[0,0,200,500][i]+amt:0)
+let label=j===0?'下注':i===1?'跟注':'加注至'
+h+='<div class="seat '+(fold?'fold':!i&&!j?'playing':'')+'" style="left:'+(left?20:328)+'px;top:'+(202+j%4*112)+'px"><div class="face" style="background-position:'+j%4*100/3+'% '+(left?0:100)+'%"></div>'+(fold?'':'<i class="back"></i>')+([0,1,4].includes(j)?'<span class="role">'+(j===1?'D':j?'BB':'SB')+'</span>':'')+'<div class="name">'+name+(fold?'<em>弃牌</em>':'')+'<b>'+num(stack)+'</b></div>'+((amt||(!fold&&i===3))?'<div class="bet" style="'+(left?'left':'right')+':75px">'+(amt?label+'<strong>'+chip+amt+'</strong>':'过牌')+'</div>':'')+'</div>'
+})
+let c=(cl,s)=>'<div class="center '+cl+'">'+s+'</div>'
+h+=c('street','第 28 手　·　'+['翻牌圈','翻牌圈','转牌圈','河牌圈'][i])+c('pot',chip+'底池<b>'+num(pot)+'</b>')+c('board',['A♦','9♣','4♠',i>=2?'9♥':'',i===3?'A♣':''].map(card).join(''))
+let secs=[16,18,12,5][i]
+h+=c('turn',(i?'轮到你':'等待蝶姐行动')+'<b>'+secs+'s</b><div class="bar"><div style="width:'+secs*100/24+'%;background:'+(secs<=5?'#ff5746':'#ffb44d')+'"></div></div>')+c('rank',['三条 · 三张A','三条 · 三张A','葫芦 · A带9','四条 · 四张A'][i])+c('hand',card('A♠')+card('A♥'))+'<div class="hero">龙哥</div><div class="money">'+chip+'<i class="chip" style="--c:#312e2b"></i><i class="chip" style="--c:#c09966"></i><b>'+num(cash)+'</b></div><footer></footer>'
+game.innerHTML=h; game.classList.toggle('mine',!!i)
+let min=[0,400,500,20][i],options=[min,...[.5,.75,1].map(f=>Math.min(cash,call+Math.round((pot+call)*f/10)*10)),cash]
+value=options[1]
+function dock(){
+let f=$('footer')
+if(!i){f.innerHTML='<div class="pre">预操作　·　'+(pre<0?'可提前选择':'已选，再点取消')+'</div><div class="row">'+['过 / 弃','自动过牌','跟任何'].map((t,j)=>'<button class="'+(j===pre?'on':'')+'">'+(pre===j?'✓ ':'')+t+'</button>').join('')+'</div>';f.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{pre=pre===j?-1:j;dock()});return}
+f.innerHTML=(adjust?'<div class="range"><button>−</button><input aria-label="金额" type="range" min="'+min+'" max="'+cash+'" step="10" value="'+value+'"><output>'+num(value)+'</output><button>+</button><button id="mode">返回</button></div>':'<div class="row preset">'+options.map((v,j)=>j>0&&j<4&&(v===cash||v===options[j-1])?'':'<button data-v="'+v+'" class="'+(v===value?'on':'')+'">'+['最小','半池','¾池','底池','全下'][j]+'<b>'+num(v)+'</b></button>').join('')+'<button id="mode">调</button></div>')+'<div class="row"><button disabled>弃牌</button><button disabled class="call">'+(call?'跟注 '+call:'过牌')+'</button><button disabled class="raise"></button></div>'
+function amount(v){value=Math.min(cash,Math.max(min,v));$('.raise').textContent=(value===cash?'全下 ':call?'加注至 ':'下注 ')+num(value);if(adjust){$('output').textContent=num(value);$('input').value=value}}
+amount(value)
+$('#mode').onclick=()=>{adjust=!adjust;dock()}
+if(adjust){$('input').oninput=e=>amount(+e.target.value);$('.range button').onclick=()=>amount(value-10);$('.range output+button').onclick=()=>amount(value+10)}
+else f.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{value=+b.dataset.v;dock()})
+}
+dock()
+}
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')show(scene+1);if(e.key==='ArrowLeft')show(scene-1)}
+show(Number(params.get('s')||0))
+</script>
+<style>
+#game{background-size:100% 108.5%;background-position:center top}.seat{line-height:1.13}.street{top:332px}.pot{top:360px}.board{top:408px}.turn{top:535px}.rank{top:643px}.hand{top:685px}.money{top:722px}.hero{bottom:116px}footer{height:116px;padding:5px 9px 10px}.preset button{height:45px}.row:not(.preset) button{height:49px}.range{height:45px}.range #mode,.preset #mode{flex:none;width:39px;font-size:13px;padding:0}.pre{padding:14px 0 0;color:#e8be80}.money .chip{box-shadow:inset 0 1px 2px #fff9,0 2px #5a4434,0 4px var(--c,#a01c12),0 6px 4px #0009}
+.mine .hero{color:#ffcb78;text-shadow:0 1px 5px #000}.mine .hero:after{content:"";display:block;width:40px;height:2px;background:#ffbc5d;margin:3px auto -5px}.hero{bottom:119px}.money{left:292px}.hand .card:first-child strong{left:7px;right:auto}.hand{gap:4px}.hand .card:first-child{transform:rotate(-10deg) translateX(5px)}.hand .card:last-child{transform:rotate(11deg) translateX(-5px)}</style>
+<style>
+main{width:274px}main h1{margin-bottom:14px}nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav button{margin:0;padding:11px 5px;justify-content:center;gap:6px;font-size:14px}nav label{grid-column:span 2;color:#dec59c;margin-top:8px;font-size:13px}p{font-size:14px}header{z-index:3}header svg,.money,.tap{cursor:pointer}header svg{box-sizing:content-box;padding:9px;margin:-9px}#game .veil{position:absolute;inset:0;background:#020504a8;display:flex;align-items:end;z-index:9}.panel{background:linear-gradient(145deg,#222722,#111613 68%);width:100%;border-radius:23px 23px 0 0;padding:21px 20px 26px;text-align:left;border-top:1px solid #857759;box-shadow:0 -16px 70px #0006;max-height:85%;overflow:auto}.panel h2{margin:0 0 18px;font-size:23px}.panel h2 button{float:right;background:none;font-size:25px;padding:0 5px}.muted,.panel small,.hint{color:#c3bfb6;font-weight:400;font-size:14px;line-height:1.55}.section{font-size:13px;color:#edc58e;letter-spacing:1px;margin:20px 0 8px}.item{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff17;padding:13px 0;width:100%;background:none;border-radius:0;text-align:left}.item span{color:#d8cab2;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.grid button,.opts button,.actions button{background:#ffffff0b;border:1px solid #fff2;padding:13px 5px}.opts,.actions{display:flex;gap:7px;margin:12px 0}.opts button,.actions button{flex:1}.opts button.on,.grid button.on{background:#614820;border-color:#ffc876}.actions{margin:22px 0 0}.actions button{min-height:49px}.actions .gold,.gold{background:#f7d197;color:#271c0c}.danger{color:#ff9182}.panel .face{margin:0 12px 0 0}.who{display:flex;align-items:center;line-height:1.5}.who .face{margin:0 12px 0 0}.ledger{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;font-size:14px;padding:8px 0;text-align:right}.ledger :first-child{text-align:left}.win{color:#ffcf80}.pos{color:#90dfb1}.seat.free{background:none;color:#ccc7b4;font-weight:400;padding:9px 0}.free b{border-radius:50%;border:1px dashed #cbbf9d99;width:44px;line-height:42px;margin:0 auto 6px;font-size:22px}.tag{color:#f0c992;font-size:12px}.hub{top:352px;line-height:1.6}.hub strong{font-size:23px;display:block;margin:10px 0}.hub button{pointer-events:auto;background:#fff1;border:1px solid #ffffff40;padding:10px 18px;color:#ffddad}.dots{display:flex;justify-content:center;gap:6px;margin:17px auto}.dots i{height:7px;width:13px;border-radius:4px;background:#ffffff35}.dots i.lit{background:#e8c282}.footmsg{font-size:14px;padding:9px 0;color:#ddd3bf}.row button:disabled{opacity:1}.rail{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff14;padding:12px 0;font-size:14px}.rail b{font-size:16px}.pool{top:485px;color:#d9cfbb;font-size:14px}.pool b{color:#ffe0a6;font-size:17px}.expose{display:flex;gap:3px;position:absolute;top:17px}.expose .card,.mini .card{width:29px;height:40px;font-size:17px;padding:2px}.expose .card strong,.mini .card strong{font-size:20px}.expose i,.mini i{display:none}.mini{display:flex;gap:4px}.headline{color:#f5ce92;font-size:27px;font-weight:700;margin:5px 0 10px}.result{padding:14px 0;border-bottom:1px solid #ffffff17}.result .mini{margin:0 12px 0 0}.result strong{margin-left:auto;text-align:right;font-size:18px}.result small{font-size:13px}.dim{opacity:.42}.best{outline:2px solid #eec275}.timer{height:4px;background:#fff2;margin-top:14px;border-radius:6px;overflow:hidden}.timer div{height:100%;background:#ffbc5d}.four .card:has(i){text-shadow:none}.notice{font-size:13px;padding:9px 12px;background:#ffffff0a;border-radius:8px;color:#e3cda9;margin:12px 0}.name em{white-space:nowrap}#game footer{background:#0d0e0df5}.toast{top:150px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#131311;color:white;padding:11px 15px;border-radius:12px;z-index:20}
+@media(max-width:735px){nav{display:flex;overflow:auto;max-width:98vw}nav button{min-width:88px}nav label{display:none}main{width:98vw}}
+</style>
+<script>
+const pages=['等待开局','观战入座','机器人管理','牌桌菜单','补充筹码','回合日志','三人全下','主池与边池','公开底牌','分池结算','平分底池','主动亮牌','下一手']
+const desc=['点击空位添加机器人，点击已加入的机器人修改配置。开始发牌可查看首轮场景。','点击空位申请下一手入座。观战时自己的底牌不显示。','试选水平、风格，保存后回到等待区。也可以移除机器人。','点选菜单项查看设置、实时账单和离桌流程。','当前为练习桌。选择补充金额后可查看待到账状态。','按牌局阶段回看第 29 手，包含两笔底池的各自赢家。','翻牌圈三家全下。龙哥持三条 9，之后无需下注。','主池三人争夺。边池只计算龙哥和白石超过 1,000 的部分。','亮出三家底牌，河牌 K♣ 使蝶姐组成四条。','蝶姐赢主池，龙哥赢边池。切换底池查看各自的最佳五张。','另一手示例。两位玩家共用公共牌的顺子，均分底池。','其他人均弃牌。玩家可选择是否公开底牌。','点击继续启动真实倒计时，归零进入下一手翻牌前。']
+let page=0,clock,remaining=6,bot=1,bots={1:[1,1],4:[2,2]},draft=[1,1],levels=['新手','普通','高手'],styles=['随机','稳健','激进','保守','跟注站','疯子'],pending=0,buy=1000,sat=false,tog=[false,true,true],theme=0,who='龙哥',split=0,shown=false
+const btn=(t,js,c='')=>'<button class="'+c+'" onclick="'+js+'">'+t+'</button>',row=(l,r)=>'<div class="rail"><span>'+l+'</span><b>'+r+'</b></div>',mini=(a,hi=[])=>'<div class="mini">'+a.map((v,i)=>card(v).replace('class="card','class="card '+(hi.length?(hi.includes(i)?'best':'dim'):'')+' ')).join('')+'</div>',ctr=(c,t)=>'<div class="center '+c+'">'+t+'</div>',face=j=>'<div class="face" style="background-position:'+j%4*100/3+'% '+(j<4?0:100)+'%"></div>'
+function panel(title,body,close='dismiss()'){
+$('.veil')?.remove()
+game.insertAdjacentHTML('beforeend','<div class="veil"><section class="panel"><h2>'+btn('×',close)+title+'</h2>'+body+'</section></div>')
+$('.veil').onclick=e=>{if(e.target===$('.veil'))$('.panel h2 button').click()}
+}
+function dismiss(){$('.veil')?.remove()}
+function toast(t){let n=document.createElement('div');n.className='toast';n.textContent=t;game.append(n);setTimeout(()=>n.remove(),1800)}
+function dock2(t,buttons){$('footer').innerHTML='<div class="footmsg">'+t+'</div><div class="row">'+buttons+'</div>'}
+function bind(){
+$('header svg').onclick=menu;$('header svg:last-child').onclick=logbook
+if($('.money'))$('.money').onclick=rebuy
+if($('.hero'))$('.hero').innerHTML=$('.hero').innerHTML.replace('龙哥',who)
+if(tog[0])game.querySelectorAll('.card').forEach(el=>{if(el.textContent.includes('♦'))el.style.color='#155fb3';if(el.textContent.includes('♣'))el.style.color='#126c48'})
+}
+function base(i){
+game.classList.remove('watcher');let old=$('main').innerHTML;show(i);$('main').innerHTML=old;bind()
+}
+function clearParts(s){game.querySelectorAll(s).forEach(n=>n.remove())}
+function waitRoom(){
+base(0);clearParts('.center')
+let count=2+Object.keys(bots).length
+game.querySelectorAll('.seat').forEach((el,j)=>{
+el.className='seat';let ai=bots[j]
+if(j===0||ai){el.innerHTML=face(j)+'<div class="name">'+names[j]+'<b>2,000</b></div>'+(ai?'<span class="tag">AI · '+levels[ai[0]]+'</span>':'');if(ai){el.classList.add('tap');el.onclick=()=>botEdit(j)}}
+else el.outerHTML=btn('<b>+</b>添加 AI','addBot('+j+')','seat free').replace('<button','<button style="'+el.getAttribute('style')+'"')
+})
+$('.money b').textContent='2,000';$('.hero').innerHTML=who+'　<small>房主</small>'
+$('footer').insertAdjacentHTML('beforebegin',ctr('hub','<small>练习桌　#862519</small><strong>等待开局</strong>'+count+' / 9 人已入座<div class="dots">'+Array.from({length:9},(_,j)=>'<i class="'+(j<count?'lit':'')+'"></i>').join('')+'</div>'+btn('管理机器人','manage()')))
+dock2('盲注 10 / 20　 ·　初始筹码 2,000',btn('添加机器人','addBot()')+btn('开始发牌','deal()','raise'))
+}
+function addBot(j){j=j??[1,2,3,4,5,6,7].find(n=>!bots[n]);if(!j)return toast('座位已满');bots[j]=[1,1];go(0);botEdit(j)}
+function manage(){panel('管理机器人',Object.keys(bots).map(j=>btn(names[j]+'<span>'+levels[bots[j][0]]+' · '+styles[bots[j][1]]+'　›</span>','botEdit('+j+')','item')).join('')+btn('＋ 添加机器人','addBot()','item'))}
+function botEdit(j){bot=j;draft=[...bots[j]];botPanel()}
+function botPanel(){
+panel('调整机器人','<div class="who">'+face(bot)+names[bot]+'　<small>练习桌</small></div>'+['水平','风格'].map((t,k)=>'<div class="section">'+t+'</div><div class="'+(k?'grid':'opts')+'">'+[levels,styles][k].map((s,j)=>btn(s,'draft['+k+']='+j+';botPanel()',j===draft[k]?'on':'')).join('')+'</div>').join('')+'<div class="actions">'+btn('移除','delete bots[bot];go(0)','danger')+btn('保存调整','bots[bot]=[...draft];go(0)','gold')+'</div>')
+}
+function watch(){
+base(1);game.classList.add('watcher');clearParts('.hero,.money,.hand,.rank,.turn');game.querySelectorAll('.seat').forEach((e,j)=>{if(j===7)e.outerHTML=btn('<b>+</b>入座','joinSeat()','seat free').replace('<button','<button style="'+e.getAttribute('style')+'"')})
+game.insertAdjacentHTML('beforeend',ctr('turn','等待龙哥行动　18s')+ctr('spectate','<small>观战中　·　8 / 9 人</small><div class="who"><div class="face long"></div>' + ''+'<div>龙哥<br>1,800</div><div class="back"></div></div><div class="hint">选择空位后，下一手加入</div>'))
+dock2('本手已开始，入座后下一手参与',btn('牌局日志','logbook()')+btn('选择空位','joinSeat()','call'))
+}
+function joinSeat(){panel('入座练习桌','<div class="hint">初始筹码 2,000 枚，不影响全局余额。下一手开始参与。</div><div class="actions">'+btn('继续观战','dismiss()')+btn('确认入座','dismiss();joined()','gold')+'</div>')}
+function joined(){clearParts('.free');$('.spectate .hint').textContent='已入座 · 等待下一手';$('.spectate small').textContent='9 / 9 人';dock2('下一手自动入局',btn('起身观战','go(1)')+btn('预览下一手','deal()','call'))}
+const themes=['翡翠经典绿','皇家蓝宝石','黑金尊爵','青玉雅韵','葡京绯红'],chars=['龙哥','刃','蝶姐','红玫','莉莎','白石','浅田美','银成文']
+function menu(){
+let tiles=['补充筹码','牌桌风格','切换角色','牌型大小','回合日志','实时账单']
+panel('练习桌　#862519','<div class="grid">'+tiles.map((v,j)=>btn(v,['rebuy()','pick(0)','pick(1)','rules()','logbook()','ledger()'][j])).join('')+'</div>'+['四色牌','游戏音效','角色语音'].map((t,j)=>btn(t+'<span>'+(tog[j]?'已开启':'已关闭')+'</span>','toggle('+j+')','item')).join('')+'<div class="section">第 28 手账单 · 节选</div>'+bill(3)+'<div class="actions">'+btn('起身观战','go(1)')+btn('离开房间','leave()','danger')+'</div>')
+}
+function toggle(j){tog[j]=!tog[j];if(j===0)game.querySelectorAll('.card').forEach(el=>{el.style.color=''});bind();menu()}
+function bill(n){return [['玩家','买入','当前','盈亏'],['龙哥','2,000','1,800','−200'],['蝶姐','2,000','1,600','−400'],['白石','2,000','1,720','−280'],['刃','2,000','2,280','+280'],['老周','2,000','2,040','+40'],['莉莎','2,000','2,160','+160'],['红玫','2,000','2,100','+100'],['银成文','2,000','1,950','−50'],['浅田美','2,000','1,550','−450']].slice(0,n+1).map(a=>'<div class="ledger">'+a.map(v=>'<span>'+v+'</span>').join('')+'</div>').join('')}
+function ledger(){panel('实时账单 · 第 28 手',bill(9)+'<div class="notice">筹码变动包含本手已投入的筹码。</div>','menu()')}
+function leave(){panel('离开房间？','练习桌 #862519<div class="actions">'+btn('取消','menu()')+btn('确认离开','go(0);toast("已结束本桌演示")','danger')+'</div>')}
+function pick(k){panel(k?'切换角色':'牌桌风格','<div class="hint">款式选择演示，画面沿用当前样图。</div>'+(k?chars:themes).map((t,i)=>btn(t+'<span>'+((k?who===t:theme===i)?'✓':'')+'</span>',(k?'who=chars['+i+']':'theme='+i)+';pick('+k+')','item')).join(''),'menu()')}
+function rules(){panel('牌型大小',['皇家同花顺','同花顺','四条','葫芦','同花','顺子','三条','两对','一对','高牌'].map((t,i)=>row(String(i+1).padStart(2,'0'),t)).join(''),'menu()')}
+function rebuy(){
+let now=$('.money b')?.textContent||'0',later=!$('.hub')
+panel('补充筹码','<small>练习桌 · 不影响全局余额</small>'+row('当前筹码',now)+row('已申请',num(pending))+'<div class="section">选择补充金额</div><div class="opts">'+[500,1000,2000,5000].map(v=>btn('+'+num(v),'buy='+v+';rebuy()',buy===v?'on':'')).join('')+'</div>'+row(later?'下一手补入':'本次共补入','+'+num(buy+pending))+'<div class="actions">'+btn('取消','dismiss()')+btn('确认补充','confirmBuy()','gold')+'</div>')
+}
+function confirmBuy(){dismiss();pending+=buy;if($('.hub')){$('.money b').textContent=num(2000+pending);toast('已补充 '+num(buy));return}if($('.money')){$('.money small')?.remove();$('.money').insertAdjacentHTML('beforeend','<small>待补 +'+num(pending)+'</small>')}toast('下一手补入 '+num(pending))}
+const community=['K♦','9♣','4♠','7♥','K♣'],hands=[['K♠','K♥'],['A♣','A♥'],['9♠','9♥']]
+function logbook(){
+panel('回合日志','<div class="section">第 29 手　·　盲注 10 / 20</div>'+row('翻牌前','三人各入池 100')+row('翻牌',mini(community.slice(0,3)))+row('蝶姐 · 全下','900')+row('白石 · 全下','1,700')+row('龙哥 · 跟注全下','1,700')+row('转牌 / 河牌',mini(community.slice(3)))+row('主池 · 蝶姐　四条 K','3,000')+row('边池 · 龙哥　葫芦','1,600')+'<details><summary class="section">第 28 手　·　查看上一手</summary>'+row('河牌',mini(['A♦','9♣','4♠','9♥','A♣']))+row('龙哥 · 四条 A','1,900')+'</details><div class="actions">'+btn('查看分池结算','go(9)','gold')+'</div>')
+}
+function battle(i){
+base(0);clearParts('.bet,.role,.back');game.classList.remove('mine')
+let tie=i===10,walk=i===11,dealNow=i===14
+let board=tie?['5♣','6♥','7♠','8♦','9♣']:walk?['A♦','9♣','4♠']:dealNow?[]:community.slice(0,i===6?3:i===7?4:5)
+let done=i>=9&&!dealNow
+game.querySelectorAll('.seat').forEach((el,j)=>{
+const live=(j===0||j===4)&&!walk&&(!tie||j===0)
+el.className='seat '+(live?'':'fold')
+let stake=dealNow?(j===0?2990:1580):tie?1500:j===0?3000:0
+el.innerHTML=face(j)+'<div class="name">'+names[j]+(!live?'<em>弃牌</em>':'')+'<b>'+(live?(!done&&!dealNow?'全下':num(stake)):'—')+'</b></div>'
+if(!live){el.remove();return}
+let k=j===0?0:1,open=i>=8&&!dealNow
+el.innerHTML+='<span class="role">'+(j===0?'SB':'BB')+'</span>'+(open?'<div class="expose" style="'+(j?'right':'left')+':77px">'+(tie?['Q♥','Q♦']:hands[k]).map(card).join('')+'</div>':'<i class="back"></i><div class="bet" style="'+(j?'right':'left')+':76px">'+(dealNow?num(j?20:10):'总投入<b>'+(j?'1,800':'1,000')+'</b>')+'</div>')
+})
+$('.street').textContent=dealNow?'第 30 手　·　翻牌前':tie?'第 31 手　·　平局':walk?'第 32 手　·　弃牌获胜':'第 29 手　·　'+(i===6?'翻牌圈':i===7?'转牌圈':'摊牌')
+$('.pot').innerHTML=chip+(tie?'平分底池':walk?'赢得底池':dealNow?'底池':'总池')+'<b>'+(tie?'1,000':walk?'400':dealNow?'30':'4,600')+'</b>'
+$('.board').innerHTML=Array.from({length:5},(_,k)=>card(board[k])).join('')
+$('.turn').innerHTML=({6:'三人全下 · 等待转牌',7:'等待河牌',8:'亮牌 · 四条 K 对葫芦',9:'龙哥赢得边池',10:'平局 · 各得 500',11:'其他玩家均已弃牌',12:'本手结算完成',14:'轮到你　18s'})[i]
+$('.rank').textContent=tie?'顺子 · 9 高':walk?'三条 · 三张 A':dealNow?'口袋对子 · 一对 Q':i<8?'三条 · 三张 9':'葫芦 · 9 带 K'
+$('.hand').innerHTML=(tie?['J♠','J♥']:walk?['A♠','A♥']:dealNow?['Q♠','Q♥']:hands[2]).map(card).join('')
+$('.money b').textContent=dealNow?'1,600':tie?'1,500':walk?'2,200':done?'1,600':'0'
+$('.hero').innerHTML='龙哥 <span>D</span>'
+if(i<9)clearParts('.money i');if(i<10||i===12)game.insertAdjacentHTML('beforeend',ctr('pool','主池 <b>3,000</b>　 ·　边池 <b>1,600</b>'))
+if(i<9)dock2(i===6?'已全下，等待公共牌发完':i===7?'主池 3 人　·　边池 2 人':'摊牌后按底池分别比较',btn('回合日志','logbook()')+btn(['查看转牌','河牌亮牌','查看结算'][i-6],'go('+(i+1)+')','call'))
+if(i===9||tie)results(tie)
+if(walk)dock2(shown?'已向全桌公开 A♠ A♥':'你可以选择是否公开手牌',btn('不亮牌','go(0)')+btn(shown?'结束演示':'亮出底牌',shown?'go(0)':'reveal()','call'))
+if(i===12)next()
+if(dealNow)dock2('下一手已开始 · 翻牌前',btn('回看全下','go(6)')+btn('返回等待区','go(0)','call'))
+bind()
+}
+function reveal(){shown=true;$('.turn').textContent='已公开底牌';dock2('A♠ A♥ 已向全桌展示',btn('返回等待区','go(0)','call'))}
+function results(tie){
+let board=tie?['5♣','6♥','7♠','8♦','9♣']:community
+let seats=tie?[['龙哥', ['J♠','J♥'],'顺子 · 9 高',500],['蝶姐',['Q♥','Q♦'],'顺子 · 9 高',500]]:[['蝶姐',hands[0],'四条 K',3000],['龙哥',hands[2],'葫芦 · 9 带 K',1600],['白石',hands[1],'两对 · A 和 K',0]]
+panel(tie?'平分底池':'分池结算','<small>第 '+(tie?31:29)+' 手　·　'+(tie?'总池 1,000':'总池 4,600')+'</small>'+(tie?'<div class="headline">两家平分，各得 500</div>':'<div class="opts">'+btn('主池　3,000','split=0;results(false)',!split?'on':'')+btn('边池　1,600','split=1;results(false)',split?'on':'')+'</div>')+'<div class="section">'+(tie?'公共牌构成最佳五张':split?'龙哥胜出　·　白石落败':'蝶姐胜出　·　三人参与')+'</div><div class="board summary">'+board.map((v,k)=>card(v).replace('class="card','class="card '+(tie||[0,1,4].includes(k)?'best':'dim')+' ')).join('')+'</div>'+
+seats.map(([name,a,hand,amt],j)=>'<div class="result who">'+mini(a,tie||split!==j?[]:[0,1])+'<div>'+name+(name==='龙哥'?' · 你':'')+'<br><small>'+hand+'</small></div><strong class="'+(tie||split===j?'win':'muted')+'">'+(tie?'平分':j===split?'胜出':j===0?'未参与':'未获奖')+'<br><small>'+(tie||j===split?'+'+num(amt):'')+'</small></strong></div>').join('')+row('我的投入',tie?'500':'1,800')+row('赢得筹码',tie?'500':'1,600')+row('本手净盈亏',tie?'0':'−200')+'<div class="actions">'+btn('查看牌桌','dismiss()')+btn(tie?'返回等待区':'下一手',tie?'go(0)':'go(12)','gold')+'</div>')
+dock2('本手已结束',btn('返回结算','results('+tie+')','call'))
+}
+function next(){
+function draw(){$('.turn').innerHTML='下一手　'+remaining+'s<div class="bar"><div style="width:'+remaining/6*100+'%"></div></div>'}
+draw();dock2('龙哥获得边池 1,600　·　本手净亏 200',btn('回看结算','go(9)')+btn('开始倒计时','count(this)','call'))
+window.count=b=>{b.textContent='倒计时中';b.disabled=true;clock=setInterval(()=>{remaining--;if(remaining<=0){clearInterval(clock);deal()}else draw()},1000)}
+}
+function deal(){
+clearInterval(clock);dismiss()
+const start=page===0||page===2
+if(!start&&page!==1){battle(14);let a=game.querySelectorAll('.seat');a[1].remove();a[0].querySelector('.role').textContent='BB';a[0].querySelector('.bet').textContent='20';a[0].querySelector('b').textContent='2,980';$('.hero').innerHTML='龙哥 <span style="width:36px">D/SB</span>';$('.money b').textContent='1,590';$('.rank').textContent='口袋对子 · 一对 Q';dock2('单挑 · 你是小盲，已投入 10',btn('回看全下','go(6)')+btn('返回等待区','go(0)','call'));return}
+if(page===1){go(0);toast('已切换至入座示例');return}
+clearParts('.hub,.free')
+let a=[...game.querySelectorAll('.seat')].sort((a,b)=>a.offsetLeft-b.offsetLeft||(a.offsetLeft<100?b.offsetTop-a.offsetTop:a.offsetTop-b.offsetTop))
+a.forEach((e,i)=>{e.onclick=null;e.classList.remove('tap');e.insertAdjacentHTML('beforeend','<i class="back"></i>');if(i<2){e.querySelector('b').textContent=i?'1,980':'1,990';e.insertAdjacentHTML('beforeend','<span class="role">'+(i?'BB':'SB')+'</span><div class="bet" style="'+(e.offsetLeft<100?'left':'right')+':75px">'+(i?'20':'10')+'</div>')}})
+$('.hero').innerHTML='龙哥<span>D</span>'
+game.insertAdjacentHTML('beforeend',ctr('street','第 1 手 · 翻牌前')+ctr('pot',chip+'底池 <b>30</b>')+ctr('hand',card('A♠')+card('A♥'))+ctr('rank','口袋对子 · 一对 A')+ctr('turn',a.length>2?'等待'+a[2].querySelector('.name').firstChild.textContent+'行动':'轮到你'))
+dock2('已开始发牌 · 练习桌',btn('回到开局','go(0)')+btn('预览三人全下','go(6)','call'))
+}
+function go(n){
+clearInterval(clock);remaining=6;split=0;shown=false;pending=0;page=(n+13)%13
+if(page===0)waitRoom()
+else if(page===1)watch()
+else if(page===2){bots[1]??=[1,1];waitRoom();botEdit(1)}
+else if(page<6){if(page===5)battle(12);else base(1);[menu,rebuy,logbook][page-3]()}
+else battle(page)
+$('nav').innerHTML=pages.map((t,j)=>(j===0?'<label>第二轮　/　开桌与管理</label>':j===6?'<label>第三轮　/　全下与结算</label>':'')+btn(t,'go('+j+')',j===page?'on':'')).join('')
+$('p').textContent=desc[page];$('h1').textContent=pages[page]
+if(innerWidth<=735&&!ex)$('nav .on').scrollIntoView({block:'nearest',inline:'center'})
+}
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1);if(e.key==='Escape')dismiss()}
+go(+params.get('s')||0)
+</script>
+<style>.panel .summary{position:static;justify-content:start;gap:8px;margin:12px 0 18px}.summary .card{width:47px;height:68px}.watcher:before{content:'';position:absolute;inset:66% 0 12%;background:linear-gradient(transparent,#061b14 15%,#04140e 78%,#0a0c09);pointer-events:none}.mini .card i{display:none}.panel .card strong{font-family:Arial}.expose .card,.mini .card{border-radius:3px}.seat.free{cursor:pointer}.seat.free b{font-weight:400}.seat.free:hover{color:#ffce86}.seat .face{background-repeat:no-repeat}.hero small{color:#ffd697}.panel .mini{flex-shrink:0}button:focus-visible{outline:2px solid #ffc680}</style><style>
+.spectate{top:627px;padding:22px 0;background:linear-gradient(transparent,#071914 18%,#091911 85%,transparent);height:170px}.spectate .who{position:relative;width:140px;margin:12px auto;text-align:left;gap:8px}.spectate .face.long{background-image:url(table.png);background-size:230px auto;background-position:-4px -350px}.spectate .back{left:118px;top:15px}.watcher:before{inset:64% 0 12%;background:linear-gradient(transparent,#061b14 15%,#04140e 78%,#0a0c09)}.money small{position:absolute;top:-23px;left:0;width:100%;font-size:12px;color:#ffce86}.seat .role{font-weight:700}.panel .item{padding:14px 0}.money b:only-child{color:#bbb}.panel .who{min-height:44px}
+</style></html>
