@@ -1,0 +1,17 @@
+{
+  "id": "C06C",
+  "event": "大赢",
+  "actor": "zheng-haonan",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V46",
+  "text": "这手好牌，差点让你吓跑了。",
+  "music": "M04",
+  "refs": [
+    "docs/characters/cinema-v1/portraits/01.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/zheng-haonan/voice-mimo-full/V46.wav"
+}

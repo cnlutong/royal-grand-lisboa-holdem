@@ -1,0 +1,18 @@
+{
+ "event": "大赢",
+ "ratio": "16:9",
+ "seconds": 4,
+ "length": 4,
+ "loop": false,
+ "voice": "V46",
+ "music": "M04",
+ "id": "C06C",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P04.png",
+  "docs/characters/cinema-v1/production/fukada/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/fukada/voice-mimo-full/V46.wav",
+ "text": "目、そらしたね。",
+ "model": "ME-MiniMax-H3-768P"
+}

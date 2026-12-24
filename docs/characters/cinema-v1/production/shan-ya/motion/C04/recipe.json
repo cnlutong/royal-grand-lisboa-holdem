@@ -1,0 +1,16 @@
+{
+  "id": "C04",
+  "seconds": 4,
+  "length": 2.7,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V41",
+  "text": "一起开！",
+  "music": "M03",
+  "refs": [
+    "docs/characters/cinema-v1/production/shan-ya/table.png",
+    "docs/characters/cinema-v1/portraits/02.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/shan-ya/voice-mimo-full/V41.wav",
+  "model": "ME-MiniMax-H3-768P"
+}

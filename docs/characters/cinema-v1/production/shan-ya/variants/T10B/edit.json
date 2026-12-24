@@ -1,0 +1,18 @@
+{
+  "detail": [
+    544,
+    544,
+    112,
+    224
+  ],
+  "source": "variants/T10B/master.mp4",
+  "source_in": 0,
+  "source_out": 2.05,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 24,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "clean.mp4"
+}

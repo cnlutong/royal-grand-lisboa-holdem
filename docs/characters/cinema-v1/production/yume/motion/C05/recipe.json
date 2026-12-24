@@ -1,0 +1,18 @@
+{
+ "event": "小赢",
+ "ratio": "16:9",
+ "seconds": 4,
+ "length": 2.5,
+ "loop": false,
+ "voice": "V42",
+ "music": null,
+ "id": "C05",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/yume/voice-mimo-full/V42.wav",
+ "text": "ちょっと嬉しい。",
+ "model": "ME-MiniMax-H3-768P"
+}

@@ -1,0 +1,10 @@
+{
+  "actor": "yume",
+  "art": "P01B",
+  "voice": "V02",
+  "text": "一枚、撮ってもいい？",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

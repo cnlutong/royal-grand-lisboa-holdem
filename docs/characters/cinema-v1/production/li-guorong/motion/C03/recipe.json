@@ -1,0 +1,16 @@
+{
+  "id": "C03",
+  "seconds": 4,
+  "length": 2,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V34",
+  "music": "M03",
+  "text": "全押！",
+  "refs": [
+    "docs/characters/cinema-v1/production/li-guorong/table.png",
+    "docs/characters/cinema-v1/portraits/05.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/li-guorong/voice-mimo-full/V34.wav",
+  "model": "ME-MiniMax-H3-768P"
+}

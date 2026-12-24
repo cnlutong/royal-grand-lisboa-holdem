@@ -1,0 +1,18 @@
+{
+ "event": "得意",
+ "ratio": "1:1",
+ "seconds": 3,
+ "length": 3,
+ "loop": false,
+ "voice": null,
+ "music": null,
+ "id": "T13",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P04.png",
+  "docs/characters/cinema-v1/production/fukada/art/P03.png"
+ ],
+ "audio": null,
+ "text": "",
+ "model": "ME-MiniMax-H3-768P"
+}

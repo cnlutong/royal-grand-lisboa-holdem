@@ -1,0 +1,16 @@
+{
+  "id": "T08",
+  "seconds": 3,
+  "length": 1,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/production/li-guorong/frames/T08.png",
+    "docs/characters/cinema-v1/portraits/05.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "C08D",
+  "event": "小输",
+  "actor": "shan-ya",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 1.2,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": "M06",
+  "refs": [
+    "docs/characters/cinema-v1/standard/shan-ya/04.png",
+    "docs/characters/cinema-v1/production/shan-ya/frames/D04.png"
+  ],
+  "audio": null
+}

@@ -1,0 +1,17 @@
+{
+  "id": "C03B",
+  "event": "全押",
+  "actor": "shan-ya",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 2,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V34",
+  "text": "全押！",
+  "music": "M03",
+  "refs": [
+    "docs/characters/cinema-v1/production/shan-ya/table.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/shan-ya/voice-mimo-full/V34.wav"
+}

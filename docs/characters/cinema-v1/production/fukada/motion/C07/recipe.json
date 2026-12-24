@@ -1,0 +1,18 @@
+{
+ "event": "史诗胜利",
+ "ratio": "16:9",
+ "seconds": 6,
+ "length": 6,
+ "loop": false,
+ "voice": "V49",
+ "music": "M04",
+ "id": "C07",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P04.png",
+  "docs/characters/cinema-v1/production/fukada/art/P02.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/fukada/voice-mimo-full/V49.wav",
+ "text": "今夜の主役は、私。",
+ "model": "ME-MiniMax-H3-768P"
+}

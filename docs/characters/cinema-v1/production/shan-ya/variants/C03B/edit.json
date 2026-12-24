@@ -1,0 +1,12 @@
+{
+  "source": "variants/C03B/master.mp4",
+  "source_in": 0.63,
+  "source_out": 3.82,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 60,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C03B.mp4"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "T06B",
+  "event": "跟注",
+  "actor": "shan-ya",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 0.8,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/production/shan-ya/frames/T06.png"
+  ],
+  "audio": null
+}

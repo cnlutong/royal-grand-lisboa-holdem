@@ -1,0 +1,22 @@
+{
+ "actor": "yume",
+ "take": "T14",
+ "frames": 72,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "6f67cc1e26dc5ea3615b340cc55d273de61232368767d3edb12cb51bd9002568",
+ "cuts": [
+  {
+   "source": "motion/T14/master.mp4",
+   "first": 0,
+   "count": 72,
+   "filters": [
+    "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=512:512",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

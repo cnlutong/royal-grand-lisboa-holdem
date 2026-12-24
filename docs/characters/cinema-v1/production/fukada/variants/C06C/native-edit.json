@@ -1,0 +1,22 @@
+{
+ "actor": "fukada",
+ "take": "C06C",
+ "frames": 96,
+ "fps": 24,
+ "voice": "V46",
+ "delay": 0.35,
+ "sha256": "0d07ebc4faf3f3ccd35c494af92d921db0870d367bba18cfb3492988e922ab4b",
+ "cuts": [
+  {
+   "source": "variants/C06C/master.mp4",
+   "first": 0,
+   "count": 96,
+   "filters": [
+    "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=1024:576",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

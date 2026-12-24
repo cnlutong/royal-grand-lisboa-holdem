@@ -1,0 +1,11 @@
+{
+  "source": "motion/C08/master.mp4",
+  "source_in": 1.01,
+  "source_out": 2.98,
+  "voice_ms": 565,
+  "voice_tempo": 1,
+  "frames": 44,
+  "fps": 30,
+  "loop_overlap": 0,
+  "preview": "C08.mp4"
+}

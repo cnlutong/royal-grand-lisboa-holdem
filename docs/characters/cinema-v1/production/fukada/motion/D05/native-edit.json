@@ -1,0 +1,22 @@
+{
+ "actor": "fukada",
+ "take": "D05",
+ "frames": 120,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "6da429df8ddf127d1f3ef76075928a18cc28b6b6761f2de924f8ec8d6a64a9cd",
+ "cuts": [
+  {
+   "source": "motion/D05/master.mp4",
+   "first": 0,
+   "count": 120,
+   "filters": [
+    "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=576:1024",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

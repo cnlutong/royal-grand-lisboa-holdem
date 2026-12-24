@@ -1,0 +1,22 @@
+{
+ "actor": "yume",
+ "take": "T06D",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "98adb0b4850aa85c81dc28ccba23b8266f310892a132bc168587f3a45937f0b5",
+ "cuts": [
+  {
+   "source": "variants/T06D/master.mp4",
+   "first": 6,
+   "count": 48,
+   "filters": [
+    "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=512:512",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

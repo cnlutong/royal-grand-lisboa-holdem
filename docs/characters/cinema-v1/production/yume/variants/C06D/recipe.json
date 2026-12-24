@@ -1,0 +1,18 @@
+{
+ "event": "大赢",
+ "ratio": "16:9",
+ "seconds": 4,
+ "length": 4,
+ "loop": false,
+ "voice": "V47",
+ "music": "M04",
+ "id": "C06D",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/yume/voice-mimo-full/V47.wav",
+ "text": "笑顔が止まらない。",
+ "model": "ME-MiniMax-H3-768P"
+}

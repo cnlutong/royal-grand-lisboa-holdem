@@ -1,0 +1,12 @@
+{
+  "source": "variants/C09B/master.mp4",
+  "source_in": 0,
+  "source_out": 4.458333,
+  "voice_ms": 200,
+  "voice_tempo": 1,
+  "frames": 90,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C09B.mp4"
+}

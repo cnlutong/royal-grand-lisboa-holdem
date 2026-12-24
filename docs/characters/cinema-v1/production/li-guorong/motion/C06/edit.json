@@ -1,0 +1,11 @@
+{
+  "source": "motion/C06/master.mp4",
+  "source_in": 0.25,
+  "source_out": 4.25,
+  "voice_ms": 860,
+  "voice_tempo": 1,
+  "frames": 114,
+  "fps": 30,
+  "loop_overlap": 0,
+  "preview": "C06.mp4"
+}

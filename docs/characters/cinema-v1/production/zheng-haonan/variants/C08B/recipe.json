@@ -1,0 +1,17 @@
+{
+  "id": "C08B",
+  "event": "小输",
+  "actor": "zheng-haonan",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 1.3,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V53",
+  "text": "你赢了。",
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/portraits/01.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/zheng-haonan/voice-mimo-full/V53.wav"
+}

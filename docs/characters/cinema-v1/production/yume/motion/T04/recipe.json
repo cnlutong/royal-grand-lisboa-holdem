@@ -1,0 +1,18 @@
+{
+ "event": "思考",
+ "ratio": "1:1",
+ "seconds": 4,
+ "length": 4,
+ "loop": true,
+ "voice": null,
+ "music": null,
+ "id": "T04",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": null,
+ "text": "",
+ "model": "ME-MiniMax-H3-768P"
+}

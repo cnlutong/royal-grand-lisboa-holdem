@@ -1,0 +1,18 @@
+{
+ "event": "角色馆待机",
+ "ratio": "9:16",
+ "seconds": 6,
+ "length": 6,
+ "loop": true,
+ "voice": null,
+ "music": null,
+ "id": "D02",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P02.png",
+  "docs/characters/cinema-v1/production/fukada/art/P03.png"
+ ],
+ "audio": null,
+ "text": "",
+ "model": "ME-MiniMax-H3-768P"
+}

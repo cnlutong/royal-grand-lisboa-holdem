@@ -1,0 +1,482 @@
+[
+  {
+    "id": "V01",
+    "event": "选中",
+    "tier": "场景",
+    "text": "我叫郑浩南。",
+    "seconds": 1.04,
+    "file": "V01.wav"
+  },
+  {
+    "id": "V02",
+    "event": "选中",
+    "tier": "场景",
+    "text": "有我在，别慌。",
+    "seconds": 1.57,
+    "file": "V02.wav"
+  },
+  {
+    "id": "V03",
+    "event": "选中",
+    "tier": "场景",
+    "text": "跟我走。",
+    "seconds": 0.61,
+    "file": "V03.wav"
+  },
+  {
+    "id": "V04",
+    "event": "入场",
+    "tier": "场景",
+    "text": "人齐了，开局。",
+    "seconds": 1.54,
+    "file": "V04.wav"
+  },
+  {
+    "id": "V05",
+    "event": "入场",
+    "tier": "场景",
+    "text": "老地方，坐吧。",
+    "seconds": 1.37,
+    "file": "V05.wav"
+  },
+  {
+    "id": "V06",
+    "event": "入场",
+    "tier": "场景",
+    "text": "各位，久等了。",
+    "seconds": 1.34,
+    "file": "V06.wav"
+  },
+  {
+    "id": "V07",
+    "event": "等待与思考",
+    "tier": "日常",
+    "text": "我想想。",
+    "seconds": 0.82,
+    "file": "V07.wav"
+  },
+  {
+    "id": "V08",
+    "event": "等待与思考",
+    "tier": "日常",
+    "text": "等一下。",
+    "seconds": 0.63,
+    "file": "V08.wav"
+  },
+  {
+    "id": "V09",
+    "event": "等待与思考",
+    "tier": "日常",
+    "text": "让我看看。",
+    "seconds": 0.99,
+    "file": "V09.wav"
+  },
+  {
+    "id": "V10",
+    "event": "过牌",
+    "tier": "日常",
+    "text": "过牌。",
+    "seconds": 0.79,
+    "file": "V10.wav"
+  },
+  {
+    "id": "V11",
+    "event": "过牌",
+    "tier": "日常",
+    "text": "我过。",
+    "seconds": 0.6,
+    "file": "V11.wav"
+  },
+  {
+    "id": "V12",
+    "event": "过牌",
+    "tier": "日常",
+    "text": "过。",
+    "seconds": 0.46,
+    "file": "V12.wav"
+  },
+  {
+    "id": "V13",
+    "event": "过牌",
+    "tier": "日常",
+    "text": "我先过。",
+    "seconds": 0.72,
+    "file": "V13.wav"
+  },
+  {
+    "id": "V14",
+    "event": "跟注",
+    "tier": "日常",
+    "text": "跟注。",
+    "seconds": 0.66,
+    "file": "V14.wav"
+  },
+  {
+    "id": "V15",
+    "event": "跟注",
+    "tier": "日常",
+    "text": "我跟。",
+    "seconds": 0.72,
+    "file": "V15.wav"
+  },
+  {
+    "id": "V16",
+    "event": "跟注",
+    "tier": "日常",
+    "text": "跟你。",
+    "seconds": 0.72,
+    "file": "V16.wav"
+  },
+  {
+    "id": "V17",
+    "event": "跟注",
+    "tier": "日常",
+    "text": "跟上。",
+    "seconds": 0.57,
+    "file": "V17.wav"
+  },
+  {
+    "id": "V18",
+    "event": "下注",
+    "tier": "日常",
+    "text": "我来。",
+    "seconds": 0.56,
+    "file": "V18.wav"
+  },
+  {
+    "id": "V19",
+    "event": "下注",
+    "tier": "日常",
+    "text": "下注。",
+    "seconds": 0.72,
+    "file": "V19.wav"
+  },
+  {
+    "id": "V20",
+    "event": "下注",
+    "tier": "日常",
+    "text": "先下点。",
+    "seconds": 0.98,
+    "file": "V20.wav"
+  },
+  {
+    "id": "V21",
+    "event": "下注",
+    "tier": "日常",
+    "text": "我先下。",
+    "seconds": 0.87,
+    "file": "V21.wav"
+  },
+  {
+    "id": "V22",
+    "event": "加注",
+    "tier": "日常",
+    "text": "加点。",
+    "seconds": 0.63,
+    "file": "V22.wav"
+  },
+  {
+    "id": "V23",
+    "event": "加注",
+    "tier": "日常",
+    "text": "加注。",
+    "seconds": 0.59,
+    "file": "V23.wav"
+  },
+  {
+    "id": "V24",
+    "event": "加注",
+    "tier": "日常",
+    "text": "加一点。",
+    "seconds": 0.66,
+    "file": "V24.wav"
+  },
+  {
+    "id": "V25",
+    "event": "加注",
+    "tier": "日常",
+    "text": "我加注。",
+    "seconds": 0.87,
+    "file": "V25.wav"
+  },
+  {
+    "id": "V26",
+    "event": "加注",
+    "tier": "日常",
+    "text": "加一手。",
+    "seconds": 0.64,
+    "file": "V26.wav"
+  },
+  {
+    "id": "V27",
+    "event": "再加注",
+    "tier": "日常",
+    "text": "再加。",
+    "seconds": 0.69,
+    "file": "V27.wav"
+  },
+  {
+    "id": "V28",
+    "event": "再加注",
+    "tier": "日常",
+    "text": "继续加。",
+    "seconds": 0.77,
+    "file": "V28.wav"
+  },
+  {
+    "id": "V29",
+    "event": "再加注",
+    "tier": "日常",
+    "text": "我再加。",
+    "seconds": 0.81,
+    "file": "V29.wav"
+  },
+  {
+    "id": "V30",
+    "event": "弃牌",
+    "tier": "日常",
+    "text": "不跟。",
+    "seconds": 0.72,
+    "file": "V30.wav"
+  },
+  {
+    "id": "V31",
+    "event": "弃牌",
+    "tier": "日常",
+    "text": "弃牌。",
+    "seconds": 0.7,
+    "file": "V31.wav"
+  },
+  {
+    "id": "V32",
+    "event": "弃牌",
+    "tier": "日常",
+    "text": "我弃。",
+    "seconds": 0.76,
+    "file": "V32.wav"
+  },
+  {
+    "id": "V33",
+    "event": "弃牌",
+    "tier": "日常",
+    "text": "这把不跟。",
+    "seconds": 0.83,
+    "file": "V33.wav"
+  },
+  {
+    "id": "V34",
+    "event": "全下",
+    "tier": "高光",
+    "text": "全押！",
+    "seconds": 0.78,
+    "file": "V34.wav"
+  },
+  {
+    "id": "V35",
+    "event": "全下",
+    "tier": "高光",
+    "text": "要分高下？我全押！",
+    "seconds": 1.93,
+    "file": "V35.wav"
+  },
+  {
+    "id": "V36",
+    "event": "全下",
+    "tier": "高光",
+    "text": "我答应过他，今天不退。全押！",
+    "seconds": 3.16,
+    "file": "V36.wav"
+  },
+  {
+    "id": "V37",
+    "event": "全下",
+    "tier": "高光",
+    "text": "桌上这些，我全押了！",
+    "seconds": 2.12,
+    "file": "V37.wav"
+  },
+  {
+    "id": "V38",
+    "event": "全下",
+    "tier": "高光",
+    "text": "我说过，奉陪到底。全押！",
+    "seconds": 3.47,
+    "file": "V38.wav"
+  },
+  {
+    "id": "V39",
+    "event": "亮牌",
+    "tier": "日常",
+    "text": "亮牌。",
+    "seconds": 0.71,
+    "file": "V39.wav"
+  },
+  {
+    "id": "V40",
+    "event": "亮牌",
+    "tier": "日常",
+    "text": "开吧。",
+    "seconds": 0.78,
+    "file": "V40.wav"
+  },
+  {
+    "id": "V41",
+    "event": "亮牌",
+    "tier": "日常",
+    "text": "一起亮。",
+    "seconds": 0.91,
+    "file": "V41.wav"
+  },
+  {
+    "id": "V42",
+    "event": "小赢",
+    "tier": "日常",
+    "text": "承让。",
+    "seconds": 0.73,
+    "file": "V42.wav"
+  },
+  {
+    "id": "V43",
+    "event": "小赢",
+    "tier": "日常",
+    "text": "收下了。",
+    "seconds": 1.114,
+    "file": "V43.wav"
+  },
+  {
+    "id": "V44",
+    "event": "小赢",
+    "tier": "日常",
+    "text": "运气好。",
+    "seconds": 0.81,
+    "file": "V44.wav"
+  },
+  {
+    "id": "V45",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "好久没赢得这么痛快了！",
+    "seconds": 2.08,
+    "file": "V45.wav"
+  },
+  {
+    "id": "V46",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "这手好牌，差点让你吓跑了。",
+    "seconds": 3.48,
+    "file": "V46.wav"
+  },
+  {
+    "id": "V47",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "好险，差点就输了！",
+    "seconds": 2.37,
+    "file": "V47.wav"
+  },
+  {
+    "id": "V48",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "这把赢得值！",
+    "seconds": 1.0,
+    "file": "V48.wav"
+  },
+  {
+    "id": "V49",
+    "event": "史诗胜利",
+    "tier": "高光",
+    "text": "兄弟们，今晚我请客！",
+    "seconds": 2.32,
+    "file": "V49.wav"
+  },
+  {
+    "id": "V50",
+    "event": "史诗胜利",
+    "tier": "高光",
+    "text": "听见了吗？咱们赢了！",
+    "seconds": 2.13,
+    "file": "V50.wav"
+  },
+  {
+    "id": "V51",
+    "event": "史诗胜利",
+    "tier": "高光",
+    "text": "这杯，敬陪我走到今天的兄弟！",
+    "seconds": 4.19,
+    "file": "V51.wav"
+  },
+  {
+    "id": "V52",
+    "event": "小输",
+    "tier": "日常",
+    "text": "好牌。",
+    "seconds": 0.69,
+    "file": "V52.wav"
+  },
+  {
+    "id": "V53",
+    "event": "小输",
+    "tier": "日常",
+    "text": "你赢了。",
+    "seconds": 0.74,
+    "file": "V53.wav"
+  },
+  {
+    "id": "V54",
+    "event": "小输",
+    "tier": "日常",
+    "text": "算我的。",
+    "seconds": 0.64,
+    "file": "V54.wav"
+  },
+  {
+    "id": "V55",
+    "event": "大输",
+    "tier": "高光",
+    "text": "你藏得够深啊。这把，我认。",
+    "seconds": 3.06,
+    "file": "V55.wav"
+  },
+  {
+    "id": "V56",
+    "event": "大输",
+    "tier": "高光",
+    "text": "就差这一张！可惜了。",
+    "seconds": 3.57,
+    "file": "V56.wav"
+  },
+  {
+    "id": "V57",
+    "event": "大输",
+    "tier": "高光",
+    "text": "是我看走了眼，怪不得别人。",
+    "seconds": 2.53,
+    "file": "V57.wav"
+  },
+  {
+    "id": "V58",
+    "event": "破产",
+    "tier": "场景",
+    "text": "筹码没了，规矩还在。",
+    "seconds": 1.97,
+    "file": "V58.wav"
+  },
+  {
+    "id": "V59",
+    "event": "破产",
+    "tier": "场景",
+    "text": "我先走了，改天再会。",
+    "seconds": 1.77,
+    "file": "V59.wav"
+  },
+  {
+    "id": "V60",
+    "event": "破产",
+    "tier": "场景",
+    "text": "走吧，兄弟。回家了。",
+    "seconds": 2.59,
+    "file": "V60.wav"
+  }
+]

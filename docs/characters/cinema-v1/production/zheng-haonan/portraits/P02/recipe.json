@@ -1,0 +1,10 @@
+{
+  "actor": "zheng-haonan",
+  "art": "P02",
+  "voice": "V03",
+  "text": "跟我走。",
+  "music": "M02",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

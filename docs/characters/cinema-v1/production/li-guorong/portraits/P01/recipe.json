@@ -1,0 +1,10 @@
+{
+  "actor": "li-guorong",
+  "art": "P01",
+  "voice": "V62",
+  "text": "那就一起吧。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

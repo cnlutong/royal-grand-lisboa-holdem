@@ -1,0 +1,14 @@
+{
+  "id": "T04",
+  "seconds": 4,
+  "length": 4,
+  "ratio": "1:1",
+  "loop": true,
+  "voice": null,
+  "text": "",
+  "music": null,
+  "refs": [
+    "T04",
+    "T09"
+  ]
+}

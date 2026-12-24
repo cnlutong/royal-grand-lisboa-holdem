@@ -1,0 +1,14 @@
+{
+  "id": "C02",
+  "seconds": 4,
+  "length": 1.9,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": "",
+  "music": "M06",
+  "refs": [
+    "C02",
+    "T09"
+  ]
+}

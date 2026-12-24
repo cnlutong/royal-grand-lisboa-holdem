@@ -1,0 +1,14 @@
+{
+  "id": "C08",
+  "seconds": 4,
+  "length": 1.48,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V52",
+  "text": "好牌。",
+  "music": null,
+  "refs": [
+    "T15",
+    "T09"
+  ]
+}

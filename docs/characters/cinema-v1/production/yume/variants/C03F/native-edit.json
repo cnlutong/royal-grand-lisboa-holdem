@@ -1,0 +1,23 @@
+{
+ "actor": "yume",
+ "take": "C03F",
+ "frames": 72,
+ "fps": 24,
+ "voice": "V85",
+ "delay": 0.1,
+ "sha256": "db75eee4ab62896ce9e4490bc22d444b6ed5be8d4cae272717aec0051374a990",
+ "cuts": [
+  {
+   "source": "variants/C03F/master.mp4",
+   "first": 6,
+   "count": 72,
+   "filters": [
+    "crop=1120:630:112:0",
+    "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=1024:576",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

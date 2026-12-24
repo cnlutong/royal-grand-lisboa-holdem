@@ -1,0 +1,10 @@
+{
+  "actor": "li-guorong",
+  "art": "P01B",
+  "voice": "V03",
+  "text": "听，开场了。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

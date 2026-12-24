@@ -1,0 +1,11 @@
+{
+  "source": "motion/C04/master.mp4",
+  "source_in": 0.46,
+  "source_out": 3.83,
+  "voice_ms": 1520,
+  "voice_tempo": 1,
+  "frames": 81,
+  "fps": 30,
+  "loop_overlap": 0,
+  "preview": "C04.mp4"
+}

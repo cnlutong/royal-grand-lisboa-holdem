@@ -1,0 +1,13 @@
+{
+  "detail": null,
+  "source": "variants/T06C/master.mp4",
+  "source_in": 0.57,
+  "source_out": 3.04,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 24,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "clean.mp4"
+}

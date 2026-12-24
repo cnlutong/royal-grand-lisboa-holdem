@@ -1,0 +1,18 @@
+{
+ "event": "人物登场",
+ "ratio": "16:9",
+ "seconds": 4,
+ "length": 4,
+ "loop": false,
+ "voice": "V05",
+ "music": "M02",
+ "id": "C01",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P02.png",
+  "docs/characters/cinema-v1/production/fukada/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/fukada/voice-mimo-full/V05.wav",
+ "text": "お待たせ。",
+ "model": "ME-MiniMax-H3-768P"
+}

@@ -1,0 +1,11 @@
+{
+  "source": "motion/C09/master.mp4",
+  "source_in": 0.06,
+  "source_out": 3.06,
+  "voice_ms": 215,
+  "frames": 90,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C09.mp4"
+}

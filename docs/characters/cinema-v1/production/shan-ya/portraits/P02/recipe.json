@@ -1,0 +1,10 @@
+{
+  "actor": "shan-ya",
+  "art": "P02",
+  "voice": "V03",
+  "text": "算我一个！",
+  "music": "M02",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

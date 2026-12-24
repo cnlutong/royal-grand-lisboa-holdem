@@ -1,0 +1,22 @@
+{
+ "actor": "fukada",
+ "take": "room_in",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "6c10960397e5fb50d8c4a0cdeead36226c567cd2e93f20f402520319dc187bcf",
+ "cuts": [
+  {
+   "source": "rooms/holdem/room_in/master.mp4",
+   "first": 25,
+   "count": 48,
+   "filters": [
+    "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=576:1024",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

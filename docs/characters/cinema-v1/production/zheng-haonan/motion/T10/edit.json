@@ -1,0 +1,10 @@
+{
+  "source": "motion/T10/master.mp4",
+  "source_in": 0.89,
+  "source_out": 2.74,
+  "voice_ms": 0,
+  "frames": 24,
+  "fps": 30,
+  "loop_overlap": 0,
+  "preview": "clean.mp4"
+}

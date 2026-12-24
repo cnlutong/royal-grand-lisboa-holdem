@@ -1,0 +1,22 @@
+{
+ "actor": "yume",
+ "take": "D02",
+ "frames": 144,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "82ec61783bdb4b23174eae98e8cef14e5eafb4bd3cb2989c7dd4ed0720c2accc",
+ "cuts": [
+  {
+   "source": "motion/D02/master.mp4",
+   "first": 0,
+   "count": 144,
+   "filters": [
+    "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=576:1024",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

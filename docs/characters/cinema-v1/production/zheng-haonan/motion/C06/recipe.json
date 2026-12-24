@@ -1,0 +1,14 @@
+{
+  "id": "C06",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V45",
+  "text": "好久没赢得这么痛快了！",
+  "music": "M04",
+  "refs": [
+    "T13",
+    "T09"
+  ]
+}

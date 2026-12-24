@@ -1,0 +1,18 @@
+{
+ "event": "大赢",
+ "ratio": "16:9",
+ "seconds": 4,
+ "length": 4,
+ "loop": false,
+ "voice": "V45",
+ "music": "M04",
+ "id": "C06",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/yume/voice-mimo-full/V45.wav",
+ "text": "こんなにたくさん？",
+ "model": "ME-MiniMax-H3-768P"
+}

@@ -1,0 +1,11 @@
+{
+  "source": "motion/D03/master.mp4",
+  "source_in": 0.0,
+  "source_out": 4.4,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 87,
+  "fps": 30,
+  "loop_overlap": 0,
+  "preview": "clean.mp4"
+}

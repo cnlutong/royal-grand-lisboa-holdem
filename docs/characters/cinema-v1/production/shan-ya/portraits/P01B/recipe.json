@@ -1,0 +1,10 @@
+{
+  "actor": "shan-ya",
+  "art": "P01B",
+  "voice": "V114",
+  "text": "有事我顶着！",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

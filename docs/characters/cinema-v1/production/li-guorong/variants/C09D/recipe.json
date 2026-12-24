@@ -1,0 +1,18 @@
+{
+  "id": "C09D",
+  "event": "大输",
+  "actor": "li-guorong",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 3,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V55",
+  "text": "差一拍，就差这一拍。",
+  "music": "M05",
+  "refs": [
+    "docs/characters/cinema-v1/standard/li-guorong/04.png",
+    "docs/characters/cinema-v1/production/li-guorong/frames/D04.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/li-guorong/voice-mimo-full/V55.wav"
+}

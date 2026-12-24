@@ -1,0 +1,18 @@
+{
+ "event": "大赢",
+ "ratio": "16:9",
+ "seconds": 4,
+ "length": 4,
+ "loop": false,
+ "voice": "V48",
+ "music": "M04",
+ "id": "C06B",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/yume/voice-mimo-full/V48.wav",
+ "text": "今の、撮りたかった。",
+ "model": "ME-MiniMax-H3-768P"
+}

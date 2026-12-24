@@ -1,0 +1,22 @@
+{
+ "actor": "yume",
+ "take": "T05B",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "f15416ffa509c19b88c40b23d13c221be705d25f69d8f154ad23fa746dfba9b7",
+ "cuts": [
+  {
+   "source": "variants/T05B/master.mp4",
+   "first": 4,
+   "count": 48,
+   "filters": [
+    "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=512:512",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}
