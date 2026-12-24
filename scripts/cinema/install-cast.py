@@ -13,10 +13,11 @@ cues=dict(zip('选中 入场 等待与思考 过牌 跟注 下注 加注 再加�
 bank=read(src/'encore-bank.json')
 catalog=list(csv.reader((src/'cast-complete.csv').open(encoding='utf-8-sig')))[1:]
 manifest=client/'assets/voices/cast.json'
-data=read(manifest) if manifest.exists() else {}
+data=read(manifest)
 for cid,a in enumerate(actors):
  d=src/'production'/a
  dest=client/'assets/cast'/a
+ movies=data[str(cid)]["movies"]
  char=data[str(cid)]=dict(slug=a,voices={},movies={},pools={},art={},sounds={})
  for line in bank[a]:
   k=line['id'];cue=cues[line['event']]
@@ -33,13 +34,10 @@ for cid,a in enumerate(actors):
    copy(f,dest/f'{k}{f.suffix}')
    char['sounds' if kind=='M' else 'art'][k]=row[4]
    continue
-  folder=file.parent
-  if cid==0 and k=='C03':
-   spec=dict(seconds=2,voice='V34',music='B2',delay=13/30,tempo=1,path='res://assets/cast/zheng-haonan/C03.ogv')
-  else:
-   recipe=read(folder/'recipe.json');edit=read(folder/'edit.json')
-   copy(folder/(k+'.ogv'),dest/(k+'.ogv'))
-   spec=dict(seconds=edit['frames']/30,voice=recipe.get('voice') or '',music=recipe.get('music') or '',delay=edit.get('voice_ms',0)/1000,tempo=edit.get('voice_tempo',1),path='res://assets/cast/'+a+'/'+k+'.ogv')
+  # Movies are published by native-cuts.py. Legacy edits include speed ramps.
+  spec=movies[k]
+  assert spec['path']==f'res://assets/cast/{a}/{k}.ogv' and (dest/(k+'.ogv')).is_file()
+  assert spec['tempo']==1
   char['movies'][k]=spec
   char['pools'].setdefault(k[:3],[]).append(k)
  assert (len(char['movies']),len(char['art']),len(char['sounds']),sum(map(len,char['voices'].values())))==(66,17,6,120)

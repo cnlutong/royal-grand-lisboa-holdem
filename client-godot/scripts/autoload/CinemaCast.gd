@@ -262,15 +262,11 @@ func _table_shot(id: int, event: String, host: Control, seat_data: Dictionary, k
 			if _shot_seconds(id,clip)<=budget:
 				eligible.append(key)
 		if eligible.is_empty(): return false
-	var take: String = rotation.choose(str(id),event,hand,Time.get_ticks_msec(),false,eligible)
+	# A large raise still needs three seconds of motion during film cooldown.
+	# Play the native C02 shot on the ordinary channel without its score.
+	var big_fallback: bool = kind=="action" and event in ["T07","T08","T09"] and GameState.snapshot.get("presentationDurationMs")==3000 and GameState.snapshot.get("presentingSeat")==seat_data.get("seatIndex")
+	var take: String = "C02" if big_fallback else rotation.choose(str(id),event,hand,Time.get_ticks_msec(),false,eligible)
 	if take=="still" or not start(id,take,host,kind): return false
-	# Honor the server window even when a big action uses a fallback take.
-	if event in ["T05","T06","T07","T08","T09","T10","T11","C02","C03"]:
-		var window = GameState.snapshot.get("presentationDurationMs")
-		var seconds := 3.0 if event in ["C02","C03","T11"] else 2.0
-		if window != null and GameState.snapshot.get("presentingSeat")==seat_data.get("seatIndex"):
-			seconds = float(window)/1000.0
-		duration = maxf(duration,seconds)
 	host._closeup.begin(id,event,seat_data,host.cast_portrait(seat_data),take)
 	return true
 

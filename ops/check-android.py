@@ -1,4 +1,5 @@
 """Verify the mobile release archive, including Godot's imported resources."""
+import hashlib
 import json
 import re
 import sys
@@ -6,6 +7,8 @@ import zipfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1] / "client-godot"
+cuts = {(r["actor"], r["take"]): r for r in json.loads(
+    (root.parent / "scripts/cinema/native-cuts.json").read_text())}
 with zipfile.ZipFile(sys.argv[1]) as apk:
     files = set(apk.namelist())
     if apk.testzip():
@@ -60,10 +63,22 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
         counts = [len(actor[k]) for k in ("movies", "art", "sounds")]
         if counts != [66, 17, 6]:
             raise ValueError(f"Incomplete {base}")
-        for movie in actor["movies"].values():
+        for take, movie in actor["movies"].items():
+            if movie["tempo"] != 1:
+                raise ValueError(f"Retimed voice {base}{take}")
+            if take[:3] in ("T05", "T06", "T07", "T08", "T09", "T10") and movie["seconds"] != 2:
+                raise ValueError(f"Unexpected ordinary action duration {base}{take}")
+            if take[:3] in ("T11", "C02", "C03") and movie["seconds"] != 3:
+                raise ValueError(f"Unexpected big action duration {base}{take}")
             if not movie["path"].startswith("res://assets/" + base):
                 raise ValueError(f"Unexpected actor directory: {movie['path']}")
             video(movie["path"])
+            cut = cuts[actor["slug"], take]
+            data = (root / movie["path"].removeprefix("res://")).read_bytes()
+            if (hashlib.sha256(data).hexdigest() != cut["sha256"]
+                    or movie["seconds"] != cut["frames"] / cut["fps"]
+                    or movie["delay"] != cut["delay"] or movie["voice"] != cut["voice"]):
+                raise ValueError(f"Native edit mismatch {base}{take}")
         slots = portraits[actor["slug"]]
         if set(slots) != {"P01", "P01B", "P02"}:
             raise ValueError(f"Incomplete portraits for {base}")

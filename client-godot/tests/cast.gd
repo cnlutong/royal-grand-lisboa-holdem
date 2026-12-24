@@ -48,7 +48,9 @@ func _ready() -> void:
 			await get_tree().process_frame
 			check(CinemaCast.movie.is_playing() and CinemaCast.movie.get_video_texture().get_width()>0,take)
 			check(CinemaCast.movie.mouse_filter==Control.MOUSE_FILTER_IGNORE,"input")
-			if take.begins_with("C03"): check(CinemaCast.duration<=2,"all in")
+			if take.left(3) in ["C02","C03","T11"]: check(CinemaCast.duration==3.0,"native big action "+take)
+			if take.left(3) in ["T05","T06","T07","T08","T09","T10"]: check(CinemaCast.duration==2.0,"native action "+take)
+			check(CinemaCast.spec.tempo==1,"native dialogue "+take)
 			CinemaCast.cancel()
 			total+=1
 	check(CinemaCast.cast.size()>=5 and total==66*CinemaCast.cast.size() and voices==120*CinemaCast.cast.size(),"media count")
@@ -57,12 +59,12 @@ func _ready() -> void:
 	CinemaCast.cancel()
 	AppSettings.muted = false
 	check(CinemaCast.start(0,"C09B",host,"gallery"),"long voice preview")
-	await get_tree().create_timer(.2).timeout
+	await get_tree().create_timer(.55).timeout
 	check(AudioManager.is_char_speaking(0) and AudioManager._voice_player.pitch_scale==1.0,"native preview voice")
-	check(CinemaCast.duration>=3.57,"allow the full line over a 3 second clip")
+	check(CinemaCast.duration>=3.57,"allow the full line at original speed")
 	await get_tree().create_timer(2.95).timeout
-	check(AudioManager.is_char_speaking(0) and not CinemaCast.movie.is_playing(),"voice continues past last frame")
-	await get_tree().create_timer(.65).timeout
+	check(AudioManager.is_char_speaking(0) and CinemaCast.movie.is_playing(),"motion continues throughout long dialogue")
+	await get_tree().create_timer(1.15).timeout
 	check(CinemaCast.active.is_empty() and not AudioManager.is_voice_playing(),"native preview completes")
 	var table := TableView.new()
 	add_child(table)
@@ -98,12 +100,12 @@ func _ready() -> void:
 	check(is_equal_approx(table._closeup.image.material.get_shader_parameter("aspect"),1.0),"square ratio")
 	check(CinemaCast.duration==2.0,"ordinary bet gets two seconds")
 	await get_tree().create_timer(1.42).timeout
-	check(table._closeup.visible and not CinemaCast.movie.is_playing() and not CinemaCast.movie.paused,"short bet holds its final pose")
+	check(table._closeup.visible and CinemaCast.movie.is_playing() and CinemaCast.movie.stream_position>1.3,"live motion near end of bet")
 	await get_tree().create_timer(.48).timeout
 	check(not table._closeup.visible and not CinemaCast.movie.paused,"pose releases before next turn")
 	GameState.snapshot.presentingSeat=0
 	GameState.snapshot.presentationDurationMs=3000
-	check(fx.play_action(me,"T08") and CinemaCast.duration==3.0,"large raise fallback uses server window")
+	check(fx.play_action(me,"T08") and CinemaCast.active=="C02" and CinemaCast.duration==3.0 and not CinemaCast.score.playing,"large raise fallback uses server window")
 	GameState.snapshot.erase("presentationDurationMs")
 	GameState.snapshot.erase("presentingSeat")
 	for action in ["check","call","raise","fold"]:

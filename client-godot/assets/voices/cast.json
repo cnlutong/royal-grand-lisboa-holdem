@@ -762,63 +762,63 @@
     "seconds": 8.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D01.ogv"
    },
    "D02": {
-    "seconds": 6.0,
+    "seconds": 6.541666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D02.ogv"
    },
    "D03": {
-    "seconds": 2.9,
+    "seconds": 3.6666666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D03.ogv"
    },
    "D04": {
-    "seconds": 5.0,
+    "seconds": 5.166666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D04.ogv"
    },
    "D04B": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D04B.ogv"
    },
    "D04C": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D04C.ogv"
    },
    "D04D": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D04D.ogv"
    },
    "D04E": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D04E.ogv"
    },
@@ -826,39 +826,39 @@
     "seconds": 5.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/D05.ogv"
    },
    "T01": {
-    "seconds": 1.5,
+    "seconds": 2.625,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T01.ogv"
    },
    "T02": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T02.ogv"
    },
    "T03": {
-    "seconds": 1.0,
+    "seconds": 2.5,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T03.ogv"
    },
    "T04": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T04.ogv"
    },
@@ -866,7 +866,7 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T04B.ogv"
    },
@@ -874,255 +874,255 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T04C.ogv"
    },
    "T05": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T05.ogv"
    },
    "T05B": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T05B.ogv"
    },
    "T05C": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T05C.ogv"
    },
    "T05D": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T05D.ogv"
    },
    "T06": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T06.ogv"
    },
    "T06B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T06B.ogv"
    },
    "T06C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T06C.ogv"
    },
    "T06D": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T06D.ogv"
    },
    "T07": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T07.ogv"
    },
    "T08": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T08.ogv"
    },
    "T08B": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T08B.ogv"
    },
    "T08C": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T08C.ogv"
    },
    "T09": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T09.ogv"
    },
    "T10": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T10.ogv"
    },
    "T10B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T10B.ogv"
    },
    "T10C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T10C.ogv"
    },
    "T11": {
-    "seconds": 1.2,
+    "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T11.ogv"
    },
    "T12": {
-    "seconds": 1.0,
+    "seconds": 1.3333333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T12.ogv"
    },
    "T13": {
-    "seconds": 1.4,
+    "seconds": 2.0833333333333335,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T13.ogv"
    },
    "T14": {
-    "seconds": 1.2666666666666666,
+    "seconds": 1.8333333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T14.ogv"
    },
    "T15": {
-    "seconds": 1.4666666666666666,
+    "seconds": 2.125,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T15.ogv"
    },
    "T16": {
-    "seconds": 1.8,
+    "seconds": 3.0833333333333335,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/T16.ogv"
    },
    "C01": {
-    "seconds": 3.8,
+    "seconds": 3.7916666666666665,
     "voice": "V05",
     "music": "M02",
-    "delay": 1.94,
+    "delay": 0.0884,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C01.ogv"
    },
    "C02": {
-    "seconds": 1.9,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C02.ogv"
    },
    "C03": {
-    "seconds": 2,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "B2",
-    "delay": 0.43333333333333335,
+    "delay": 0.9143,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C03.ogv"
    },
    "C03B": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.6,
+    "delay": 1.1483,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C03B.ogv"
    },
    "C03C": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C03C.ogv"
    },
    "C03D": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C03D.ogv"
    },
    "C03E": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C03E.ogv"
    },
    "C03F": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V85",
     "music": "M03",
-    "delay": 0.18,
+    "delay": 0.0969,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C03F.ogv"
    },
    "C04": {
-    "seconds": 2.7,
+    "seconds": 2.7083333333333335,
     "voice": "V41",
     "music": "M03",
-    "delay": 1.2,
+    "delay": 1.163,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C04.ogv"
    },
@@ -1130,111 +1130,111 @@
     "seconds": 1.5,
     "voice": "V42",
     "music": "",
-    "delay": 0.65,
+    "delay": 0.6517,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C05.ogv"
    },
    "C05B": {
-    "seconds": 1.3,
+    "seconds": 2.1666666666666665,
     "voice": "V43",
     "music": "",
-    "delay": 0.09,
+    "delay": 0.345,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C05B.ogv"
    },
    "C05C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V44",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.6,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C05C.ogv"
    },
    "C05D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C05D.ogv"
    },
    "C06": {
-    "seconds": 3.8,
+    "seconds": 3.7916666666666665,
     "voice": "V45",
     "music": "M04",
-    "delay": 0.28,
+    "delay": 0.3,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C06.ogv"
    },
    "C06B": {
-    "seconds": 3.3,
+    "seconds": 4.458333333333333,
     "voice": "V48",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.346,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C06B.ogv"
    },
    "C06C": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V46",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.8303,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C06C.ogv"
    },
    "C06D": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V47",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0.2053,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C06D.ogv"
    },
    "C06E": {
-    "seconds": 2.4,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C06E.ogv"
    },
    "C07": {
-    "seconds": 5.9,
+    "seconds": 5.916666666666667,
     "voice": "V49",
     "music": "M04",
-    "delay": 2.73,
+    "delay": 2.7379,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C07.ogv"
    },
    "C08": {
-    "seconds": 1.4666666666666666,
+    "seconds": 1.4583333333333333,
     "voice": "V52",
     "music": "",
-    "delay": 0.28,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C08.ogv"
    },
    "C08B": {
-    "seconds": 1.3,
+    "seconds": 2.1666666666666665,
     "voice": "V53",
     "music": "",
-    "delay": 0.2,
+    "delay": 1.3403,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C08B.ogv"
    },
    "C08C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V52",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.7284,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C08C.ogv"
    },
    "C08D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C08D.ogv"
    },
@@ -1242,47 +1242,47 @@
     "seconds": 3.0,
     "voice": "V57",
     "music": "M05",
-    "delay": 0.215,
+    "delay": 0.2583,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C09.ogv"
    },
    "C09B": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V56",
     "music": "M05",
-    "delay": 0.0,
-    "tempo": 1.2,
+    "delay": 0.35,
+    "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C09B.ogv"
    },
    "C09C": {
-    "seconds": 2.2,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C09C.ogv"
    },
    "C09D": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V55",
     "music": "M05",
-    "delay": 0.0,
-    "tempo": 1.0285714285714285,
+    "delay": 0,
+    "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C09D.ogv"
    },
    "C09E": {
-    "seconds": 2.3,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C09E.ogv"
    },
    "C10": {
-    "seconds": 4.933333333333334,
+    "seconds": 5.083333333333333,
     "voice": "V59",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0.166,
     "tempo": 1,
     "path": "res://assets/cast/zheng-haonan/C10.ogv"
    }
@@ -2208,23 +2208,23 @@
     "seconds": 8.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D01.ogv"
    },
    "D02": {
-    "seconds": 6.0,
+    "seconds": 6.541666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D02.ogv"
    },
    "D03": {
-    "seconds": 2.9,
+    "seconds": 4.416666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D03.ogv"
    },
@@ -2232,39 +2232,39 @@
     "seconds": 5.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D04.ogv"
    },
    "D04B": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D04B.ogv"
    },
    "D04C": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D04C.ogv"
    },
    "D04D": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D04D.ogv"
    },
    "D04E": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D04E.ogv"
    },
@@ -2272,15 +2272,15 @@
     "seconds": 5.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/D05.ogv"
    },
    "T01": {
-    "seconds": 1.5,
+    "seconds": 2.2916666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T01.ogv"
    },
@@ -2288,23 +2288,23 @@
     "seconds": 4.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T02.ogv"
    },
    "T03": {
-    "seconds": 1.0,
+    "seconds": 1.9166666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T03.ogv"
    },
    "T04": {
-    "seconds": 4.0,
+    "seconds": 4.291666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T04.ogv"
    },
@@ -2312,7 +2312,7 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T04B.ogv"
    },
@@ -2320,255 +2320,255 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T04C.ogv"
    },
    "T05": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T05.ogv"
    },
    "T05B": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T05B.ogv"
    },
    "T05C": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T05C.ogv"
    },
    "T05D": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T05D.ogv"
    },
    "T06": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T06.ogv"
    },
    "T06B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T06B.ogv"
    },
    "T06C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T06C.ogv"
    },
    "T06D": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T06D.ogv"
    },
    "T07": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T07.ogv"
    },
    "T08": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T08.ogv"
    },
    "T08B": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T08B.ogv"
    },
    "T08C": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T08C.ogv"
    },
    "T09": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T09.ogv"
    },
    "T10": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T10.ogv"
    },
    "T10B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T10B.ogv"
    },
    "T10C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T10C.ogv"
    },
    "T11": {
-    "seconds": 1.2,
+    "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T11.ogv"
    },
    "T12": {
-    "seconds": 1.0,
+    "seconds": 1.7916666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T12.ogv"
    },
    "T13": {
-    "seconds": 1.4,
+    "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T13.ogv"
    },
    "T14": {
-    "seconds": 1.2666666666666666,
+    "seconds": 2.25,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T14.ogv"
    },
    "T15": {
-    "seconds": 1.4666666666666666,
+    "seconds": 2.125,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T15.ogv"
    },
    "T16": {
-    "seconds": 1.8,
+    "seconds": 4.166666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/T16.ogv"
    },
    "C01": {
-    "seconds": 3.8,
+    "seconds": 4.0,
     "voice": "V05",
     "music": "M02",
-    "delay": 2.32,
+    "delay": 2.5467,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C01.ogv"
    },
    "C02": {
-    "seconds": 1.9,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C02.ogv"
    },
    "C03": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C03.ogv"
    },
    "C03B": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0.0883,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C03B.ogv"
    },
    "C03C": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C03C.ogv"
    },
    "C03D": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C03D.ogv"
    },
    "C03E": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C03E.ogv"
    },
    "C03F": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V85",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0.1,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C03F.ogv"
    },
    "C04": {
-    "seconds": 2.7,
+    "seconds": 3.375,
     "voice": "V41",
     "music": "M03",
-    "delay": 1.52,
+    "delay": 1.7667,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C04.ogv"
    },
@@ -2576,159 +2576,159 @@
     "seconds": 1.5,
     "voice": "V42",
     "music": "",
-    "delay": 0.18,
+    "delay": 0.7812,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C05.ogv"
    },
    "C05B": {
-    "seconds": 1.3,
+    "seconds": 2.25,
     "voice": "V43",
     "music": "",
-    "delay": 0.09,
+    "delay": 0.2785,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C05B.ogv"
    },
    "C05C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V44",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.6253,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C05C.ogv"
    },
    "C05D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C05D.ogv"
    },
    "C06": {
-    "seconds": 3.8,
+    "seconds": 4.125,
     "voice": "V45",
     "music": "M04",
-    "delay": 0.18,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C06.ogv"
    },
    "C06B": {
-    "seconds": 3.3,
+    "seconds": 4.458333333333333,
     "voice": "V48",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.2702,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C06B.ogv"
    },
    "C06C": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V46",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C06C.ogv"
    },
    "C06D": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V47",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0.2053,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C06D.ogv"
    },
    "C06E": {
-    "seconds": 2.4,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C06E.ogv"
    },
    "C07": {
-    "seconds": 5.9,
+    "seconds": 6.208333333333333,
     "voice": "V49",
     "music": "M04",
-    "delay": 1.56,
+    "delay": 1.6196,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C07.ogv"
    },
    "C08": {
-    "seconds": 1.4666666666666666,
+    "seconds": 1.5,
     "voice": "V52",
     "music": "",
-    "delay": 0.155,
+    "delay": 0.1564,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C08.ogv"
    },
    "C08B": {
-    "seconds": 1.3,
+    "seconds": 2.1666666666666665,
     "voice": "V53",
     "music": "",
-    "delay": 0.2,
+    "delay": 0.362,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C08B.ogv"
    },
    "C08C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V52",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.5489,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C08C.ogv"
    },
    "C08D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C08D.ogv"
    },
    "C09": {
-    "seconds": 3.0,
+    "seconds": 3.7916666666666665,
     "voice": "V57",
     "music": "M05",
-    "delay": 0.58,
+    "delay": 1.9367,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C09.ogv"
    },
    "C09B": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V56",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0.2972,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C09B.ogv"
    },
    "C09C": {
-    "seconds": 2.2,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C09C.ogv"
    },
    "C09D": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V55",
     "music": "M05",
-    "delay": 0.175,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C09D.ogv"
    },
    "C09E": {
-    "seconds": 2.3,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C09E.ogv"
    },
    "C10": {
-    "seconds": 4.933333333333334,
+    "seconds": 5.166666666666667,
     "voice": "V59",
     "music": "M05",
-    "delay": 1.89,
+    "delay": 2.6938,
     "tempo": 1,
     "path": "res://assets/cast/shan-ya/C10.ogv"
    }
@@ -3654,23 +3654,23 @@
     "seconds": 8.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D01.ogv"
    },
    "D02": {
-    "seconds": 6.0,
+    "seconds": 6.041666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D02.ogv"
    },
    "D03": {
-    "seconds": 2.9,
+    "seconds": 4.416666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D03.ogv"
    },
@@ -3678,55 +3678,55 @@
     "seconds": 5.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D04.ogv"
    },
    "D04B": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D04B.ogv"
    },
    "D04C": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D04C.ogv"
    },
    "D04D": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D04D.ogv"
    },
    "D04E": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D04E.ogv"
    },
    "D05": {
-    "seconds": 5.0,
+    "seconds": 5.083333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/D05.ogv"
    },
    "T01": {
-    "seconds": 1.5,
+    "seconds": 2.2916666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T01.ogv"
    },
@@ -3734,23 +3734,23 @@
     "seconds": 4.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T02.ogv"
    },
    "T03": {
-    "seconds": 1.0,
+    "seconds": 1.9166666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T03.ogv"
    },
    "T04": {
-    "seconds": 4.0,
+    "seconds": 4.291666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T04.ogv"
    },
@@ -3758,7 +3758,7 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T04B.ogv"
    },
@@ -3766,367 +3766,367 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T04C.ogv"
    },
    "T05": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T05.ogv"
    },
    "T05B": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T05B.ogv"
    },
    "T05C": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T05C.ogv"
    },
    "T05D": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T05D.ogv"
    },
    "T06": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T06.ogv"
    },
    "T06B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T06B.ogv"
    },
    "T06C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T06C.ogv"
    },
    "T06D": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T06D.ogv"
    },
    "T07": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T07.ogv"
    },
    "T08": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T08.ogv"
    },
    "T08B": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T08B.ogv"
    },
    "T08C": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T08C.ogv"
    },
    "T09": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T09.ogv"
    },
    "T10": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T10.ogv"
    },
    "T10B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T10B.ogv"
    },
    "T10C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T10C.ogv"
    },
    "T11": {
-    "seconds": 1.2,
+    "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T11.ogv"
    },
    "T12": {
-    "seconds": 1.0,
+    "seconds": 2.4166666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T12.ogv"
    },
    "T13": {
-    "seconds": 1.4,
+    "seconds": 2.3333333333333335,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T13.ogv"
    },
    "T14": {
-    "seconds": 1.2666666666666666,
+    "seconds": 3.4166666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T14.ogv"
    },
    "T15": {
-    "seconds": 1.4666666666666666,
+    "seconds": 2.7916666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T15.ogv"
    },
    "T16": {
-    "seconds": 1.8,
+    "seconds": 3.75,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/T16.ogv"
    },
    "C01": {
-    "seconds": 3.8,
+    "seconds": 4.041666666666667,
     "voice": "V05",
     "music": "M02",
-    "delay": 1.84,
+    "delay": 1.9851,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C01.ogv"
    },
    "C02": {
-    "seconds": 1.9,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C02.ogv"
    },
    "C03": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.01,
+    "delay": 0.0958,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C03.ogv"
    },
    "C03B": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.58,
+    "delay": 0.0985,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C03B.ogv"
    },
    "C03C": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C03C.ogv"
    },
    "C03D": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C03D.ogv"
    },
    "C03E": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C03E.ogv"
    },
    "C03F": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V85",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0.4201,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C03F.ogv"
    },
    "C04": {
-    "seconds": 2.7,
+    "seconds": 3.0833333333333335,
     "voice": "V41",
     "music": "M03",
-    "delay": 0.56,
+    "delay": 2.0916,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C04.ogv"
    },
    "C05": {
-    "seconds": 1.5,
+    "seconds": 1.5416666666666667,
     "voice": "V42",
     "music": "",
-    "delay": 0.08,
+    "delay": 0.8298,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C05.ogv"
    },
    "C05B": {
-    "seconds": 1.3,
+    "seconds": 2.7916666666666665,
     "voice": "V43",
     "music": "",
-    "delay": 0.09,
+    "delay": 2.0205,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C05B.ogv"
    },
    "C05C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V44",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.4632,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C05C.ogv"
    },
    "C05D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C05D.ogv"
    },
    "C06": {
-    "seconds": 3.8,
+    "seconds": 3.875,
     "voice": "V45",
     "music": "M04",
-    "delay": 0.08,
+    "delay": 0.3357,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C06.ogv"
    },
    "C06B": {
-    "seconds": 3.3,
+    "seconds": 4.458333333333333,
     "voice": "V48",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.3708,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C06B.ogv"
    },
    "C06C": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V46",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.4963,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C06C.ogv"
    },
    "C06D": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V47",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0.2053,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C06D.ogv"
    },
    "C06E": {
-    "seconds": 2.4,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C06E.ogv"
    },
    "C07": {
-    "seconds": 5.9,
+    "seconds": 6.208333333333333,
     "voice": "V49",
     "music": "M04",
-    "delay": 2.53,
+    "delay": 2.6672,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C07.ogv"
    },
    "C08": {
-    "seconds": 1.4666666666666666,
+    "seconds": 1.5833333333333333,
     "voice": "V52",
     "music": "",
-    "delay": 0.35,
+    "delay": 0.085,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C08.ogv"
    },
    "C08B": {
-    "seconds": 1.3,
+    "seconds": 2.1666666666666665,
     "voice": "V53",
     "music": "",
-    "delay": 0.2,
+    "delay": 1.3924,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C08B.ogv"
    },
    "C08C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V52",
     "music": "",
-    "delay": 0.175,
+    "delay": 0.3365,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C08C.ogv"
    },
    "C08D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C08D.ogv"
    },
@@ -4134,47 +4134,47 @@
     "seconds": 3.0,
     "voice": "V57",
     "music": "M05",
-    "delay": 0.04,
+    "delay": 0.9977,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C09.ogv"
    },
    "C09B": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V56",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0.3458,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C09B.ogv"
    },
    "C09C": {
-    "seconds": 2.2,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C09C.ogv"
    },
    "C09D": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V55",
     "music": "M05",
-    "delay": 0.0,
-    "tempo": 1.1159663865546217,
+    "delay": 0.325,
+    "tempo": 1,
     "path": "res://assets/cast/chen-yao/C09D.ogv"
    },
    "C09E": {
-    "seconds": 2.3,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C09E.ogv"
    },
    "C10": {
-    "seconds": 4.933333333333334,
+    "seconds": 5.166666666666667,
     "voice": "V59",
     "music": "M05",
-    "delay": 1.77,
+    "delay": 1.4932,
     "tempo": 1,
     "path": "res://assets/cast/chen-yao/C10.ogv"
    }
@@ -5100,23 +5100,23 @@
     "seconds": 8.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D01.ogv"
    },
    "D02": {
-    "seconds": 6.0,
+    "seconds": 6.041666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D02.ogv"
    },
    "D03": {
-    "seconds": 2.9,
+    "seconds": 4.416666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D03.ogv"
    },
@@ -5124,79 +5124,79 @@
     "seconds": 5.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D04.ogv"
    },
    "D04B": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D04B.ogv"
    },
    "D04C": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D04C.ogv"
    },
    "D04D": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D04D.ogv"
    },
    "D04E": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D04E.ogv"
    },
    "D05": {
-    "seconds": 5.0,
+    "seconds": 5.083333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/D05.ogv"
    },
    "T01": {
-    "seconds": 1.5,
+    "seconds": 2.2916666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T01.ogv"
    },
    "T02": {
-    "seconds": 4.0,
+    "seconds": 4.416666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T02.ogv"
    },
    "T03": {
-    "seconds": 1.0,
+    "seconds": 1.9166666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T03.ogv"
    },
    "T04": {
-    "seconds": 4.0,
+    "seconds": 4.416666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T04.ogv"
    },
@@ -5204,7 +5204,7 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T04B.ogv"
    },
@@ -5212,415 +5212,415 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T04C.ogv"
    },
    "T05": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T05.ogv"
    },
    "T05B": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T05B.ogv"
    },
    "T05C": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T05C.ogv"
    },
    "T05D": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T05D.ogv"
    },
    "T06": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T06.ogv"
    },
    "T06B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T06B.ogv"
    },
    "T06C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T06C.ogv"
    },
    "T06D": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T06D.ogv"
    },
    "T07": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T07.ogv"
    },
    "T08": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T08.ogv"
    },
    "T08B": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T08B.ogv"
    },
    "T08C": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T08C.ogv"
    },
    "T09": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T09.ogv"
    },
    "T10": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T10.ogv"
    },
    "T10B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T10B.ogv"
    },
    "T10C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T10C.ogv"
    },
    "T11": {
-    "seconds": 1.2,
+    "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T11.ogv"
    },
    "T12": {
-    "seconds": 1.0,
+    "seconds": 2.625,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T12.ogv"
    },
    "T13": {
-    "seconds": 1.4,
+    "seconds": 2.4583333333333335,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T13.ogv"
    },
    "T14": {
-    "seconds": 1.2666666666666666,
+    "seconds": 2.9166666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T14.ogv"
    },
    "T15": {
-    "seconds": 1.4666666666666666,
+    "seconds": 2.7083333333333335,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T15.ogv"
    },
    "T16": {
-    "seconds": 1.8,
+    "seconds": 3.4583333333333335,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/T16.ogv"
    },
    "C01": {
-    "seconds": 3.8,
+    "seconds": 4.166666666666667,
     "voice": "V05",
     "music": "M02",
-    "delay": 1.22,
+    "delay": 2.123,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C01.ogv"
    },
    "C02": {
-    "seconds": 1.9,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C02.ogv"
    },
    "C03": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.085,
+    "delay": 0.1098,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C03.ogv"
    },
    "C03B": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.19,
+    "delay": 0.1004,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C03B.ogv"
    },
    "C03C": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C03C.ogv"
    },
    "C03D": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C03D.ogv"
    },
    "C03E": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C03E.ogv"
    },
    "C03F": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V85",
     "music": "M03",
-    "delay": 0.2,
+    "delay": 0.0793,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C03F.ogv"
    },
    "C04": {
-    "seconds": 2.7,
+    "seconds": 3.3333333333333335,
     "voice": "V41",
     "music": "M03",
-    "delay": 1.25,
+    "delay": 1.9007,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C04.ogv"
    },
    "C05": {
-    "seconds": 1.5,
+    "seconds": 1.9166666666666667,
     "voice": "V42",
     "music": "",
-    "delay": 0.18,
+    "delay": 0.7073,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C05.ogv"
    },
    "C05B": {
-    "seconds": 1.3,
+    "seconds": 2.4583333333333335,
     "voice": "V43",
     "music": "",
-    "delay": 0.09,
+    "delay": 1.7102,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C05B.ogv"
    },
    "C05C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V44",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.7717,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C05C.ogv"
    },
    "C05D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C05D.ogv"
    },
    "C06": {
-    "seconds": 3.8,
+    "seconds": 4.166666666666667,
     "voice": "V45",
     "music": "M04",
-    "delay": 0.62,
+    "delay": 0.225,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C06.ogv"
    },
    "C06B": {
-    "seconds": 3.3,
+    "seconds": 4.458333333333333,
     "voice": "V48",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.2702,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C06B.ogv"
    },
    "C06C": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V46",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C06C.ogv"
    },
    "C06D": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V47",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0.325,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C06D.ogv"
    },
    "C06E": {
-    "seconds": 2.4,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C06E.ogv"
    },
    "C07": {
-    "seconds": 5.9,
+    "seconds": 6.208333333333333,
     "voice": "V49",
     "music": "M04",
-    "delay": 0.38,
+    "delay": 0.3458,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C07.ogv"
    },
    "C08": {
-    "seconds": 1.4666666666666666,
+    "seconds": 1.9166666666666667,
     "voice": "V52",
     "music": "",
-    "delay": 0.32,
+    "delay": 0.8,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C08.ogv"
    },
    "C08B": {
-    "seconds": 1.3,
+    "seconds": 2.1666666666666665,
     "voice": "V53",
     "music": "",
-    "delay": 0.2,
+    "delay": 1.371,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C08B.ogv"
    },
    "C08C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V52",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.6067,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C08C.ogv"
    },
    "C08D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C08D.ogv"
    },
    "C09": {
-    "seconds": 3.0,
+    "seconds": 3.75,
     "voice": "V57",
     "music": "M05",
-    "delay": 0.24,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C09.ogv"
    },
    "C09B": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V56",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0.325,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C09B.ogv"
    },
    "C09C": {
-    "seconds": 2.2,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C09C.ogv"
    },
    "C09D": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V55",
     "music": "M05",
-    "delay": 0.0,
-    "tempo": 1.0084033613445378,
+    "delay": 0.35,
+    "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C09D.ogv"
    },
    "C09E": {
-    "seconds": 2.3,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C09E.ogv"
    },
    "C10": {
-    "seconds": 4.933333333333334,
+    "seconds": 5.166666666666667,
     "voice": "V59",
     "music": "M05",
-    "delay": 2.51,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/da-run-fa/C10.ogv"
    }
@@ -6546,23 +6546,23 @@
     "seconds": 8.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D01.ogv"
    },
    "D02": {
-    "seconds": 6.0,
+    "seconds": 6.541666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D02.ogv"
    },
    "D03": {
-    "seconds": 2.9,
+    "seconds": 4.416666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D03.ogv"
    },
@@ -6570,39 +6570,39 @@
     "seconds": 5.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D04.ogv"
    },
    "D04B": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D04B.ogv"
    },
    "D04C": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D04C.ogv"
    },
    "D04D": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D04D.ogv"
    },
    "D04E": {
-    "seconds": 4.0,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D04E.ogv"
    },
@@ -6610,15 +6610,15 @@
     "seconds": 5.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/D05.ogv"
    },
    "T01": {
-    "seconds": 1.5,
+    "seconds": 2.2916666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T01.ogv"
    },
@@ -6626,23 +6626,23 @@
     "seconds": 4.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T02.ogv"
    },
    "T03": {
-    "seconds": 1.0,
+    "seconds": 1.9166666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T03.ogv"
    },
    "T04": {
-    "seconds": 4.0,
+    "seconds": 4.416666666666667,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T04.ogv"
    },
@@ -6650,7 +6650,7 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T04B.ogv"
    },
@@ -6658,415 +6658,415 @@
     "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T04C.ogv"
    },
    "T05": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T05.ogv"
    },
    "T05B": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T05B.ogv"
    },
    "T05C": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T05C.ogv"
    },
    "T05D": {
-    "seconds": 0.6,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T05D.ogv"
    },
    "T06": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T06.ogv"
    },
    "T06B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T06B.ogv"
    },
    "T06C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T06C.ogv"
    },
    "T06D": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T06D.ogv"
    },
    "T07": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T07.ogv"
    },
    "T08": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T08.ogv"
    },
    "T08B": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T08B.ogv"
    },
    "T08C": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T08C.ogv"
    },
    "T09": {
-    "seconds": 1.0,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T09.ogv"
    },
    "T10": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T10.ogv"
    },
    "T10B": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T10B.ogv"
    },
    "T10C": {
-    "seconds": 0.8,
+    "seconds": 2.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T10C.ogv"
    },
    "T11": {
-    "seconds": 1.2,
+    "seconds": 3.0,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T11.ogv"
    },
    "T12": {
-    "seconds": 1.0,
+    "seconds": 2.4166666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T12.ogv"
    },
    "T13": {
-    "seconds": 1.4,
+    "seconds": 2.6666666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T13.ogv"
    },
    "T14": {
-    "seconds": 1.2666666666666666,
+    "seconds": 2.4583333333333335,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T14.ogv"
    },
    "T15": {
-    "seconds": 1.4666666666666666,
+    "seconds": 2.5,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T15.ogv"
    },
    "T16": {
-    "seconds": 1.8,
+    "seconds": 3.4166666666666665,
     "voice": "",
     "music": "",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/T16.ogv"
    },
    "C01": {
-    "seconds": 3.8,
+    "seconds": 4.083333333333333,
     "voice": "V05",
     "music": "M02",
-    "delay": 2.22,
+    "delay": 2.3746,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C01.ogv"
    },
    "C02": {
-    "seconds": 1.9,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C02.ogv"
    },
    "C03": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.6,
+    "delay": 1.4863,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C03.ogv"
    },
    "C03B": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V34",
     "music": "M03",
-    "delay": 0.47,
+    "delay": 1.4137,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C03B.ogv"
    },
    "C03C": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C03C.ogv"
    },
    "C03D": {
-    "seconds": 1.8,
+    "seconds": 3.0,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C03D.ogv"
    },
    "C03E": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "",
     "music": "M03",
-    "delay": 0.0,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C03E.ogv"
    },
    "C03F": {
-    "seconds": 2.0,
+    "seconds": 3.0,
     "voice": "V85",
     "music": "M03",
-    "delay": 0.08,
+    "delay": 0.1,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C03F.ogv"
    },
    "C04": {
-    "seconds": 2.7,
+    "seconds": 3.375,
     "voice": "V41",
     "music": "M03",
-    "delay": 1.41,
+    "delay": 2.2458,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C04.ogv"
    },
    "C05": {
-    "seconds": 1.5,
+    "seconds": 1.7916666666666667,
     "voice": "V42",
     "music": "",
-    "delay": 0.42,
+    "delay": 1.0189,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C05.ogv"
    },
    "C05B": {
-    "seconds": 1.3,
+    "seconds": 2.375,
     "voice": "V43",
     "music": "",
-    "delay": 0.09,
+    "delay": 0.526,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C05B.ogv"
    },
    "C05C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V44",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.7473,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C05C.ogv"
    },
    "C05D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C05D.ogv"
    },
    "C06": {
-    "seconds": 3.8,
+    "seconds": 4.0,
     "voice": "V45",
     "music": "M04",
-    "delay": 0.86,
+    "delay": 1.8185,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C06.ogv"
    },
    "C06B": {
-    "seconds": 3.3,
+    "seconds": 4.458333333333333,
     "voice": "V48",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C06B.ogv"
    },
    "C06C": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V46",
     "music": "M04",
-    "delay": 0.2,
+    "delay": 0.35,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C06C.ogv"
    },
    "C06D": {
-    "seconds": 3.8,
+    "seconds": 4.458333333333333,
     "voice": "V47",
     "music": "M04",
-    "delay": 0.0,
-    "tempo": 1.043708609271523,
+    "delay": 0,
+    "tempo": 1,
     "path": "res://assets/cast/li-guorong/C06D.ogv"
    },
    "C06E": {
-    "seconds": 2.4,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M04",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C06E.ogv"
    },
    "C07": {
-    "seconds": 5.9,
+    "seconds": 6.25,
     "voice": "V49",
     "music": "M04",
-    "delay": 0.11,
+    "delay": 0.1169,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C07.ogv"
    },
    "C08": {
-    "seconds": 1.4666666666666666,
+    "seconds": 1.9583333333333333,
     "voice": "V52",
     "music": "",
-    "delay": 0.565,
+    "delay": 1.1928,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C08.ogv"
    },
    "C08B": {
-    "seconds": 1.3,
+    "seconds": 2.1666666666666665,
     "voice": "V53",
     "music": "",
-    "delay": 0.2,
+    "delay": 0.7298,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C08B.ogv"
    },
    "C08C": {
-    "seconds": 1.3,
+    "seconds": 2.5,
     "voice": "V52",
     "music": "",
-    "delay": 0.175,
+    "delay": 1.7334,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C08C.ogv"
    },
    "C08D": {
-    "seconds": 1.2,
+    "seconds": 2.5,
     "voice": "",
     "music": "M06",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C08D.ogv"
    },
    "C09": {
-    "seconds": 3.0,
+    "seconds": 4.0,
     "voice": "V57",
     "music": "M05",
-    "delay": 0.35,
+    "delay": 1.3213,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C09.ogv"
    },
    "C09B": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V56",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 1.4147,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C09B.ogv"
    },
    "C09C": {
-    "seconds": 2.2,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.2,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C09C.ogv"
    },
    "C09D": {
-    "seconds": 3.0,
+    "seconds": 4.458333333333333,
     "voice": "V55",
     "music": "M05",
-    "delay": 0.0,
-    "tempo": 1.099159663865546,
+    "delay": 0,
+    "tempo": 1,
     "path": "res://assets/cast/li-guorong/C09D.ogv"
    },
    "C09E": {
-    "seconds": 2.3,
+    "seconds": 4.458333333333333,
     "voice": "",
     "music": "M05",
-    "delay": 0.175,
+    "delay": 0,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C09E.ogv"
    },
    "C10": {
-    "seconds": 4.933333333333334,
+    "seconds": 5.166666666666667,
     "voice": "V59",
     "music": "M05",
-    "delay": 0.14,
+    "delay": 2.5082,
     "tempo": 1,
     "path": "res://assets/cast/li-guorong/C10.ogv"
    }
