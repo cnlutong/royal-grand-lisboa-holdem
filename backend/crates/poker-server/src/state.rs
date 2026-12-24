@@ -11,6 +11,7 @@ use crate::room_actor::{spawn_room_actor, RoomCommand, RoomHandle};
 
 pub struct AppState {
     pub(crate) accounts: Arc<crate::accounts::Accounts>,
+    voice: Option<Arc<crate::voice::VoiceConfig>>,
     pub port: u16,
     pub room_options: PokerRoomOptions,
     rooms: RwLock<HashMap<String, RoomHandle>>,
@@ -26,6 +27,7 @@ impl AppState {
 
     pub fn with_database(port: u16, room_options: PokerRoomOptions, path: &str) -> Arc<Self> {
         Arc::new(Self {
+            voice: crate::voice::VoiceConfig::load(),
             accounts: crate::accounts::Accounts::open(path).expect("无法打开玩家数据库"),
             port,
             room_options,
@@ -50,6 +52,7 @@ impl AppState {
             config,
             self.room_options,
             self.accounts.clone(),
+            self.voice.clone().map(crate::voice::Voice::new),
         );
         rooms.insert(code, handle.clone());
         Ok(handle)

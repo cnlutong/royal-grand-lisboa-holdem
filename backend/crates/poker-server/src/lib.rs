@@ -3,6 +3,7 @@ pub mod lan;
 pub mod protocol;
 pub mod room_actor;
 pub mod state;
+mod voice;
 pub mod ws;
 
 use std::sync::Arc;

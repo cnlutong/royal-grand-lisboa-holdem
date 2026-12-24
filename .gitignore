@@ -52,3 +52,13 @@ client-godot/android/
 !client-godot/assets/voices/da-run-fa/*.wav.import
 !client-godot/assets/voices/li-guorong/*.wav
 !client-godot/assets/voices/li-guorong/*.wav.import
+
+# Installed by scripts/setup-livekit.sh
+/client-godot/addons/godot-livekit/
+
+# Japanese character recordings and private production references
+!client-godot/assets/voices/fukada/*.wav
+!client-godot/assets/voices/fukada/*.wav.import
+!client-godot/assets/voices/yume/*.wav
+!client-godot/assets/voices/yume/*.wav.import
+/docs/characters/cinema-v1/production/*/refs/

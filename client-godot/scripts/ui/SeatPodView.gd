@@ -5,6 +5,7 @@ extends Control
 signal sit_requested(seat_index: int)
 signal add_bot_requested(seat_index: int)
 signal bot_clicked(seat_view: Dictionary)
+signal player_clicked(account_id: String)
 signal hero_chips_clicked
 
 const Style := preload("res://scripts/ui/Lounge.gd")
@@ -13,12 +14,16 @@ var seat_index: int
 var _seat_data := {}
 var _is_hero := false
 var _is_winner := false
+var _settled := false
 var _portrait := Portrait.new()
+var _profile_hit := Button.new()
+var _hold_timer := Timer.new()
+var _held := false
 var _plate := Button.new()
 var _name := Style.label("",13)
 var _chips := Style.label("",16)
 var _money := ChipStackView.new()
-var _role := Style.label("",10,Color("#101813"))
+var _role := Style.label("",11,Style.IVORY)
 var _badge := Style.label("",10,Style.GOLD)
 var _action := Style.label("",12,Style.GOLD)
 var _hand := Style.label("",16,Style.GOLD)
@@ -28,6 +33,10 @@ var _empty_label := Style.label("",13,Style.MUTED)
 var _empty := Button.new()
 var _content := Control.new()
 var _can_sit := false
+var _flip: Tween
+var _pending_face: Callable
+var _face_key := ""
+var _hand_key := ""
 
 func _init(idx: int = 0) -> void:
 	seat_index = idx
@@ -38,6 +47,7 @@ func _init(idx: int = 0) -> void:
 	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(_empty_label,-13,50,76,21)
 	add_child(_content)
+	_content.draw.connect(_draw_turn_marker)
 	_empty.focus_mode = FOCUS_NONE
 	_empty.size = Vector2(49,49)
 	_empty.position = Vector2(-24,-24)
@@ -50,8 +60,14 @@ func _init(idx: int = 0) -> void:
 			add_bot_requested.emit(seat_index))
 	_plate.flat = true
 	_plate.focus_mode = FOCUS_NONE
+	_plate.button_down.connect(func():
+		AudioManager.play_sfx("chip" if _is_hero else "click")
+		if _is_hero:
+			_money.pivot_offset = _money.size*.5
+			_money.scale = Vector2(.91,.91)
+			_money.create_tween().tween_property(_money,"scale",Vector2.ONE,.14)
+	)
 	_plate.pressed.connect(func():
-		AudioManager.play_sfx("click")
 		if _is_hero:
 			hero_chips_clicked.emit()
 		else:
@@ -76,9 +92,42 @@ func _init(idx: int = 0) -> void:
 		label.add_theme_color_override("font_shadow_color",Color("#000000bb"))
 		label.add_theme_constant_override("shadow_offset_y",1)
 		_content.add_child(label)
-	_role.add_theme_stylebox_override("normal",UiTheme.make_panel(Color("#d4dfdc"),Color.TRANSPARENT,9,0,1,0))
-	_role.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-	_badge.add_theme_stylebox_override("normal",UiTheme.make_panel(Color("#080a09cc"),Style.LINE,5,1,1,0))
+	_profile_hit.flat = true
+	_profile_hit.focus_mode = FOCUS_NONE
+	_hold_timer.one_shot = true
+	_hold_timer.wait_time = 0.2
+	add_child(_hold_timer)
+	_profile_hit.button_down.connect(func():
+		_held = false
+		if _is_hero and not VoiceChat.hands_free: _hold_timer.start())
+	_hold_timer.timeout.connect(func():
+		if _is_hero and _profile_hit.is_pressed() and _profile_hit.is_visible_in_tree():
+			_held = true
+			VoiceChat.hold(true))
+	_profile_hit.button_up.connect(_release_voice)
+	_profile_hit.visibility_changed.connect(func():
+		if not _profile_hit.is_visible_in_tree(): _release_voice())
+	_profile_hit.pressed.connect(func():
+		if not _held and _seat_data.has("accountId"): player_clicked.emit(str(_seat_data.accountId)))
+	VoiceChat.changed.connect(func(): _portrait.set_mic(_is_hero and VoiceChat.transmitting))
+	_content.add_child(_profile_hit)
+	for label in [_role,_badge,_name,_chips]:
+		label.add_theme_color_override("font_outline_color",Color("#000000b0"))
+		label.add_theme_constant_override("outline_size",2)
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_release_voice()
+
+
+func _release_voice() -> void:
+	_hold_timer.stop()
+	if _held: VoiceChat.hold(false)
+
+
+func _exit_tree() -> void:
+	_release_voice()
+
 
 func _place(node: Control, x: float, y: float, w: float, h: float) -> void:
 	node.size = Vector2(w,h)
@@ -86,14 +135,49 @@ func _place(node: Control, x: float, y: float, w: float, h: float) -> void:
 
 func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: int,
 		best_ids: Array, can_sit: bool, host: bool, four_color: bool, side: String) -> void:
+	# Flip the whole seat at once. Only the server can supply a public pair.
+	var dealt: bool = seat_view is Dictionary and seat_view.get("status") != "folded" and (seat_view.get("hasCards",false) or _cards_shown(seat_view))
+	var result := not hero and dealt and str(snap.street) == "showdown"
+	var face := "seat"
+	if result: face = "front" if _cards_shown(seat_view) else "back"
+	var hand := str([snap.get("roomCode"),snap.get("handNumber"),seat_view.get("id"),side]) if seat_view is Dictionary else ""
+	var render := _render_seat.bind(seat_view,snap,hero,win_amount,best_ids,can_sit,host,four_color,side,result)
+	var changed := hand != _hand_key or face != _face_key
+	if changed or not AppSettings.high_fx_quality:
+		if _flip: _flip.kill()
+		_content.scale = Vector2.ONE
+		_pending_face = Callable()
+		if result and hand == _hand_key and AppSettings.high_fx_quality and is_visible_in_tree():
+			_flip = create_tween().set_trans(Tween.TRANS_SINE)
+			_flip.tween_property(_content,"scale:x",.02,.13).set_ease(Tween.EASE_IN)
+			_flip.tween_callback(_swap_face)
+			_flip.tween_property(_content,"scale:x",1.0,.19).set_ease(Tween.EASE_OUT)
+			_pending_face = render
+	_hand_key = hand
+	_face_key = face
+	if _pending_face.is_valid():
+		# A fresh snapshot may arrive before the midpoint.
+		_pending_face = render
+	else:
+		render.call()
+
+func _swap_face() -> void:
+	_pending_face.call()
+	_pending_face = Callable()
+
+func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: int,
+		best_ids: Array, can_sit: bool, host: bool, four_color: bool, side: String, result: bool) -> void:
+	if _is_hero and not hero: _release_voice()
 	_is_hero = hero
+	_portrait.set_mic(hero and VoiceChat.transmitting)
 	_can_sit = can_sit
 	_is_winner = win_amount > 0
+	_settled = snap.street == "showdown"
 	_content.visible = seat_view is Dictionary
 	_empty.visible = not _content.visible and (can_sit or (host and snap.street=="waiting"))
 	if not _content.visible:
 		_seat_data = {}
-		queue_redraw()
+		_content.queue_redraw()
 		_empty.text = "+"
 		_empty_label.text = "入座" if can_sit else "添加 AI"
 		_empty.accessibility_name = ("入座" if can_sit else "添加机器人")+" %d" % (seat_index+1)
@@ -106,6 +190,8 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	var status := str(seat_view.get("status",""))
 	var acting := snap.get("actingSeat") != null and int(snap.actingSeat) == seat_index
 	var folded := status == "folded"
+	var folded_seat := folded and _settled and not hero
+	_content.modulate = Color(.74,.74,.74) if folded_seat else Color.WHITE
 	var online := bool(seat_view.get("connected",true))
 	var bot := bool(seat_view.get("isBot",false))
 	var id := int(seat_view.get("characterId",0))
@@ -124,12 +210,15 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	elif status == "allin" and street!="showdown":
 		tag = "全下"
 	var last: Variant = seat_view.get("lastAction")
-	if not tag and last is Dictionary and last.type == "check" and not acting and street in ["preflop","flop","turn","river"]:
-		tag = "过牌"
+	if not tag and last is Dictionary and not acting and street in ["preflop","flop","turn","river"]:
+		tag = {"check":"过牌", "call":"跟注", "raise":"加注", "bet":"下注"}.get(last.get("displayType", last.get("type")), "")
 	var tone := 1.0 if acting or _is_winner or snap.get("actingSeat") == null else .83
+	_plate.show()
+	_name.show()
+	_chips.show()
 	_portrait.visible = true
 	_portrait.select(id,acting or _is_winner)
-	_portrait.modulate = Color.WHITE * (.50 if folded or not online else tone)
+	_portrait.modulate = Color.WHITE if folded_seat else Color.WHITE * (.50 if folded or not online else tone)
 	_portrait.modulate.a = 1
 	_plate.disabled = not (hero or (host and bot))
 	_plate.mouse_filter = MOUSE_FILTER_IGNORE if _plate.disabled else MOUSE_FILTER_STOP
@@ -139,10 +228,10 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	if tag:
 		var limit := 4 if hero else 3
 		_name.text = (player.left(limit)+"…" if player.length()>limit else player)+" "+tag
-	_name.add_theme_font_size_override("font_size",15 if hero else (11 if _name.text.length()>6 else 13))
+	_name.add_theme_font_size_override("font_size",15 if hero else (12 if _name.text.length()>6 else 14))
 	_name.add_theme_color_override("font_color",Style.GOLD if acting or _is_winner else Style.IVORY)
 	_chips.text = Style.amount(money)
-	_name.modulate = Color(.76,.76,.76) if folded else Color.WHITE
+	_name.modulate = Color(.76,.76,.76) if folded and not folded_seat else Color.WHITE
 	_chips.modulate = _name.modulate
 	_role.text = ""
 	for key in ["dealerSeat","sbSeat","bbSeat"]:
@@ -155,8 +244,6 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	_badge.text = "主" if seat_view.get("isHost",false) else ""
 	if bot:
 		_badge.text = Characters.bot_level_label(str(seat_view.get("bot",{}).get("level","normal"))).left(1)
-	elif not _badge.text:
-		_badge.text = str(Characters.get_avatar(int(seat_view.get("avatarId",0))).glyph)
 	_badge.visible = not _badge.text.is_empty()
 	_money.visible = hero and money > 0
 	_winner.visible = _is_winner
@@ -173,7 +260,7 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	if street=="waiting" and hero and _badge.text=="主":
 		_badge.text = "房主"
 	_action.visible = not _action.text.is_empty()
-	Style.fit_label(_chips,108 if hero else 90,18 if hero else 14)
+	Style.fit_label(_chips,108 if hero else 94,18 if hero else 15)
 	Style.fit_label(_winner,108 if hero else 90,16 if hero else 13)
 	Style.fit_label(_hand,222 if hero else 92,16 if hero else 12)
 	Style.fit_label(_action,104 if hero else 90,12)
@@ -183,11 +270,11 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 		_place(_name,-204,36,124,23)
 		_place(_badge,-202,-58,34 if _badge.text=="房主" else 18,17)
 		_place(_role,-124,-58,34,17)
-		_money.set_stack(money,int(snap.config.bigBlind),22)
-		_money.position = Vector2(127-_money.size.x*.5,-12)
-		_place(_chips,72,17,110,29)
+		_money.set_stack(money,22)
+		_money.position = Vector2(127-_money.size.x*.5,-12 if pending else 8)
+		_place(_chips,72,31,110,29)
 		_place(_hand,-111,-94,222,25)
-		_place(_action,75,46,104,22)
+		_place(_action,75,10,104,20)
 		_place(_winner,72,-68,112,25)
 	elif side=="center":
 		_place(_portrait,-83,-25,50,50)
@@ -201,10 +288,10 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 		_place(_action,-46,27,92,18)
 		_action.visible = _action.visible and not _hand.visible
 	else:
-		# Each rail owns 92 units. At reveal, put the two cards beside
+		# Each rail owns 96 units. At reveal, put the two cards beside
 		# the face within that rail, leaving the central board clear.
 		var left := side=="left"
-		var revealed: bool = seat_view.get("cards") is Array and seat_view.cards.size()==2
+		var revealed := not folded and _cards_shown(seat_view)
 		var top := 13 if revealed else 26
 		if revealed:
 			_place(_portrait,-45 if left else 7,-25,38,38)
@@ -215,38 +302,51 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 			_place(_portrait,-24.5,-24.5,49,49)
 			_place(_role,10,-28,32 if _role.text=="D/SB" else 23,17)
 			_place(_badge,-34,-26,16,16)
-		_place(_plate,-46,-28,92,98)
-		_place(_name,-46,top,92,17)
-		_place(_chips,-46,top+17,92,18)
-		_place(_winner,-46,top+35,92,16)
-		_place(_hand,-46,top+35+(16 if _is_winner else 0),92,16)
-		_place(_action,-46,top+35,92,17)
+		_place(_plate,-48,-28,96,98)
+		_place(_name,-48,top,96,19)
+		_place(_chips,-48,top+19,96,20)
+		_place(_winner,-46,top+39,92,16)
+		_place(_hand,-46,top+39+(16 if _is_winner else 0),92,16)
+		_place(_action,-46,top+39,92,17)
 		_action.visible = _action.visible and not (_is_winner or _hand.visible)
-	_set_cards(seat_view,street,folded,best_ids,four_color,side)
-	queue_redraw()
+	_profile_hit.visible = not bot and not str(seat_view.get("accountId", "")).is_empty()
+	_profile_hit.accessibility_name = player + " 玩家主页"
+	_profile_hit.size = _portrait.size.max(Vector2(44, 44))
+	_profile_hit.position = _portrait.get_rect().get_center() - _profile_hit.size * .5
+	if result:
+		for node in [_portrait,_profile_hit,_plate,_name,_chips,_role,_badge,_action]:
+			node.hide()
+		var top := _result_top(side) + PlayingCardView.BOARD_SIZE.y + 5
+		_place(_winner,-46,top,92,16)
+		_place(_hand,-46,top+(16 if _is_winner else 0),92,16)
+		_hand.visible = _hand.visible and _cards_shown(seat_view)
+	_set_cards(seat_view,street,folded,best_ids,four_color,side,result)
+	_content.queue_redraw()
 
-func _draw() -> void:
-	if not _content.visible:
-		return
-	if _is_hero:
-		draw_style_box(UiTheme.make_panel(Color("#00000099"),Color.TRANSPARENT,6,0,0,0),_name.get_rect())
-		if GameState.is_my_turn():
-			draw_line(Vector2(-162,60),Vector2(-122,60),Style.GOLD,2)
-	else:
-		if GameState.get_my_seat().is_empty() and seat_index==0:
-			return
-		draw_style_box(UiTheme.make_panel(Color("#00000066"),Color.TRANSPARENT,5,0,0,0),Rect2(-46,_name.position.y,92,35))
+func _draw_turn_marker() -> void:
+	if _is_hero and _content.visible and GameState.is_my_turn():
+		_content.draw_line(Vector2(-162,60),Vector2(-122,60),Style.GOLD,2)
 
-func _set_cards(seat: Dictionary, street: String, folded: bool, best_ids: Array, four_color: bool, side: String) -> void:
+func _cards_shown(seat: Dictionary) -> bool:
+	return seat.get("cards") is Array and seat.cards.size() == 2
+
+func _result_top(side: String) -> float:
+	return -54.0 if side == "center" else -21.0
+
+func _set_cards(seat: Dictionary, street: String, folded: bool, best_ids: Array, four_color: bool, side: String, result: bool) -> void:
 	var pair: Variant = seat.get("cards")
-	var shown: bool = pair is Array and pair.size() == 2
+	var shown := (_is_hero or not folded) and _cards_shown(seat)
 	var showdown := street == "showdown"
 	for i in 2:
 		var card := _cards[i]
-		card.visible = shown or (seat.get("hasCards",false) and not folded)
+		card.visible = result or shown or (seat.get("hasCards",false) and not folded)
 		if not card.visible:
 			continue
-		if _is_hero:
+		if result:
+			card.set_card_size(PlayingCardView.BOARD_SIZE)
+			card.position = Vector2(-card.size.x-2 if i==0 else 2,_result_top(side))
+			card.rotation = 0
+		elif _is_hero:
 			card.set_card_size(Vector2(63,100))
 			card.position = Vector2(-64+i*65,-50)
 			card.rotation_degrees = -10 if i == 0 else 11
@@ -259,11 +359,23 @@ func _set_cards(seat: Dictionary, street: String, folded: bool, best_ids: Array,
 			card.position = Vector2((-4 if side=="left" else -46)+i*26,-24)
 			card.rotation = 0
 		else:
-			card.set_card_size(Vector2(10,15))
-			card.position = Vector2(-32+i*6,10-i)
+			card.set_card_size(Vector2(11,17))
+			card.position = Vector2(-32+i*7,8-i)
 			card.rotation_degrees = -13
 		var hi: bool = shown and showdown and best_ids.has(pair[i].id)
-		card.set_card(pair[i] if shown else null,hi,folded or (shown and showdown and not best_ids.is_empty() and not hi),shown,four_color)
+		var dim := folded and not showdown
+		card.set_card(pair[i] if shown else null,hi,dim,shown and not result,four_color)
+		if showdown and _is_winner:
+			# set_card creates a fresh panel for each face. Keep its border inside the card.
+			var panel := card.get_theme_stylebox("panel") as StyleBoxFlat
+			panel.border_color = Color("#ffc354")
+			panel.set_border_width_all(2)
+			panel.shadow_color = Color("#ffb22b59")
+			panel.shadow_size = 5
+			panel.shadow_offset = Vector2.ZERO
+		elif showdown:
+			card.modulate = Color(.84,.84,.84)
+		card.queue_redraw()
 
 func _hand_text(snap: Dictionary, street: String, folded: bool) -> String:
 	if folded or (not _is_hero and street != "showdown"):

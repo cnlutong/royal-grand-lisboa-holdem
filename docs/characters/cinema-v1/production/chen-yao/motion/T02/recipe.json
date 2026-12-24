@@ -1,0 +1,16 @@
+{
+  "id": "T02",
+  "seconds": 4,
+  "length": 4,
+  "ratio": "1:1",
+  "loop": true,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/production/chen-yao/frames/T02.png",
+    "docs/characters/cinema-v1/portraits/03.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P"
+}

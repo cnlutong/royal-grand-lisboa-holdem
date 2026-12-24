@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="744" viewBox="0 0 240 372">
+<rect width="240" height="372" rx="20" fill="#075044"/>
+<g fill="#efcf8e">
+ <path d="M120 117Q161 165 120 213Q79 165 120 117"/>
+ <g id="petals">
+  <path d="M67 143Q91 153 94 166Q96 198 116 222Q69 205 67 143"/>
+  <path d="M40 178Q66 182 74 197Q88 220 113 228Q59 233 40 178"/>
+ </g>
+ <use xlink:href="#petals" transform="translate(240 0) scale(-1 1)"/>
+ <path d="M79 236Q120 243 161 236Q120 263 79 236"/>
+</g>
+</svg>

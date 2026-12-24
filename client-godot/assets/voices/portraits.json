@@ -128,5 +128,57 @@
    "tempo": 1,
    "path": "res://assets/cast/li-guorong/P02-intro.ogv"
   }
+ },
+ "fukada": {
+  "P01": {
+   "seconds": 4,
+   "voice": "V01",
+   "delay": 0.375,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/fukada/P01-intro.ogv"
+  },
+  "P01B": {
+   "seconds": 4,
+   "voice": "V02",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/fukada/P01B-intro.ogv"
+  },
+  "P02": {
+   "seconds": 4,
+   "voice": "V03",
+   "delay": 0.35,
+   "music": "M02",
+   "tempo": 1,
+   "path": "res://assets/cast/fukada/P02-intro.ogv"
+  }
+ },
+ "yume": {
+  "P01": {
+   "seconds": 4,
+   "voice": "V01",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/yume/P01-intro.ogv"
+  },
+  "P01B": {
+   "seconds": 4,
+   "voice": "V02",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/yume/P01B-intro.ogv"
+  },
+  "P02": {
+   "seconds": 4,
+   "voice": "V03",
+   "delay": 0.375,
+   "music": "M02",
+   "tempo": 1,
+   "path": "res://assets/cast/yume/P02-intro.ogv"
+  }
  }
 }

@@ -327,7 +327,7 @@ if (isMain) {
     await srv.start();
     const { urls, primaryUrl } = buildLanUrls(PORT);
     console.log('\n======================================================');
-    console.log('  ♠ ♥  皇家新葡京德普已启动 (LAN Texas Hold\'em)  ♦ ♣');
+    console.log('  ♠ ♥  皇家新葡京德扑已启动 (LAN Texas Hold\'em)  ♦ ♣');
     console.log('======================================================');
     console.log(`  本机访问:   http://localhost:${PORT}`);
     for (const url of urls) {

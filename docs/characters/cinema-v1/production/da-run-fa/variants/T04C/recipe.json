@@ -1,0 +1,18 @@
+{
+  "id": "T04C",
+  "event": "思考",
+  "actor": "da-run-fa",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 3,
+  "ratio": "1:1",
+  "loop": true,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/standard/da-run-fa/03.png",
+    "docs/characters/cinema-v1/production/da-run-fa/frames/T04.png"
+  ],
+  "audio": null
+}

@@ -1,0 +1,18 @@
+{
+  "id": "C05D",
+  "event": "小赢",
+  "actor": "zheng-haonan",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 1.2,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": "M06",
+  "refs": [
+    "docs/characters/cinema-v1/standard/zheng-haonan/04.png",
+    "docs/characters/cinema-v1/production/zheng-haonan/frames/D04.png"
+  ],
+  "audio": null
+}

@@ -1,0 +1,10 @@
+{
+  "actor": "fukada",
+  "art": "P01B",
+  "voice": "V02",
+  "text": "こっち、見て。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

@@ -20,6 +20,11 @@ func sample(n: int, street: String, watching: bool, pots: int) -> void:
 		var player := {"name":"这是一位昵称非常长的玩家"+str(i),"id":str(i),"seatIndex":i,"characterId":i%5,
 			"status":"active","hasCards":street!="waiting","chips":12345678,"betThisStreet":1234567,
 			"totalBetThisHand":1234567,"lastAction":{"type":"raise"}}
+		player.avatarId = AvatarBadge.compose("龙腾四海".left(1+i%4),i%4,i%6)
+		if i == 2: player.avatarId = 3 # Legacy badges must also stay off the table.
+		player.totalBuyIn = 1000
+		player.accountId = str(100+i)
+		player.isHost = i == 0
 		if n%2==0:
 			player.name = "玩家"+str(i)
 			player.chips = 1200
@@ -55,9 +60,16 @@ func record(id: String, node: Control) -> void:
 			failures += 1
 	boxes[id] = rect
 
+func verify_pot_center() -> void:
+	var left := table._pot_title.get_global_rect().position.x
+	var right := table._pot_lbl.get_global_rect().end.x
+	assert(absf((left+right)*0.5-table._board_row.get_global_rect().get_center().x) <= 1.0)
+
 func verify() -> void:
+	assert(table._status_pill.get_theme_stylebox("panel") is StyleBoxEmpty)
 	boxes.clear()
 	if table._pot_pill.visible:
+		verify_pot_center()
 		assert(table._pot_chips.amount==GameState.snapshot.totalPot)
 		assert(table._pot_lbl.text=="12,345,678")
 		assert(table._pot_pill.size.x<=216)
@@ -77,6 +89,15 @@ func verify() -> void:
 		record("action%d"%i,seat._action)
 		record("winner%d"%i,seat._winner)
 		record("hand%d"%i,seat._hand)
+		if seat._content.is_visible_in_tree():
+			if GameState.snapshot.street == "showdown" and not seat._is_hero:
+				assert(not seat._portrait.visible and not seat._name.visible and not seat._chips.visible)
+				assert(seat._cards.all(func(card): return card.visible and card.face_up))
+			else:
+				assert(seat._portrait.is_visible_in_tree() and seat._portrait.fighter == seat._seat_data.characterId)
+			assert(not seat._content.get_children().any(func(node): return node is AvatarBadge))
+			if not seat._seat_data.get("isBot",false) and not seat._seat_data.isHost:
+				assert(not seat._badge.visible)
 		record("portrait%d"%i,seat._portrait)
 		record("bankroll%d"%i,seat._money)
 		if i!=0 or GameState.snapshot.mySeatIndex==null:
@@ -84,11 +105,60 @@ func verify() -> void:
 				if seat._cards[j].face_up:
 					record("card%d-%d"%[i,j],seat._cards[j])
 
+func tap(point: Vector2) -> void:
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = point
+		get_viewport().push_input(click, true)
+	await get_tree().process_frame
+
+
 func _ready() -> void:
 	AppSettings.muted = true
 	AppSettings.high_fx_quality = false
 	add_child(table)
 	await sample(9,"river",false,1)
+	verify_pot_center()
+	assert(table._mic_btn.get_global_rect().end.x <= table._log_btn.global_position.x)
+	assert(table._log_btn.get_parent().get_child(-1) == table._log_btn)
+	var sheet := table._sheet
+	table._open_menu_sheet()
+	var settings_panel := sheet._sheet_panel
+	assert(settings_panel.is_visible_in_tree())
+	sheet.close_sheet(true)
+	var ids := []
+	for seat in table._seat_pods:
+		seat.player_clicked.connect(func(id): ids.append(id))
+	await tap(table._seat_pods[1]._portrait.get_global_rect().get_center())
+	await get_tree().create_timer(.3).timeout
+	assert(ids == ["101"] and sheet.visible and sheet._title_lbl.text == "玩家主页")
+	table._on_snapshot_updated(GameState.snapshot)
+	await get_tree().process_frame
+	assert(sheet._sheet_panel == settings_panel and settings_panel.is_visible_in_tree())
+	for child in sheet._body.get_children():
+		child.queue_free()
+	table.Panels.player_details(sheet._body, {
+		"characterId":0, "avatarId":"A01龙腾四海", "playerName":"测试", "accountId":"101",
+		"rank":2, "chips":222560, "handsPlayed":239
+	})
+	await get_tree().process_frame
+	assert(sheet._body.find_children("*","Label",true,false).any(func(label): return label.text == "222,560"))
+	var icon := sheet._body.get_child(0).get_child(0) as AvatarBadge
+	assert(icon != null and icon.avatar_id == "A01龙腾四海" and icon.size == Vector2(48,48))
+	await tap(settings_panel.get_global_rect().get_center())
+	assert(not sheet.closing)
+	var close: Button = settings_panel.find_children("*","Button",true,false)[0]
+	assert(close.text == "×")
+	await tap(close.get_global_rect().get_center())
+	await get_tree().create_timer(.2).timeout
+	assert(not sheet.visible)
+	await tap(table._seat_pods[0]._portrait.get_global_rect().get_center())
+	assert(ids == ["101", "100"] and sheet.visible)
+	await tap(Vector2(8, 8))
+	await get_tree().create_timer(.2).timeout
+	assert(not sheet.visible)
 	var dock := table._action_dock
 	assert(dock._pre_row.visible and not dock._info_lbl.visible)
 	dock._pre_check.pressed.emit()
@@ -105,13 +175,7 @@ func _ready() -> void:
 	assert(table._sheet._body.get_children().any(func(node): return node is Label and "第 123 手" in node.text))
 	table._sheet.close_sheet(true)
 	GameState.hand_logs.pop_back()
-	for pressed in [true,false]:
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.pressed = pressed
-		click.position = table.get_pot_screen_pos()
-		get_viewport().push_input(click,true)
-	await get_tree().process_frame
+	await tap(table.get_pot_screen_pos())
 	assert(table._panels.current=="pools" and table._sheet.visible)
 	await sample(9,"turn",false,3)
 	assert(table._sheet.visible and table._pool_summary.visible)

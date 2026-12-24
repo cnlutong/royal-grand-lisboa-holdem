@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="100" viewBox="0 0 512 100" fill="white">
+<path transform="translate(14)" d="M50 1C40 19 3 36 3 60C3 85 33 90 45 69Q44 85 29 97H71Q56 85 55 69C67 90 97 85 97 60C97 36 60 19 50 1Z"/>
+<path transform="translate(142)" d="M50 98C43 80 2 59 2 30C2 1 36 -6 50 20C64 -6 98 1 98 30C98 59 57 80 50 98Z"/>
+<path transform="translate(270)" d="M50 1C26 1 18 27 34 43C6 35 -9 69 14 82Q31 92 45 71Q44 86 31 98H69Q56 86 55 71Q69 92 86 82C109 69 94 35 66 43C82 27 74 1 50 1Z"/>
+<path transform="translate(398)" d="M50 0Q68 29 91 50Q68 71 50 100Q32 71 9 50Q32 29 50 0Z"/>
+</svg>

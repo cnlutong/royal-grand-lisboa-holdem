@@ -1,0 +1,17 @@
+{
+ "event": "图鉴近景",
+ "ratio": "9:16",
+ "seconds": 8,
+ "length": 8,
+ "loop": true,
+ "voice": null,
+ "music": null,
+ "id": "D01",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P03.png"
+ ],
+ "audio": null,
+ "text": "",
+ "model": "ME-MiniMax-H3-768P"
+}

@@ -5,6 +5,7 @@ extends Control
 const DockButton := preload("res://scripts/ui/TableButton.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 
+signal preview_changed(amount: int)
 signal action_submitted(payload: Dictionary)
 
 enum PreAction { NONE, CHECK_FOLD, AUTO_CHECK, CALL_ANY }
@@ -12,6 +13,10 @@ enum PreAction { NONE, CHECK_FOLD, AUTO_CHECK, CALL_ANY }
 var _options := HBoxContainer.new()
 var _pre: PreAction = PreAction.NONE
 var _busy: bool = false
+var _step := 1
+var _committed := 0
+var _previewing := false
+var _tick_at := 0
 var _raise_to: int = 0
 var _min_raise_to: int = 0
 var _max_total: int = 0
@@ -72,22 +77,33 @@ func _build_ui() -> void:
 	var minus_b := DockButton.new("−")
 	minus_b.custom_minimum_size = Vector2(42,45)
 	minus_b.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	minus_b.pressed.connect(func(): _set_raise_to(_raise_to - int(_slider.step)))
+	minus_b.enable_feedback(true)
+	minus_b.pressed.connect(func(): _set_raise_to(_raise_to - _step))
 	sh.add_child(minus_b)
 
 	_slider = HSlider.new()
 	_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_slider.value_changed.connect(func(v: float):
-		_raise_to = int(v)
-		_refresh_raise_ui()
+		if _busy or not _slider_open: return
+		# Preserve a short final step for a non-round all-in.
+		var target := _max_total if int(v) == _max_total else mini(_max_total,_min_raise_to + roundi((v-_min_raise_to)/_step)*_step)
+		if target == _raise_to:
+			_slider.set_value_no_signal(target)
+			return
+		var now := Time.get_ticks_msec()
+		if now >= _tick_at:
+			AudioManager.play_sfx("chip",-9.0,1.0+_slider.ratio*.18)
+			_tick_at = now+85
+		_set_raise_to(target)
 	)
 	sh.add_child(_slider)
 
 	var plus_b := DockButton.new("+")
 	plus_b.custom_minimum_size = Vector2(42,45)
 	plus_b.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	plus_b.pressed.connect(func(): _set_raise_to(_raise_to + int(_slider.step)))
+	plus_b.enable_feedback(true)
+	plus_b.pressed.connect(func(): _set_raise_to(_raise_to + _step))
 
 
 	_slider_val_lbl = Label.new()
@@ -101,6 +117,7 @@ func _build_ui() -> void:
 	var back := DockButton.new("返回","dark",13)
 	back.custom_minimum_size = Vector2(46,45)
 	back.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	back.enable_feedback()
 	back.pressed.connect(close_slider)
 	sh.add_child(back)
 
@@ -132,18 +149,21 @@ func _build_ui() -> void:
 	_fold_btn = DockButton.new("弃牌", "dark", 17)
 	_fold_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fold_btn.custom_minimum_size = Vector2(0, 49)
+	_fold_btn.enable_feedback()
 	_fold_btn.pressed.connect(func(): _submit({"type": "fold"}))
 	_turn_row.add_child(_fold_btn)
 
 	_call_btn = DockButton.new("过牌", "call", 17)
 	_call_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_call_btn.custom_minimum_size = Vector2(0, 49)
+	_call_btn.enable_feedback()
 	_call_btn.pressed.connect(_on_call_pressed)
 	_turn_row.add_child(_call_btn)
 
 	_raise_btn = DockButton.new("加注", "raise", 17)
 	_raise_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_raise_btn.custom_minimum_size = Vector2(0, 49)
+	_raise_btn.enable_feedback()
 	_raise_btn.pressed.connect(_on_raise_pressed)
 	_turn_row.add_child(_raise_btn)
 
@@ -170,8 +190,8 @@ func _make_pre_btn(title: String, mode: PreAction) -> DockButton:
 	var b := DockButton.new(title, "dark", 14)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 49)
+	b.enable_feedback()
 	b.pressed.connect(func():
-		AudioManager.play_sfx("click")
 		_pre = PreAction.NONE if _pre == mode else mode
 		_refresh_pre_ui()
 	)
@@ -212,6 +232,7 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	var street := str(snap.get("street", "waiting"))
 	var hand_no := int(snap.get("handNumber", 0))
 	if hand_no != _last_hand or street != _last_street:
+		_clear_preview()
 		_pre = PreAction.NONE
 		_slider_open = false
 		_raise_to = 0
@@ -230,6 +251,7 @@ func update_from_snapshot(snap: Dictionary) -> void:
 		b.queue_free()
 
 	if me.is_empty():
+		_clear_preview()
 		_pre = PreAction.NONE
 		return
 	var status := str(me.get("status", ""))
@@ -238,10 +260,12 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	var sb := maxi(1, int(cfg.get("smallBlind", 10)))
 	var highest := int(snap.get("currentHighestBet", 0))
 	if _highest != highest:
+		_clear_preview()
 		_raise_to = 0
 		_slider_open = false
 	_highest = highest
 	var my_bet := int(me.get("betThisStreet", 0))
+	_committed = my_bet
 	var my_chips := int(me.get("chips", 0))
 	_to_call = maxi(0, _highest - my_bet)
 	_max_total = my_bet + my_chips
@@ -260,6 +284,8 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	var my_turn := GameState.is_my_turn() and in_hand
 
 	if not my_turn:
+		_slider_open = false
+		_clear_preview()
 		_was_my_turn = false
 		if not in_hand:
 			_pre = PreAction.NONE
@@ -310,25 +336,34 @@ func update_from_snapshot(snap: Dictionary) -> void:
 		_slider.set_block_signals(true)
 		_slider.min_value = _min_raise_to
 		_slider.max_value = _max_total
-		_slider.step = sb
+		_step = sb
+		_slider.step = 1
 		_slider.value = _raise_to
 		_slider.set_block_signals(false)
 		_slider_panel.visible = _slider_open
 		_rebuild_presets(total_pot, sb)
 	else:
+		_clear_preview()
 		_info_lbl.visible = true
 		_info_lbl.text = "底池 %s" % Style.amount(total_pot)
 
 	_refresh_raise_ui()
 
 
+func _clear_preview() -> void:
+	_previewing = false
+	preview_changed.emit(0)
+
 func _set_raise_to(val: int) -> void:
+	if _busy: return
+	_previewing = true
 	_raise_to = clampi(val, _min_raise_to, _max_total)
 	_slider.set_value_no_signal(_raise_to)
 	_refresh_raise_ui()
 
 
 func _refresh_raise_ui() -> void:
+	if _previewing: preview_changed.emit(_raise_to-_committed)
 	_slider_val_lbl.text = Style.amount(_raise_to)
 	var allin_raise := _raise_to >= _max_total
 	if not _can_raise:
@@ -369,8 +404,8 @@ func _rebuild_presets(total_pot: int, step_v: int) -> void:
 		var caption := "%s\n%s" % [str(p.label), Style.amount(pv)]
 		var b := DockButton.new(caption,"selected" if on else "dark",12 if pv >= 100000 else 13)
 		b.custom_minimum_size = Vector2(0,45)
+		b.enable_feedback(true)
 		b.pressed.connect(func():
-			AudioManager.play_sfx("chip")
 			_set_raise_to(pv)
 			_rebuild_presets(total_pot, step_v)
 		)
@@ -379,9 +414,10 @@ func _rebuild_presets(total_pot: int, step_v: int) -> void:
 	var sl_btn := DockButton.new("调","dark",13)
 	sl_btn.custom_minimum_size = Vector2(40,45)
 	sl_btn.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	sl_btn.enable_feedback()
 	sl_btn.pressed.connect(func():
-		AudioManager.play_sfx("click")
 		_slider_open = true
+		_set_raise_to(_raise_to)
 		_top_row.hide()
 		_slider_panel.show())
 	_top_row.add_child(sl_btn)
@@ -393,7 +429,7 @@ func close_slider() -> bool:
 	_slider_open = false
 	_slider_panel.hide()
 	_top_row.show()
-	_rebuild_presets(int(GameState.snapshot.get("totalPot",0)),int(_slider.step))
+	_rebuild_presets(int(GameState.snapshot.get("totalPot",0)),_step)
 	return true
 
 
@@ -423,10 +459,12 @@ func _submit(payload: Dictionary) -> void:
 	_slider_open = false
 	_slider_panel.visible = false
 	_top_row.visible = _turn_row.visible and _can_raise
+	_clear_preview()
 	action_submitted.emit(payload)
 
 
 func message(text: String) -> void:
+	_clear_preview()
 	_info_lbl.text = text
 	_info_lbl.visible = true
 	_pre_row.hide()
@@ -438,6 +476,7 @@ func message(text: String) -> void:
 
 func option(title: String, cb: Callable, tone := "dark") -> Button:
 	var b := DockButton.new(title,tone,16)
+	if title == "补充筹码": b.enable_feedback(true)
 	b.pressed.connect(cb)
 	_options.add_child(b)
 	return b

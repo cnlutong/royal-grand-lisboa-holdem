@@ -1,0 +1,18 @@
+{
+  "id": "T08B",
+  "event": "加注",
+  "actor": "shan-ya",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 1,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/standard/shan-ya/02.png",
+    "docs/characters/cinema-v1/production/shan-ya/frames/T08.png"
+  ],
+  "audio": null
+}

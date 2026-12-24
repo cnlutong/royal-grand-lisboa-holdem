@@ -1,0 +1,19 @@
+{
+  "id": "C02",
+  "seconds": 4,
+  "length": 1.9,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": "M06",
+  "refs": [
+    "docs/characters/cinema-v1/production/chen-yao/table.png",
+    "docs/characters/cinema-v1/portraits/03.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P",
+  "original": "C03/take1",
+  "audio_reference": "V34",
+  "note": "原为全押首拍，仅推一摞，改作加注，弃用母片声轨。"
+}

@@ -44,14 +44,53 @@ static func settings(sheet: BottomSheet, open_server: Callable, exit_game: Calla
 		AudioManager.set_muted(not AppSettings.muted)
 		toggle.queue_redraw())
 	page.divider()
+	page.line("游戏语音","已开启" if AppSettings.voice_enabled else "已关闭",Style.MUTED,func():
+		AudioManager.set_voice_enabled(not AppSettings.voice_enabled)
+		back.call())
+	voice_sliders(page.body)
+	page.divider()
 	page.line("角色演出","已开启" if AppSettings.high_fx_quality else "已关闭",Style.MUTED,func():
 		CinemaCast.toggle_motion()
 		back.call())
 	page.line("牌桌风格",TableThemes.get_current().name,Style.MUTED,themes.bind(sheet,back))
+	var deck := "%s · %s" % [AppSettings.CARD_BACKS[AppSettings.card_back].name,
+		AppSettings.CARD_FACES[AppSettings.card_face].name]
+	page.line("扑克牌样式",deck,Style.MUTED,cards.bind(sheet,back))
 	page.line("牌型规则","",Style.MUTED,rules.bind(sheet,back))
 	page.section("连接")
 	_watch_status(page.line(_server_title(),"",Style.GOLD,open_server))
 	page.footer.add_child(Style.action("退出游戏", exit_game))
+
+
+static func voice_sliders(parent: VBoxContainer) -> void:
+	for dealer in [true, false]:
+		var title := "荷官音量" if dealer else "角色音量"
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		parent.add_child(row)
+		row.add_child(Style.label(title, 15))
+		var slider := HSlider.new()
+		slider.accessibility_name = title
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.custom_minimum_size.y = 44
+		slider.scrollable = false
+		slider.value = AudioManager.voice_volume(dealer)
+		row.add_child(slider)
+		var value := Style.label("%d%%" % slider.value, 15, Style.GOLD)
+		value.custom_minimum_size.x = 48
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(value)
+		var state := {"dragging": false}
+		slider.drag_started.connect(func(): state.dragging = true)
+		slider.value_changed.connect(func(percent: float):
+			value.text = "%d%%" % percent
+			AudioManager.set_voice_volume(dealer, int(percent))
+			if not state.dragging:
+				AppSettings.save_settings())
+		slider.drag_ended.connect(func(changed: bool):
+			state.dragging = false
+			if changed:
+				AppSettings.save_settings())
 
 
 static func _server_title() -> String:
@@ -224,3 +263,113 @@ static func rules(sheet: BottomSheet, back: Callable) -> void:
 		page.body.add_child(description)
 		item.pressed.connect(func(): description.visible = not description.visible)
 		page.divider()
+
+
+static func cards(sheet: BottomSheet, back: Callable) -> void:
+	var page := sheet.open_page("扑克牌样式",0,back)
+	var face_list := VBoxContainer.new()
+	face_list.add_theme_constant_override("separation",8)
+	face_list.hide()
+	var backs := ButtonGroup.new()
+	var grid := GridContainer.new()
+	var sets := VBoxContainer.new()
+	sets.hide()
+	Style.options(page.body,"",["牌背","牌面","经典套装"],0,func(i: int):
+		grid.visible = i == 0
+		face_list.visible = i == 1
+		sets.visible = i == 2
+		page.scroll.scroll_vertical = 0)
+	grid.columns = 2
+	grid.resized.connect(func(): grid.columns = 4 if grid.size.x >= 374 else 2)
+	grid.add_theme_constant_override("h_separation",10)
+	grid.add_theme_constant_override("v_separation",10)
+	page.body.add_child(grid)
+	for id in AppSettings.CARD_BACKS:
+		var row := _card_option(grid,backs,id,AppSettings.CARD_BACKS[id].name,id == AppSettings.card_back)
+		var card := PlayingCardView.new(Vector2(68,105))
+		card.preview_back = id
+		row.add_child(card)
+	page.body.add_child(face_list)
+	var faces := ButtonGroup.new()
+	for id in AppSettings.CARD_FACES:
+		var row := _card_option(face_list,faces,id,AppSettings.CARD_FACES[id].name,id == AppSettings.card_face,true)
+		for suit in ["spades","hearts","clubs","diamonds"]:
+			var card := PlayingCardView.new(Vector2(56,88))
+			card.preview_face = id
+			card.set_card({"suit":suit,"rank":[14,13,10,8][row.get_child_count()]})
+			row.add_child(card)
+	page.body.add_child(sets)
+	var presets := ButtonGroup.new()
+	for id in AppSettings.CLASSIC_SETS:
+		var b_choice := _style_button(backs,id)
+		var face := _style_button(faces,id)
+		var row := _card_option(sets,presets,id,AppSettings.CARD_FACES[id].name,
+			b_choice.button_pressed and face.button_pressed,true)
+		var preset := _style_button(presets,id)
+		preset.pressed.connect(func():
+			b_choice.button_pressed = true
+			face.button_pressed = true)
+		var sync := func(_on: bool):
+			preset.button_pressed = b_choice.button_pressed and face.button_pressed
+		b_choice.toggled.connect(sync)
+		face.toggled.connect(sync)
+		for rank in [0,8,9,10]:
+			var card := PlayingCardView.new(Vector2(56,88))
+			if rank == 0:
+				card.preview_back = id
+			else:
+				card.preview_face = id
+				card.set_card({"suit":["hearts","clubs","diamonds"][rank-8],"rank":rank})
+			row.add_child(card)
+	page.footer.add_child(Style.action("保存样式",func():
+		AppSettings.set_card_style(backs.get_pressed_button().get_meta("style_id"),
+			faces.get_pressed_button().get_meta("style_id"))
+		back.call()
+	,true))
+
+
+static func _style_button(group: ButtonGroup, id: String) -> BaseButton:
+	for button in group.get_buttons():
+		if button.get_meta("style_id") == id:
+			return button
+	return null
+
+
+static func _card_option(parent: Container, group: ButtonGroup, id: String, title: String, selected: bool, horizontal := false) -> HBoxContainer:
+	var b := Style.button("","",Callable())
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.toggle_mode = true
+	b.button_group = group
+	b.set_meta("style_id",id)
+	b.accessibility_name = title
+	for state in ["normal","hover","pressed","hover_pressed"]:
+		var active: bool = state.contains("pressed")
+		b.add_theme_stylebox_override(state,UiTheme.make_panel(
+			Color("#15352c") if active else Color.TRANSPARENT,Color.TRANSPARENT,10,0,0,0))
+	parent.add_child(b)
+	var column := BoxContainer.new()
+	column.vertical = not horizontal
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation",7)
+	b.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if horizontal:
+		column.offset_left = 10
+		column.offset_right = -10
+	column.offset_top = 12
+	column.offset_bottom = -10
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",8)
+	column.add_child(row)
+	var label := Style.label(title,14)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(label)
+	column.minimum_size_changed.connect(func(): b.custom_minimum_size.y = column.get_combined_minimum_size().y + 22)
+	b.toggled.connect(func(on: bool):
+		label.text = "✓  "+title if on else title
+		label.add_theme_color_override("font_color",Style.GOLD if on else Style.IVORY))
+	b.button_pressed = selected
+	return row

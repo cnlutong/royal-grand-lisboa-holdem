@@ -1,0 +1,13 @@
+{
+  "detail": null,
+  "source": "variants/C09D/master.mp4",
+  "source_in": 0,
+  "source_out": 4.458333,
+  "voice_ms": 0,
+  "voice_tempo": 1.1159663865546217,
+  "frames": 90,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C09D.mp4"
+}

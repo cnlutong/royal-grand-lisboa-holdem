@@ -1,0 +1,3922 @@
+{
+  "zheng-haonan": {
+    "assets": {
+      "S01": {
+        "bytes": 2671455,
+        "width": 1049,
+        "height": 1499,
+        "alpha": false
+      },
+      "S02": {
+        "bytes": 2660005,
+        "width": 1049,
+        "height": 1500,
+        "alpha": false
+      },
+      "S03": {
+        "bytes": 2622979,
+        "width": 1049,
+        "height": 1500,
+        "alpha": false
+      },
+      "S04": {
+        "bytes": 2752002,
+        "width": 1049,
+        "height": 1499,
+        "alpha": false
+      },
+      "S05": {
+        "bytes": 1918611,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "S06": {
+        "bytes": 1734085,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "S07": {
+        "bytes": 1825271,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "S08": {
+        "bytes": 3111101,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "P01": {
+        "bytes": 2571620,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "P02": {
+        "bytes": 1581697,
+        "width": 1024,
+        "height": 1536,
+        "alpha": true
+      },
+      "P03": {
+        "bytes": 2518254,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "P04": {
+        "bytes": 2369686,
+        "width": 1024,
+        "height": 1536,
+        "alpha": true
+      },
+      "P05": {
+        "bytes": 2651067,
+        "width": 1254,
+        "height": 1254,
+        "alpha": false
+      },
+      "P06": {
+        "bytes": 2507604,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "P07": {
+        "bytes": 2176361,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "P08": {
+        "bytes": 2735924,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "D01": {
+        "bytes": 3554156,
+        "width": 756,
+        "height": 1344,
+        "seconds": 8.0,
+        "frames": 240
+      },
+      "D02": {
+        "bytes": 2299220,
+        "width": 756,
+        "height": 1344,
+        "seconds": 6.0,
+        "frames": 180
+      },
+      "D03": {
+        "bytes": 2281342,
+        "width": 756,
+        "height": 1344,
+        "seconds": 2.9,
+        "frames": 87
+      },
+      "D04": {
+        "bytes": 1098283,
+        "width": 768,
+        "height": 768,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "D05": {
+        "bytes": 2535856,
+        "width": 756,
+        "height": 1344,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "T01": {
+        "bytes": 908514,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "T02": {
+        "bytes": 1096745,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T03": {
+        "bytes": 567488,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T04": {
+        "bytes": 892685,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T05": {
+        "bytes": 291339,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.6,
+        "frames": 18
+      },
+      "T06": {
+        "bytes": 415346,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T07": {
+        "bytes": 402079,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T08": {
+        "bytes": 572568,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T09": {
+        "bytes": 502081,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T10": {
+        "bytes": 406542,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T11": {
+        "bytes": 1205674,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.2,
+        "frames": 36
+      },
+      "T12": {
+        "bytes": 461792,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T13": {
+        "bytes": 401850,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.4,
+        "frames": 42
+      },
+      "T14": {
+        "bytes": 359476,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.266667,
+        "frames": 38
+      },
+      "T15": {
+        "bytes": 536418,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "T16": {
+        "bytes": 844993,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.8,
+        "frames": 54
+      },
+      "C01": {
+        "bytes": 2964911,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C02": {
+        "bytes": 1414970,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.9,
+        "frames": 57
+      },
+      "C03": {
+        "bytes": 1993950,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.0,
+        "frames": 60
+      },
+      "C04": {
+        "bytes": 1162977,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.7,
+        "frames": 81
+      },
+      "C05": {
+        "bytes": 564321,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "C06": {
+        "bytes": 2113259,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C07": {
+        "bytes": 3831192,
+        "width": 1344,
+        "height": 756,
+        "seconds": 5.9,
+        "frames": 177
+      },
+      "C08": {
+        "bytes": 573729,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "C09": {
+        "bytes": 1533189,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.0,
+        "frames": 90
+      },
+      "C10": {
+        "bytes": 2462261,
+        "width": 1344,
+        "height": 756,
+        "seconds": 4.933333,
+        "frames": 148
+      },
+      "V01": {
+        "bytes": 49964,
+        "rate": 24000,
+        "seconds": 1.04,
+        "peak": 0.375,
+        "rms_db": -21.0
+      },
+      "V02": {
+        "bytes": 75404,
+        "rate": 24000,
+        "seconds": 1.57,
+        "peak": 0.3701,
+        "rms_db": -24.38
+      },
+      "V03": {
+        "bytes": 29324,
+        "rate": 24000,
+        "seconds": 0.61,
+        "peak": 0.4415,
+        "rms_db": -24.96
+      },
+      "V04": {
+        "bytes": 73964,
+        "rate": 24000,
+        "seconds": 1.54,
+        "peak": 0.4351,
+        "rms_db": -22.56
+      },
+      "V05": {
+        "bytes": 65804,
+        "rate": 24000,
+        "seconds": 1.37,
+        "peak": 0.4299,
+        "rms_db": -26.1
+      },
+      "V06": {
+        "bytes": 64364,
+        "rate": 24000,
+        "seconds": 1.34,
+        "peak": 0.423,
+        "rms_db": -23.77
+      },
+      "V07": {
+        "bytes": 39404,
+        "rate": 24000,
+        "seconds": 0.82,
+        "peak": 0.3423,
+        "rms_db": -27.51
+      },
+      "V08": {
+        "bytes": 30284,
+        "rate": 24000,
+        "seconds": 0.63,
+        "peak": 0.3385,
+        "rms_db": -25.02
+      },
+      "V09": {
+        "bytes": 47564,
+        "rate": 24000,
+        "seconds": 0.99,
+        "peak": 0.3835,
+        "rms_db": -26.54
+      },
+      "V10": {
+        "bytes": 37964,
+        "rate": 24000,
+        "seconds": 0.79,
+        "peak": 0.2773,
+        "rms_db": -27.4
+      },
+      "V11": {
+        "bytes": 28844,
+        "rate": 24000,
+        "seconds": 0.6,
+        "peak": 0.3265,
+        "rms_db": -24.56
+      },
+      "V12": {
+        "bytes": 22124,
+        "rate": 24000,
+        "seconds": 0.46,
+        "peak": 0.3546,
+        "rms_db": -26.47
+      },
+      "V13": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.3261,
+        "rms_db": -23.25
+      },
+      "V14": {
+        "bytes": 31724,
+        "rate": 24000,
+        "seconds": 0.66,
+        "peak": 0.285,
+        "rms_db": -25.98
+      },
+      "V15": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.2954,
+        "rms_db": -23.06
+      },
+      "V16": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.3474,
+        "rms_db": -23.2
+      },
+      "V17": {
+        "bytes": 27404,
+        "rate": 24000,
+        "seconds": 0.57,
+        "peak": 0.3553,
+        "rms_db": -25.41
+      },
+      "V18": {
+        "bytes": 26924,
+        "rate": 24000,
+        "seconds": 0.56,
+        "peak": 0.3504,
+        "rms_db": -24.01
+      },
+      "V19": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.2732,
+        "rms_db": -24.78
+      },
+      "V20": {
+        "bytes": 47084,
+        "rate": 24000,
+        "seconds": 0.98,
+        "peak": 0.2979,
+        "rms_db": -25.76
+      },
+      "V21": {
+        "bytes": 41804,
+        "rate": 24000,
+        "seconds": 0.87,
+        "peak": 0.3197,
+        "rms_db": -23.08
+      },
+      "V22": {
+        "bytes": 30284,
+        "rate": 24000,
+        "seconds": 0.63,
+        "peak": 0.2689,
+        "rms_db": -25.26
+      },
+      "V23": {
+        "bytes": 28364,
+        "rate": 24000,
+        "seconds": 0.59,
+        "peak": 0.3155,
+        "rms_db": -22.61
+      },
+      "V24": {
+        "bytes": 31724,
+        "rate": 24000,
+        "seconds": 0.66,
+        "peak": 0.3627,
+        "rms_db": -25.52
+      },
+      "V25": {
+        "bytes": 41804,
+        "rate": 24000,
+        "seconds": 0.87,
+        "peak": 0.3214,
+        "rms_db": -24.94
+      },
+      "V26": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.4539,
+        "rms_db": -25.78
+      },
+      "V27": {
+        "bytes": 33164,
+        "rate": 24000,
+        "seconds": 0.69,
+        "peak": 0.3721,
+        "rms_db": -25.54
+      },
+      "V28": {
+        "bytes": 37004,
+        "rate": 24000,
+        "seconds": 0.77,
+        "peak": 0.2504,
+        "rms_db": -27.94
+      },
+      "V29": {
+        "bytes": 38924,
+        "rate": 24000,
+        "seconds": 0.81,
+        "peak": 0.2784,
+        "rms_db": -27.91
+      },
+      "V30": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.2892,
+        "rms_db": -24.77
+      },
+      "V31": {
+        "bytes": 33644,
+        "rate": 24000,
+        "seconds": 0.7,
+        "peak": 0.2996,
+        "rms_db": -25.1
+      },
+      "V32": {
+        "bytes": 36524,
+        "rate": 24000,
+        "seconds": 0.76,
+        "peak": 0.3732,
+        "rms_db": -23.68
+      },
+      "V33": {
+        "bytes": 39884,
+        "rate": 24000,
+        "seconds": 0.83,
+        "peak": 0.315,
+        "rms_db": -24.34
+      },
+      "V34": {
+        "bytes": 37484,
+        "rate": 24000,
+        "seconds": 0.78,
+        "peak": 0.4278,
+        "rms_db": -21.75
+      },
+      "V35": {
+        "bytes": 92684,
+        "rate": 24000,
+        "seconds": 1.93,
+        "peak": 0.3763,
+        "rms_db": -23.15
+      },
+      "V36": {
+        "bytes": 151724,
+        "rate": 24000,
+        "seconds": 3.16,
+        "peak": 0.2532,
+        "rms_db": -26.74
+      },
+      "V37": {
+        "bytes": 101804,
+        "rate": 24000,
+        "seconds": 2.12,
+        "peak": 0.3545,
+        "rms_db": -25.23
+      },
+      "V38": {
+        "bytes": 166604,
+        "rate": 24000,
+        "seconds": 3.47,
+        "peak": 0.4174,
+        "rms_db": -25.91
+      },
+      "V39": {
+        "bytes": 34124,
+        "rate": 24000,
+        "seconds": 0.71,
+        "peak": 0.2799,
+        "rms_db": -26.34
+      },
+      "V40": {
+        "bytes": 37484,
+        "rate": 24000,
+        "seconds": 0.78,
+        "peak": 0.3257,
+        "rms_db": -25.27
+      },
+      "V41": {
+        "bytes": 43724,
+        "rate": 24000,
+        "seconds": 0.91,
+        "peak": 0.3077,
+        "rms_db": -26.09
+      },
+      "V42": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.3301,
+        "rms_db": -23.11
+      },
+      "V43": {
+        "bytes": 53494,
+        "rate": 24000,
+        "seconds": 1.114,
+        "peak": 0.2458,
+        "rms_db": -25.92
+      },
+      "V44": {
+        "bytes": 38924,
+        "rate": 24000,
+        "seconds": 0.81,
+        "peak": 0.3093,
+        "rms_db": -25.4
+      },
+      "V45": {
+        "bytes": 99884,
+        "rate": 24000,
+        "seconds": 2.08,
+        "peak": 0.381,
+        "rms_db": -24.46
+      },
+      "V46": {
+        "bytes": 167084,
+        "rate": 24000,
+        "seconds": 3.48,
+        "peak": 0.3234,
+        "rms_db": -26.9
+      },
+      "V47": {
+        "bytes": 113804,
+        "rate": 24000,
+        "seconds": 2.37,
+        "peak": 0.4317,
+        "rms_db": -25.64
+      },
+      "V48": {
+        "bytes": 48044,
+        "rate": 24000,
+        "seconds": 1.0,
+        "peak": 0.3819,
+        "rms_db": -23.83
+      },
+      "V49": {
+        "bytes": 111404,
+        "rate": 24000,
+        "seconds": 2.32,
+        "peak": 0.3308,
+        "rms_db": -24.97
+      },
+      "V50": {
+        "bytes": 102284,
+        "rate": 24000,
+        "seconds": 2.13,
+        "peak": 0.3554,
+        "rms_db": -21.81
+      },
+      "V51": {
+        "bytes": 201164,
+        "rate": 24000,
+        "seconds": 4.19,
+        "peak": 0.2659,
+        "rms_db": -25.5
+      },
+      "V52": {
+        "bytes": 33164,
+        "rate": 24000,
+        "seconds": 0.69,
+        "peak": 0.4033,
+        "rms_db": -24.01
+      },
+      "V53": {
+        "bytes": 35564,
+        "rate": 24000,
+        "seconds": 0.74,
+        "peak": 0.3171,
+        "rms_db": -22.33
+      },
+      "V54": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.2421,
+        "rms_db": -27.63
+      },
+      "V55": {
+        "bytes": 146924,
+        "rate": 24000,
+        "seconds": 3.06,
+        "peak": 0.3717,
+        "rms_db": -24.01
+      },
+      "V56": {
+        "bytes": 171404,
+        "rate": 24000,
+        "seconds": 3.57,
+        "peak": 0.503,
+        "rms_db": -28.01
+      },
+      "V57": {
+        "bytes": 121484,
+        "rate": 24000,
+        "seconds": 2.53,
+        "peak": 0.34,
+        "rms_db": -28.3
+      },
+      "V58": {
+        "bytes": 94604,
+        "rate": 24000,
+        "seconds": 1.97,
+        "peak": 0.3875,
+        "rms_db": -25.58
+      },
+      "V59": {
+        "bytes": 85004,
+        "rate": 24000,
+        "seconds": 1.77,
+        "peak": 0.4177,
+        "rms_db": -23.8
+      },
+      "V60": {
+        "bytes": 124364,
+        "rate": 24000,
+        "seconds": 2.59,
+        "peak": 0.3932,
+        "rms_db": -25.57
+      },
+      "M01": {
+        "bytes": 9216044,
+        "rate": 48000,
+        "seconds": 48.0,
+        "peak": 0.5161,
+        "rms_db": -17.37
+      },
+      "M02": {
+        "bytes": 672044,
+        "rate": 48000,
+        "seconds": 3.5,
+        "peak": 0.4725,
+        "rms_db": -19.08
+      },
+      "M03": {
+        "bytes": 768044,
+        "rate": 48000,
+        "seconds": 4.0,
+        "peak": 0.5214,
+        "rms_db": -21.05
+      },
+      "M04": {
+        "bytes": 960044,
+        "rate": 48000,
+        "seconds": 5.0,
+        "peak": 0.5208,
+        "rms_db": -18.07
+      },
+      "M05": {
+        "bytes": 672044,
+        "rate": 48000,
+        "seconds": 3.5,
+        "peak": 0.4442,
+        "rms_db": -21.64
+      },
+      "M06": {
+        "bytes": 345644,
+        "rate": 48000,
+        "seconds": 1.8,
+        "peak": 0.5032,
+        "rms_db": -35.65
+      }
+    },
+    "bytes": 95065922,
+    "duplicates": 0,
+    "daily_mean": 0.739,
+    "daily_max": 1.114,
+    "issues": []
+  },
+  "shan-ya": {
+    "assets": {
+      "S01": {
+        "bytes": 270623,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S02": {
+        "bytes": 286728,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S03": {
+        "bytes": 285076,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S04": {
+        "bytes": 293366,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S05": {
+        "bytes": 193832,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S06": {
+        "bytes": 195822,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S07": {
+        "bytes": 192789,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S08": {
+        "bytes": 222178,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "P01": {
+        "bytes": 335300,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P02": {
+        "bytes": 225573,
+        "width": 627,
+        "height": 770,
+        "alpha": true
+      },
+      "P03": {
+        "bytes": 365466,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P04": {
+        "bytes": 268380,
+        "width": 627,
+        "height": 484,
+        "alpha": true
+      },
+      "P05": {
+        "bytes": 341781,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P06": {
+        "bytes": 376332,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P07": {
+        "bytes": 348975,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P08": {
+        "bytes": 501055,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "D01": {
+        "bytes": 1763280,
+        "width": 756,
+        "height": 1344,
+        "seconds": 8.0,
+        "frames": 240
+      },
+      "D02": {
+        "bytes": 1603198,
+        "width": 756,
+        "height": 1344,
+        "seconds": 6.0,
+        "frames": 180
+      },
+      "D03": {
+        "bytes": 1267120,
+        "width": 756,
+        "height": 1344,
+        "seconds": 2.9,
+        "frames": 87
+      },
+      "D04": {
+        "bytes": 927488,
+        "width": 768,
+        "height": 768,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "D05": {
+        "bytes": 1390127,
+        "width": 756,
+        "height": 1344,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "T01": {
+        "bytes": 404067,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "T02": {
+        "bytes": 470231,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T03": {
+        "bytes": 281348,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T04": {
+        "bytes": 582532,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T05": {
+        "bytes": 211799,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.6,
+        "frames": 18
+      },
+      "T06": {
+        "bytes": 237594,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T07": {
+        "bytes": 231685,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T08": {
+        "bytes": 288546,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T09": {
+        "bytes": 372020,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T10": {
+        "bytes": 263482,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T11": {
+        "bytes": 713458,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.2,
+        "frames": 36
+      },
+      "T12": {
+        "bytes": 207219,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T13": {
+        "bytes": 346115,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.4,
+        "frames": 42
+      },
+      "T14": {
+        "bytes": 249464,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.266016,
+        "frames": 38
+      },
+      "T15": {
+        "bytes": 300182,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "T16": {
+        "bytes": 394244,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.8,
+        "frames": 54
+      },
+      "C01": {
+        "bytes": 1606005,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C02": {
+        "bytes": 963903,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.9,
+        "frames": 57
+      },
+      "C03": {
+        "bytes": 1138014,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.0,
+        "frames": 60
+      },
+      "C04": {
+        "bytes": 662431,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.7,
+        "frames": 81
+      },
+      "C05": {
+        "bytes": 528223,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "C06": {
+        "bytes": 1561429,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C07": {
+        "bytes": 2003911,
+        "width": 1344,
+        "height": 756,
+        "seconds": 5.9,
+        "frames": 177
+      },
+      "C08": {
+        "bytes": 802340,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "C09": {
+        "bytes": 1005680,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.0,
+        "frames": 90
+      },
+      "C10": {
+        "bytes": 1909894,
+        "width": 1344,
+        "height": 756,
+        "seconds": 4.933333,
+        "frames": 148
+      },
+      "V01": {
+        "bytes": 88364,
+        "rate": 24000,
+        "seconds": 1.84,
+        "peak": 0.4712,
+        "rms_db": -26.24
+      },
+      "V02": {
+        "bytes": 69164,
+        "rate": 24000,
+        "seconds": 1.44,
+        "peak": 0.532,
+        "rms_db": -22.26
+      },
+      "V03": {
+        "bytes": 57644,
+        "rate": 24000,
+        "seconds": 1.2,
+        "peak": 0.4008,
+        "rms_db": -22.24
+      },
+      "V04": {
+        "bytes": 53804,
+        "rate": 24000,
+        "seconds": 1.12,
+        "peak": 0.4052,
+        "rms_db": -23.49
+      },
+      "V05": {
+        "bytes": 50444,
+        "rate": 24000,
+        "seconds": 1.05,
+        "peak": 0.4439,
+        "rms_db": -23.1
+      },
+      "V06": {
+        "bytes": 97004,
+        "rate": 24000,
+        "seconds": 2.02,
+        "peak": 0.4585,
+        "rms_db": -23.76
+      },
+      "V07": {
+        "bytes": 52728,
+        "rate": 24000,
+        "seconds": 1.098,
+        "peak": 0.4199,
+        "rms_db": -23.77
+      },
+      "V08": {
+        "bytes": 32204,
+        "rate": 24000,
+        "seconds": 0.67,
+        "peak": 0.4176,
+        "rms_db": -23.36
+      },
+      "V09": {
+        "bytes": 30284,
+        "rate": 24000,
+        "seconds": 0.63,
+        "peak": 0.3643,
+        "rms_db": -24.85
+      },
+      "V10": {
+        "bytes": 20684,
+        "rate": 24000,
+        "seconds": 0.43,
+        "peak": 0.3072,
+        "rms_db": -24.7
+      },
+      "V11": {
+        "bytes": 25484,
+        "rate": 24000,
+        "seconds": 0.53,
+        "peak": 0.3221,
+        "rms_db": -24.37
+      },
+      "V12": {
+        "bytes": 37004,
+        "rate": 24000,
+        "seconds": 0.77,
+        "peak": 0.2927,
+        "rms_db": -25.13
+      },
+      "V13": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.3222,
+        "rms_db": -23.65
+      },
+      "V14": {
+        "bytes": 39404,
+        "rate": 24000,
+        "seconds": 0.82,
+        "peak": 0.3251,
+        "rms_db": -23.85
+      },
+      "V15": {
+        "bytes": 37484,
+        "rate": 24000,
+        "seconds": 0.78,
+        "peak": 0.4064,
+        "rms_db": -24.59
+      },
+      "V16": {
+        "bytes": 37004,
+        "rate": 24000,
+        "seconds": 0.77,
+        "peak": 0.3401,
+        "rms_db": -23.54
+      },
+      "V17": {
+        "bytes": 35564,
+        "rate": 24000,
+        "seconds": 0.74,
+        "peak": 0.3006,
+        "rms_db": -27.79
+      },
+      "V18": {
+        "bytes": 24524,
+        "rate": 24000,
+        "seconds": 0.51,
+        "peak": 0.4141,
+        "rms_db": -22.57
+      },
+      "V19": {
+        "bytes": 43724,
+        "rate": 24000,
+        "seconds": 0.91,
+        "peak": 0.4239,
+        "rms_db": -24.62
+      },
+      "V20": {
+        "bytes": 33644,
+        "rate": 24000,
+        "seconds": 0.7,
+        "peak": 0.292,
+        "rms_db": -24.3
+      },
+      "V21": {
+        "bytes": 45164,
+        "rate": 24000,
+        "seconds": 0.94,
+        "peak": 0.3385,
+        "rms_db": -23.22
+      },
+      "V22": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.3549,
+        "rms_db": -26.94
+      },
+      "V23": {
+        "bytes": 26924,
+        "rate": 24000,
+        "seconds": 0.56,
+        "peak": 0.2848,
+        "rms_db": -23.99
+      },
+      "V24": {
+        "bytes": 44204,
+        "rate": 24000,
+        "seconds": 0.92,
+        "peak": 0.3841,
+        "rms_db": -24.78
+      },
+      "V25": {
+        "bytes": 50444,
+        "rate": 24000,
+        "seconds": 1.05,
+        "peak": 0.3301,
+        "rms_db": -23.61
+      },
+      "V26": {
+        "bytes": 43724,
+        "rate": 24000,
+        "seconds": 0.91,
+        "peak": 0.3346,
+        "rms_db": -24.23
+      },
+      "V27": {
+        "bytes": 25484,
+        "rate": 24000,
+        "seconds": 0.53,
+        "peak": 0.3906,
+        "rms_db": -25.02
+      },
+      "V28": {
+        "bytes": 27884,
+        "rate": 24000,
+        "seconds": 0.58,
+        "peak": 0.3575,
+        "rms_db": -24.47
+      },
+      "V29": {
+        "bytes": 48524,
+        "rate": 24000,
+        "seconds": 1.01,
+        "peak": 0.3677,
+        "rms_db": -25.52
+      },
+      "V30": {
+        "bytes": 31724,
+        "rate": 24000,
+        "seconds": 0.66,
+        "peak": 0.2481,
+        "rms_db": -25.11
+      },
+      "V31": {
+        "bytes": 26924,
+        "rate": 24000,
+        "seconds": 0.56,
+        "peak": 0.3626,
+        "rms_db": -24.28
+      },
+      "V32": {
+        "bytes": 28364,
+        "rate": 24000,
+        "seconds": 0.59,
+        "peak": 0.3192,
+        "rms_db": -26.44
+      },
+      "V33": {
+        "bytes": 37484,
+        "rate": 24000,
+        "seconds": 0.78,
+        "peak": 0.472,
+        "rms_db": -23.2
+      },
+      "V34": {
+        "bytes": 93644,
+        "rate": 24000,
+        "seconds": 1.95,
+        "peak": 0.4831,
+        "rms_db": -24.54
+      },
+      "V35": {
+        "bytes": 103724,
+        "rate": 24000,
+        "seconds": 2.16,
+        "peak": 0.4402,
+        "rms_db": -25.27
+      },
+      "V36": {
+        "bytes": 134444,
+        "rate": 24000,
+        "seconds": 2.8,
+        "peak": 0.3579,
+        "rms_db": -26.05
+      },
+      "V37": {
+        "bytes": 77804,
+        "rate": 24000,
+        "seconds": 1.62,
+        "peak": 0.3921,
+        "rms_db": -23.83
+      },
+      "V38": {
+        "bytes": 147884,
+        "rate": 24000,
+        "seconds": 3.08,
+        "peak": 0.358,
+        "rms_db": -25.78
+      },
+      "V39": {
+        "bytes": 36524,
+        "rate": 24000,
+        "seconds": 0.76,
+        "peak": 0.3944,
+        "rms_db": -24.83
+      },
+      "V40": {
+        "bytes": 27884,
+        "rate": 24000,
+        "seconds": 0.58,
+        "peak": 0.4132,
+        "rms_db": -24.56
+      },
+      "V41": {
+        "bytes": 31724,
+        "rate": 24000,
+        "seconds": 0.66,
+        "peak": 0.2729,
+        "rms_db": -24.39
+      },
+      "V42": {
+        "bytes": 29804,
+        "rate": 24000,
+        "seconds": 0.62,
+        "peak": 0.3892,
+        "rms_db": -25.38
+      },
+      "V43": {
+        "bytes": 45644,
+        "rate": 24000,
+        "seconds": 0.95,
+        "peak": 0.3749,
+        "rms_db": -23.21
+      },
+      "V44": {
+        "bytes": 37004,
+        "rate": 24000,
+        "seconds": 0.77,
+        "peak": 0.3592,
+        "rms_db": -24.04
+      },
+      "V45": {
+        "bytes": 93644,
+        "rate": 24000,
+        "seconds": 1.95,
+        "peak": 0.369,
+        "rms_db": -25.73
+      },
+      "V46": {
+        "bytes": 97004,
+        "rate": 24000,
+        "seconds": 2.02,
+        "peak": 0.3894,
+        "rms_db": -25.37
+      },
+      "V47": {
+        "bytes": 74924,
+        "rate": 24000,
+        "seconds": 1.56,
+        "peak": 0.5244,
+        "rms_db": -23.67
+      },
+      "V48": {
+        "bytes": 91244,
+        "rate": 24000,
+        "seconds": 1.9,
+        "peak": 0.3862,
+        "rms_db": -25.43
+      },
+      "V49": {
+        "bytes": 86924,
+        "rate": 24000,
+        "seconds": 1.81,
+        "peak": 0.4764,
+        "rms_db": -22.18
+      },
+      "V50": {
+        "bytes": 116684,
+        "rate": 24000,
+        "seconds": 2.43,
+        "peak": 0.3699,
+        "rms_db": -24.98
+      },
+      "V51": {
+        "bytes": 140204,
+        "rate": 24000,
+        "seconds": 2.92,
+        "peak": 0.478,
+        "rms_db": -23.2
+      },
+      "V52": {
+        "bytes": 40844,
+        "rate": 24000,
+        "seconds": 0.85,
+        "peak": 0.2855,
+        "rms_db": -25.06
+      },
+      "V53": {
+        "bytes": 35564,
+        "rate": 24000,
+        "seconds": 0.74,
+        "peak": 0.367,
+        "rms_db": -22.88
+      },
+      "V54": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.373,
+        "rms_db": -26.99
+      },
+      "V55": {
+        "bytes": 100364,
+        "rate": 24000,
+        "seconds": 2.09,
+        "peak": 0.4204,
+        "rms_db": -24.13
+      },
+      "V56": {
+        "bytes": 66284,
+        "rate": 24000,
+        "seconds": 1.38,
+        "peak": 0.3383,
+        "rms_db": -27.07
+      },
+      "V57": {
+        "bytes": 85484,
+        "rate": 24000,
+        "seconds": 1.78,
+        "peak": 0.3658,
+        "rms_db": -25.55
+      },
+      "V58": {
+        "bytes": 71084,
+        "rate": 24000,
+        "seconds": 1.48,
+        "peak": 0.4334,
+        "rms_db": -22.87
+      },
+      "V59": {
+        "bytes": 90284,
+        "rate": 24000,
+        "seconds": 1.88,
+        "peak": 0.4007,
+        "rms_db": -24.22
+      },
+      "V60": {
+        "bytes": 90284,
+        "rate": 24000,
+        "seconds": 1.88,
+        "peak": 0.4369,
+        "rms_db": -25.35
+      },
+      "M01": {
+        "bytes": 9600078,
+        "rate": 48000,
+        "seconds": 50.0,
+        "peak": 0.4243,
+        "rms_db": -25.63
+      },
+      "M02": {
+        "bytes": 729678,
+        "rate": 48000,
+        "seconds": 3.8,
+        "peak": 0.394,
+        "rms_db": -22.0
+      },
+      "M03": {
+        "bytes": 768078,
+        "rate": 48000,
+        "seconds": 4.0,
+        "peak": 0.4243,
+        "rms_db": -25.06
+      },
+      "M04": {
+        "bytes": 960078,
+        "rate": 48000,
+        "seconds": 5.0,
+        "peak": 0.3561,
+        "rms_db": -22.35
+      },
+      "M05": {
+        "bytes": 672078,
+        "rate": 48000,
+        "seconds": 3.5,
+        "peak": 0.1577,
+        "rms_db": -31.33
+      },
+      "M06": {
+        "bytes": 384078,
+        "rate": 48000,
+        "seconds": 2.0,
+        "peak": 0.3451,
+        "rms_db": -42.13
+      }
+    },
+    "bytes": 45955217,
+    "duplicates": 0,
+    "daily_mean": 0.736,
+    "daily_max": 1.098,
+    "issues": []
+  },
+  "chen-yao": {
+    "assets": {
+      "S01": {
+        "bytes": 246103,
+        "width": 378,
+        "height": 489,
+        "alpha": false
+      },
+      "S02": {
+        "bytes": 2109087,
+        "width": 1024,
+        "height": 1536,
+        "alpha": false
+      },
+      "S03": {
+        "bytes": 251458,
+        "width": 378,
+        "height": 489,
+        "alpha": false
+      },
+      "S04": {
+        "bytes": 249477,
+        "width": 378,
+        "height": 489,
+        "alpha": false
+      },
+      "S05": {
+        "bytes": 188010,
+        "width": 378,
+        "height": 523,
+        "alpha": false
+      },
+      "S06": {
+        "bytes": 186548,
+        "width": 378,
+        "height": 523,
+        "alpha": false
+      },
+      "S07": {
+        "bytes": 185895,
+        "width": 378,
+        "height": 523,
+        "alpha": false
+      },
+      "S08": {
+        "bytes": 206402,
+        "width": 378,
+        "height": 523,
+        "alpha": false
+      },
+      "P01": {
+        "bytes": 335434,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P02": {
+        "bytes": 224755,
+        "width": 627,
+        "height": 770,
+        "alpha": true
+      },
+      "P03": {
+        "bytes": 367899,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P04": {
+        "bytes": 244703,
+        "width": 627,
+        "height": 484,
+        "alpha": true
+      },
+      "P05": {
+        "bytes": 334561,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P06": {
+        "bytes": 364979,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P07": {
+        "bytes": 355785,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P08": {
+        "bytes": 449922,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "D01": {
+        "bytes": 2217390,
+        "width": 756,
+        "height": 1344,
+        "seconds": 8.0,
+        "frames": 240
+      },
+      "D02": {
+        "bytes": 915151,
+        "width": 756,
+        "height": 1344,
+        "seconds": 6.0,
+        "frames": 180
+      },
+      "D03": {
+        "bytes": 1134181,
+        "width": 756,
+        "height": 1344,
+        "seconds": 2.9,
+        "frames": 87
+      },
+      "D04": {
+        "bytes": 624358,
+        "width": 768,
+        "height": 768,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "D05": {
+        "bytes": 1878610,
+        "width": 756,
+        "height": 1344,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "T01": {
+        "bytes": 446143,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "T02": {
+        "bytes": 535160,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T03": {
+        "bytes": 199110,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T04": {
+        "bytes": 459404,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T05": {
+        "bytes": 164253,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.6,
+        "frames": 18
+      },
+      "T06": {
+        "bytes": 197311,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T07": {
+        "bytes": 268775,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T08": {
+        "bytes": 283755,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T09": {
+        "bytes": 246956,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T10": {
+        "bytes": 218275,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T11": {
+        "bytes": 811361,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.2,
+        "frames": 36
+      },
+      "T12": {
+        "bytes": 282076,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T13": {
+        "bytes": 208432,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.4,
+        "frames": 42
+      },
+      "T14": {
+        "bytes": 302221,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.266667,
+        "frames": 38
+      },
+      "T15": {
+        "bytes": 262466,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "T16": {
+        "bytes": 410130,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.8,
+        "frames": 54
+      },
+      "C01": {
+        "bytes": 1957627,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C02": {
+        "bytes": 893937,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.9,
+        "frames": 57
+      },
+      "C03": {
+        "bytes": 1206594,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.0,
+        "frames": 60
+      },
+      "C04": {
+        "bytes": 759900,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.7,
+        "frames": 81
+      },
+      "C05": {
+        "bytes": 356541,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "C06": {
+        "bytes": 1597379,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C07": {
+        "bytes": 2213545,
+        "width": 1344,
+        "height": 756,
+        "seconds": 5.9,
+        "frames": 177
+      },
+      "C08": {
+        "bytes": 400940,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "C09": {
+        "bytes": 636968,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.0,
+        "frames": 90
+      },
+      "C10": {
+        "bytes": 1398285,
+        "width": 1344,
+        "height": 756,
+        "seconds": 4.933333,
+        "frames": 148
+      },
+      "V01": {
+        "bytes": 75884,
+        "rate": 24000,
+        "seconds": 1.58,
+        "peak": 0.3646,
+        "rms_db": -22.38
+      },
+      "V02": {
+        "bytes": 57644,
+        "rate": 24000,
+        "seconds": 1.2,
+        "peak": 0.3512,
+        "rms_db": -21.51
+      },
+      "V03": {
+        "bytes": 93644,
+        "rate": 24000,
+        "seconds": 1.95,
+        "peak": 0.415,
+        "rms_db": -24.33
+      },
+      "V04": {
+        "bytes": 49004,
+        "rate": 24000,
+        "seconds": 1.02,
+        "peak": 0.3355,
+        "rms_db": -22.28
+      },
+      "V05": {
+        "bytes": 85484,
+        "rate": 24000,
+        "seconds": 1.78,
+        "peak": 0.4679,
+        "rms_db": -20.09
+      },
+      "V06": {
+        "bytes": 52364,
+        "rate": 24000,
+        "seconds": 1.09,
+        "peak": 0.4339,
+        "rms_db": -21.59
+      },
+      "V07": {
+        "bytes": 31244,
+        "rate": 24000,
+        "seconds": 0.65,
+        "peak": 0.4004,
+        "rms_db": -22.84
+      },
+      "V08": {
+        "bytes": 45644,
+        "rate": 24000,
+        "seconds": 0.95,
+        "peak": 0.3608,
+        "rms_db": -23.43
+      },
+      "V09": {
+        "bytes": 49004,
+        "rate": 24000,
+        "seconds": 1.02,
+        "peak": 0.2762,
+        "rms_db": -23.37
+      },
+      "V10": {
+        "bytes": 29804,
+        "rate": 24000,
+        "seconds": 0.62,
+        "peak": 0.2753,
+        "rms_db": -24.95
+      },
+      "V11": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.2946,
+        "rms_db": -23.88
+      },
+      "V12": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.2807,
+        "rms_db": -25.49
+      },
+      "V13": {
+        "bytes": 40364,
+        "rate": 24000,
+        "seconds": 0.84,
+        "peak": 0.3028,
+        "rms_db": -24.36
+      },
+      "V14": {
+        "bytes": 47084,
+        "rate": 24000,
+        "seconds": 0.98,
+        "peak": 0.371,
+        "rms_db": -20.55
+      },
+      "V15": {
+        "bytes": 47084,
+        "rate": 24000,
+        "seconds": 0.98,
+        "peak": 0.3013,
+        "rms_db": -20.79
+      },
+      "V16": {
+        "bytes": 38444,
+        "rate": 24000,
+        "seconds": 0.8,
+        "peak": 0.2971,
+        "rms_db": -21.61
+      },
+      "V17": {
+        "bytes": 26444,
+        "rate": 24000,
+        "seconds": 0.55,
+        "peak": 0.2745,
+        "rms_db": -21.7
+      },
+      "V18": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.3084,
+        "rms_db": -24.73
+      },
+      "V19": {
+        "bytes": 35564,
+        "rate": 24000,
+        "seconds": 0.74,
+        "peak": 0.3354,
+        "rms_db": -21.03
+      },
+      "V20": {
+        "bytes": 33644,
+        "rate": 24000,
+        "seconds": 0.7,
+        "peak": 0.353,
+        "rms_db": -22.14
+      },
+      "V21": {
+        "bytes": 42284,
+        "rate": 24000,
+        "seconds": 0.88,
+        "peak": 0.369,
+        "rms_db": -23.66
+      },
+      "V22": {
+        "bytes": 37484,
+        "rate": 24000,
+        "seconds": 0.78,
+        "peak": 0.3071,
+        "rms_db": -22.92
+      },
+      "V23": {
+        "bytes": 56248,
+        "rate": 24000,
+        "seconds": 1.171,
+        "peak": 0.2524,
+        "rms_db": -25.37
+      },
+      "V24": {
+        "bytes": 48044,
+        "rate": 24000,
+        "seconds": 1.0,
+        "peak": 0.3131,
+        "rms_db": -23.3
+      },
+      "V25": {
+        "bytes": 41804,
+        "rate": 24000,
+        "seconds": 0.87,
+        "peak": 0.3032,
+        "rms_db": -23.85
+      },
+      "V26": {
+        "bytes": 32204,
+        "rate": 24000,
+        "seconds": 0.67,
+        "peak": 0.3256,
+        "rms_db": -23.99
+      },
+      "V27": {
+        "bytes": 45164,
+        "rate": 24000,
+        "seconds": 0.94,
+        "peak": 0.3352,
+        "rms_db": -23.15
+      },
+      "V28": {
+        "bytes": 38444,
+        "rate": 24000,
+        "seconds": 0.8,
+        "peak": 0.3388,
+        "rms_db": -23.36
+      },
+      "V29": {
+        "bytes": 50942,
+        "rate": 24000,
+        "seconds": 1.06,
+        "peak": 0.3085,
+        "rms_db": -25.55
+      },
+      "V30": {
+        "bytes": 34124,
+        "rate": 24000,
+        "seconds": 0.71,
+        "peak": 0.2507,
+        "rms_db": -26.25
+      },
+      "V31": {
+        "bytes": 26924,
+        "rate": 24000,
+        "seconds": 0.56,
+        "peak": 0.3365,
+        "rms_db": -22.1
+      },
+      "V32": {
+        "bytes": 38444,
+        "rate": 24000,
+        "seconds": 0.8,
+        "peak": 0.3524,
+        "rms_db": -24.76
+      },
+      "V33": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.3557,
+        "rms_db": -22.76
+      },
+      "V34": {
+        "bytes": 49964,
+        "rate": 24000,
+        "seconds": 1.04,
+        "peak": 0.3948,
+        "rms_db": -21.34
+      },
+      "V35": {
+        "bytes": 83564,
+        "rate": 24000,
+        "seconds": 1.74,
+        "peak": 0.3983,
+        "rms_db": -23.0
+      },
+      "V36": {
+        "bytes": 137804,
+        "rate": 24000,
+        "seconds": 2.87,
+        "peak": 0.4699,
+        "rms_db": -23.06
+      },
+      "V37": {
+        "bytes": 96524,
+        "rate": 24000,
+        "seconds": 2.01,
+        "peak": 0.3707,
+        "rms_db": -22.69
+      },
+      "V38": {
+        "bytes": 147404,
+        "rate": 24000,
+        "seconds": 3.07,
+        "peak": 0.3669,
+        "rms_db": -24.72
+      },
+      "V39": {
+        "bytes": 43244,
+        "rate": 24000,
+        "seconds": 0.9,
+        "peak": 0.3636,
+        "rms_db": -25.22
+      },
+      "V40": {
+        "bytes": 32204,
+        "rate": 24000,
+        "seconds": 0.67,
+        "peak": 0.334,
+        "rms_db": -22.78
+      },
+      "V41": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.2689,
+        "rms_db": -23.13
+      },
+      "V42": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.2597,
+        "rms_db": -21.15
+      },
+      "V43": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.314,
+        "rms_db": -23.18
+      },
+      "V44": {
+        "bytes": 46124,
+        "rate": 24000,
+        "seconds": 0.96,
+        "peak": 0.2863,
+        "rms_db": -25.01
+      },
+      "V45": {
+        "bytes": 109964,
+        "rate": 24000,
+        "seconds": 2.29,
+        "peak": 0.4043,
+        "rms_db": -21.43
+      },
+      "V46": {
+        "bytes": 124844,
+        "rate": 24000,
+        "seconds": 2.6,
+        "peak": 0.2925,
+        "rms_db": -22.59
+      },
+      "V47": {
+        "bytes": 126284,
+        "rate": 24000,
+        "seconds": 2.63,
+        "peak": 0.3821,
+        "rms_db": -23.49
+      },
+      "V48": {
+        "bytes": 133004,
+        "rate": 24000,
+        "seconds": 2.77,
+        "peak": 0.3998,
+        "rms_db": -25.52
+      },
+      "V49": {
+        "bytes": 130124,
+        "rate": 24000,
+        "seconds": 2.71,
+        "peak": 0.4198,
+        "rms_db": -22.66
+      },
+      "V50": {
+        "bytes": 119564,
+        "rate": 24000,
+        "seconds": 2.49,
+        "peak": 0.3734,
+        "rms_db": -23.27
+      },
+      "V51": {
+        "bytes": 202124,
+        "rate": 24000,
+        "seconds": 4.21,
+        "peak": 0.3964,
+        "rms_db": -23.96
+      },
+      "V52": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.4306,
+        "rms_db": -27.45
+      },
+      "V53": {
+        "bytes": 33644,
+        "rate": 24000,
+        "seconds": 0.7,
+        "peak": 0.2693,
+        "rms_db": -25.66
+      },
+      "V54": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.2921,
+        "rms_db": -22.38
+      },
+      "V55": {
+        "bytes": 159404,
+        "rate": 24000,
+        "seconds": 3.32,
+        "peak": 0.274,
+        "rms_db": -25.04
+      },
+      "V56": {
+        "bytes": 86444,
+        "rate": 24000,
+        "seconds": 1.8,
+        "peak": 0.3046,
+        "rms_db": -20.35
+      },
+      "V57": {
+        "bytes": 92204,
+        "rate": 24000,
+        "seconds": 1.92,
+        "peak": 0.3745,
+        "rms_db": -22.24
+      },
+      "V58": {
+        "bytes": 52844,
+        "rate": 24000,
+        "seconds": 1.1,
+        "peak": 0.3948,
+        "rms_db": -21.82
+      },
+      "V59": {
+        "bytes": 65324,
+        "rate": 24000,
+        "seconds": 1.36,
+        "peak": 0.4883,
+        "rms_db": -23.79
+      },
+      "V60": {
+        "bytes": 114284,
+        "rate": 24000,
+        "seconds": 2.38,
+        "peak": 0.4497,
+        "rms_db": -22.49
+      },
+      "M01": {
+        "bytes": 9600078,
+        "rate": 48000,
+        "seconds": 50.0,
+        "peak": 0.489,
+        "rms_db": -25.67
+      },
+      "M02": {
+        "bytes": 729678,
+        "rate": 48000,
+        "seconds": 3.8,
+        "peak": 0.282,
+        "rms_db": -25.52
+      },
+      "M03": {
+        "bytes": 768078,
+        "rate": 48000,
+        "seconds": 4.0,
+        "peak": 0.489,
+        "rms_db": -19.54
+      },
+      "M04": {
+        "bytes": 960078,
+        "rate": 48000,
+        "seconds": 5.0,
+        "peak": 0.2701,
+        "rms_db": -24.62
+      },
+      "M05": {
+        "bytes": 672078,
+        "rate": 48000,
+        "seconds": 3.5,
+        "peak": 0.3109,
+        "rms_db": -25.14
+      },
+      "M06": {
+        "bytes": 384078,
+        "rate": 48000,
+        "seconds": 2.0,
+        "peak": 0.069,
+        "rms_db": -49.87
+      }
+    },
+    "bytes": 46722942,
+    "duplicates": 0,
+    "daily_mean": 0.795,
+    "daily_max": 1.171,
+    "issues": []
+  },
+  "da-run-fa": {
+    "assets": {
+      "S01": {
+        "bytes": 329557,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S02": {
+        "bytes": 331101,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S03": {
+        "bytes": 329647,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S04": {
+        "bytes": 317185,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S05": {
+        "bytes": 226524,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S06": {
+        "bytes": 213178,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S07": {
+        "bytes": 226124,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "S08": {
+        "bytes": 282804,
+        "width": 378,
+        "height": 506,
+        "alpha": false
+      },
+      "P01": {
+        "bytes": 408269,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P02": {
+        "bytes": 302330,
+        "width": 627,
+        "height": 785,
+        "alpha": true
+      },
+      "P03": {
+        "bytes": 414459,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P04": {
+        "bytes": 325656,
+        "width": 627,
+        "height": 469,
+        "alpha": true
+      },
+      "P05": {
+        "bytes": 408953,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P06": {
+        "bytes": 448254,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P07": {
+        "bytes": 392044,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P08": {
+        "bytes": 463272,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "D01": {
+        "bytes": 2950388,
+        "width": 756,
+        "height": 1344,
+        "seconds": 8.0,
+        "frames": 240
+      },
+      "D02": {
+        "bytes": 956904,
+        "width": 756,
+        "height": 1344,
+        "seconds": 6.0,
+        "frames": 180
+      },
+      "D03": {
+        "bytes": 1436955,
+        "width": 756,
+        "height": 1344,
+        "seconds": 2.9,
+        "frames": 87
+      },
+      "D04": {
+        "bytes": 913523,
+        "width": 768,
+        "height": 768,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "D05": {
+        "bytes": 2185058,
+        "width": 756,
+        "height": 1344,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "T01": {
+        "bytes": 527603,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "T02": {
+        "bytes": 773598,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T03": {
+        "bytes": 238166,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T04": {
+        "bytes": 658463,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T05": {
+        "bytes": 234526,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.6,
+        "frames": 18
+      },
+      "T06": {
+        "bytes": 320574,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T07": {
+        "bytes": 320728,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T08": {
+        "bytes": 418115,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T09": {
+        "bytes": 416039,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T10": {
+        "bytes": 378367,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T11": {
+        "bytes": 876375,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.2,
+        "frames": 36
+      },
+      "T12": {
+        "bytes": 317061,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T13": {
+        "bytes": 359215,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.4,
+        "frames": 42
+      },
+      "T14": {
+        "bytes": 483055,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.266016,
+        "frames": 38
+      },
+      "T15": {
+        "bytes": 306120,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "T16": {
+        "bytes": 555316,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.8,
+        "frames": 54
+      },
+      "C01": {
+        "bytes": 1825246,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C02": {
+        "bytes": 1216817,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.9,
+        "frames": 57
+      },
+      "C03": {
+        "bytes": 1298193,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.0,
+        "frames": 60
+      },
+      "C04": {
+        "bytes": 823687,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.7,
+        "frames": 81
+      },
+      "C05": {
+        "bytes": 525392,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "C06": {
+        "bytes": 1956197,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C07": {
+        "bytes": 2706892,
+        "width": 1344,
+        "height": 756,
+        "seconds": 5.9,
+        "frames": 177
+      },
+      "C08": {
+        "bytes": 487504,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "C09": {
+        "bytes": 1457557,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.0,
+        "frames": 90
+      },
+      "C10": {
+        "bytes": 1667100,
+        "width": 1344,
+        "height": 756,
+        "seconds": 4.933333,
+        "frames": 148
+      },
+      "V01": {
+        "bytes": 78764,
+        "rate": 24000,
+        "seconds": 1.64,
+        "peak": 0.4458,
+        "rms_db": -24.73
+      },
+      "V02": {
+        "bytes": 77324,
+        "rate": 24000,
+        "seconds": 1.61,
+        "peak": 0.4301,
+        "rms_db": -24.08
+      },
+      "V03": {
+        "bytes": 68684,
+        "rate": 24000,
+        "seconds": 1.43,
+        "peak": 0.4091,
+        "rms_db": -22.43
+      },
+      "V04": {
+        "bytes": 58604,
+        "rate": 24000,
+        "seconds": 1.22,
+        "peak": 0.3972,
+        "rms_db": -22.5
+      },
+      "V05": {
+        "bytes": 88844,
+        "rate": 24000,
+        "seconds": 1.85,
+        "peak": 0.3607,
+        "rms_db": -24.51
+      },
+      "V06": {
+        "bytes": 147884,
+        "rate": 24000,
+        "seconds": 3.08,
+        "peak": 0.4115,
+        "rms_db": -25.79
+      },
+      "V07": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.3404,
+        "rms_db": -25.46
+      },
+      "V08": {
+        "bytes": 33164,
+        "rate": 24000,
+        "seconds": 0.69,
+        "peak": 0.4428,
+        "rms_db": -23.78
+      },
+      "V09": {
+        "bytes": 29324,
+        "rate": 24000,
+        "seconds": 0.61,
+        "peak": 0.3318,
+        "rms_db": -25.95
+      },
+      "V10": {
+        "bytes": 23564,
+        "rate": 24000,
+        "seconds": 0.49,
+        "peak": 0.3342,
+        "rms_db": -25.44
+      },
+      "V11": {
+        "bytes": 37964,
+        "rate": 24000,
+        "seconds": 0.79,
+        "peak": 0.3577,
+        "rms_db": -25.77
+      },
+      "V12": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.4089,
+        "rms_db": -23.04
+      },
+      "V13": {
+        "bytes": 42764,
+        "rate": 24000,
+        "seconds": 0.89,
+        "peak": 0.481,
+        "rms_db": -21.63
+      },
+      "V14": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.2694,
+        "rms_db": -23.98
+      },
+      "V15": {
+        "bytes": 27404,
+        "rate": 24000,
+        "seconds": 0.57,
+        "peak": 0.371,
+        "rms_db": -21.88
+      },
+      "V16": {
+        "bytes": 43724,
+        "rate": 24000,
+        "seconds": 0.91,
+        "peak": 0.3473,
+        "rms_db": -26.75
+      },
+      "V17": {
+        "bytes": 39884,
+        "rate": 24000,
+        "seconds": 0.83,
+        "peak": 0.352,
+        "rms_db": -22.43
+      },
+      "V18": {
+        "bytes": 31244,
+        "rate": 24000,
+        "seconds": 0.65,
+        "peak": 0.4413,
+        "rms_db": -23.98
+      },
+      "V19": {
+        "bytes": 59196,
+        "rate": 24000,
+        "seconds": 1.232,
+        "peak": 0.4866,
+        "rms_db": -25.01
+      },
+      "V20": {
+        "bytes": 36044,
+        "rate": 24000,
+        "seconds": 0.75,
+        "peak": 0.3871,
+        "rms_db": -21.84
+      },
+      "V21": {
+        "bytes": 31244,
+        "rate": 24000,
+        "seconds": 0.65,
+        "peak": 0.4011,
+        "rms_db": -24.93
+      },
+      "V22": {
+        "bytes": 21644,
+        "rate": 24000,
+        "seconds": 0.45,
+        "peak": 0.3775,
+        "rms_db": -24.63
+      },
+      "V23": {
+        "bytes": 27884,
+        "rate": 24000,
+        "seconds": 0.58,
+        "peak": 0.4428,
+        "rms_db": -24.74
+      },
+      "V24": {
+        "bytes": 31724,
+        "rate": 24000,
+        "seconds": 0.66,
+        "peak": 0.3329,
+        "rms_db": -26.22
+      },
+      "V25": {
+        "bytes": 40844,
+        "rate": 24000,
+        "seconds": 0.85,
+        "peak": 0.3365,
+        "rms_db": -23.55
+      },
+      "V26": {
+        "bytes": 36044,
+        "rate": 24000,
+        "seconds": 0.75,
+        "peak": 0.3322,
+        "rms_db": -22.61
+      },
+      "V27": {
+        "bytes": 36524,
+        "rate": 24000,
+        "seconds": 0.76,
+        "peak": 0.3001,
+        "rms_db": -25.71
+      },
+      "V28": {
+        "bytes": 33644,
+        "rate": 24000,
+        "seconds": 0.7,
+        "peak": 0.381,
+        "rms_db": -24.61
+      },
+      "V29": {
+        "bytes": 51708,
+        "rate": 24000,
+        "seconds": 1.076,
+        "peak": 0.484,
+        "rms_db": -24.4
+      },
+      "V30": {
+        "bytes": 31724,
+        "rate": 24000,
+        "seconds": 0.66,
+        "peak": 0.3275,
+        "rms_db": -26.35
+      },
+      "V31": {
+        "bytes": 50924,
+        "rate": 24000,
+        "seconds": 1.06,
+        "peak": 0.376,
+        "rms_db": -23.93
+      },
+      "V32": {
+        "bytes": 50814,
+        "rate": 24000,
+        "seconds": 1.058,
+        "peak": 0.3406,
+        "rms_db": -25.27
+      },
+      "V33": {
+        "bytes": 29324,
+        "rate": 24000,
+        "seconds": 0.61,
+        "peak": 0.3978,
+        "rms_db": -21.42
+      },
+      "V34": {
+        "bytes": 38444,
+        "rate": 24000,
+        "seconds": 0.8,
+        "peak": 0.4329,
+        "rms_db": -22.52
+      },
+      "V35": {
+        "bytes": 80684,
+        "rate": 24000,
+        "seconds": 1.68,
+        "peak": 0.4352,
+        "rms_db": -23.06
+      },
+      "V36": {
+        "bytes": 183884,
+        "rate": 24000,
+        "seconds": 3.83,
+        "peak": 0.4214,
+        "rms_db": -26.65
+      },
+      "V37": {
+        "bytes": 124844,
+        "rate": 24000,
+        "seconds": 2.6,
+        "peak": 0.4062,
+        "rms_db": -24.15
+      },
+      "V38": {
+        "bytes": 145004,
+        "rate": 24000,
+        "seconds": 3.02,
+        "peak": 0.4713,
+        "rms_db": -24.44
+      },
+      "V39": {
+        "bytes": 40364,
+        "rate": 24000,
+        "seconds": 0.84,
+        "peak": 0.5648,
+        "rms_db": -23.61
+      },
+      "V40": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.3914,
+        "rms_db": -22.26
+      },
+      "V41": {
+        "bytes": 41804,
+        "rate": 24000,
+        "seconds": 0.87,
+        "peak": 0.483,
+        "rms_db": -24.41
+      },
+      "V42": {
+        "bytes": 37484,
+        "rate": 24000,
+        "seconds": 0.78,
+        "peak": 0.3584,
+        "rms_db": -24.88
+      },
+      "V43": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.3008,
+        "rms_db": -27.74
+      },
+      "V44": {
+        "bytes": 29804,
+        "rate": 24000,
+        "seconds": 0.62,
+        "peak": 0.3575,
+        "rms_db": -24.51
+      },
+      "V45": {
+        "bytes": 97484,
+        "rate": 24000,
+        "seconds": 2.03,
+        "peak": 0.5346,
+        "rms_db": -25.23
+      },
+      "V46": {
+        "bytes": 138284,
+        "rate": 24000,
+        "seconds": 2.88,
+        "peak": 0.3487,
+        "rms_db": -23.18
+      },
+      "V47": {
+        "bytes": 151724,
+        "rate": 24000,
+        "seconds": 3.16,
+        "peak": 0.4342,
+        "rms_db": -27.45
+      },
+      "V48": {
+        "bytes": 87404,
+        "rate": 24000,
+        "seconds": 1.82,
+        "peak": 0.3281,
+        "rms_db": -25.33
+      },
+      "V49": {
+        "bytes": 182444,
+        "rate": 24000,
+        "seconds": 3.8,
+        "peak": 0.4053,
+        "rms_db": -26.08
+      },
+      "V50": {
+        "bytes": 145964,
+        "rate": 24000,
+        "seconds": 3.04,
+        "peak": 0.3943,
+        "rms_db": -25.31
+      },
+      "V51": {
+        "bytes": 233804,
+        "rate": 24000,
+        "seconds": 4.87,
+        "peak": 0.5091,
+        "rms_db": -24.34
+      },
+      "V52": {
+        "bytes": 38924,
+        "rate": 24000,
+        "seconds": 0.81,
+        "peak": 0.4063,
+        "rms_db": -23.09
+      },
+      "V53": {
+        "bytes": 34124,
+        "rate": 24000,
+        "seconds": 0.71,
+        "peak": 0.325,
+        "rms_db": -23.22
+      },
+      "V54": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.3305,
+        "rms_db": -22.31
+      },
+      "V55": {
+        "bytes": 144044,
+        "rate": 24000,
+        "seconds": 3.0,
+        "peak": 0.4632,
+        "rms_db": -23.88
+      },
+      "V56": {
+        "bytes": 99404,
+        "rate": 24000,
+        "seconds": 2.07,
+        "peak": 0.3928,
+        "rms_db": -25.3
+      },
+      "V57": {
+        "bytes": 112364,
+        "rate": 24000,
+        "seconds": 2.34,
+        "peak": 0.4496,
+        "rms_db": -23.44
+      },
+      "V58": {
+        "bytes": 108524,
+        "rate": 24000,
+        "seconds": 2.26,
+        "peak": 0.4605,
+        "rms_db": -24.75
+      },
+      "V59": {
+        "bytes": 90284,
+        "rate": 24000,
+        "seconds": 1.88,
+        "peak": 0.3564,
+        "rms_db": -24.77
+      },
+      "V60": {
+        "bytes": 107084,
+        "rate": 24000,
+        "seconds": 2.23,
+        "peak": 0.5317,
+        "rms_db": -27.01
+      },
+      "M01": {
+        "bytes": 9600078,
+        "rate": 48000,
+        "seconds": 50.0,
+        "peak": 0.6022,
+        "rms_db": -20.96
+      },
+      "M02": {
+        "bytes": 729678,
+        "rate": 48000,
+        "seconds": 3.8,
+        "peak": 0.5083,
+        "rms_db": -19.96
+      },
+      "M03": {
+        "bytes": 768078,
+        "rate": 48000,
+        "seconds": 4.0,
+        "peak": 0.5309,
+        "rms_db": -19.83
+      },
+      "M04": {
+        "bytes": 960078,
+        "rate": 48000,
+        "seconds": 5.0,
+        "peak": 0.6022,
+        "rms_db": -17.69
+      },
+      "M05": {
+        "bytes": 672078,
+        "rate": 48000,
+        "seconds": 3.5,
+        "peak": 0.2319,
+        "rms_db": -26.72
+      },
+      "M06": {
+        "bytes": 384078,
+        "rate": 48000,
+        "seconds": 2.0,
+        "peak": 0.5409,
+        "rms_db": -40.78
+      }
+    },
+    "bytes": 52211425,
+    "duplicates": 0,
+    "daily_mean": 0.749,
+    "daily_max": 1.232,
+    "issues": []
+  },
+  "li-guorong": {
+    "assets": {
+      "S01": {
+        "bytes": 281947,
+        "width": 378,
+        "height": 467,
+        "alpha": false
+      },
+      "S02": {
+        "bytes": 285229,
+        "width": 378,
+        "height": 467,
+        "alpha": false
+      },
+      "S03": {
+        "bytes": 285945,
+        "width": 378,
+        "height": 467,
+        "alpha": false
+      },
+      "S04": {
+        "bytes": 283465,
+        "width": 378,
+        "height": 467,
+        "alpha": false
+      },
+      "S05": {
+        "bytes": 217761,
+        "width": 378,
+        "height": 545,
+        "alpha": false
+      },
+      "S06": {
+        "bytes": 214898,
+        "width": 378,
+        "height": 545,
+        "alpha": false
+      },
+      "S07": {
+        "bytes": 214611,
+        "width": 378,
+        "height": 545,
+        "alpha": false
+      },
+      "S08": {
+        "bytes": 239480,
+        "width": 378,
+        "height": 545,
+        "alpha": false
+      },
+      "P01": {
+        "bytes": 385476,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P02": {
+        "bytes": 232469,
+        "width": 627,
+        "height": 785,
+        "alpha": true
+      },
+      "P03": {
+        "bytes": 398048,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P04": {
+        "bytes": 264274,
+        "width": 627,
+        "height": 469,
+        "alpha": true
+      },
+      "P05": {
+        "bytes": 376826,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P06": {
+        "bytes": 388511,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P07": {
+        "bytes": 395156,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "P08": {
+        "bytes": 377706,
+        "width": 506,
+        "height": 506,
+        "alpha": false
+      },
+      "D01": {
+        "bytes": 1968283,
+        "width": 756,
+        "height": 1344,
+        "seconds": 8.0,
+        "frames": 240
+      },
+      "D02": {
+        "bytes": 1715642,
+        "width": 756,
+        "height": 1344,
+        "seconds": 6.0,
+        "frames": 180
+      },
+      "D03": {
+        "bytes": 1099710,
+        "width": 756,
+        "height": 1344,
+        "seconds": 2.9,
+        "frames": 87
+      },
+      "D04": {
+        "bytes": 907092,
+        "width": 768,
+        "height": 768,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "D05": {
+        "bytes": 1285303,
+        "width": 756,
+        "height": 1344,
+        "seconds": 5.0,
+        "frames": 150
+      },
+      "T01": {
+        "bytes": 455374,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "T02": {
+        "bytes": 533728,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T03": {
+        "bytes": 179493,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T04": {
+        "bytes": 390784,
+        "width": 768,
+        "height": 768,
+        "seconds": 4.0,
+        "frames": 120
+      },
+      "T05": {
+        "bytes": 234337,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.6,
+        "frames": 18
+      },
+      "T06": {
+        "bytes": 250551,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T07": {
+        "bytes": 311446,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T08": {
+        "bytes": 324129,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T09": {
+        "bytes": 336836,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T10": {
+        "bytes": 255091,
+        "width": 768,
+        "height": 768,
+        "seconds": 0.8,
+        "frames": 24
+      },
+      "T11": {
+        "bytes": 804823,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.2,
+        "frames": 36
+      },
+      "T12": {
+        "bytes": 188785,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.0,
+        "frames": 30
+      },
+      "T13": {
+        "bytes": 212744,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.4,
+        "frames": 42
+      },
+      "T14": {
+        "bytes": 299208,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.266667,
+        "frames": 38
+      },
+      "T15": {
+        "bytes": 163947,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "T16": {
+        "bytes": 403705,
+        "width": 768,
+        "height": 768,
+        "seconds": 1.8,
+        "frames": 54
+      },
+      "C01": {
+        "bytes": 1703895,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C02": {
+        "bytes": 963611,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.9,
+        "frames": 57
+      },
+      "C03": {
+        "bytes": 1241075,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.0,
+        "frames": 60
+      },
+      "C04": {
+        "bytes": 837458,
+        "width": 1344,
+        "height": 756,
+        "seconds": 2.7,
+        "frames": 81
+      },
+      "C05": {
+        "bytes": 494874,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.5,
+        "frames": 45
+      },
+      "C06": {
+        "bytes": 1935202,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.8,
+        "frames": 114
+      },
+      "C07": {
+        "bytes": 2905894,
+        "width": 1344,
+        "height": 756,
+        "seconds": 5.9,
+        "frames": 177
+      },
+      "C08": {
+        "bytes": 424915,
+        "width": 1344,
+        "height": 756,
+        "seconds": 1.466667,
+        "frames": 44
+      },
+      "C09": {
+        "bytes": 946579,
+        "width": 1344,
+        "height": 756,
+        "seconds": 3.0,
+        "frames": 90
+      },
+      "C10": {
+        "bytes": 1037676,
+        "width": 1344,
+        "height": 756,
+        "seconds": 4.933333,
+        "frames": 148
+      },
+      "V01": {
+        "bytes": 57644,
+        "rate": 24000,
+        "seconds": 1.2,
+        "peak": 0.378,
+        "rms_db": -22.93
+      },
+      "V02": {
+        "bytes": 77804,
+        "rate": 24000,
+        "seconds": 1.62,
+        "peak": 0.3891,
+        "rms_db": -26.48
+      },
+      "V03": {
+        "bytes": 59564,
+        "rate": 24000,
+        "seconds": 1.24,
+        "peak": 0.3916,
+        "rms_db": -24.57
+      },
+      "V04": {
+        "bytes": 63884,
+        "rate": 24000,
+        "seconds": 1.33,
+        "peak": 0.3873,
+        "rms_db": -22.75
+      },
+      "V05": {
+        "bytes": 62924,
+        "rate": 24000,
+        "seconds": 1.31,
+        "peak": 0.4528,
+        "rms_db": -24.3
+      },
+      "V06": {
+        "bytes": 86444,
+        "rate": 24000,
+        "seconds": 1.8,
+        "peak": 0.4577,
+        "rms_db": -22.98
+      },
+      "V07": {
+        "bytes": 38444,
+        "rate": 24000,
+        "seconds": 0.8,
+        "peak": 0.3554,
+        "rms_db": -24.3
+      },
+      "V08": {
+        "bytes": 62058,
+        "rate": 24000,
+        "seconds": 1.292,
+        "peak": 0.309,
+        "rms_db": -24.46
+      },
+      "V09": {
+        "bytes": 30284,
+        "rate": 24000,
+        "seconds": 0.63,
+        "peak": 0.3114,
+        "rms_db": -23.72
+      },
+      "V10": {
+        "bytes": 25964,
+        "rate": 24000,
+        "seconds": 0.54,
+        "peak": 0.3222,
+        "rms_db": -25.46
+      },
+      "V11": {
+        "bytes": 36044,
+        "rate": 24000,
+        "seconds": 0.75,
+        "peak": 0.3201,
+        "rms_db": -25.12
+      },
+      "V12": {
+        "bytes": 20684,
+        "rate": 24000,
+        "seconds": 0.43,
+        "peak": 0.311,
+        "rms_db": -23.55
+      },
+      "V13": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.3356,
+        "rms_db": -23.75
+      },
+      "V14": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.3316,
+        "rms_db": -24.3
+      },
+      "V15": {
+        "bytes": 41804,
+        "rate": 24000,
+        "seconds": 0.87,
+        "peak": 0.2963,
+        "rms_db": -22.85
+      },
+      "V16": {
+        "bytes": 30764,
+        "rate": 24000,
+        "seconds": 0.64,
+        "peak": 0.3048,
+        "rms_db": -22.87
+      },
+      "V17": {
+        "bytes": 25484,
+        "rate": 24000,
+        "seconds": 0.53,
+        "peak": 0.2786,
+        "rms_db": -23.95
+      },
+      "V18": {
+        "bytes": 45164,
+        "rate": 24000,
+        "seconds": 0.94,
+        "peak": 0.2982,
+        "rms_db": -24.19
+      },
+      "V19": {
+        "bytes": 38924,
+        "rate": 24000,
+        "seconds": 0.81,
+        "peak": 0.2992,
+        "rms_db": -27.36
+      },
+      "V20": {
+        "bytes": 23564,
+        "rate": 24000,
+        "seconds": 0.49,
+        "peak": 0.3598,
+        "rms_db": -23.17
+      },
+      "V21": {
+        "bytes": 34604,
+        "rate": 24000,
+        "seconds": 0.72,
+        "peak": 0.3436,
+        "rms_db": -25.5
+      },
+      "V22": {
+        "bytes": 50444,
+        "rate": 24000,
+        "seconds": 1.05,
+        "peak": 0.3076,
+        "rms_db": -24.52
+      },
+      "V23": {
+        "bytes": 25964,
+        "rate": 24000,
+        "seconds": 0.54,
+        "peak": 0.4081,
+        "rms_db": -23.32
+      },
+      "V24": {
+        "bytes": 35084,
+        "rate": 24000,
+        "seconds": 0.73,
+        "peak": 0.2943,
+        "rms_db": -26.27
+      },
+      "V25": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.293,
+        "rms_db": -23.01
+      },
+      "V26": {
+        "bytes": 36044,
+        "rate": 24000,
+        "seconds": 0.75,
+        "peak": 0.3306,
+        "rms_db": -24.36
+      },
+      "V27": {
+        "bytes": 46604,
+        "rate": 24000,
+        "seconds": 0.97,
+        "peak": 0.3649,
+        "rms_db": -24.97
+      },
+      "V28": {
+        "bytes": 37004,
+        "rate": 24000,
+        "seconds": 0.77,
+        "peak": 0.3399,
+        "rms_db": -26.24
+      },
+      "V29": {
+        "bytes": 50788,
+        "rate": 24000,
+        "seconds": 1.057,
+        "peak": 0.3902,
+        "rms_db": -24.88
+      },
+      "V30": {
+        "bytes": 48524,
+        "rate": 24000,
+        "seconds": 1.01,
+        "peak": 0.296,
+        "rms_db": -24.31
+      },
+      "V31": {
+        "bytes": 37484,
+        "rate": 24000,
+        "seconds": 0.78,
+        "peak": 0.3071,
+        "rms_db": -25.74
+      },
+      "V32": {
+        "bytes": 45644,
+        "rate": 24000,
+        "seconds": 0.95,
+        "peak": 0.294,
+        "rms_db": -25.72
+      },
+      "V33": {
+        "bytes": 50924,
+        "rate": 24000,
+        "seconds": 1.06,
+        "peak": 0.3441,
+        "rms_db": -28.95
+      },
+      "V34": {
+        "bytes": 42284,
+        "rate": 24000,
+        "seconds": 0.88,
+        "peak": 0.4406,
+        "rms_db": -22.49
+      },
+      "V35": {
+        "bytes": 100364,
+        "rate": 24000,
+        "seconds": 2.09,
+        "peak": 0.4305,
+        "rms_db": -25.54
+      },
+      "V36": {
+        "bytes": 156044,
+        "rate": 24000,
+        "seconds": 3.25,
+        "peak": 0.3326,
+        "rms_db": -26.61
+      },
+      "V37": {
+        "bytes": 144524,
+        "rate": 24000,
+        "seconds": 3.01,
+        "peak": 0.3849,
+        "rms_db": -26.36
+      },
+      "V38": {
+        "bytes": 190124,
+        "rate": 24000,
+        "seconds": 3.96,
+        "peak": 0.3838,
+        "rms_db": -24.83
+      },
+      "V39": {
+        "bytes": 29804,
+        "rate": 24000,
+        "seconds": 0.62,
+        "peak": 0.4208,
+        "rms_db": -24.42
+      },
+      "V40": {
+        "bytes": 36524,
+        "rate": 24000,
+        "seconds": 0.76,
+        "peak": 0.3379,
+        "rms_db": -24.6
+      },
+      "V41": {
+        "bytes": 31244,
+        "rate": 24000,
+        "seconds": 0.65,
+        "peak": 0.291,
+        "rms_db": -26.21
+      },
+      "V42": {
+        "bytes": 33164,
+        "rate": 24000,
+        "seconds": 0.69,
+        "peak": 0.2813,
+        "rms_db": -26.3
+      },
+      "V43": {
+        "bytes": 28844,
+        "rate": 24000,
+        "seconds": 0.6,
+        "peak": 0.2512,
+        "rms_db": -24.2
+      },
+      "V44": {
+        "bytes": 32684,
+        "rate": 24000,
+        "seconds": 0.68,
+        "peak": 0.3307,
+        "rms_db": -24.53
+      },
+      "V45": {
+        "bytes": 69644,
+        "rate": 24000,
+        "seconds": 1.45,
+        "peak": 0.5334,
+        "rms_db": -23.83
+      },
+      "V46": {
+        "bytes": 124844,
+        "rate": 24000,
+        "seconds": 2.6,
+        "peak": 0.4368,
+        "rms_db": -24.81
+      },
+      "V47": {
+        "bytes": 189164,
+        "rate": 24000,
+        "seconds": 3.94,
+        "peak": 0.3875,
+        "rms_db": -26.22
+      },
+      "V48": {
+        "bytes": 101324,
+        "rate": 24000,
+        "seconds": 2.11,
+        "peak": 0.3886,
+        "rms_db": -24.28
+      },
+      "V49": {
+        "bytes": 109964,
+        "rate": 24000,
+        "seconds": 2.29,
+        "peak": 0.4091,
+        "rms_db": -24.87
+      },
+      "V50": {
+        "bytes": 103244,
+        "rate": 24000,
+        "seconds": 2.15,
+        "peak": 0.4019,
+        "rms_db": -24.2
+      },
+      "V51": {
+        "bytes": 69644,
+        "rate": 24000,
+        "seconds": 1.45,
+        "peak": 0.388,
+        "rms_db": -25.03
+      },
+      "V52": {
+        "bytes": 32204,
+        "rate": 24000,
+        "seconds": 0.67,
+        "peak": 0.3826,
+        "rms_db": -26.82
+      },
+      "V53": {
+        "bytes": 38444,
+        "rate": 24000,
+        "seconds": 0.8,
+        "peak": 0.3532,
+        "rms_db": -25.04
+      },
+      "V54": {
+        "bytes": 36044,
+        "rate": 24000,
+        "seconds": 0.75,
+        "peak": 0.3167,
+        "rms_db": -21.47
+      },
+      "V55": {
+        "bytes": 157004,
+        "rate": 24000,
+        "seconds": 3.27,
+        "peak": 0.3609,
+        "rms_db": -27.28
+      },
+      "V56": {
+        "bytes": 110924,
+        "rate": 24000,
+        "seconds": 2.31,
+        "peak": 0.4924,
+        "rms_db": -24.56
+      },
+      "V57": {
+        "bytes": 104684,
+        "rate": 24000,
+        "seconds": 2.18,
+        "peak": 0.3622,
+        "rms_db": -25.27
+      },
+      "V58": {
+        "bytes": 47084,
+        "rate": 24000,
+        "seconds": 0.98,
+        "peak": 0.3053,
+        "rms_db": -22.94
+      },
+      "V59": {
+        "bytes": 99404,
+        "rate": 24000,
+        "seconds": 2.07,
+        "peak": 0.3331,
+        "rms_db": -25.78
+      },
+      "V60": {
+        "bytes": 76364,
+        "rate": 24000,
+        "seconds": 1.59,
+        "peak": 0.422,
+        "rms_db": -23.53
+      },
+      "M01": {
+        "bytes": 9600078,
+        "rate": 48000,
+        "seconds": 50.0,
+        "peak": 0.565,
+        "rms_db": -25.5
+      },
+      "M02": {
+        "bytes": 729678,
+        "rate": 48000,
+        "seconds": 3.8,
+        "peak": 0.4114,
+        "rms_db": -28.46
+      },
+      "M03": {
+        "bytes": 768078,
+        "rate": 48000,
+        "seconds": 4.0,
+        "peak": 0.565,
+        "rms_db": -21.01
+      },
+      "M04": {
+        "bytes": 960078,
+        "rate": 48000,
+        "seconds": 5.0,
+        "peak": 0.3245,
+        "rms_db": -23.72
+      },
+      "M05": {
+        "bytes": 672078,
+        "rate": 48000,
+        "seconds": 3.5,
+        "peak": 0.1474,
+        "rms_db": -32.01
+      },
+      "M06": {
+        "bytes": 384078,
+        "rate": 48000,
+        "seconds": 2.0,
+        "peak": 0.0298,
+        "rms_db": -55.18
+      }
+    },
+    "bytes": 46486338,
+    "duplicates": 0,
+    "daily_mean": 0.759,
+    "daily_max": 1.292,
+    "issues": []
+  }
+}

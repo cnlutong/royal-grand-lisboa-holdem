@@ -78,6 +78,10 @@ pub struct BoundSession {
 }
 
 pub enum RoomCommand {
+    VoiceTicket {
+        player_id: String,
+        reply: oneshot::Sender<Result<serde_json::Value, String>>,
+    },
     Sync {
         player_id: String,
         version: u64,
@@ -165,6 +169,7 @@ pub(crate) fn spawn_room_actor(
     config: poker_core::RoomConfig,
     options: PokerRoomOptions,
     accounts: std::sync::Arc<crate::accounts::Accounts>,
+    voice: Option<crate::voice::Voice>,
 ) -> RoomHandle {
     let (tx, mut rx) = mpsc::unbounded_channel();
     let (publish, summary) = watch::channel(None);
@@ -185,14 +190,27 @@ pub(crate) fn spawn_room_actor(
 
         // One revision per public state change, shared by all personalized views.
         let mut version = 1u64;
-        let snapshot = |room: &PokerRoom, viewer: &str, revision: u64| {
-            let mut view = room.get_snapshot_for(viewer);
-            view.state_version = revision;
-            view
+        let mut granted = std::collections::HashSet::<String>::new();
+        let revoke = |granted: &mut std::collections::HashSet<String>, id: &str| {
+            if granted.remove(id) {
+                if let Some(v) = &voice { v.rotate(); }
+                granted.clear();
+            }
         };
+        let snapshot =
+            |room: &PokerRoom, viewer: &str, owners: &HashMap<String, i64>, revision: u64| {
+                let mut view = room.get_snapshot_for(viewer);
+                view.state_version = revision;
+                view.voice_epoch = voice.as_ref().map(|v| v.epoch());
+                for seat in view.seats.iter_mut().flatten() {
+                    seat.account_id = owners.get(&seat.id).map(i64::to_string);
+                }
+                view
+            };
 
         let broadcast = |room: &PokerRoom,
                          conns: &HashMap<String, BoundSession>,
+                         owners: &HashMap<String, i64>,
                          acknowledged: Option<u64>,
                          revision: u64| {
             for (player_id, bound) in conns {
@@ -202,7 +220,7 @@ pub(crate) fn spawn_room_actor(
                 }
                 if let Ok(slot) = bound.tx.try_reserve() {
                     slot.send(StatePushEnvelope::encode(snapshot(
-                        room, player_id, revision,
+                        room, player_id, owners, revision,
                     )));
                 }
             }
@@ -256,11 +274,23 @@ pub(crate) fn spawn_room_actor(
                     let mut should_broadcast = false;
 
                     match cmd {
+                        RoomCommand::VoiceTicket { player_id, reply } => {
+                            let allowed = conns.get(&player_id).is_some_and(|s| Some(s.conn_id) == source)
+                                && room.get_player(&player_id).is_some_and(|p| p.seat_index.is_some() && p.connected);
+                            let result = match &voice {
+                                Some(v) if allowed => v.ticket(&player_id),
+                                Some(_) => Err("请先入座".into()),
+                                None => Err("本桌未开启语音".into()),
+                            };
+                            if result.is_ok() { granted.insert(player_id); }
+                            let _ = reply.send(result);
+                            continue;
+                        }
                         RoomCommand::Sync { player_id, version: seen } => {
                             if seen != version {
                                 if let Some(bound) = conns.get(&player_id).filter(|b| Some(b.conn_id) == source) {
                                     if let Ok(slot) = bound.tx.try_reserve() {
-                                        slot.send(StatePushEnvelope::encode(snapshot(&room, &player_id, version)));
+                                        slot.send(StatePushEnvelope::encode(snapshot(&room, &player_id, &owners, version)));
                                     }
                                 }
                             }
@@ -312,7 +342,7 @@ pub(crate) fn spawn_room_actor(
                             owners.insert(host.id.clone(),session.account_id);
                             conns.insert(host.id.clone(), session);
                             update_summary(&room, password.is_some());
-                            let snap = snapshot(&room, &host.id, version);
+                            let snap = snapshot(&room, &host.id, &owners, version);
                             let _ = reply.send(Ok(JoinRoomData {
                                 room_code: room.room_code.clone(),
                                 player_id: host.id,
@@ -376,7 +406,7 @@ pub(crate) fn spawn_room_actor(
                             acknowledged = Some(session.conn_id);
                             conns.insert(player.id.clone(), session);
                             update_summary(&room, password.is_some());
-                            let snap = snapshot(&room, &player.id, version + 1);
+                            let snap = snapshot(&room, &player.id, &owners, version + 1);
                             let _ = reply.send(Ok(JoinRoomData {
                                 room_code: room.room_code.clone(),
                                 player_id: player.id,
@@ -397,9 +427,10 @@ pub(crate) fn spawn_room_actor(
                                 offline.remove(&existing.id);
                                 acknowledged = Some(session.conn_id);
                                 if let Some(previous) = conns.insert(existing.id.clone(), session) {
+                                    revoke(&mut granted, &existing.id);
                                     let _ = previous.tx.try_send(r#"{"type":"room:replaced"}"#.into());
                                 }
-                                let snap = snapshot(&room, &existing.id, version + 1);
+                                let snap = snapshot(&room, &existing.id, &owners, version + 1);
                                 let _ = reply.send(Ok(JoinRoomData {
                                     room_code: room.room_code.clone(),
                                     player_id: existing.id,
@@ -448,6 +479,7 @@ pub(crate) fn spawn_room_actor(
                                         continue;
                                     }
                                 }
+                                revoke(&mut granted, &player_id);
                                 room=candidate;
                             }
                             should_broadcast = res.ok;
@@ -548,6 +580,7 @@ pub(crate) fn spawn_room_actor(
                                     continue;
                                 }
                             }
+                            revoke(&mut granted, &player_id);
                             conns.remove(&player_id);
                             if conns.is_empty() { empty_since = tokio::time::Instant::now(); }
                             owners.remove(&player_id);
@@ -563,6 +596,7 @@ pub(crate) fn spawn_room_actor(
                         RoomCommand::Disconnect { player_id, conn_id } => {
                             if conns.get(&player_id).map_or(false, |b| b.conn_id == conn_id) {
                                 offline.insert(player_id.clone(),tokio::time::Instant::now());
+                                revoke(&mut granted, &player_id);
                                 conns.remove(&player_id);
                                 if conns.is_empty() { empty_since = tokio::time::Instant::now(); }
                                 if room.disconnect_at(&player_id, now) {
@@ -630,7 +664,7 @@ pub(crate) fn spawn_room_actor(
                 accounts.record_hand(players).await;
             }
             version += 1;
-            broadcast(&room, &conns, acknowledged, version);
+            broadcast(&room, &conns, &owners, acknowledged, version);
         }
     });
 

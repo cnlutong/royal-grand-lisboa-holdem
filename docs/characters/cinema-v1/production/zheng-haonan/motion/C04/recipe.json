@@ -1,0 +1,14 @@
+{
+  "id": "C04",
+  "seconds": 4,
+  "length": 2.7,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V41",
+  "text": "一起亮。",
+  "music": "M03",
+  "refs": [
+    "C04",
+    "T09"
+  ]
+}

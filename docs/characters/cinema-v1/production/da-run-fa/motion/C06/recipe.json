@@ -1,0 +1,16 @@
+{
+  "id": "C06",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V45",
+  "text": "哈，这趟值了！",
+  "music": "M04",
+  "refs": [
+    "docs/characters/cinema-v1/production/da-run-fa/table.png",
+    "docs/characters/cinema-v1/portraits/04.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/da-run-fa/voice-mimo-full/V45.wav",
+  "model": "ME-MiniMax-H3-768P"
+}

@@ -1,0 +1,18 @@
+{
+ "event": "全下",
+ "ratio": "16:9",
+ "seconds": 3,
+ "length": 3,
+ "loop": false,
+ "voice": "V34",
+ "music": "M03",
+ "id": "C03B",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P04.png",
+  "docs/characters/cinema-v1/production/fukada/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/fukada/voice-mimo-full/V34.wav",
+ "text": "オールイン。",
+ "model": "ME-MiniMax-H3-768P"
+}

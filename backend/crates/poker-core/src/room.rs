@@ -33,7 +33,7 @@ struct PresentedAction {
 const MAX_ACTION_LOG: usize = 30;
 const OFFLINE_TURN_MS: u64 = 30_000;
 pub const CHARACTER_COUNT: u8 = BOT_NAMES.len() as u8;
-const AVATAR_COUNT: u8 = 12;
+
 
 pub fn system_time_ms() -> u64 {
     SystemTime::now()
@@ -46,7 +46,7 @@ pub fn system_time_ms() -> u64 {
 pub struct InternalPlayer {
     pub id: String,
     pub name: String,
-    pub avatar_id: u8,
+    pub avatar_id: crate::AvatarId,
     pub character_id: u8,
     pub reconnect_token: String,
     pub seat_index: Option<usize>,
@@ -66,7 +66,7 @@ pub struct InternalPlayer {
 #[derive(Debug, Clone)]
 pub struct AddPlayerParams {
     pub name: String,
-    pub avatar_id: u8,
+    pub avatar_id: crate::AvatarId,
     pub character_id: Option<i64>,
     pub seat_index: Option<usize>,
     pub buy_in_amount: Option<i64>,
@@ -469,7 +469,11 @@ impl PokerRoom {
         let player = InternalPlayer {
             id: player_id.clone(),
             name: clean_name.clone(),
-            avatar_id: params.avatar_id.min(AVATAR_COUNT - 1),
+            avatar_id: if params.avatar_id.valid() {
+                params.avatar_id
+            } else {
+                crate::AvatarId::default()
+            },
             character_id: clamp_character(params.character_id),
             reconnect_token: reconnect_token.clone(),
             seat_index: target_seat,
@@ -625,7 +629,7 @@ impl PokerRoom {
             .values()
             .map(|p| p.name.as_str())
             .collect();
-        let avatar_id = self.rng.gen_range(0..AVATAR_COUNT);
+        let avatar_id = crate::AvatarId::Legacy(self.rng.gen_range(0..crate::AVATAR_COUNT));
         // Fill distinct roles first. Larger tables may reuse a role.
         let available: Vec<u8> = (0..CHARACTER_COUNT)
             .filter(|id| !self.players_by_id.values().any(|p| p.character_id == *id))
@@ -2129,10 +2133,11 @@ impl PokerRoom {
                     && self.hand_winner_ids.contains(&p.id);
 
                 Some(SeatPlayerView {
+                    account_id: None,
                     id: p.id.clone(),
                     seat_index: p.seat_index.unwrap_or(0),
                     name: p.name.clone(),
-                    avatar_id: p.avatar_id,
+                    avatar_id: p.avatar_id.clone(),
                     character_id: p.character_id,
                     chips: p.chips,
                     total_buy_in: p.total_buy_in,
@@ -2166,7 +2171,7 @@ impl PokerRoom {
             .map(|p| SpectatorView {
                 id: p.id.clone(),
                 name: p.name.clone(),
-                avatar_id: p.avatar_id,
+                avatar_id: p.avatar_id.clone(),
                 character_id: p.character_id,
                 connected: p.connected,
                 is_host: p.id == self.host_id,
@@ -2194,6 +2199,7 @@ impl PokerRoom {
 
         RoomSnapshot {
             state_version: 0,
+            voice_epoch: None,
             practice: self.practice,
             room_code: self.room_code.clone(),
             hand_number: self.hand_number,

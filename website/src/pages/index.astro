@@ -1,6 +1,7 @@
 ---
 import QRCode from "qrcode";
 import "../site.css";
+import Gallery from "../Gallery.astro";
 const url = Astro.site!.href;
 const invite = "https://www.hjxpj.win/";
 const qr = await QRCode.toDataURL(invite, {
@@ -9,8 +10,9 @@ const qr = await QRCode.toDataURL(invite, {
   color: { dark: "#061512", light: "#f8edd6" },
   errorCorrectionLevel: "M",
 });
-const apk = "/downloads/DP-1.1.0-beta.1.apk";
-const hash = "d5c7cfc8bcc8c79cb0e1490ddc1db55bc492ef075031a1799d84345f97cb0831";
+import release from "../android.json";
+const apk = `/downloads/${release.apk}?build=${release.versionCode}`;
+const hash = release.sha256;
 const cast = [
   ["zheng-haonan", "郑浩南", "侠肝义胆"],
   ["shan-ya", "山鸭", "义薄云天"],
@@ -18,30 +20,10 @@ const cast = [
   ["da-run-fa", "大润发", "纵横四海"],
   ["li-guorong", "李国荣", "香江明月"],
 ];
-const features = [
-  [
-    "和好友坐上同一桌",
-    "在大厅创建房间，选择人数、盲注和初始筹码。把六位房间号发给好友，他们就能加入。",
-    "create",
-    "创建牌桌设置",
-  ],
-  [
-    "先和机器人练一手",
-    "点「快速开始」就能入座。练习桌使用独立筹码，试试不同的打法，不影响全局余额。",
-    "table",
-    "德州扑克牌桌",
-  ],
-  [
-    "选个角色上场",
-    "在角色馆左右滑动，挑选五位角色之一。点按立绘看神态，试听台词和全押演出。",
-    "characters",
-    "游戏角色馆",
-  ],
-];
 const questions = [
   [
     "哪些设备可以安装？",
-    "当前公测包支持 Android 7.0 及以上、支持 64 位 ARM 应用的设备。iOS 版暂未开放下载。",
+    "当前公测包支持 Android 7.0 及以上、支持 64 位 ARM 应用的设备。iOS 版将率先在德国区 App Store 免费上线，敬请期待。",
   ],
   [
     "装过调试版，为什么无法更新？",
@@ -74,13 +56,13 @@ const questions = [
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>皇家新葡京德扑官网｜Android 公测下载</title>
+    <title>皇家新葡京德扑官网｜Android 公测下载 · iOS 敬请期待</title>
     <meta
       name="description"
       content="我失去的东西，一定要亲手拿回来！下载皇家新葡京德扑 Android 公测版，创建好友桌，或先和机器人练习。虚拟筹码仅供娱乐。"
     />
     <meta name="theme-color" content="#071f1b" />
-    <meta property="og:title" content="皇家新葡京德扑 · Android 公测" />
+    <meta property="og:title" content="皇家新葡京德扑 · Android 公测 · iOS 敬请期待" />
     <meta
       property="og:description"
       content="我失去的东西，一定要亲手拿回来！下载客户端，用六位房间号加入好友桌。"
@@ -143,76 +125,62 @@ const questions = [
           </div>
         </div>
         <div class="download">
-          <a class="cta" href={apk} download>
-            <svg
-              width="25"
-              height="25"
-              viewBox="0 0 32 32"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M4 13h24a12 12 0 0 0-24 0M4 15h24v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
-              <path
+          <div class="platforms">
+            <a class="cta" href={apk} download>
+              <svg
+                width="25"
+                height="25"
+                viewBox="0 0 32 32"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M4 13h24a12 12 0 0 0-24 0M4 15h24v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+                <path
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  d="M1 16v8m30-8v8M10 26v4m12-4v4"
+                />
+                <path
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  d="m6 0 4 5m16-5-4 5"
+                />
+                <g fill="#111">
+                  <circle cx="11" cy="8" r="1.4" />
+                  <circle cx="21" cy="8" r="1.4" />
+                </g>
+              </svg>
+              下载 Android 版
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
                 stroke="currentColor"
-                stroke-width="3.5"
+                stroke-width="1.6"
                 stroke-linecap="round"
-                d="M1 16v8m30-8v8M10 26v4m12-4v4"
-              />
-              <path
-                stroke="currentColor"
-                stroke-width="1.5"
-                d="m6 0 4 5m16-5-4 5"
-              />
-              <g fill="#111">
-                <circle cx="11" cy="8" r="1.4" />
-                <circle cx="21" cy="8" r="1.4" />
-              </g>
-            </svg>
-            下载 Android 版
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 3v17m-7-7 7 7 7-7" />
-            </svg>
-          </a>
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v17m-7-7 7 7 7-7" />
+              </svg>
+            </a>
+            <div class="ios-preview">
+              <svg width="20" height="26" viewBox="0 0 20 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="2.5" y="1" width="15" height="24" rx="4" />
+                <path d="M8 4h4m-5 18h6" stroke-linecap="round" />
+              </svg>
+              <span>iOS 版</span>
+              <span>敬请期待</span>
+            </div>
+          </div>
           <p>
-            1.1.0 Beta 1 <i>·</i> 302 MiB <i>·</i> Android 7.0+ <i>·</i> arm64
+            {release.versionName} <i>·</i> {release.sizeMiB} MiB <i>·</i> Android 7.0+ <i>·</i> arm64
           </p>
         </div>
       </section>
-      <section id="intro">
-        <div class="intro wrap">
-        <div>
-          <h2>一串房间号<span class="comma">，</span><br class="wide" />好友就位</h2>
-          <div class="features">
-            {features.map(([heading, desc], i) => (
-              <details name="games" open={i === 0}>
-                <summary>
-                  {heading}
-                </summary>
-                <p>{desc}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-        <div class="showcase">
-          <div class="demo">
-            {features.map(([, , src, alt], i) => (
-              <img class="device" data-position={i} src={"/cinema/" + src + ".webp"}
-                alt={alt} loading="lazy" width="430" height="932" />
-            ))}
-          </div>
-        </div>
-        </div>
-      </section>
+      <Gallery />
       <section id="install" class="guide">
         <div class="wrap">
           <div class="share">
@@ -287,17 +255,6 @@ const questions = [
     <script>
       import { animateRain } from "../rain";
 
-      const panels =
-        document.querySelectorAll<HTMLDetailsElement>(".features details");
-      const screens = document.querySelectorAll<HTMLImageElement>(".demo img");
-      panels.forEach((panel, index) =>
-        panel.addEventListener("toggle", () => {
-          if (!panel.open) return;
-          screens.forEach((screen, i) => {
-            screen.dataset.position = String((i - index + screens.length) % screens.length);
-          });
-        }),
-      );
       const button =
         document.querySelector<HTMLButtonElement>(".share button")!;
       const link = document.querySelector<HTMLInputElement>(".share input")!;

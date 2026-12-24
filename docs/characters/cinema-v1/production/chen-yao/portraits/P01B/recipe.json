@@ -1,0 +1,10 @@
+{
+  "actor": "chen-yao",
+  "art": "P01B",
+  "voice": "V61",
+  "text": "你眼光不错。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

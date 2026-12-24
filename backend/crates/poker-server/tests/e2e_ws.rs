@@ -157,13 +157,14 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
     host.register_login("host@example.org").await;
     assert_eq!(host.ping(123456).await, 123456);
 
+    let host_badge = "A35龙腾四海";
     // 1. Host creates room
     let create_ack = host
         .request(
             "room:create",
             json!({
                 "playerName": "龙哥测试",
-                "avatarId": 0,
+                "avatarId": host_badge,
                 "characterId": 0,
                 "config": {
                     "maxPlayers": 6,
@@ -198,6 +199,7 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
         .await;
     assert_eq!(join_ack["ok"], true);
     for reply in [&create_ack, &join_ack] {
+        assert_eq!(reply["data"]["snapshot"]["seats"][0]["avatarId"], host_badge);
         assert_eq!(reply["data"]["snapshot"]["config"]["nextHandSeconds"], 10);
         assert_eq!(reply["data"]["snapshot"]["config"]["turnSeconds"], 30);
     }
@@ -213,6 +215,13 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
     let host_snap = host
         .wait_state(|s| s["street"] == "preflop" && s["actingSeat"] == 0)
         .await;
+    let target = &host_snap["seats"][1]["accountId"];
+    assert_eq!(target, &profile["accountId"]);
+    assert_eq!(&join_ack["data"]["snapshot"]["seats"][1]["accountId"], target);
+    let public = host.request("auth:player", json!({"accountId":target})).await;
+    assert_eq!(public["data"]["accountId"], profile["accountId"]);
+    assert_eq!(public["data"]["chips"], 10000);
+    assert!(public["data"].get("email").is_none());
     let guest_snap = guest
         .wait_state(|s| s["street"] == "preflop" && s["actingSeat"] == 0)
         .await;
@@ -296,6 +305,16 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
         guest_reconnected.request("auth:me", json!({})).await["data"]["globalChips"],
         9980
     );
+    let board = host.request("auth:leaderboard", json!({"page": 0})).await;
+    assert_eq!(board["data"]["myRank"], 1);
+    assert_eq!(board["data"]["entries"][0]["chips"], 10020);
+    assert_eq!(board["data"]["entries"][1]["chips"], 10000);
+    assert_eq!(board["data"]["entries"][2]["chips"], 9980);
+    let visitor = host.request("auth:player", json!({"accountId":board["data"]["entries"][2]["accountId"]})).await;
+    assert_eq!(visitor["data"]["accountId"], profile["accountId"]);
+    assert_eq!(visitor["data"]["rank"], 3);
+    assert_eq!(visitor["data"]["chips"], 9980);
+    assert!(visitor["data"].get("email").is_none());
     assert_eq!(state.room_count().await, 0);
 }
 
@@ -385,11 +404,30 @@ async fn account_lifecycle_and_isolation() {
     let account = &logged_in["data"];
     assert_eq!(account["email"], "alice@example.org");
     assert!(!logged_in.to_string().contains("unique-pass"));
+    let badge = "A15四海一家";
+    for invalid in ["A00", "A40龙", "A06龙", "A00龙虎123", "A00一二三四五", "A00🀄"] {
+        let rejected = client
+            .request(
+                "auth:profile",
+                json!({"playerName":"玩家甲","characterId":2,"avatarId":invalid}),
+            )
+            .await;
+        assert_eq!(rejected["ok"], false);
+    }
+    for invalid in [12_u64, 0x100041, 0x164e00, 0x1_0015_4e00] {
+        let rejected = client
+            .request(
+                "auth:profile",
+                json!({"playerName":"玩家甲","characterId":2,"avatarId":invalid}),
+            )
+            .await;
+        assert_eq!(rejected["ok"], false);
+    }
     let profile = client
         .request(
             "auth:profile",
             json!({
-                "playerName":"玩家甲","characterId":2,"avatarId":1,
+                "playerName":"玩家甲","characterId":2,"avatarId":badge,
                 "globalChips":99999,"handsPlayed":50
             }),
         )
@@ -412,7 +450,7 @@ async fn account_lifecycle_and_isolation() {
     let again = another.request("auth:login", fields).await;
     assert_eq!(again["data"]["accountId"], account["accountId"]);
     assert_eq!(again["data"]["playerName"], "玩家甲");
-    assert_eq!(again["data"]["avatarId"], 1);
+    assert_eq!(again["data"]["avatarId"], badge);
     assert_eq!(again["data"]["characterId"], 2);
     assert_eq!(again["data"]["globalChips"], 10000);
 }
@@ -640,6 +678,36 @@ async fn public_directory_and_locked_rooms() {
             assert_eq!(client.request("room:leave", json!({})).await["ok"], true);
         }
         assert_eq!(guest.request("room:list", json!({})).await["data"]["rooms"], json!([]));
+    }
+}
+
+#[tokio::test]
+async fn quick_play_fills_each_table_and_deals() {
+    let (url, _) = start_test_server().await;
+    for seats in [2, 4, 6, 9] {
+        let mut host = TestClient::connect(&url).await;
+        host.register_login(&format!("quick{seats}@example.org")).await;
+        let ack = host.request("room:create", json!({
+            "playerName": "练习",
+            "avatarId": 0,
+            "characterId": 0,
+            "config": {
+                "maxPlayers": seats, "initialChips": 2000, "smallBlind": 10,
+                "bigBlind": 20, "ante": 0, "turnSeconds": 30, "nextHandSeconds": 5
+            },
+            "bots": seats - 1, "botLevel": "hard", "botStyle": "aggressive"
+        })).await;
+        assert_eq!(ack["ok"], true, "{ack}");
+        let players = ack["data"]["snapshot"]["seats"].as_array().unwrap();
+        assert_eq!(players.len(), seats);
+        let bots: Vec<_> = players.iter().filter(|p| p["isBot"] == true).collect();
+        assert_eq!(bots.len(), seats - 1);
+        for bot in bots {
+            assert_eq!(bot["bot"]["level"], "hard");
+            assert_eq!(bot["bot"]["style"], "aggressive");
+        }
+        assert_eq!(host.request("room:start", json!({})).await["ok"], true);
+        host.wait_state(|s| s["street"] == "preflop").await;
     }
 }
 

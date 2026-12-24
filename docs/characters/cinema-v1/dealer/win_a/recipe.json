@@ -1,0 +1,7 @@
+{
+  "id": "win_a",
+  "event": "win",
+  "variant": 1,
+  "seconds": 4,
+  "text": "恭喜您。"
+}

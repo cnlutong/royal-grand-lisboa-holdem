@@ -1,0 +1,94 @@
+---
+const chapters = [
+  {
+    title: "大厅与角色",
+    shots: [
+      ["home", "游戏大厅", "想直接入座，点「快速开始」先练一手。和好友约好时间后，也可以从这里创建或加入房间。"],
+      ["characters", "角色馆", "在五名角色之间切换，看看各自的神态和全押演出，也能试听台词。选好后点「保存形象」。"],
+      ["themes", "牌桌风格", "从大厅设置进入「牌桌风格」，预览五种桌面配色。这里选用的是翡翠经典绿。"],
+      ["rules", "牌型规则", "拿不准同花和顺子哪个更大？牌型按从强到弱排列，每种都配有五张示例牌。"],
+    ],
+  },
+  {
+    title: "好友开桌",
+    shots: [
+      ["create", "创建房间", "先选初始筹码、盲注和人数。想只和好友打，就把机器人的数量设为「无」。"],
+      ["advanced", "高级设置", "行动倒计时和局间间隔可以分开设。这桌给每人 30 秒决策，一手结束后等 5 秒再发牌。"],
+      ["join", "加入房间", "房主把六位房间号发给好友。收到号码后，在数字键盘上输入，点「加入房间」。"],
+    ],
+  },
+  {
+    title: "六人练习桌",
+    shots: [
+      ["waiting", "等待开局", "这桌坐了五名机器人。练习桌用独立筹码，开局前可以先检查座位和盲注。"],
+      ["deal", "发底牌", "这手拿到的是黑桃 10 和方片 K。小盲和大盲已经下了 10 和 20，底池里有 30 枚筹码。"],
+      ["call", "跟注特写", "跟注 20 后，郑浩南的动作出现在牌桌上方。等待其他人时，可以在下方预选下一步操作。"],
+    ],
+  },
+  {
+    title: "翻牌到河牌",
+    shots: [
+      ["flop", "翻牌", "翻出红桃 A、方片 4 和方片 Q。陈瑶下注 40，现在轮到你，可以弃牌、跟注或加注。"],
+      ["pot", "底池明细", "点桌心的底池，查看每人的本轮下注和本手累计。此时底池有 120 枚，陈瑶这一轮下了 40，累计投入 60。"],
+      ["turn", "转牌", "第四张公共牌是方片 9。算上手里的方片 K，已经有四张方片，还差一张就能组成同花。"],
+      ["river", "河牌", "最后一张是红桃 2，同花没成。底池已经有 1,600 枚筹码，轮到你决定是否再跟 400。"],
+    ],
+  },
+  {
+    title: "摊牌与复盘",
+    shots: [
+      ["showdown", "摊牌", "陈瑶亮出方片 5 和方片 J，凑成同花。下一手开始前，可以点「查看结算」看这手的结果。"],
+      ["settlement", "本手结算", "陈瑶赢得 2,000 枚筹码。这手你一共投入 660，结算页会把牌型、投入和净盈亏列在一起。"],
+      ["history", "回合日志", "回到翻牌那一刻，看看是谁先过牌、谁又下注。日志按行动顺序记录底牌、公共牌和每次下注。"],
+    ],
+  },
+];
+const shots = chapters.flatMap((chapter, group) =>
+  chapter.shots.map(([file, title, description]) => ({
+    src: "/screens/" + file + ".webp", title, description, group
+  }))
+);
+---
+<section id="intro" aria-labelledby="gallery-title">
+  <div class="intro wrap">
+    <div class="features">
+      <h2 id="gallery-title">从大厅到摊牌</h2>
+      <p class="edition">1.1.0 Beta 1 实机预览 · {shots.length} 张</p>
+      <div class="chapters" role="group" aria-label="按场景查看">
+        {chapters.map((chapter, i) => (
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-start={shots.findIndex(s => s.group === i)}>{chapter.title}</button>
+        ))}
+      </div>
+      <p class="description">{shots[0].description}</p>
+    </div>
+    <div class="showcase" data-shots={JSON.stringify(shots)}>
+      <div class="demo">
+        {[0, 1, shots.length - 1].map((index, i) => (
+          <button class="device" data-position={i} type="button" aria-label={"放大查看" + shots[index].title}>
+            <img src={shots[index].src} alt={shots[index].title} width="430" height="932" loading="lazy" />
+          </button>
+        ))}
+      </div>
+      <div class="controls">
+        <button type="button" data-step="-1" aria-label="上一张">←</button>
+        <button type="button" class="expand" aria-label="放大当前截图">
+          <span class="shot-title" aria-live="polite">{shots[0].title} · 1 / {shots.length}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+        </button>
+        <button type="button" data-step="1" aria-label="下一张">→</button>
+      </div>
+    </div>
+  </div>
+  <dialog aria-label="实机截图大图">
+    <button class="close" type="button" aria-label="关闭大图" autofocus>×</button>
+    <img class="large" alt="" width="430" height="932" />
+    <div class="controls">
+      <button type="button" data-step="-1" aria-label="上一张">←</button>
+      <span class="shot-title" aria-live="polite"></span>
+      <button type="button" data-step="1" aria-label="下一张">→</button>
+    </div>
+  </dialog>
+</section>
+<script>
+  import "./gallery";
+</script>

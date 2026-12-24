@@ -13,8 +13,19 @@ func _ready() -> void:
 	var host := Control.new()
 	host.size = Vector2(430,932)
 	add_child(host)
-	check(Characters.FIGHTERS.size()==5 and CinemaCast.cast.size()==5,"five roles only")
-	for retired in [5,6,7,99,-1]:
+	var count := Characters.FIGHTERS.size()
+	check(count>=7 and CinemaCast.cast.size()==count,"cast roster")
+	check(Characters.get_fighter(5).name=="深田很美" and CinemaCast.cast["5"].slug=="fukada","sixth role")
+	check(CinemaCast.cast["5"].language=="日语","Japanese voice bank")
+	check(CinemaCast.cast["5"].voices.allin[0].t=="オールイン。","Japanese all-in cue")
+	check(Characters.get_fighter(6).name=="三下有芽" and CinemaCast.cast["6"].slug=="yume","seventh role")
+	var yume: Dictionary = CinemaCast.cast["6"]
+	check(yume.language=="日语" and yume.voices.select[0].t=="こんばんは、ゆめです。","Yume greeting")
+	check(yume.voices.select[-2].id=="V121" and yume.voices.bust[-1].id=="V130","Yume travel lines")
+	check(yume.voices.size()==17,"Yume event coverage")
+	for cue in yume.voices:
+		check(yume.voices[cue].size()>=2,"Yume alternates "+cue)
+	for retired in [count,count+1,count+2,99,-1]:
 		check(Characters.active_id(retired)==0 and not CinemaCast.has_actor(retired),"retired ID")
 	var total := 0
 	var voices := 0
@@ -53,7 +64,7 @@ func _ready() -> void:
 			check(CinemaCast.spec.tempo==1,"native dialogue "+take)
 			CinemaCast.cancel()
 			total+=1
-	check(CinemaCast.cast.size()>=5 and total==66*CinemaCast.cast.size() and voices==120*CinemaCast.cast.size(),"media count")
+	check(CinemaCast.cast.size()>=5 and total==66*5+72*(count-5) and voices==120*count,"media count")
 	AppSettings.muted = true
 	check(CinemaCast.start(0,"D01",host,"gallery") and not CinemaCast.score.playing,"muted preview")
 	CinemaCast.cancel()
@@ -218,7 +229,7 @@ func _ready() -> void:
 					AudioManager._last_variant[key] = take
 	var lobby := LobbyView.new()
 	add_child(lobby)
-	for i in 5:
+	for i in count:
 		lobby._select_fighter(i,true)
 		lobby._on_cycle_stance()
 		lobby._on_cycle_expression()

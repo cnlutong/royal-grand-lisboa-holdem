@@ -18,7 +18,7 @@ cleanup() {
     rm -rf "$project"
 }
 trap cleanup EXIT
-for item in .godot assets default_bus_layout.tres icon.svg icon.svg.import scenes scripts tests; do
+for item in .godot addons assets default_bus_layout.tres icon.svg icon.svg.import scenes scripts tests; do
     ln -s "$PWD/$item" "$project/$item"
 done
 sed "s@^config/name=.*@config/name=\"DP-test-$(basename "$project")\"@" project.godot > "$project/project.godot"

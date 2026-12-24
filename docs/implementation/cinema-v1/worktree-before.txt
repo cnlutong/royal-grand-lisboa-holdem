@@ -1,0 +1,41 @@
+ M .gitignore
+ M README.md
+ M backend/Cargo.lock
+ M backend/Cargo.toml
+ M backend/Dockerfile
+ M backend/crates/poker-core/src/room.rs
+ M backend/crates/poker-core/src/types.rs
+ M backend/crates/poker-core/tests/core_tests.rs
+ M backend/crates/poker-server/Cargo.toml
+ M backend/crates/poker-server/src/lib.rs
+ M backend/crates/poker-server/src/main.rs
+ M backend/crates/poker-server/src/room_actor.rs
+ M backend/crates/poker-server/src/state.rs
+ M backend/crates/poker-server/src/ws.rs
+ M backend/crates/poker-server/tests/e2e_ws.rs
+ M client-godot/export_presets.cfg
+ M client-godot/project.godot
+ M client-godot/scripts/Main.gd
+ M client-godot/scripts/autoload/AppSettings.gd
+ M client-godot/scripts/autoload/GameState.gd
+ M client-godot/scripts/autoload/NetworkClient.gd
+ M client-godot/scripts/ui/HomeView.gd
+ M client-godot/scripts/ui/LobbyView.gd
+ M client-godot/scripts/ui/TableView.gd
+ M docs/README.md
+ M docs/backend.md
+ M docs/client-godot.md
+ M package.json
+ M packages/client/index.html
+ M packages/server/src/index.ts
+ M packages/server/tests/e2e-socket.test.ts
+?? backend/crates/poker-server/src/accounts.rs
+?? backend/crates/poker-server/src/accounts/
+?? client-godot/scripts/ui/AuthView.gd
+?? client-godot/scripts/ui/AuthView.gd.uid
+?? client-godot/scripts/ui/Lounge.gd
+?? docs/beta-check.md
+?? docs/beta.md
+?? docs/store-release.md
+?? ops/
+?? website/

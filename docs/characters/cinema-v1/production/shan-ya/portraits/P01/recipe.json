@@ -1,0 +1,10 @@
+{
+  "actor": "shan-ya",
+  "art": "P01",
+  "voice": "V62",
+  "text": "兄弟，走着！",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

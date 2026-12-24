@@ -1,0 +1,14 @@
+{
+  "id": "C09",
+  "seconds": 4,
+  "length": 3,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V57",
+  "text": "是我看走了眼，怪不得别人。",
+  "music": "M05",
+  "refs": [
+    "T15",
+    "T09"
+  ]
+}

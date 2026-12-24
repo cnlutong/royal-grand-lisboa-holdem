@@ -1,0 +1,22 @@
+{
+ "actor": "yume",
+ "take": "T07C",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "f01a2b00a1b8a64a1aed4289d2f9302e4029fd2ffc7a6c2ef970f43d48f61d77",
+ "cuts": [
+  {
+   "source": "variants/T07C/master.mp4",
+   "first": 1,
+   "count": 48,
+   "filters": [
+    "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=512:512",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

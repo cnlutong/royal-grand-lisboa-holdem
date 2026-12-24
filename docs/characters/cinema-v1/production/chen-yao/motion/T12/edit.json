@@ -1,0 +1,12 @@
+{
+  "source": "motion/T12/master.mp4",
+  "source_in": 0.12,
+  "source_out": 2.52,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 30,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "clean.mp4"
+}

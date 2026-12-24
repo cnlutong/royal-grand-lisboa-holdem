@@ -1,0 +1,14 @@
+{
+  "id": "C10",
+  "seconds": 5,
+  "length": 4.95,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V59",
+  "text": "我先走了，改天再会。",
+  "music": "M05",
+  "refs": [
+    "C10",
+    "T09"
+  ]
+}

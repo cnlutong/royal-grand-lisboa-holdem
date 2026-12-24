@@ -1,0 +1,18 @@
+{
+  "id": "T08C",
+  "event": "加注",
+  "actor": "chen-yao",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 1,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/standard/chen-yao/03.png",
+    "docs/characters/cinema-v1/production/chen-yao/frames/T08.png"
+  ],
+  "audio": null
+}

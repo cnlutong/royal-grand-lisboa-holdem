@@ -1,0 +1,18 @@
+{
+  "id": "C03F",
+  "event": "全下",
+  "actor": "zheng-haonan",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 2,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V85",
+  "text": "全部押上！",
+  "music": "M03",
+  "refs": [
+    "docs/characters/cinema-v1/standard/zheng-haonan/03.png",
+    "docs/characters/cinema-v1/production/zheng-haonan/frames/T09.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/zheng-haonan/voice-encore/V85.wav"
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电影版 V1 · 房间与结算对照</title>
+<style>
+*{box-sizing:border-box}body{background:#09110f;color:#f8f2e7;font:15px/1.5 system-ui;margin:0 auto;width:min(94%,900px);padding:16px 0 42px}h1{font-size:21px;margin:0}p,figcaption{color:#bdc6c2}nav{display:flex;gap:6px;flex-wrap:wrap}button{border:1px solid #ffffff24;background:#18231f;color:inherit;padding:10px 12px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:#ffdc9e;background:#362f22;border-color:#c5a26b}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:min(100%,71vh);margin:auto}figure{margin:0}figcaption{text-align:center;margin:14px 0 6px}img{width:100%;display:block}footer{text-align:center;margin-top:12px;color:#dfc291}
+</style>
+<h1>皇家新葡京德扑 · 局内 19 个状态</h1>
+<p>左侧为归档定稿，右侧为 Godot 4.8 桌面运行截图，使用固定测试牌局。可用左右方向键切换。</p>
+<nav></nav>
+<main><figure><figcaption>定稿</figcaption><img alt="定稿"></figure><figure><figcaption>客户端</figcaption><img alt="客户端运行截图"></figure></main>
+<footer></footer>
+<script>
+const names=["等待开局", "观战入座", "机器人管理", "牌桌菜单", "补充筹码", "回合日志", "三人全下", "主池与边池", "公开底牌", "主池结算", "平分底池", "主动亮牌", "下一手倒计时", "边池结算", "补码待到账", "实时账单", "首手发牌", "已公开底牌", "下一手翻牌前"]
+const notes=["房主可添加、管理机器人。开始发牌按有筹码的座位数启用。", "观战时可点具体空位或打开选座面板。确认后才发送入座请求。", "三个水平、六种风格，保存和移除沿用房主权限校验。", "保留原 3D 荷官开关。练习桌有空位时，菜单也能指定座位添加机器人。", "选择 1,000，确认前显示当前筹码、已申请数及到账时点。", "按手回看事件、底牌、公共牌及结算。实际条目取决于本机收到的事件。", "总池 4,600。服务端在全下后即公开剩余玩家底牌，客户端同步显示。", "转牌 7♥。主池 3 人，边池 2 人。发牌由服务端推进。", "河牌 K♣，显示四条与葫芦。根据结算快照更新筹码并开放查看结算。", "主池 3,000 归蝶姐。仅按所选池的最佳五张高亮。", "两家各得 500，公共牌成顺。分配以服务端实际发放金额为准。", "弃牌获胜后，仅有亮牌权限的玩家可选择是否公开。", "倒计时取自下一手时间戳，自动开始。赢得 1,600，净亏 200。", "龙哥赢得边池 1,600，蝶姐未参与该池。", "待补 1,000 与可用筹码 1,800 分开，保留实时操作区。", "九人买入、当前及盈亏取自快照。本人置顶，其余按座次排列。", "首手盲注 10 / 20，底池 30。保留真实预操作。", "服务端确认公开后显示已亮牌状态，仍可查看日志和结果。", "单挑时庄家兼小盲。手持一对 Q，已投入 10，可跟注 10、加注或弃牌。"]
+let active=0
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=(i+1)+' '+name
+ b.onclick=()=>show(i)
+ document.querySelector('nav').append(b)
+ return b
+})
+function show(i){
+ active=(i+names.length)%names.length
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===active))
+ history.replaceState(null,'','#'+(active+1))
+ const [design,client]=document.images
+ design.src='../../design/cinema-v1/round23/'+String(active+1).padStart(2,'0')+'.png'
+ client.src='phase4/'+String(active+1).padStart(2,'0')+'.png'
+ document.querySelector('footer').textContent=notes[active]
+}
+document.onkeydown=e=>{if(e.key==='ArrowRight')show(active+1);if(e.key==='ArrowLeft')show(active-1)}
+show(Math.min(19,Math.max(1,parseInt(location.hash.slice(1))||1))-1)
+</script>
+</html>

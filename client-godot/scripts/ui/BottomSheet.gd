@@ -100,6 +100,7 @@ func _build_ui() -> void:
 
 	var close_btn := Button.new()
 	close_btn.text = "×"
+	close_btn.accessibility_name = "关闭"
 	close_btn.custom_minimum_size = Vector2(36, 36)
 	close_btn.focus_mode = Control.FOCUS_NONE
 	UiTheme.style_button(close_btn, Color.TRANSPARENT, Color.TRANSPARENT, UiTheme.BONE, 18, 22)
@@ -126,31 +127,36 @@ func _build_ui() -> void:
 
 
 func go_back() -> void:
-	if page:
+	if closing:
+		return
+	if page and _sheet_panel.visible:
+		_slide_out()
+	elif page:
 		if not page.back.disabled:
 			page.back.pressed.emit()
-	elif not closing:
-		if return_action.is_valid():
-			return_action.call()
-		else:
-			close_sheet()
+	elif return_action.is_valid():
+		return_action.call()
+	else:
+		close_sheet()
 
 
-func open_page(title: String, image: int, return_to := Callable()) -> Page:
+func open_page(title: String, image: int, return_to := Callable(), section := -1) -> Page:
 	close_sheet(true)
 	_backdrop.hide()
 	_sheet_panel.hide()
 	closing = false
 	page = Page.new(title,image,return_to if return_to.is_valid() else close_sheet.bind(true))
+	page.nav_index = section
 	page.insets = _insets
 	add_child(page)
+	move_child(page, 0) # Keep the drawer and its backdrop above the page.
 	page.layout()
 	show()
 	return page
 
 
-func open_sheet(title: String, max_h: float = 520.0) -> VBoxContainer:
-	if page:
+func open_sheet(title: String, max_h: float = 520.0, keep_page := false) -> VBoxContainer:
+	if page and not keep_page:
 		close_sheet(true)
 	closing = false
 	return_action = Callable()
@@ -230,13 +236,25 @@ func close_sheet(immediate: bool = false) -> void:
 		visible = false
 		closed.emit()
 		return
+	_slide_out()
+
+
+func _slide_out() -> void:
+	closing = true
+	if _tween and _tween.is_valid():
+		_tween.kill()
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(_backdrop, "modulate:a", 0.0, 0.14)
 	_tween.tween_property(_sheet_panel, "offset_top", 420.0, 0.16).set_ease(Tween.EASE_IN)
 	_tween.tween_property(_sheet_panel, "offset_bottom", 420.0, 0.16).set_ease(Tween.EASE_IN)
 	_tween.chain().tween_callback(func():
-		visible = false
-		closed.emit()
+		if page:
+			_backdrop.hide()
+			_sheet_panel.hide()
+			closing = false
+		else:
+			visible = false
+			closed.emit()
 	)
 
 

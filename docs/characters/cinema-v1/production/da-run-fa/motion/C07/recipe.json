@@ -1,0 +1,15 @@
+{
+  "id": "C07",
+  "seconds": 6,
+  "length": 5.9,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V49",
+  "text": "四海的朋友，这杯我敬你们！",
+  "music": "M04",
+  "refs": [
+    "docs/characters/cinema-v1/portraits/04.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/da-run-fa/voice-mimo-full/V49.wav",
+  "model": "ME-MiniMax-H3-768P"
+}

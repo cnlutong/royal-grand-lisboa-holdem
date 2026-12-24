@@ -1,0 +1,14 @@
+{
+  "id": "C01",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V05",
+  "text": "老地方，坐吧。",
+  "music": "M02",
+  "refs": [
+    "C01",
+    "T09"
+  ]
+}

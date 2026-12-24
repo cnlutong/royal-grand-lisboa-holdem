@@ -1,0 +1,482 @@
+[
+  {
+    "id": "V61",
+    "event": "选中",
+    "tier": "场景",
+    "text": "这一程，算我一份。",
+    "seconds": 2.18,
+    "file": "V61.wav"
+  },
+  {
+    "id": "V62",
+    "event": "选中",
+    "tier": "场景",
+    "text": "选我？有胆识。",
+    "seconds": 2.66,
+    "file": "V62.wav"
+  },
+  {
+    "id": "V63",
+    "event": "入场",
+    "tier": "场景",
+    "text": "好久没回澳门了。",
+    "seconds": 1.6,
+    "file": "V63.wav"
+  },
+  {
+    "id": "V64",
+    "event": "入场",
+    "tier": "场景",
+    "text": "各位，好兴致啊。",
+    "seconds": 1.82,
+    "file": "V64.wav"
+  },
+  {
+    "id": "V65",
+    "event": "等待与思考",
+    "tier": "日常",
+    "text": "慢着。",
+    "seconds": 0.65,
+    "file": "V65.wav"
+  },
+  {
+    "id": "V66",
+    "event": "等待与思考",
+    "tier": "日常",
+    "text": "我看看。",
+    "seconds": 0.65,
+    "file": "V66.wav"
+  },
+  {
+    "id": "V67",
+    "event": "等待与思考",
+    "tier": "日常",
+    "text": "别催。",
+    "seconds": 0.57,
+    "file": "V67.wav"
+  },
+  {
+    "id": "V68",
+    "event": "过牌",
+    "tier": "日常",
+    "text": "客随主便。",
+    "seconds": 1.284,
+    "file": "V68.wav"
+  },
+  {
+    "id": "V69",
+    "event": "过牌",
+    "tier": "日常",
+    "text": "过这手。",
+    "seconds": 0.75,
+    "file": "V69.wav"
+  },
+  {
+    "id": "V70",
+    "event": "过牌",
+    "tier": "日常",
+    "text": "看您的。",
+    "seconds": 0.71,
+    "file": "V70.wav"
+  },
+  {
+    "id": "V71",
+    "event": "跟注",
+    "tier": "日常",
+    "text": "跟您一手。",
+    "seconds": 0.88,
+    "file": "V71.wav"
+  },
+  {
+    "id": "V72",
+    "event": "跟注",
+    "tier": "日常",
+    "text": "跟上了。",
+    "seconds": 0.8,
+    "file": "V72.wav"
+  },
+  {
+    "id": "V73",
+    "event": "跟注",
+    "tier": "日常",
+    "text": "照跟。",
+    "seconds": 1.05,
+    "file": "V73.wav"
+  },
+  {
+    "id": "V74",
+    "event": "下注",
+    "tier": "日常",
+    "text": "我开个头。",
+    "seconds": 0.86,
+    "file": "V74.wav"
+  },
+  {
+    "id": "V75",
+    "event": "下注",
+    "tier": "日常",
+    "text": "下个小注。",
+    "seconds": 0.82,
+    "file": "V75.wav"
+  },
+  {
+    "id": "V76",
+    "event": "下注",
+    "tier": "日常",
+    "text": "先这样。",
+    "seconds": 0.83,
+    "file": "V76.wav"
+  },
+  {
+    "id": "V77",
+    "event": "加注",
+    "tier": "日常",
+    "text": "抬一点。",
+    "seconds": 0.64,
+    "file": "V77.wav"
+  },
+  {
+    "id": "V78",
+    "event": "加注",
+    "tier": "日常",
+    "text": "添点彩。",
+    "seconds": 0.91,
+    "file": "V78.wav"
+  },
+  {
+    "id": "V79",
+    "event": "加注",
+    "tier": "日常",
+    "text": "加一档。",
+    "seconds": 0.92,
+    "file": "V79.wav"
+  },
+  {
+    "id": "V80",
+    "event": "再加注",
+    "tier": "日常",
+    "text": "再上一级。",
+    "seconds": 1.163,
+    "file": "V80.wav"
+  },
+  {
+    "id": "V81",
+    "event": "再加注",
+    "tier": "日常",
+    "text": "再添一摞。",
+    "seconds": 0.93,
+    "file": "V81.wav"
+  },
+  {
+    "id": "V82",
+    "event": "弃牌",
+    "tier": "日常",
+    "text": "这局让您。",
+    "seconds": 1.063,
+    "file": "V82.wav"
+  },
+  {
+    "id": "V83",
+    "event": "弃牌",
+    "tier": "日常",
+    "text": "歇一手。",
+    "seconds": 0.9,
+    "file": "V83.wav"
+  },
+  {
+    "id": "V84",
+    "event": "弃牌",
+    "tier": "日常",
+    "text": "到此为止。",
+    "seconds": 1.066,
+    "file": "V84.wav"
+  },
+  {
+    "id": "V85",
+    "event": "全下",
+    "tier": "高光",
+    "text": "全部奉上！",
+    "seconds": 1.32,
+    "file": "V85.wav"
+  },
+  {
+    "id": "V86",
+    "event": "全下",
+    "tier": "高光",
+    "text": "这些，全押！",
+    "seconds": 1.66,
+    "file": "V86.wav"
+  },
+  {
+    "id": "V87",
+    "event": "全下",
+    "tier": "高光",
+    "text": "就这一把，定输赢！",
+    "seconds": 2.74,
+    "file": "V87.wav"
+  },
+  {
+    "id": "V88",
+    "event": "全下",
+    "tier": "高光",
+    "text": "远道而来，就为这一局！",
+    "seconds": 2.88,
+    "file": "V88.wav"
+  },
+  {
+    "id": "V89",
+    "event": "全下",
+    "tier": "高光",
+    "text": "这一桌，我全包了！",
+    "seconds": 1.92,
+    "file": "V89.wav"
+  },
+  {
+    "id": "V90",
+    "event": "亮牌",
+    "tier": "日常",
+    "text": "揭晓吧。",
+    "seconds": 0.8,
+    "file": "V90.wav"
+  },
+  {
+    "id": "V91",
+    "event": "亮牌",
+    "tier": "日常",
+    "text": "您过目。",
+    "seconds": 0.93,
+    "file": "V91.wav"
+  },
+  {
+    "id": "V92",
+    "event": "亮牌",
+    "tier": "日常",
+    "text": "请过目。",
+    "seconds": 0.62,
+    "file": "V92.wav"
+  },
+  {
+    "id": "V93",
+    "event": "小赢",
+    "tier": "日常",
+    "text": "好彩头。",
+    "seconds": 1.02,
+    "file": "V93.wav"
+  },
+  {
+    "id": "V94",
+    "event": "小赢",
+    "tier": "日常",
+    "text": "见笑了。",
+    "seconds": 0.84,
+    "file": "V94.wav"
+  },
+  {
+    "id": "V95",
+    "event": "小赢",
+    "tier": "日常",
+    "text": "小意思。",
+    "seconds": 0.69,
+    "file": "V95.wav"
+  },
+  {
+    "id": "V96",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "痛快！这趟没白来！",
+    "seconds": 2.12,
+    "file": "V96.wav"
+  },
+  {
+    "id": "V97",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "谁说老朋友靠不住？",
+    "seconds": 2.54,
+    "file": "V97.wav"
+  },
+  {
+    "id": "V98",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "这一手，真够分量！",
+    "seconds": 2.14,
+    "file": "V98.wav"
+  },
+  {
+    "id": "V99",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "刚才差点就让你得手了！",
+    "seconds": 1.89,
+    "file": "V99.wav"
+  },
+  {
+    "id": "V100",
+    "event": "史诗胜利",
+    "tier": "高光",
+    "text": "走遍四海，还是这桌最尽兴！",
+    "seconds": 3.01,
+    "file": "V100.wav"
+  },
+  {
+    "id": "V101",
+    "event": "史诗胜利",
+    "tier": "高光",
+    "text": "诸位，今晚这顿算我的！",
+    "seconds": 2.54,
+    "file": "V101.wav"
+  },
+  {
+    "id": "V102",
+    "event": "史诗胜利",
+    "tier": "高光",
+    "text": "好！这才是我想要的结局！",
+    "seconds": 3.96,
+    "file": "V102.wav"
+  },
+  {
+    "id": "V103",
+    "event": "小输",
+    "tier": "日常",
+    "text": "您请收。",
+    "seconds": 0.94,
+    "file": "V103.wav"
+  },
+  {
+    "id": "V104",
+    "event": "小输",
+    "tier": "日常",
+    "text": "有意思。",
+    "seconds": 0.78,
+    "file": "V104.wav"
+  },
+  {
+    "id": "V105",
+    "event": "小输",
+    "tier": "日常",
+    "text": "算你赢。",
+    "seconds": 0.79,
+    "file": "V105.wav"
+  },
+  {
+    "id": "V106",
+    "event": "大输",
+    "tier": "高光",
+    "text": "看来是我，开价太早了。",
+    "seconds": 3.17,
+    "file": "V106.wav"
+  },
+  {
+    "id": "V107",
+    "event": "大输",
+    "tier": "高光",
+    "text": "了不起。连我都信了。",
+    "seconds": 2.75,
+    "file": "V107.wav"
+  },
+  {
+    "id": "V108",
+    "event": "大输",
+    "tier": "高光",
+    "text": "是我把话说满了。",
+    "seconds": 2.4,
+    "file": "V108.wav"
+  },
+  {
+    "id": "V109",
+    "event": "大输",
+    "tier": "高光",
+    "text": "这么多年，还是会看走眼。",
+    "seconds": 3.14,
+    "file": "V109.wav"
+  },
+  {
+    "id": "V110",
+    "event": "破产",
+    "tier": "场景",
+    "text": "身上只剩回程的票了。",
+    "seconds": 2.25,
+    "file": "V110.wav"
+  },
+  {
+    "id": "V111",
+    "event": "破产",
+    "tier": "场景",
+    "text": "诸位留步，后会有期。",
+    "seconds": 1.97,
+    "file": "V111.wav"
+  },
+  {
+    "id": "V112",
+    "event": "破产",
+    "tier": "场景",
+    "text": "衣服拿来，咱们走。",
+    "seconds": 1.96,
+    "file": "V112.wav"
+  },
+  {
+    "id": "V113",
+    "event": "入场",
+    "tier": "场景",
+    "text": "老规矩，先敬各位。",
+    "seconds": 2.26,
+    "file": "V113.wav"
+  },
+  {
+    "id": "V114",
+    "event": "选中",
+    "tier": "场景",
+    "text": "来得正是时候。",
+    "seconds": 2.11,
+    "file": "V114.wav"
+  },
+  {
+    "id": "V115",
+    "event": "等待与思考",
+    "tier": "日常",
+    "text": "让我算算。",
+    "seconds": 1.597,
+    "file": "V115.wav"
+  },
+  {
+    "id": "V116",
+    "event": "亮牌",
+    "tier": "日常",
+    "text": "见分晓。",
+    "seconds": 0.92,
+    "file": "V116.wav"
+  },
+  {
+    "id": "V117",
+    "event": "全下",
+    "tier": "高光",
+    "text": "赌的就是这一刻！",
+    "seconds": 1.29,
+    "file": "V117.wav"
+  },
+  {
+    "id": "V118",
+    "event": "大赢",
+    "tier": "高光",
+    "text": "好啊，老天还记得我！",
+    "seconds": 2.7,
+    "file": "V118.wav"
+  },
+  {
+    "id": "V119",
+    "event": "大输",
+    "tier": "高光",
+    "text": "好一招，佩服！",
+    "seconds": 2.0,
+    "file": "V119.wav"
+  },
+  {
+    "id": "V120",
+    "event": "史诗胜利",
+    "tier": "高光",
+    "text": "来，为这场好局干杯！",
+    "seconds": 1.98,
+    "file": "V120.wav"
+  }
+]

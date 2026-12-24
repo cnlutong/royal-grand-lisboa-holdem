@@ -1,0 +1,18 @@
+{
+  "id": "C09E",
+  "event": "大输",
+  "actor": "da-run-fa",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 2.3,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": "M05",
+  "refs": [
+    "docs/characters/cinema-v1/standard/da-run-fa/02.png",
+    "docs/characters/cinema-v1/production/da-run-fa/frames/D04.png"
+  ],
+  "audio": null
+}

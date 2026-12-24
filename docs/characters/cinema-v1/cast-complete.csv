@@ -1,0 +1,1046 @@
+﻿资产键,人物,编号,类别,交付项,规格,状态,版本,文件,台词或备注
+zheng-haonan_S01,郑浩南,S01,标准设定图,正面特写,平视闭口，锁定脸型,初稿待审,v01,standard/zheng-haonan/01.png,
+zheng-haonan_S02,郑浩南,S02,标准设定图,朝画左 45°,双眼可见，核对鼻梁和近侧耳廓,初稿待审,v01,standard/zheng-haonan/02.png,
+zheng-haonan_S03,郑浩南,S03,标准设定图,朝画右 45°,对侧轮廓，发缝不镜像,初稿待审,v01,standard/zheng-haonan/03.png,
+zheng-haonan_S04,郑浩南,S04,标准设定图,侧脸 90°,朝画左，核对鼻尖与下颌,初稿待审,v01,standard/zheng-haonan/04.png,
+zheng-haonan_S05,郑浩南,S05,标准设定图,正面全身,空手站立，头脚完整,初稿待审,v01,standard/zheng-haonan/05.png,
+zheng-haonan_S06,郑浩南,S06,标准设定图,侧面全身,朝画左，核对领高、衣长和鞋跟,初稿待审,v01,standard/zheng-haonan/06.png,
+zheng-haonan_S07,郑浩南,S07,标准设定图,背面全身,看清发尾、肩缝和裤线,初稿待审,v01,standard/zheng-haonan/07.png,
+zheng-haonan_S08,郑浩南,S08,标准设定图,服装与配饰,领口、材质、腰带、鞋与标志道具,初稿待审,v01,standard/zheng-haonan/08.png,
+zheng-haonan_P01,郑浩南,P01,静态立绘与海报,大厅主视觉,大半身，保留底部操作区,初稿待审,v01,production/zheng-haonan/art/P01.png,
+zheng-haonan_P01B,郑浩南,P01B,静态立绘与海报,大厅主视觉,1024 × 1536,待实机验收,P01B,production/zheng-haonan/variants/P01B/P01B.png,production/zheng-haonan/variants/P01B/prompt.txt
+zheng-haonan_P02,郑浩南,P02,静态立绘与海报,角色馆,全身，人物和背景分层,初稿待审,v01,production/zheng-haonan/art/P02.png,
+zheng-haonan_P03,郑浩南,P03,静态立绘与海报,角色详情,面部近景，保留发际线,初稿待审,v01,production/zheng-haonan/art/P03.png,
+zheng-haonan_P04,郑浩南,P04,静态立绘与海报,牌桌标准,坐姿半身，双手与桌沿对齐,初稿待审,v01,production/zheng-haonan/art/P04.png,
+zheng-haonan_P05,郑浩南,P05,静态立绘与海报,圆形头像,方形母版，32／48 px 两档可辨,初稿待审,v01,production/zheng-haonan/art/P05.png,
+zheng-haonan_P06,郑浩南,P06,静态立绘与海报,胜利结算,大半身，留金额区,初稿待审,v01,production/zheng-haonan/art/P06.png,
+zheng-haonan_P07,郑浩南,P07,静态立绘与海报,失利结算,大半身，保持人物尊严,初稿待审,v01,production/zheng-haonan/art/P07.png,
+zheng-haonan_P08,郑浩南,P08,静态立绘与海报,电影海报,场景全构图，加载和分享可裁切,初稿待审,v01,production/zheng-haonan/art/P08.png,
+zheng-haonan_D01,郑浩南,D01,动态立绘,大厅待机,8–12 秒循环，呼吸和环境光,独立母片，待审,v02,production/zheng-haonan/motion/D01/clean.mp4,H3 独立镜头。
+zheng-haonan_D02,郑浩南,D02,动态立绘,角色馆待机,6–10 秒循环，重心微移,独立母片，待审,v02,production/zheng-haonan/motion/D02/clean.mp4,H3 独立镜头。
+zheng-haonan_D03,郑浩南,D03,动态立绘,人物选中,2–3 秒，标志动作落回待机,独立母片，待审,v02,production/zheng-haonan/motion/D03/clean.mp4,H3 独立镜头。
+zheng-haonan_D04,郑浩南,D04,动态立绘,牌桌待机,5–8 秒循环，视线与筹码,独立母片，待审,v02,production/zheng-haonan/motion/D04/clean.mp4,H3 独立镜头。
+zheng-haonan_D04B,郑浩南,D04B,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/D04B/clean.mp4,production/zheng-haonan/variants/D04B/prompt.txt
+zheng-haonan_D04C,郑浩南,D04C,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/D04C/clean.mp4,production/zheng-haonan/variants/D04C/prompt.txt
+zheng-haonan_D04D,郑浩南,D04D,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/D04D/clean.mp4,production/zheng-haonan/variants/D04D/prompt.txt
+zheng-haonan_D04E,郑浩南,D04E,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/D04E/clean.mp4,production/zheng-haonan/variants/D04E/prompt.txt
+zheng-haonan_D05,郑浩南,D05,动态立绘,胜利展示,4–6 秒循环，姿态稳定,独立母片，待审,v02,production/zheng-haonan/motion/D05/clean.mp4,抬头后回落，往返循环。
+zheng-haonan_T01,郑浩南,T01,牌桌动作与情绪,入座,1.5 秒，落座,独立母片，待审,v02,production/zheng-haonan/motion/T01/clean.mp4,H3 独立镜头。
+zheng-haonan_T02,郑浩南,T02,牌桌动作与情绪,等待发牌,循环，视线移向荷官,独立母片，待审,v02,production/zheng-haonan/motion/T02/clean.mp4,H3 独立镜头。
+zheng-haonan_T03,郑浩南,T03,牌桌动作与情绪,查看底牌,1 秒，掩牌，不露点数,独立母片，待审,v02,production/zheng-haonan/motion/T03/clean.mp4,H3 独立镜头。
+zheng-haonan_T04,郑浩南,T04,牌桌动作与情绪,思考,循环，动作与牌力无关,独立母片，待审,v02,production/zheng-haonan/motion/T04/clean.mp4,H3 独立镜头。
+zheng-haonan_T04B,郑浩南,T04B,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T04B/clean.mp4,production/zheng-haonan/variants/T04B/prompt.txt
+zheng-haonan_T04C,郑浩南,T04C,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T04C/clean.mp4,production/zheng-haonan/variants/T04C/prompt.txt
+zheng-haonan_T05,郑浩南,T05,牌桌动作与情绪,过牌,0.6 秒，轻点桌面,独立母片，待审,v02,production/zheng-haonan/motion/T05/clean.mp4,H3 独立镜头。
+zheng-haonan_T05B,郑浩南,T05B,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T05B/clean.mp4,production/zheng-haonan/variants/T05B/prompt.txt
+zheng-haonan_T05C,郑浩南,T05C,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T05C/clean.mp4,production/zheng-haonan/variants/T05C/prompt.txt
+zheng-haonan_T05D,郑浩南,T05D,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T05D/clean.mp4,production/zheng-haonan/variants/T05D/prompt.txt
+zheng-haonan_T06,郑浩南,T06,牌桌动作与情绪,跟注,0.8 秒，短推,独立母片，待审,v02,production/zheng-haonan/motion/T06/clean.mp4,H3 独立镜头。
+zheng-haonan_T06B,郑浩南,T06B,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T06B/clean.mp4,production/zheng-haonan/variants/T06B/prompt.txt
+zheng-haonan_T06C,郑浩南,T06C,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T06C/clean.mp4,production/zheng-haonan/variants/T06C/prompt.txt
+zheng-haonan_T06D,郑浩南,T06D,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T06D/clean.mp4,production/zheng-haonan/variants/T06D/prompt.txt
+zheng-haonan_T07,郑浩南,T07,牌桌动作与情绪,下注,0.8 秒，推出筹码,独立母片，待审,v02,production/zheng-haonan/motion/T07/clean.mp4,H3 独立镜头。
+zheng-haonan_T08,郑浩南,T08,牌桌动作与情绪,加注,1 秒，停顿后加码,独立母片，待审,v02,production/zheng-haonan/motion/T08/clean.mp4,H3 独立镜头。
+zheng-haonan_T08B,郑浩南,T08B,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T08B/clean.mp4,production/zheng-haonan/variants/T08B/prompt.txt
+zheng-haonan_T08C,郑浩南,T08C,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T08C/clean.mp4,production/zheng-haonan/variants/T08C/prompt.txt
+zheng-haonan_T09,郑浩南,T09,牌桌动作与情绪,再加注,1 秒，重音更明确,独立母片，待审,v02,production/zheng-haonan/motion/T09/clean.mp4,新拍抬眼接 A 版推筹特写，避开错误道具。
+zheng-haonan_T10,郑浩南,T10,牌桌动作与情绪,弃牌,0.8 秒，牌面向下送回,独立母片，待审,v02,production/zheng-haonan/motion/T10/clean.mp4,H3 独立镜头。
+zheng-haonan_T10B,郑浩南,T10B,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T10B/clean.mp4,production/zheng-haonan/variants/T10B/prompt.txt
+zheng-haonan_T10C,郑浩南,T10C,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/T10C/clean.mp4,production/zheng-haonan/variants/T10C/prompt.txt
+zheng-haonan_T11,郑浩南,T11,牌桌动作与情绪,全下,1.2 秒，作为完整演出替代,B2 短剪，待审,v02,production/zheng-haonan/motion/T11/clean.mp4,全下的短动作替代，与 C03 互斥。
+zheng-haonan_T12,郑浩南,T12,牌桌动作与情绪,亮牌,1 秒，仅在允许公开时翻牌,独立母片，待审,v02,production/zheng-haonan/motion/T12/clean.mp4,只展示翻腕至牌边，公开时由客户端接真实牌面。
+zheng-haonan_T13,郑浩南,T13,牌桌动作与情绪,得意,结算后，克制笑意,独立母片，待审,v02,production/zheng-haonan/motion/T13/clean.mp4,H3 独立镜头。
+zheng-haonan_T14,郑浩南,T14,牌桌动作与情绪,惊讶,公开强牌后，眼神变化,独立母片，待审,v02,production/zheng-haonan/motion/T14/clean.mp4,裁去母片中固定点数的牌。
+zheng-haonan_T15,郑浩南,T15,牌桌动作与情绪,不悦,大额失利，短暂收紧表情,独立母片，待审,v02,production/zheng-haonan/motion/T15/clean.mp4,H3 独立镜头。
+zheng-haonan_T16,郑浩南,T16,牌桌动作与情绪,冷静恢复,下一局前回到待机,独立母片，待审,v02,production/zheng-haonan/motion/T16/clean.mp4,H3 独立镜头。
+zheng-haonan_C01,郑浩南,C01,电影演出,人物登场,3–4 秒，首次入场,独立母片，待审,v02,production/zheng-haonan/motion/C01/C01.mp4,H3 独立镜头。
+zheng-haonan_C02,郑浩南,C02,电影演出,大额加注,1.5–2 秒，局部特写,独立母片，待审,v02,production/zheng-haonan/motion/C02/C02.mp4,H3 独立镜头。
+zheng-haonan_C03,郑浩南,C03,电影演出,全下,2 秒 · 30 fps,H3 B2 已接入，待真机验收,v04,production/zheng-haonan/c03/performance/h3-motion/b2/zheng-allin-b2.mp4,V34 第 13 帧起声（约 433 毫秒） · M03 与 M06 分轨混音
+zheng-haonan_C03B,郑浩南,C03B,电影演出,全下,2.00 秒　全押！,待实机验收,H3 768P,production/zheng-haonan/variants/C03B/C03B.mp4,production/zheng-haonan/variants/C03B/prompt.txt
+zheng-haonan_C03C,郑浩南,C03C,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C03C/C03C.mp4,production/zheng-haonan/variants/C03C/prompt.txt
+zheng-haonan_C03D,郑浩南,C03D,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C03D/C03D.mp4,production/zheng-haonan/variants/C03D/prompt.txt
+zheng-haonan_C03E,郑浩南,C03E,电影演出,全下,2.00 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C03E/C03E.mp4,production/zheng-haonan/variants/C03E/prompt.txt
+zheng-haonan_C03F,郑浩南,C03F,电影演出,全下,2.00 秒　全部押上！,待实机验收,H3 768P,production/zheng-haonan/variants/C03F/C03F.mp4,production/zheng-haonan/variants/C03F/prompt.txt
+zheng-haonan_C04,郑浩南,C04,电影演出,终极对决,2–3 秒，多人全下合并镜头,独立母片，待审,v02,production/zheng-haonan/motion/C04/C04.mp4,H3 独立镜头。
+zheng-haonan_C05,郑浩南,C05,电影演出,小赢,1–1.5 秒，短台词与表情,独立母片，待审,v02,production/zheng-haonan/motion/C05/C05.mp4,H3 独立镜头。
+zheng-haonan_C05B,郑浩南,C05B,电影演出,小赢,1.30 秒　收下了。,待实机验收,H3 768P,production/zheng-haonan/variants/C05B/C05B.mp4,production/zheng-haonan/variants/C05B/prompt.txt
+zheng-haonan_C05C,郑浩南,C05C,电影演出,小赢,1.30 秒　运气好。,待实机验收,H3 768P,production/zheng-haonan/variants/C05C/C05C.mp4,production/zheng-haonan/variants/C05C/prompt.txt
+zheng-haonan_C05D,郑浩南,C05D,电影演出,小赢,1.20 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C05D/C05D.mp4,production/zheng-haonan/variants/C05D/prompt.txt
+zheng-haonan_C06,郑浩南,C06,电影演出,大赢,3–4 秒，半身动作,独立母片，待审,v02,production/zheng-haonan/motion/C06/C06.mp4,H3 独立镜头。
+zheng-haonan_C06B,郑浩南,C06B,电影演出,大赢,3.30 秒　这把赢得值！,待实机验收,H3 768P,production/zheng-haonan/variants/C06B/C06B.mp4,production/zheng-haonan/variants/C06B/prompt.txt
+zheng-haonan_C06C,郑浩南,C06C,电影演出,大赢,3.80 秒　这手好牌，差点让你吓跑了。,待实机验收,H3 768P,production/zheng-haonan/variants/C06C/C06C.mp4,production/zheng-haonan/variants/C06C/prompt.txt
+zheng-haonan_C06D,郑浩南,C06D,电影演出,大赢,3.80 秒　好险，差点就输了！,待实机验收,H3 768P,production/zheng-haonan/variants/C06D/C06D.mp4,production/zheng-haonan/variants/C06D/prompt.txt
+zheng-haonan_C06E,郑浩南,C06E,电影演出,大赢,2.40 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C06E/C06E.mp4,production/zheng-haonan/variants/C06E/prompt.txt
+zheng-haonan_C07,郑浩南,C07,电影演出,史诗胜利,5–7 秒，完整镜头与音乐,独立母片，待审,v02,production/zheng-haonan/motion/C07/C07.mp4,H3 独立镜头。
+zheng-haonan_C08,郑浩南,C08,电影演出,小输,1–1.5 秒，微表情,独立母片，待审,v02,production/zheng-haonan/motion/C08/C08.mp4,H3 独立镜头。
+zheng-haonan_C08B,郑浩南,C08B,电影演出,小输,1.30 秒　你赢了。,待实机验收,H3 768P,production/zheng-haonan/variants/C08B/C08B.mp4,production/zheng-haonan/variants/C08B/prompt.txt
+zheng-haonan_C08C,郑浩南,C08C,电影演出,小输,1.30 秒　好牌。,待实机验收,H3 768P,production/zheng-haonan/variants/C08C/C08C.mp4,production/zheng-haonan/variants/C08C/prompt.txt
+zheng-haonan_C08D,郑浩南,C08D,电影演出,小输,1.20 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C08D/C08D.mp4,production/zheng-haonan/variants/C08D/prompt.txt
+zheng-haonan_C09,郑浩南,C09,电影演出,大输,2–3 秒，失落特写,独立母片，待审,v02,production/zheng-haonan/motion/C09/C09.mp4,H3 独立镜头。
+zheng-haonan_C09B,郑浩南,C09B,电影演出,大输,3.00 秒　就差这一张！可惜了。,待实机验收,H3 768P,production/zheng-haonan/variants/C09B/C09B.mp4,production/zheng-haonan/variants/C09B/prompt.txt
+zheng-haonan_C09C,郑浩南,C09C,电影演出,大输,2.20 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C09C/C09C.mp4,production/zheng-haonan/variants/C09C/prompt.txt
+zheng-haonan_C09D,郑浩南,C09D,电影演出,大输,3.00 秒　你藏得够深啊。这把，我认。,待实机验收,H3 768P,production/zheng-haonan/variants/C09D/C09D.mp4,production/zheng-haonan/variants/C09D/prompt.txt
+zheng-haonan_C09E,郑浩南,C09E,电影演出,大输,2.30 秒　无对白,待实机验收,H3 768P,production/zheng-haonan/variants/C09E/C09E.mp4,production/zheng-haonan/variants/C09E/prompt.txt
+zheng-haonan_C10,郑浩南,C10,电影演出,破产离场,4–5 秒，清零且离席时播放,独立母片，待审,v02,production/zheng-haonan/motion/C10/C10.mp4,H3 独立镜头。
+zheng-haonan_V01,郑浩南,V01,普通话人物语音,选中,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V01.wav,我叫郑浩南。
+zheng-haonan_V02,郑浩南,V02,普通话人物语音,选中,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V02.wav,有我在，别慌。
+zheng-haonan_V03,郑浩南,V03,普通话人物语音,选中,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V03.wav,跟我走。
+zheng-haonan_V04,郑浩南,V04,普通话人物语音,入场,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V04.wav,人齐了，开局。
+zheng-haonan_V05,郑浩南,V05,普通话人物语音,入场,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V05.wav,老地方，坐吧。
+zheng-haonan_V06,郑浩南,V06,普通话人物语音,入场,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V06.wav,各位，久等了。
+zheng-haonan_V07,郑浩南,V07,普通话人物语音,等待与思考,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V07.wav,我想想。
+zheng-haonan_V08,郑浩南,V08,普通话人物语音,等待与思考,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V08.wav,等一下。
+zheng-haonan_V09,郑浩南,V09,普通话人物语音,等待与思考,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V09.wav,让我看看。
+zheng-haonan_V10,郑浩南,V10,普通话人物语音,过牌,第 1/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V10.wav,过牌。
+zheng-haonan_V11,郑浩南,V11,普通话人物语音,过牌,第 2/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V11.wav,我过。
+zheng-haonan_V12,郑浩南,V12,普通话人物语音,过牌,第 3/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V12.wav,过。
+zheng-haonan_V13,郑浩南,V13,普通话人物语音,过牌,第 4/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V13.wav,我先过。
+zheng-haonan_V14,郑浩南,V14,普通话人物语音,跟注,第 1/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V14.wav,跟注。
+zheng-haonan_V15,郑浩南,V15,普通话人物语音,跟注,第 2/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V15.wav,我跟。
+zheng-haonan_V16,郑浩南,V16,普通话人物语音,跟注,第 3/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V16.wav,跟你。
+zheng-haonan_V17,郑浩南,V17,普通话人物语音,跟注,第 4/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V17.wav,跟上。
+zheng-haonan_V18,郑浩南,V18,普通话人物语音,下注,第 1/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V18.wav,我来。
+zheng-haonan_V19,郑浩南,V19,普通话人物语音,下注,第 2/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V19.wav,下注。
+zheng-haonan_V20,郑浩南,V20,普通话人物语音,下注,第 3/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V20.wav,先下点。
+zheng-haonan_V21,郑浩南,V21,普通话人物语音,下注,第 4/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V21.wav,我先下。
+zheng-haonan_V22,郑浩南,V22,普通话人物语音,加注,第 1/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V22.wav,加点。
+zheng-haonan_V23,郑浩南,V23,普通话人物语音,加注,第 2/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V23.wav,加注。
+zheng-haonan_V24,郑浩南,V24,普通话人物语音,加注,第 3/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V24.wav,加一点。
+zheng-haonan_V25,郑浩南,V25,普通话人物语音,加注,第 4/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V25.wav,我加注。
+zheng-haonan_V26,郑浩南,V26,普通话人物语音,加注,第 5/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V26.wav,加一手。
+zheng-haonan_V27,郑浩南,V27,普通话人物语音,再加注,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V27.wav,再加。
+zheng-haonan_V28,郑浩南,V28,普通话人物语音,再加注,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V28.wav,继续加。
+zheng-haonan_V29,郑浩南,V29,普通话人物语音,再加注,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V29.wav,我再加。
+zheng-haonan_V30,郑浩南,V30,普通话人物语音,弃牌,第 1/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V30.wav,不跟。
+zheng-haonan_V31,郑浩南,V31,普通话人物语音,弃牌,第 2/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V31.wav,弃牌。
+zheng-haonan_V32,郑浩南,V32,普通话人物语音,弃牌,第 3/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V32.wav,我弃。
+zheng-haonan_V33,郑浩南,V33,普通话人物语音,弃牌,第 4/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V33.wav,这把不跟。
+zheng-haonan_V34,郑浩南,V34,普通话人物语音,全下,第 1/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V34.wav,全押！
+zheng-haonan_V35,郑浩南,V35,普通话人物语音,全下,第 2/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V35.wav,要分高下？我全押！
+zheng-haonan_V36,郑浩南,V36,普通话人物语音,全下,第 3/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V36.wav,我答应过他，今天不退。全押！
+zheng-haonan_V37,郑浩南,V37,普通话人物语音,全下,第 4/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V37.wav,桌上这些，我全押了！
+zheng-haonan_V38,郑浩南,V38,普通话人物语音,全下,第 5/5 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V38.wav,我说过，奉陪到底。全押！
+zheng-haonan_V39,郑浩南,V39,普通话人物语音,亮牌,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V39.wav,亮牌。
+zheng-haonan_V40,郑浩南,V40,普通话人物语音,亮牌,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V40.wav,开吧。
+zheng-haonan_V41,郑浩南,V41,普通话人物语音,亮牌,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V41.wav,一起亮。
+zheng-haonan_V42,郑浩南,V42,普通话人物语音,小赢,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V42.wav,承让。
+zheng-haonan_V43,郑浩南,V43,普通话人物语音,小赢,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V43.wav,收下了。
+zheng-haonan_V44,郑浩南,V44,普通话人物语音,小赢,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V44.wav,运气好。
+zheng-haonan_V45,郑浩南,V45,普通话人物语音,大赢,第 1/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V45.wav,好久没赢得这么痛快了！
+zheng-haonan_V46,郑浩南,V46,普通话人物语音,大赢,第 2/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V46.wav,这手好牌，差点让你吓跑了。
+zheng-haonan_V47,郑浩南,V47,普通话人物语音,大赢,第 3/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V47.wav,好险，差点就输了！
+zheng-haonan_V48,郑浩南,V48,普通话人物语音,大赢,第 4/4 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V48.wav,这把赢得值！
+zheng-haonan_V49,郑浩南,V49,普通话人物语音,史诗胜利,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V49.wav,兄弟们，今晚我请客！
+zheng-haonan_V50,郑浩南,V50,普通话人物语音,史诗胜利,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V50.wav,听见了吗？咱们赢了！
+zheng-haonan_V51,郑浩南,V51,普通话人物语音,史诗胜利,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V51.wav,这杯，敬陪我走到今天的兄弟！
+zheng-haonan_V52,郑浩南,V52,普通话人物语音,小输,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V52.wav,好牌。
+zheng-haonan_V53,郑浩南,V53,普通话人物语音,小输,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V53.wav,你赢了。
+zheng-haonan_V54,郑浩南,V54,普通话人物语音,小输,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V54.wav,算我的。
+zheng-haonan_V55,郑浩南,V55,普通话人物语音,大输,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V55.wav,你藏得够深啊。这把，我认。
+zheng-haonan_V56,郑浩南,V56,普通话人物语音,大输,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V56.wav,就差这一张！可惜了。
+zheng-haonan_V57,郑浩南,V57,普通话人物语音,大输,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V57.wav,是我看走了眼，怪不得别人。
+zheng-haonan_V58,郑浩南,V58,普通话人物语音,破产,第 1/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V58.wav,筹码没了，规矩还在。
+zheng-haonan_V59,郑浩南,V59,普通话人物语音,破产,第 2/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V59.wav,我先走了，改天再会。
+zheng-haonan_V60,郑浩南,V60,普通话人物语音,破产,第 3/3 条,已接入，待真机试听,MiMo 01,production/zheng-haonan/voice-mimo-full/V60.wav,走吧，兄弟。回家了。
+zheng-haonan_V61,郑浩南,V61,普通话人物语音,选中,1.67 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V61.wav,我陪你走这一趟。
+zheng-haonan_V62,郑浩南,V62,普通话人物语音,选中,0.96 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V62.wav,信我就行。
+zheng-haonan_V63,郑浩南,V63,普通话人物语音,入场,1.33 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V63.wav,今晚，照老规矩。
+zheng-haonan_V64,郑浩南,V64,普通话人物语音,入场,1.3 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V64.wav,等谁呢？开吧。
+zheng-haonan_V65,郑浩南,V65,普通话人物语音,等待与思考,0.82 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V65.wav,先别急。
+zheng-haonan_V66,郑浩南,V66,普通话人物语音,等待与思考,0.72 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V66.wav,等等我。
+zheng-haonan_V67,郑浩南,V67,普通话人物语音,等待与思考,0.53 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V67.wav,不急。
+zheng-haonan_V68,郑浩南,V68,普通话人物语音,过牌,0.84 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V68.wav,让你先。
+zheng-haonan_V69,郑浩南,V69,普通话人物语音,过牌,0.63 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V69.wav,我过了。
+zheng-haonan_V70,郑浩南,V70,普通话人物语音,过牌,0.73 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V70.wav,你先说。
+zheng-haonan_V71,郑浩南,V71,普通话人物语音,跟注,0.71 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V71.wav,这手跟。
+zheng-haonan_V72,郑浩南,V72,普通话人物语音,跟注,0.88 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V72.wav,跟你这手。
+zheng-haonan_V73,郑浩南,V73,普通话人物语音,跟注,0.81 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V73.wav,陪你。
+zheng-haonan_V74,郑浩南,V74,普通话人物语音,下注,0.85 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V74.wav,我先下注。
+zheng-haonan_V75,郑浩南,V75,普通话人物语音,下注,0.98 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V75.wav,先来点。
+zheng-haonan_V76,郑浩南,V76,普通话人物语音,下注,0.65 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V76.wav,就这些。
+zheng-haonan_V77,郑浩南,V77,普通话人物语音,加注,0.81 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V77.wav,往上加。
+zheng-haonan_V78,郑浩南,V78,普通话人物语音,加注,0.65 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V78.wav,加到这。
+zheng-haonan_V79,郑浩南,V79,普通话人物语音,加注,0.69 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V79.wav,我加点。
+zheng-haonan_V80,郑浩南,V80,普通话人物语音,再加注,0.79 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V80.wav,再抬一手。
+zheng-haonan_V81,郑浩南,V81,普通话人物语音,再加注,0.83 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V81.wav,还得加。
+zheng-haonan_V82,郑浩南,V82,普通话人物语音,弃牌,0.78 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V82.wav,这手算了。
+zheng-haonan_V83,郑浩南,V83,普通话人物语音,弃牌,1.05 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V83.wav,让给你。
+zheng-haonan_V84,郑浩南,V84,普通话人物语音,弃牌,1.06 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V84.wav,我放弃。
+zheng-haonan_V85,郑浩南,V85,普通话人物语音,全下,1.26 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V85.wav,全部押上！
+zheng-haonan_V86,郑浩南,V86,普通话人物语音,全下,1.2 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V86.wav,一个不留！
+zheng-haonan_V87,郑浩南,V87,普通话人物语音,全下,2.24 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V87.wav,这手，我押到底！
+zheng-haonan_V88,郑浩南,V88,普通话人物语音,全下,2.35 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V88.wav,兄弟，看好了。全押！
+zheng-haonan_V89,郑浩南,V89,普通话人物语音,全下,2.76 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V89.wav,说到做到，全押！
+zheng-haonan_V90,郑浩南,V90,普通话人物语音,亮牌,0.82 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V90.wav,摊开吧。
+zheng-haonan_V91,郑浩南,V91,普通话人物语音,亮牌,0.7 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V91.wav,看清楚。
+zheng-haonan_V92,郑浩南,V92,普通话人物语音,亮牌,0.86 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V92.wav,这就是了。
+zheng-haonan_V93,郑浩南,V93,普通话人物语音,小赢,1.065 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V93.wav,刚刚好。
+zheng-haonan_V94,郑浩南,V94,普通话人物语音,小赢,0.75 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V94.wav,谢了。
+zheng-haonan_V95,郑浩南,V95,普通话人物语音,小赢,0.63 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V95.wav,险胜。
+zheng-haonan_V96,郑浩南,V96,普通话人物语音,大赢,3.66 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V96.wav,漂亮！这口气，总算出了！
+zheng-haonan_V97,郑浩南,V97,普通话人物语音,大赢,2.33 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V97.wav,守到最后，值了！
+zheng-haonan_V98,郑浩南,V98,普通话人物语音,大赢,2.1 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V98.wav,这一下，咱们翻过来了！
+zheng-haonan_V99,郑浩南,V99,普通话人物语音,大赢,1.71 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V99.wav,好对手！再来！
+zheng-haonan_V100,郑浩南,V100,普通话人物语音,史诗胜利,2.1 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V100.wav,兄弟们，回去报个好消息！
+zheng-haonan_V101,郑浩南,V101,普通话人物语音,史诗胜利,2.09 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V101.wav,你看，咱们撑过来了！
+zheng-haonan_V102,郑浩南,V102,普通话人物语音,史诗胜利,3.54 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V102.wav,这一局，赢给没到场的兄弟！
+zheng-haonan_V103,郑浩南,V103,普通话人物语音,小输,0.97 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V103.wav,我认。
+zheng-haonan_V104,郑浩南,V104,普通话人物语音,小输,0.91 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V104.wav,有一手。
+zheng-haonan_V105,郑浩南,V105,普通话人物语音,小输,0.83 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V105.wav,你收吧。
+zheng-haonan_V106,郑浩南,V106,普通话人物语音,大输,2.23 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V106.wav,这一步，我走早了。
+zheng-haonan_V107,郑浩南,V107,普通话人物语音,大输,2.87 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V107.wav,是我急了。输了我认。
+zheng-haonan_V108,郑浩南,V108,普通话人物语音,大输,1.96 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V108.wav,兄弟，这把怪我。
+zheng-haonan_V109,郑浩南,V109,普通话人物语音,大输,2.12 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V109.wav,收下吧，我输得起。
+zheng-haonan_V110,郑浩南,V110,普通话人物语音,破产,1.92 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V110.wav,今晚就到这儿，我送你们。
+zheng-haonan_V111,郑浩南,V111,普通话人物语音,破产,2.23 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V111.wav,输光了，也得走正门。
+zheng-haonan_V112,郑浩南,V112,普通话人物语音,破产,1.75 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V112.wav,老地方见，我等你。
+zheng-haonan_V113,郑浩南,V113,普通话人物语音,入场,1.96 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V113.wav,今晚谁坐我旁边？
+zheng-haonan_V114,郑浩南,V114,普通话人物语音,选中,1.26 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V114.wav,走，我带路。
+zheng-haonan_V115,郑浩南,V115,普通话人物语音,等待与思考,0.99 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V115.wav,给点时间。
+zheng-haonan_V116,郑浩南,V116,普通话人物语音,亮牌,0.71 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V116.wav,看牌吧。
+zheng-haonan_V117,郑浩南,V117,普通话人物语音,全下,2.04 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V117.wav,这次，换我来扛！
+zheng-haonan_V118,郑浩南,V118,普通话人物语音,大赢,2.11 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V118.wav,这一把，大家都有份！
+zheng-haonan_V119,郑浩南,V119,普通话人物语音,大输,1.79 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V119.wav,赢得漂亮，我服。
+zheng-haonan_V120,郑浩南,V120,普通话人物语音,史诗胜利,2.87 秒,待听审,MiMo 2.5,production/zheng-haonan/voice-encore/V120.wav,走，回家！把好消息带回去！
+zheng-haonan_M01,郑浩南,M01,音乐与音效,主题音乐,45–60 秒，角色馆循环,初稿待审,v01,production/zheng-haonan/audio/M01.wav,
+zheng-haonan_M02,郑浩南,M02,音乐与音效,人物选中,3–5 秒，主题动机,初稿待审,v01,production/zheng-haonan/audio/M02.wav,
+zheng-haonan_M03,郑浩南,M03,音乐与音效,全下配乐,3–5 秒，匹配主动作,初稿待审,v01,production/zheng-haonan/audio/M03.wav,
+zheng-haonan_M04,郑浩南,M04,音乐与音效,胜利音乐,3–6 秒，留短版切点,初稿待审,v01,production/zheng-haonan/audio/M04.wav,
+zheng-haonan_M05,郑浩南,M05,音乐与音效,失败音乐,2–4 秒，尾音自然消退,初稿待审,v01,production/zheng-haonan/audio/M05.wav,
+zheng-haonan_M06,郑浩南,M06,音乐与音效,标志动作音效,1–2 秒，随手势同步,初稿待审,v01,production/zheng-haonan/audio/M06.wav,
+shan-ya_S01,山鸭,S01,标准设定图,正面特写,平视闭口，锁定脸型,初稿待审,v01,standard/shan-ya/01.png,
+shan-ya_S02,山鸭,S02,标准设定图,朝画左 45°,双眼可见，核对鼻梁和近侧耳廓,初稿待审,v01,standard/shan-ya/02.png,
+shan-ya_S03,山鸭,S03,标准设定图,朝画右 45°,对侧轮廓，发缝不镜像,初稿待审,v01,standard/shan-ya/03.png,
+shan-ya_S04,山鸭,S04,标准设定图,侧脸 90°,朝画左，核对鼻尖与下颌,初稿待审,v01,standard/shan-ya/04.png,
+shan-ya_S05,山鸭,S05,标准设定图,正面全身,空手站立，头脚完整,初稿待审,v01,standard/shan-ya/05.png,
+shan-ya_S06,山鸭,S06,标准设定图,侧面全身,朝画左，核对领高、衣长和鞋跟,初稿待审,v01,standard/shan-ya/06.png,
+shan-ya_S07,山鸭,S07,标准设定图,背面全身,看清发尾、肩缝和裤线,初稿待审,v01,standard/shan-ya/07.png,
+shan-ya_S08,山鸭,S08,标准设定图,服装与配饰,领口、材质、腰带、鞋与标志道具,初稿待审,v01,standard/shan-ya/08.png,
+shan-ya_P01,山鸭,P01,静态立绘与海报,大厅主视觉,大半身，保留底部操作区,初稿待审,v01,production/shan-ya/art/P01.png,
+shan-ya_P01B,山鸭,P01B,静态立绘与海报,大厅主视觉,1024 × 1536,待实机验收,P01B,production/shan-ya/variants/P01B/P01B.png,production/shan-ya/variants/P01B/prompt.txt
+shan-ya_P02,山鸭,P02,静态立绘与海报,角色馆,全身，人物和背景分层,初稿待审,v01,production/shan-ya/art/P02.png,
+shan-ya_P03,山鸭,P03,静态立绘与海报,角色详情,面部近景，保留发际线,初稿待审,v01,production/shan-ya/art/P03.png,
+shan-ya_P04,山鸭,P04,静态立绘与海报,牌桌标准,坐姿半身，双手与桌沿对齐,初稿待审,v01,production/shan-ya/art/P04.png,
+shan-ya_P05,山鸭,P05,静态立绘与海报,圆形头像,方形母版，32／48 px 两档可辨,初稿待审,v01,production/shan-ya/art/P05.png,
+shan-ya_P06,山鸭,P06,静态立绘与海报,胜利结算,大半身，留金额区,初稿待审,v01,production/shan-ya/art/P06.png,
+shan-ya_P07,山鸭,P07,静态立绘与海报,失利结算,大半身，保持人物尊严,初稿待审,v01,production/shan-ya/art/P07.png,
+shan-ya_P08,山鸭,P08,静态立绘与海报,电影海报,场景全构图，加载和分享可裁切,初稿待审,v01,production/shan-ya/art/P08.png,
+shan-ya_D01,山鸭,D01,动态立绘,大厅待机,8–12 秒循环，呼吸和环境光,初稿待审,888API H3 768P,production/shan-ya/motion/D01/clean.mp4,独立母片
+shan-ya_D02,山鸭,D02,动态立绘,角色馆待机,6–10 秒循环，重心微移,初稿待审,888API H3 768P,production/shan-ya/motion/D02/clean.mp4,独立母片
+shan-ya_D03,山鸭,D03,动态立绘,人物选中,2–3 秒，标志动作落回待机,初稿待审,888API H3 768P,production/shan-ya/motion/D03/clean.mp4,独立母片
+shan-ya_D04,山鸭,D04,动态立绘,牌桌待机,5–8 秒循环，视线与筹码,初稿待审,888API H3 768P,production/shan-ya/motion/D04/clean.mp4,独立母片
+shan-ya_D04B,山鸭,D04B,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/D04B/clean.mp4,production/shan-ya/variants/D04B/prompt.txt
+shan-ya_D04C,山鸭,D04C,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/D04C/clean.mp4,production/shan-ya/variants/D04C/prompt.txt
+shan-ya_D04D,山鸭,D04D,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/D04D/clean.mp4,production/shan-ya/variants/D04D/prompt.txt
+shan-ya_D04E,山鸭,D04E,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/D04E/clean.mp4,production/shan-ya/variants/D04E/prompt.txt
+shan-ya_D05,山鸭,D05,动态立绘,胜利展示,4–6 秒循环，姿态稳定,初稿待审,888API H3 768P,production/shan-ya/motion/D05/clean.mp4,独立母片
+shan-ya_T01,山鸭,T01,牌桌动作与情绪,入座,1.5 秒，落座,初稿待审,888API H3 768P,production/shan-ya/motion/T01/clean.mp4,独立母片
+shan-ya_T02,山鸭,T02,牌桌动作与情绪,等待发牌,循环，视线移向荷官,初稿待审,888API H3 768P,production/shan-ya/motion/T02/clean.mp4,独立母片
+shan-ya_T03,山鸭,T03,牌桌动作与情绪,查看底牌,1 秒，掩牌，不露点数,初稿待审,888API H3 768P,production/shan-ya/motion/T03/clean.mp4,独立母片
+shan-ya_T04,山鸭,T04,牌桌动作与情绪,思考,循环，动作与牌力无关,初稿待审,888API H3 768P,production/shan-ya/motion/T04/clean.mp4,独立母片
+shan-ya_T04B,山鸭,T04B,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T04B/clean.mp4,production/shan-ya/variants/T04B/prompt.txt
+shan-ya_T04C,山鸭,T04C,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T04C/clean.mp4,production/shan-ya/variants/T04C/prompt.txt
+shan-ya_T05,山鸭,T05,牌桌动作与情绪,过牌,0.6 秒，轻点桌面,初稿待审,888API H3 768P,production/shan-ya/motion/T05/clean.mp4,独立母片
+shan-ya_T05B,山鸭,T05B,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T05B/clean.mp4,production/shan-ya/variants/T05B/prompt.txt
+shan-ya_T05C,山鸭,T05C,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T05C/clean.mp4,production/shan-ya/variants/T05C/prompt.txt
+shan-ya_T05D,山鸭,T05D,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T05D/clean.mp4,production/shan-ya/variants/T05D/prompt.txt
+shan-ya_T06,山鸭,T06,牌桌动作与情绪,跟注,0.8 秒，短推,初稿待审,888API H3 768P,production/shan-ya/motion/T06/clean.mp4,独立母片
+shan-ya_T06B,山鸭,T06B,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T06B/clean.mp4,production/shan-ya/variants/T06B/prompt.txt
+shan-ya_T06C,山鸭,T06C,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T06C/clean.mp4,production/shan-ya/variants/T06C/prompt.txt
+shan-ya_T06D,山鸭,T06D,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T06D/clean.mp4,production/shan-ya/variants/T06D/prompt.txt
+shan-ya_T07,山鸭,T07,牌桌动作与情绪,下注,0.8 秒，推出筹码,初稿待审,888API H3 768P,production/shan-ya/motion/T07/clean.mp4,独立母片
+shan-ya_T08,山鸭,T08,牌桌动作与情绪,加注,1 秒，停顿后加码,初稿待审,888API H3 768P,production/shan-ya/motion/T08/clean.mp4,独立母片
+shan-ya_T08B,山鸭,T08B,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T08B/clean.mp4,production/shan-ya/variants/T08B/prompt.txt
+shan-ya_T08C,山鸭,T08C,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T08C/clean.mp4,production/shan-ya/variants/T08C/prompt.txt
+shan-ya_T09,山鸭,T09,牌桌动作与情绪,再加注,1 秒，重音更明确,初稿待审,888API H3 768P,production/shan-ya/motion/T09/clean.mp4,独立母片
+shan-ya_T10,山鸭,T10,牌桌动作与情绪,弃牌,0.8 秒，牌面向下送回,初稿待审,888API H3 768P,production/shan-ya/motion/T10/clean.mp4,独立母片
+shan-ya_T10B,山鸭,T10B,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T10B/clean.mp4,production/shan-ya/variants/T10B/prompt.txt
+shan-ya_T10C,山鸭,T10C,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/T10C/clean.mp4,production/shan-ya/variants/T10C/prompt.txt
+shan-ya_T11,山鸭,T11,牌桌动作与情绪,全下,1.2 秒，作为完整演出替代,初稿待审,888API H3 768P,production/shan-ya/motion/T11/clean.mp4,由全下镜头短剪
+shan-ya_T12,山鸭,T12,牌桌动作与情绪,亮牌,1 秒，仅在允许公开时翻牌,补拍待审,888API H3 768P,production/shan-ya/motion/T12/clean.mp4,独立母片
+shan-ya_T13,山鸭,T13,牌桌动作与情绪,得意,结算后，克制笑意,初稿待审,888API H3 768P,production/shan-ya/motion/T13/clean.mp4,独立母片
+shan-ya_T14,山鸭,T14,牌桌动作与情绪,惊讶,公开强牌后，眼神变化,初稿待审,888API H3 768P,production/shan-ya/motion/T14/clean.mp4,独立母片
+shan-ya_T15,山鸭,T15,牌桌动作与情绪,不悦,大额失利，短暂收紧表情,初稿待审,888API H3 768P,production/shan-ya/motion/T15/clean.mp4,独立母片
+shan-ya_T16,山鸭,T16,牌桌动作与情绪,冷静恢复,下一局前回到待机,初稿待审,888API H3 768P,production/shan-ya/motion/T16/clean.mp4,独立母片
+shan-ya_C01,山鸭,C01,电影演出,人物登场,3–4 秒，首次入场,初稿待审,888API H3 768P,production/shan-ya/motion/C01/C01.mp4,独立母片
+shan-ya_C02,山鸭,C02,电影演出,大额加注,1.5–2 秒，局部特写,初稿待审,888API H3 768P,production/shan-ya/motion/C02/C02.mp4,独立母片
+shan-ya_C03,山鸭,C03,电影演出,全下,3–5 秒母片，游戏内不超过 2 秒,初稿待审,888API H3 768P,production/shan-ya/motion/C03/C03.mp4,独立母片
+shan-ya_C03B,山鸭,C03B,电影演出,全下,2.00 秒　全押！,待实机验收,H3 768P,production/shan-ya/variants/C03B/C03B.mp4,production/shan-ya/variants/C03B/prompt.txt
+shan-ya_C03C,山鸭,C03C,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C03C/C03C.mp4,production/shan-ya/variants/C03C/prompt.txt
+shan-ya_C03D,山鸭,C03D,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C03D/C03D.mp4,production/shan-ya/variants/C03D/prompt.txt
+shan-ya_C03E,山鸭,C03E,电影演出,全下,2.00 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C03E/C03E.mp4,production/shan-ya/variants/C03E/prompt.txt
+shan-ya_C03F,山鸭,C03F,电影演出,全下,2.00 秒　我全推了！,待实机验收,H3 768P,production/shan-ya/variants/C03F/C03F.mp4,production/shan-ya/variants/C03F/prompt.txt
+shan-ya_C04,山鸭,C04,电影演出,终极对决,2–3 秒，多人全下合并镜头,初稿待审,888API H3 768P,production/shan-ya/motion/C04/C04.mp4,独立母片
+shan-ya_C05,山鸭,C05,电影演出,小赢,1–1.5 秒，短台词与表情,初稿待审,888API H3 768P,production/shan-ya/motion/C05/C05.mp4,独立母片
+shan-ya_C05B,山鸭,C05B,电影演出,小赢,1.30 秒　收了啊。,待实机验收,H3 768P,production/shan-ya/variants/C05B/C05B.mp4,production/shan-ya/variants/C05B/prompt.txt
+shan-ya_C05C,山鸭,C05C,电影演出,小赢,1.30 秒　险胜。,待实机验收,H3 768P,production/shan-ya/variants/C05C/C05C.mp4,production/shan-ya/variants/C05C/prompt.txt
+shan-ya_C05D,山鸭,C05D,电影演出,小赢,1.20 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C05D/C05D.mp4,production/shan-ya/variants/C05D/prompt.txt
+shan-ya_C06,山鸭,C06,电影演出,大赢,3–4 秒，半身动作,初稿待审,888API H3 768P,production/shan-ya/motion/C06/C06.mp4,独立母片
+shan-ya_C06B,山鸭,C06B,电影演出,大赢,3.30 秒　我就知道你没那张！,待实机验收,H3 768P,production/shan-ya/variants/C06B/C06B.mp4,production/shan-ya/variants/C06B/prompt.txt
+shan-ya_C06C,山鸭,C06C,电影演出,大赢,3.80 秒　瞧见没？我可没眨眼！,待实机验收,H3 768P,production/shan-ya/variants/C06C/C06C.mp4,production/shan-ya/variants/C06C/prompt.txt
+shan-ya_C06D,山鸭,C06D,电影演出,大赢,3.80 秒　差一点就让你逮着了！,待实机验收,H3 768P,production/shan-ya/variants/C06D/C06D.mp4,production/shan-ya/variants/C06D/prompt.txt
+shan-ya_C06E,山鸭,C06E,电影演出,大赢,2.40 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C06E/C06E.mp4,production/shan-ya/variants/C06E/prompt.txt
+shan-ya_C07,山鸭,C07,电影演出,史诗胜利,5–7 秒，完整镜头与音乐,初稿待审,888API H3 768P,production/shan-ya/motion/C07/C07.mp4,独立母片
+shan-ya_C08,山鸭,C08,电影演出,小输,1–1.5 秒，微表情,初稿待审,888API H3 768P,production/shan-ya/motion/C08/C08.mp4,独立母片
+shan-ya_C08B,山鸭,C08B,电影演出,小输,1.30 秒　服了。,待实机验收,H3 768P,production/shan-ya/variants/C08B/C08B.mp4,production/shan-ya/variants/C08B/prompt.txt
+shan-ya_C08C,山鸭,C08C,电影演出,小输,1.30 秒　漂亮。,待实机验收,H3 768P,production/shan-ya/variants/C08C/C08C.mp4,production/shan-ya/variants/C08C/prompt.txt
+shan-ya_C08D,山鸭,C08D,电影演出,小输,1.20 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C08D/C08D.mp4,production/shan-ya/variants/C08D/prompt.txt
+shan-ya_C09,山鸭,C09,电影演出,大输,2–3 秒，失落特写,初稿待审,888API H3 768P,production/shan-ya/motion/C09/C09.mp4,独立母片
+shan-ya_C09B,山鸭,C09B,电影演出,大输,3.00 秒　就差一步啊！,待实机验收,H3 768P,production/shan-ya/variants/C09B/C09B.mp4,production/shan-ya/variants/C09B/prompt.txt
+shan-ya_C09C,山鸭,C09C,电影演出,大输,2.20 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C09C/C09C.mp4,production/shan-ya/variants/C09C/prompt.txt
+shan-ya_C09D,山鸭,C09D,电影演出,大输,3.00 秒　早知道，就该听你的。,待实机验收,H3 768P,production/shan-ya/variants/C09D/C09D.mp4,production/shan-ya/variants/C09D/prompt.txt
+shan-ya_C09E,山鸭,C09E,电影演出,大输,2.30 秒　无对白,待实机验收,H3 768P,production/shan-ya/variants/C09E/C09E.mp4,production/shan-ya/variants/C09E/prompt.txt
+shan-ya_C10,山鸭,C10,电影演出,破产离场,4–5 秒，清零且离席时播放,初稿待审,888API H3 768P,production/shan-ya/motion/C10/C10.mp4,独立母片
+shan-ya_V01,山鸭,V01,普通话人物语音,选中,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V01.wav,山鸭，报到！
+shan-ya_V02,山鸭,V02,普通话人物语音,选中,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V02.wav,南哥，我来！
+shan-ya_V03,山鸭,V03,普通话人物语音,选中,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V03.wav,算我一个！
+shan-ya_V04,山鸭,V04,普通话人物语音,入场,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V04.wav,给我留座了吧？
+shan-ya_V05,山鸭,V05,普通话人物语音,入场,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V05.wav,来了，开吧！
+shan-ya_V06,山鸭,V06,普通话人物语音,入场,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V06.wav,今晚我打头阵。
+shan-ya_V07,山鸭,V07,普通话人物语音,等待与思考,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V07.wav,让我瞧瞧。
+shan-ya_V08,山鸭,V08,普通话人物语音,等待与思考,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V08.wav,慢点。
+shan-ya_V09,山鸭,V09,普通话人物语音,等待与思考,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V09.wav,等会儿。
+shan-ya_V10,山鸭,V10,普通话人物语音,过牌,第 1/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V10.wav,过。
+shan-ya_V11,山鸭,V11,普通话人物语音,过牌,第 2/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V11.wav,过了。
+shan-ya_V12,山鸭,V12,普通话人物语音,过牌,第 3/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V12.wav,我过。
+shan-ya_V13,山鸭,V13,普通话人物语音,过牌,第 4/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V13.wav,你先。
+shan-ya_V14,山鸭,V14,普通话人物语音,跟注,第 1/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V14.wav,跟。
+shan-ya_V15,山鸭,V15,普通话人物语音,跟注,第 2/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V15.wav,跟上。
+shan-ya_V16,山鸭,V16,普通话人物语音,跟注,第 3/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V16.wav,我跟。
+shan-ya_V17,山鸭,V17,普通话人物语音,跟注,第 4/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V17.wav,算我。
+shan-ya_V18,山鸭,V18,普通话人物语音,下注,第 1/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V18.wav,我来。
+shan-ya_V19,山鸭,V19,普通话人物语音,下注,第 2/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V19.wav,下了。
+shan-ya_V20,山鸭,V20,普通话人物语音,下注,第 3/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V20.wav,先来点。
+shan-ya_V21,山鸭,V21,普通话人物语音,下注,第 4/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V21.wav,我先。
+shan-ya_V22,山鸭,V22,普通话人物语音,加注,第 1/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V22.wav,加。
+shan-ya_V23,山鸭,V23,普通话人物语音,加注,第 2/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V23.wav,加注。
+shan-ya_V24,山鸭,V24,普通话人物语音,加注,第 3/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V24.wav,加点。
+shan-ya_V25,山鸭,V25,普通话人物语音,加注,第 4/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V25.wav,往上加。
+shan-ya_V26,山鸭,V26,普通话人物语音,加注,第 5/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V26.wav,我加。
+shan-ya_V27,山鸭,V27,普通话人物语音,再加注,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V27.wav,再加。
+shan-ya_V28,山鸭,V28,普通话人物语音,再加注,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V28.wav,再来点。
+shan-ya_V29,山鸭,V29,普通话人物语音,再加注,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V29.wav,再抬一手。
+shan-ya_V30,山鸭,V30,普通话人物语音,弃牌,第 1/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V30.wav,不跟。
+shan-ya_V31,山鸭,V31,普通话人物语音,弃牌,第 2/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V31.wav,我扔。
+shan-ya_V32,山鸭,V32,普通话人物语音,弃牌,第 3/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V32.wav,弃了。
+shan-ya_V33,山鸭,V33,普通话人物语音,弃牌,第 4/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V33.wav,这手算了。
+shan-ya_V34,山鸭,V34,普通话人物语音,全下,第 1/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V34.wav,全押！
+shan-ya_V35,山鸭,V35,普通话人物语音,全下,第 2/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V35.wav,跟紧了，全押！
+shan-ya_V36,山鸭,V36,普通话人物语音,全下,第 3/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V36.wav,南哥，这回换我顶上。全押！
+shan-ya_V37,山鸭,V37,普通话人物语音,全下,第 4/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V37.wav,还等什么？全押！
+shan-ya_V38,山鸭,V38,普通话人物语音,全下,第 5/5 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V38.wav,我兄弟在这儿，我怕什么？全押！
+shan-ya_V39,山鸭,V39,普通话人物语音,亮牌,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V39.wav,开。
+shan-ya_V40,山鸭,V40,普通话人物语音,亮牌,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V40.wav,亮吧。
+shan-ya_V41,山鸭,V41,普通话人物语音,亮牌,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V41.wav,一起开！
+shan-ya_V42,山鸭,V42,普通话人物语音,小赢,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V42.wav,谢啦！
+shan-ya_V43,山鸭,V43,普通话人物语音,小赢,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V43.wav,收了啊。
+shan-ya_V44,山鸭,V44,普通话人物语音,小赢,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V44.wav,险胜。
+shan-ya_V45,山鸭,V45,普通话人物语音,大赢,第 1/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V45.wav,哈！这把真过瘾！
+shan-ya_V46,山鸭,V46,普通话人物语音,大赢,第 2/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V46.wav,瞧见没？我可没眨眼！
+shan-ya_V47,山鸭,V47,普通话人物语音,大赢,第 3/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V47.wav,差一点就让你逮着了！
+shan-ya_V48,山鸭,V48,普通话人物语音,大赢,第 4/4 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V48.wav,我就知道你没那张！
+shan-ya_V49,山鸭,V49,普通话人物语音,史诗胜利,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V49.wav,南哥！我扛住了！
+shan-ya_V50,山鸭,V50,普通话人物语音,史诗胜利,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V50.wav,后门那帮兄弟，都进来！
+shan-ya_V51,山鸭,V51,普通话人物语音,史诗胜利,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V51.wav,这回咱堂堂正正走大门！
+shan-ya_V52,山鸭,V52,普通话人物语音,小输,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V52.wav,漂亮。
+shan-ya_V53,山鸭,V53,普通话人物语音,小输,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V53.wav,服了。
+shan-ya_V54,山鸭,V54,普通话人物语音,小输,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V54.wav,算你的。
+shan-ya_V55,山鸭,V55,普通话人物语音,大输,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V55.wav,早知道，就该听你的。
+shan-ya_V56,山鸭,V56,普通话人物语音,大输,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V56.wav,就差一步啊！
+shan-ya_V57,山鸭,V57,普通话人物语音,大输,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V57.wav,这把我栽了，认。
+shan-ya_V58,山鸭,V58,普通话人物语音,破产,第 1/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V58.wav,空了？真快。
+shan-ya_V59,山鸭,V59,普通话人物语音,破产,第 2/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V59.wav,南哥，你先走，我垫后。
+shan-ya_V60,山鸭,V60,普通话人物语音,破产,第 3/3 条,初稿待审,MiMo 01,production/shan-ya/voice-mimo-full/V60.wav,别等我了，我走后门。
+shan-ya_V61,山鸭,V61,普通话人物语音,选中,1.79 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V61.wav,南哥在，我就上。
+shan-ya_V62,山鸭,V62,普通话人物语音,选中,1.46 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V62.wav,兄弟，走着！
+shan-ya_V63,山鸭,V63,普通话人物语音,入场,0.98 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V63.wav,给我留个座！
+shan-ya_V64,山鸭,V64,普通话人物语音,入场,1.6 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V64.wav,刚好赶上！
+shan-ya_V65,山鸭,V65,普通话人物语音,等待与思考,0.79 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V65.wav,缓一缓。
+shan-ya_V66,山鸭,V66,普通话人物语音,等待与思考,1.02 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V66.wav,我算算。
+shan-ya_V67,山鸭,V67,普通话人物语音,等待与思考,0.94 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V67.wav,我看一眼。
+shan-ya_V68,山鸭,V68,普通话人物语音,过牌,0.72 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V68.wav,你来吧。
+shan-ya_V69,山鸭,V69,普通话人物语音,过牌,0.95 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V69.wav,过牌吧。
+shan-ya_V70,山鸭,V70,普通话人物语音,过牌,1.276 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V70.wav,这轮我过。
+shan-ya_V71,山鸭,V71,普通话人物语音,跟注,0.66 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V71.wav,我跟了。
+shan-ya_V72,山鸭,V72,普通话人物语音,跟注,0.66 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V72.wav,跟你走。
+shan-ya_V73,山鸭,V73,普通话人物语音,跟注,0.81 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V73.wav,跟定了。
+shan-ya_V74,山鸭,V74,普通话人物语音,下注,1.057 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V74.wav,来一手。
+shan-ya_V75,山鸭,V75,普通话人物语音,下注,0.62 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V75.wav,开了啊。
+shan-ya_V76,山鸭,V76,普通话人物语音,下注,0.63 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V76.wav,走一个。
+shan-ya_V77,山鸭,V77,普通话人物语音,加注,0.64 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V77.wav,加一把。
+shan-ya_V78,山鸭,V78,普通话人物语音,加注,0.66 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V78.wav,加大点。
+shan-ya_V79,山鸭,V79,普通话人物语音,加注,0.67 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V79.wav,加上去。
+shan-ya_V80,山鸭,V80,普通话人物语音,再加注,0.91 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V80.wav,我再加。
+shan-ya_V81,山鸭,V81,普通话人物语音,再加注,0.75 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V81.wav,接着加。
+shan-ya_V82,山鸭,V82,普通话人物语音,弃牌,0.8 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V82.wav,这手我弃。
+shan-ya_V83,山鸭,V83,普通话人物语音,弃牌,0.71 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V83.wav,这把撤了。
+shan-ya_V84,山鸭,V84,普通话人物语音,弃牌,0.72 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V84.wav,不陪了。
+shan-ya_V85,山鸭,V85,普通话人物语音,全下,1.73 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V85.wav,我全推了！
+shan-ya_V86,山鸭,V86,普通话人物语音,全下,0.7 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V86.wav,都给我上！
+shan-ya_V87,山鸭,V87,普通话人物语音,全下,2.16 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V87.wav,跟我到底，敢吗！
+shan-ya_V88,山鸭,V88,普通话人物语音,全下,2.25 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V88.wav,来啊！我可没说要退！
+shan-ya_V89,山鸭,V89,普通话人物语音,全下,2.09 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V89.wav,这次换我扛，全押！
+shan-ya_V90,山鸭,V90,普通话人物语音,亮牌,0.7 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V90.wav,亮出来！
+shan-ya_V91,山鸭,V91,普通话人物语音,亮牌,0.9 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V91.wav,给你瞧瞧。
+shan-ya_V92,山鸭,V92,普通话人物语音,亮牌,1.053 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V92.wav,看好了！
+shan-ya_V93,山鸭,V93,普通话人物语音,小赢,0.64 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V93.wav,到手了！
+shan-ya_V94,山鸭,V94,普通话人物语音,小赢,0.52 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V94.wav,拿下！
+shan-ya_V95,山鸭,V95,普通话人物语音,小赢,0.96 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V95.wav,差点啊！
+shan-ya_V96,山鸭,V96,普通话人物语音,大赢,2.43 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V96.wav,看见没！我就知道能赢！
+shan-ya_V97,山鸭,V97,普通话人物语音,大赢,2.16 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V97.wav,兄弟！你看这最后一张！
+shan-ya_V98,山鸭,V98,普通话人物语音,大赢,2.39 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V98.wav,哈！轮到我收了！
+shan-ya_V99,山鸭,V99,普通话人物语音,大赢,1.89 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V99.wav,这才叫过瘾！
+shan-ya_V100,山鸭,V100,普通话人物语音,史诗胜利,2.87 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V100.wav,南哥！这回我没给你丢脸！
+shan-ya_V101,山鸭,V101,普通话人物语音,史诗胜利,2.56 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V101.wav,都起来！今晚谁也别早走！
+shan-ya_V102,山鸭,V102,普通话人物语音,史诗胜利,1.71 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V102.wav,谁说我只能站在后头！
+shan-ya_V103,山鸭,V103,普通话人物语音,小输,0.65 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V103.wav,够狠。
+shan-ya_V104,山鸭,V104,普通话人物语音,小输,0.86 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V104.wav,你行啊。
+shan-ya_V105,山鸭,V105,普通话人物语音,小输,0.73 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V105.wav,差一点！
+shan-ya_V106,山鸭,V106,普通话人物语音,大输,2.45 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V106.wav,明明就差那么一点！
+shan-ya_V107,山鸭,V107,普通话人物语音,大输,3.41 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V107.wav,早知道就多等一秒！
+shan-ya_V108,山鸭,V108,普通话人物语音,大输,1.41 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V108.wav,别拉我，我没事。
+shan-ya_V109,山鸭,V109,普通话人物语音,大输,1.66 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V109.wav,行！下次我可记住了！
+shan-ya_V110,山鸭,V110,普通话人物语音,破产,1.69 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V110.wav,没了？一枚都没了？
+shan-ya_V111,山鸭,V111,普通话人物语音,破产,1.92 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V111.wav,南哥，我先去门口等你。
+shan-ya_V112,山鸭,V112,普通话人物语音,破产,1.59 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V112.wav,行了，明天再说。
+shan-ya_V113,山鸭,V113,普通话人物语音,入场,1.68 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V113.wav,哎，给我留椅子了没？
+shan-ya_V114,山鸭,V114,普通话人物语音,选中,1.43 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V114.wav,有事我顶着！
+shan-ya_V115,山鸭,V115,普通话人物语音,等待与思考,0.78 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V115.wav,别催啊。
+shan-ya_V116,山鸭,V116,普通话人物语音,亮牌,0.97 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V116.wav,开给你看。
+shan-ya_V117,山鸭,V117,普通话人物语音,全下,2.23 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V117.wav,谁都别劝我，全押！
+shan-ya_V118,山鸭,V118,普通话人物语音,大赢,1.91 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V118.wav,我就说还能翻过来！
+shan-ya_V119,山鸭,V119,普通话人物语音,大输,1.83 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V119.wav,可恶，手慢了一步！
+shan-ya_V120,山鸭,V120,普通话人物语音,史诗胜利,2.9 秒,待听审,MiMo 2.5,production/shan-ya/voice-encore/V120.wav,今晚，总算轮到我做东！
+shan-ya_M01,山鸭,M01,音乐与音效,主题音乐,45–60 秒，角色馆循环,初稿待审,Sound 01,production/shan-ya/audio/M01.wav,
+shan-ya_M02,山鸭,M02,音乐与音效,人物选中,3–5 秒，主题动机,初稿待审,Sound 01,production/shan-ya/audio/M02.wav,
+shan-ya_M03,山鸭,M03,音乐与音效,全下配乐,3–5 秒，匹配主动作,初稿待审,Sound 01,production/shan-ya/audio/M03.wav,
+shan-ya_M04,山鸭,M04,音乐与音效,胜利音乐,3–6 秒，留短版切点,初稿待审,Sound 01,production/shan-ya/audio/M04.wav,
+shan-ya_M05,山鸭,M05,音乐与音效,失败音乐,2–4 秒，尾音自然消退,初稿待审,Sound 01,production/shan-ya/audio/M05.wav,
+shan-ya_M06,山鸭,M06,音乐与音效,标志动作音效,1–2 秒，随手势同步,初稿待审,Sound 01,production/shan-ya/audio/M06.wav,
+chen-yao_S01,陈瑶,S01,标准设定图,正面特写,平视闭口，锁定脸型,初稿待审,v01,standard/chen-yao/01.png,
+chen-yao_S02,陈瑶,S02,标准设定图,朝画左 45°,双眼可见，核对鼻梁和近侧耳廓,初稿待审,v01,standard/chen-yao/02.png,
+chen-yao_S03,陈瑶,S03,标准设定图,朝画右 45°,对侧轮廓，发缝不镜像,初稿待审,v01,standard/chen-yao/03.png,
+chen-yao_S04,陈瑶,S04,标准设定图,侧脸 90°,朝画左，核对鼻尖与下颌,初稿待审,v01,standard/chen-yao/04.png,
+chen-yao_S05,陈瑶,S05,标准设定图,正面全身,空手站立，头脚完整,初稿待审,v01,standard/chen-yao/05.png,
+chen-yao_S06,陈瑶,S06,标准设定图,侧面全身,朝画左，核对领高、衣长和鞋跟,初稿待审,v01,standard/chen-yao/06.png,
+chen-yao_S07,陈瑶,S07,标准设定图,背面全身,看清发尾、肩缝和裤线,初稿待审,v01,standard/chen-yao/07.png,
+chen-yao_S08,陈瑶,S08,标准设定图,服装与配饰,领口、材质、腰带、鞋与标志道具,初稿待审,v01,standard/chen-yao/08.png,
+chen-yao_P01,陈瑶,P01,静态立绘与海报,大厅主视觉,大半身，保留底部操作区,初稿待审,v01,production/chen-yao/art/P01.png,
+chen-yao_P01B,陈瑶,P01B,静态立绘与海报,大厅主视觉,1024 × 1536,待实机验收,P01B,production/chen-yao/variants/P01B/P01B.png,production/chen-yao/variants/P01B/prompt.txt
+chen-yao_P02,陈瑶,P02,静态立绘与海报,角色馆,全身，人物和背景分层,初稿待审,v01,production/chen-yao/art/P02.png,
+chen-yao_P03,陈瑶,P03,静态立绘与海报,角色详情,面部近景，保留发际线,初稿待审,v01,production/chen-yao/art/P03.png,
+chen-yao_P04,陈瑶,P04,静态立绘与海报,牌桌标准,坐姿半身，双手与桌沿对齐,初稿待审,v01,production/chen-yao/art/P04.png,
+chen-yao_P05,陈瑶,P05,静态立绘与海报,圆形头像,方形母版，32／48 px 两档可辨,初稿待审,v01,production/chen-yao/art/P05.png,
+chen-yao_P06,陈瑶,P06,静态立绘与海报,胜利结算,大半身，留金额区,初稿待审,v01,production/chen-yao/art/P06.png,
+chen-yao_P07,陈瑶,P07,静态立绘与海报,失利结算,大半身，保持人物尊严,初稿待审,v01,production/chen-yao/art/P07.png,
+chen-yao_P08,陈瑶,P08,静态立绘与海报,电影海报,场景全构图，加载和分享可裁切,初稿待审,v01,production/chen-yao/art/P08.png,
+chen-yao_D01,陈瑶,D01,动态立绘,大厅待机,8–12 秒循环，呼吸和环境光,初稿待审,888API H3 768P,production/chen-yao/motion/D01/clean.mp4,独立母片
+chen-yao_D02,陈瑶,D02,动态立绘,角色馆待机,6–10 秒循环，重心微移,补拍待审,888API H3 768P,production/chen-yao/motion/D02/clean.mp4,独立母片
+chen-yao_D03,陈瑶,D03,动态立绘,人物选中,2–3 秒，标志动作落回待机,初稿待审,888API H3 768P,production/chen-yao/motion/D03/clean.mp4,独立母片
+chen-yao_D04,陈瑶,D04,动态立绘,牌桌待机,5–8 秒循环，视线与筹码,初稿待审,888API H3 768P,production/chen-yao/motion/D04/clean.mp4,独立母片
+chen-yao_D04B,陈瑶,D04B,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/D04B/clean.mp4,production/chen-yao/variants/D04B/prompt.txt
+chen-yao_D04C,陈瑶,D04C,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/D04C/clean.mp4,production/chen-yao/variants/D04C/prompt.txt
+chen-yao_D04D,陈瑶,D04D,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/D04D/clean.mp4,production/chen-yao/variants/D04D/prompt.txt
+chen-yao_D04E,陈瑶,D04E,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/D04E/clean.mp4,production/chen-yao/variants/D04E/prompt.txt
+chen-yao_D05,陈瑶,D05,动态立绘,胜利展示,4–6 秒循环，姿态稳定,初稿待审,888API H3 768P,production/chen-yao/motion/D05/clean.mp4,独立母片
+chen-yao_T01,陈瑶,T01,牌桌动作与情绪,入座,1.5 秒，落座,初稿待审,888API H3 768P,production/chen-yao/motion/T01/clean.mp4,独立母片
+chen-yao_T02,陈瑶,T02,牌桌动作与情绪,等待发牌,循环，视线移向荷官,初稿待审,888API H3 768P,production/chen-yao/motion/T02/clean.mp4,独立母片
+chen-yao_T03,陈瑶,T03,牌桌动作与情绪,查看底牌,1 秒，掩牌，不露点数,初稿待审,888API H3 768P,production/chen-yao/motion/T03/clean.mp4,独立母片
+chen-yao_T04,陈瑶,T04,牌桌动作与情绪,思考,循环，动作与牌力无关,初稿待审,888API H3 768P,production/chen-yao/motion/T04/clean.mp4,独立母片
+chen-yao_T04B,陈瑶,T04B,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T04B/clean.mp4,production/chen-yao/variants/T04B/prompt.txt
+chen-yao_T04C,陈瑶,T04C,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T04C/clean.mp4,production/chen-yao/variants/T04C/prompt.txt
+chen-yao_T05,陈瑶,T05,牌桌动作与情绪,过牌,0.6 秒，轻点桌面,初稿待审,888API H3 768P,production/chen-yao/motion/T05/clean.mp4,独立母片
+chen-yao_T05B,陈瑶,T05B,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T05B/clean.mp4,production/chen-yao/variants/T05B/prompt.txt
+chen-yao_T05C,陈瑶,T05C,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T05C/clean.mp4,production/chen-yao/variants/T05C/prompt.txt
+chen-yao_T05D,陈瑶,T05D,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T05D/clean.mp4,production/chen-yao/variants/T05D/prompt.txt
+chen-yao_T06,陈瑶,T06,牌桌动作与情绪,跟注,0.8 秒，短推,初稿待审,888API H3 768P,production/chen-yao/motion/T06/clean.mp4,独立母片
+chen-yao_T06B,陈瑶,T06B,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T06B/clean.mp4,production/chen-yao/variants/T06B/prompt.txt
+chen-yao_T06C,陈瑶,T06C,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T06C/clean.mp4,production/chen-yao/variants/T06C/prompt.txt
+chen-yao_T06D,陈瑶,T06D,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T06D/clean.mp4,production/chen-yao/variants/T06D/prompt.txt
+chen-yao_T07,陈瑶,T07,牌桌动作与情绪,下注,0.8 秒，推出筹码,初稿待审,888API H3 768P,production/chen-yao/motion/T07/clean.mp4,独立母片
+chen-yao_T08,陈瑶,T08,牌桌动作与情绪,加注,1 秒，停顿后加码,初稿待审,888API H3 768P,production/chen-yao/motion/T08/clean.mp4,独立母片
+chen-yao_T08B,陈瑶,T08B,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T08B/clean.mp4,production/chen-yao/variants/T08B/prompt.txt
+chen-yao_T08C,陈瑶,T08C,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T08C/clean.mp4,production/chen-yao/variants/T08C/prompt.txt
+chen-yao_T09,陈瑶,T09,牌桌动作与情绪,再加注,1 秒，重音更明确,初稿待审,888API H3 768P,production/chen-yao/motion/T09/clean.mp4,独立母片
+chen-yao_T10,陈瑶,T10,牌桌动作与情绪,弃牌,0.8 秒，牌面向下送回,初稿待审,888API H3 768P,production/chen-yao/motion/T10/clean.mp4,独立母片
+chen-yao_T10B,陈瑶,T10B,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T10B/clean.mp4,production/chen-yao/variants/T10B/prompt.txt
+chen-yao_T10C,陈瑶,T10C,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/T10C/clean.mp4,production/chen-yao/variants/T10C/prompt.txt
+chen-yao_T11,陈瑶,T11,牌桌动作与情绪,全下,1.2 秒，作为完整演出替代,补拍待审,888API H3 768P,production/chen-yao/motion/T11/clean.mp4,由全下镜头短剪
+chen-yao_T12,陈瑶,T12,牌桌动作与情绪,亮牌,1 秒，仅在允许公开时翻牌,补拍待审,888API H3 768P,production/chen-yao/motion/T12/clean.mp4,独立母片
+chen-yao_T13,陈瑶,T13,牌桌动作与情绪,得意,结算后，克制笑意,初稿待审,888API H3 768P,production/chen-yao/motion/T13/clean.mp4,独立母片
+chen-yao_T14,陈瑶,T14,牌桌动作与情绪,惊讶,公开强牌后，眼神变化,初稿待审,888API H3 768P,production/chen-yao/motion/T14/clean.mp4,独立母片
+chen-yao_T15,陈瑶,T15,牌桌动作与情绪,不悦,大额失利，短暂收紧表情,初稿待审,888API H3 768P,production/chen-yao/motion/T15/clean.mp4,独立母片
+chen-yao_T16,陈瑶,T16,牌桌动作与情绪,冷静恢复,下一局前回到待机,初稿待审,888API H3 768P,production/chen-yao/motion/T16/clean.mp4,独立母片
+chen-yao_C01,陈瑶,C01,电影演出,人物登场,3–4 秒，首次入场,初稿待审,888API H3 768P,production/chen-yao/motion/C01/C01.mp4,独立母片
+chen-yao_C02,陈瑶,C02,电影演出,大额加注,1.5–2 秒，局部特写,初稿待审,888API H3 768P,production/chen-yao/motion/C02/C02.mp4,全下首拍改剪为加注
+chen-yao_C03,陈瑶,C03,电影演出,全下,3–5 秒母片，游戏内不超过 2 秒,补拍待审,888API H3 768P,production/chen-yao/motion/C03/C03.mp4,独立母片
+chen-yao_C03B,陈瑶,C03B,电影演出,全下,2.00 秒　全押。,待实机验收,H3 768P,production/chen-yao/variants/C03B/C03B.mp4,production/chen-yao/variants/C03B/prompt.txt
+chen-yao_C03C,陈瑶,C03C,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C03C/C03C.mp4,production/chen-yao/variants/C03C/prompt.txt
+chen-yao_C03D,陈瑶,C03D,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C03D/C03D.mp4,production/chen-yao/variants/C03D/prompt.txt
+chen-yao_C03E,陈瑶,C03E,电影演出,全下,2.00 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C03E/C03E.mp4,production/chen-yao/variants/C03E/prompt.txt
+chen-yao_C03F,陈瑶,C03F,电影演出,全下,2.00 秒　全押，奉陪。,待实机验收,H3 768P,production/chen-yao/variants/C03F/C03F.mp4,production/chen-yao/variants/C03F/prompt.txt
+chen-yao_C04,陈瑶,C04,电影演出,终极对决,2–3 秒，多人全下合并镜头,初稿待审,888API H3 768P,production/chen-yao/motion/C04/C04.mp4,独立母片
+chen-yao_C05,陈瑶,C05,电影演出,小赢,1–1.5 秒，短台词与表情,初稿待审,888API H3 768P,production/chen-yao/motion/C05/C05.mp4,独立母片
+chen-yao_C05B,陈瑶,C05B,电影演出,小赢,1.30 秒　多谢。,待实机验收,H3 768P,production/chen-yao/variants/C05B/C05B.mp4,production/chen-yao/variants/C05B/prompt.txt
+chen-yao_C05C,陈瑶,C05C,电影演出,小赢,1.30 秒　侥幸。,待实机验收,H3 768P,production/chen-yao/variants/C05C/C05C.mp4,production/chen-yao/variants/C05C/prompt.txt
+chen-yao_C05D,陈瑶,C05D,电影演出,小赢,1.20 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C05D/C05D.mp4,production/chen-yao/variants/C05D/prompt.txt
+chen-yao_C06,陈瑶,C06,电影演出,大赢,3–4 秒，半身动作,初稿待审,888API H3 768P,production/chen-yao/motion/C06/C06.mp4,独立母片
+chen-yao_C06B,陈瑶,C06B,电影演出,大赢,3.30 秒　这杯酒，总算能喝了。,待实机验收,H3 768P,production/chen-yao/variants/C06B/C06B.mp4,production/chen-yao/variants/C06B/prompt.txt
+chen-yao_C06C,陈瑶,C06C,电影演出,大赢,3.80 秒　您刚才那一笑，露了底。,待实机验收,H3 768P,production/chen-yao/variants/C06C/C06C.mp4,production/chen-yao/variants/C06C/prompt.txt
+chen-yao_C06D,陈瑶,C06D,电影演出,大赢,3.80 秒　这局，我可等了一整晚。,待实机验收,H3 768P,production/chen-yao/variants/C06D/C06D.mp4,production/chen-yao/variants/C06D/prompt.txt
+chen-yao_C06E,陈瑶,C06E,电影演出,大赢,2.40 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C06E/C06E.mp4,production/chen-yao/variants/C06E/prompt.txt
+chen-yao_C07,陈瑶,C07,电影演出,史诗胜利,5–7 秒，完整镜头与音乐,初稿待审,888API H3 768P,production/chen-yao/motion/C07/C07.mp4,独立母片
+chen-yao_C08,陈瑶,C08,电影演出,小输,1–1.5 秒，微表情,初稿待审,888API H3 768P,production/chen-yao/motion/C08/C08.mp4,独立母片
+chen-yao_C08B,陈瑶,C08B,电影演出,小输,1.30 秒　佩服。,待实机验收,H3 768P,production/chen-yao/variants/C08B/C08B.mp4,production/chen-yao/variants/C08B/prompt.txt
+chen-yao_C08C,陈瑶,C08C,电影演出,小输,1.30 秒　好牌。,待实机验收,H3 768P,production/chen-yao/variants/C08C/C08C.mp4,production/chen-yao/variants/C08C/prompt.txt
+chen-yao_C08D,陈瑶,C08D,电影演出,小输,1.20 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C08D/C08D.mp4,production/chen-yao/variants/C08D/prompt.txt
+chen-yao_C09,陈瑶,C09,电影演出,大输,2–3 秒，失落特写,初稿待审,888API H3 768P,production/chen-yao/motion/C09/C09.mp4,独立母片
+chen-yao_C09B,陈瑶,C09B,电影演出,大输,3.00 秒　我竟然没看出来。,待实机验收,H3 768P,production/chen-yao/variants/C09B/C09B.mp4,production/chen-yao/variants/C09B/prompt.txt
+chen-yao_C09C,陈瑶,C09C,电影演出,大输,2.20 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C09C/C09C.mp4,production/chen-yao/variants/C09C/prompt.txt
+chen-yao_C09D,陈瑶,C09D,电影演出,大输,3.00 秒　原来，您一直在等我。,待实机验收,H3 768P,production/chen-yao/variants/C09D/C09D.mp4,production/chen-yao/variants/C09D/prompt.txt
+chen-yao_C09E,陈瑶,C09E,电影演出,大输,2.30 秒　无对白,待实机验收,H3 768P,production/chen-yao/variants/C09E/C09E.mp4,production/chen-yao/variants/C09E/prompt.txt
+chen-yao_C10,陈瑶,C10,电影演出,破产离场,4–5 秒，清零且离席时播放,初稿待审,888API H3 768P,production/chen-yao/motion/C10/C10.mp4,独立母片
+chen-yao_V01,陈瑶,V01,普通话人物语音,选中,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V01.wav,陈瑶，幸会。
+chen-yao_V02,陈瑶,V02,普通话人物语音,选中,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V02.wav,您来得正好。
+chen-yao_V03,陈瑶,V03,普通话人物语音,选中,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V03.wav,今晚，我来做主。
+chen-yao_V04,陈瑶,V04,普通话人物语音,入场,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V04.wav,请入席。
+chen-yao_V05,陈瑶,V05,普通话人物语音,入场,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V05.wav,给您留了座。
+chen-yao_V06,陈瑶,V06,普通话人物语音,入场,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V06.wav,灯可以暗了。
+chen-yao_V07,陈瑶,V07,普通话人物语音,等待与思考,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V07.wav,稍等。
+chen-yao_V08,陈瑶,V08,普通话人物语音,等待与思考,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V08.wav,容我想想。
+chen-yao_V09,陈瑶,V09,普通话人物语音,等待与思考,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V09.wav,先别急。
+chen-yao_V10,陈瑶,V10,普通话人物语音,过牌,第 1/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V10.wav,过。
+chen-yao_V11,陈瑶,V11,普通话人物语音,过牌,第 2/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V11.wav,我过。
+chen-yao_V12,陈瑶,V12,普通话人物语音,过牌,第 3/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V12.wav,过牌。
+chen-yao_V13,陈瑶,V13,普通话人物语音,过牌,第 4/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V13.wav,请先。
+chen-yao_V14,陈瑶,V14,普通话人物语音,跟注,第 1/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V14.wav,跟。
+chen-yao_V15,陈瑶,V15,普通话人物语音,跟注,第 2/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V15.wav,我跟。
+chen-yao_V16,陈瑶,V16,普通话人物语音,跟注,第 3/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V16.wav,跟您。
+chen-yao_V17,陈瑶,V17,普通话人物语音,跟注,第 4/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V17.wav,跟了。
+chen-yao_V18,陈瑶,V18,普通话人物语音,下注,第 1/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V18.wav,下注。
+chen-yao_V19,陈瑶,V19,普通话人物语音,下注,第 2/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V19.wav,我先。
+chen-yao_V20,陈瑶,V20,普通话人物语音,下注,第 3/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V20.wav,我来吧。
+chen-yao_V21,陈瑶,V21,普通话人物语音,下注,第 4/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V21.wav,先下点。
+chen-yao_V22,陈瑶,V22,普通话人物语音,加注,第 1/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V22.wav,加注。
+chen-yao_V23,陈瑶,V23,普通话人物语音,加注,第 2/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V23.wav,加一点。
+chen-yao_V24,陈瑶,V24,普通话人物语音,加注,第 3/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V24.wav,我加。
+chen-yao_V25,陈瑶,V25,普通话人物语音,加注,第 4/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V25.wav,加一手。
+chen-yao_V26,陈瑶,V26,普通话人物语音,加注,第 5/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V26.wav,添点。
+chen-yao_V27,陈瑶,V27,普通话人物语音,再加注,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V27.wav,再加。
+chen-yao_V28,陈瑶,V28,普通话人物语音,再加注,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V28.wav,再添点。
+chen-yao_V29,陈瑶,V29,普通话人物语音,再加注,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V29.wav,再加一次。
+chen-yao_V30,陈瑶,V30,普通话人物语音,弃牌,第 1/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V30.wav,弃牌。
+chen-yao_V31,陈瑶,V31,普通话人物语音,弃牌,第 2/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V31.wav,不跟。
+chen-yao_V32,陈瑶,V32,普通话人物语音,弃牌,第 3/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V32.wav,我弃。
+chen-yao_V33,陈瑶,V33,普通话人物语音,弃牌,第 4/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V33.wav,让您。
+chen-yao_V34,陈瑶,V34,普通话人物语音,全下,第 1/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V34.wav,全押。
+chen-yao_V35,陈瑶,V35,普通话人物语音,全下,第 2/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V35.wav,就这一局，全押！
+chen-yao_V36,陈瑶,V36,普通话人物语音,全下,第 3/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V36.wav,等了这么久，该我了。全押！
+chen-yao_V37,陈瑶,V37,普通话人物语音,全下,第 4/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V37.wav,桌上这些，全押。
+chen-yao_V38,陈瑶,V38,普通话人物语音,全下,第 5/5 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V38.wav,这回，我替自己下注。全押！
+chen-yao_V39,陈瑶,V39,普通话人物语音,亮牌,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V39.wav,请亮牌。
+chen-yao_V40,陈瑶,V40,普通话人物语音,亮牌,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V40.wav,开吧。
+chen-yao_V41,陈瑶,V41,普通话人物语音,亮牌,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V41.wav,一起亮。
+chen-yao_V42,陈瑶,V42,普通话人物语音,小赢,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V42.wav,承让。
+chen-yao_V43,陈瑶,V43,普通话人物语音,小赢,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V43.wav,多谢。
+chen-yao_V44,陈瑶,V44,普通话人物语音,小赢,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V44.wav,侥幸。
+chen-yao_V45,陈瑶,V45,普通话人物语音,大赢,第 1/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V45.wav,好，终于等到了！
+chen-yao_V46,陈瑶,V46,普通话人物语音,大赢,第 2/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V46.wav,您刚才那一笑，露了底。
+chen-yao_V47,陈瑶,V47,普通话人物语音,大赢,第 3/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V47.wav,这局，我可等了一整晚。
+chen-yao_V48,陈瑶,V48,普通话人物语音,大赢,第 4/4 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V48.wav,这杯酒，总算能喝了。
+chen-yao_V49,陈瑶,V49,普通话人物语音,史诗胜利,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V49.wav,把灯打开，让大家都看看！
+chen-yao_V50,陈瑶,V50,普通话人物语音,史诗胜利,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V50.wav,今晚的第一支舞，我来领！
+chen-yao_V51,陈瑶,V51,普通话人物语音,史诗胜利,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V51.wav,请记住，赢这桌的人叫陈瑶。
+chen-yao_V52,陈瑶,V52,普通话人物语音,小输,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V52.wav,好牌。
+chen-yao_V53,陈瑶,V53,普通话人物语音,小输,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V53.wav,佩服。
+chen-yao_V54,陈瑶,V54,普通话人物语音,小输,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V54.wav,您请。
+chen-yao_V55,陈瑶,V55,普通话人物语音,大输,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V55.wav,原来，您一直在等我。
+chen-yao_V56,陈瑶,V56,普通话人物语音,大输,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V56.wav,我竟然没看出来。
+chen-yao_V57,陈瑶,V57,普通话人物语音,大输,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V57.wav,是我低估您了。
+chen-yao_V58,陈瑶,V58,普通话人物语音,破产,第 1/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V58.wav,都结清了。
+chen-yao_V59,陈瑶,V59,普通话人物语音,破产,第 2/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V59.wav,车到了，失陪。
+chen-yao_V60,陈瑶,V60,普通话人物语音,破产,第 3/3 条,初稿待审,MiMo 01,production/chen-yao/voice-mimo-full/V60.wav,劳驾，把灯留到最后。
+chen-yao_V61,陈瑶,V61,普通话人物语音,选中,1.76 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V61.wav,你眼光不错。
+chen-yao_V62,陈瑶,V62,普通话人物语音,选中,1.19 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V62.wav,轮到我了？
+chen-yao_V63,陈瑶,V63,普通话人物语音,入场,2.01 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V63.wav,今晚倒是热闹。
+chen-yao_V64,陈瑶,V64,普通话人物语音,入场,1.54 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V64.wav,人都到了吧？
+chen-yao_V65,陈瑶,V65,普通话人物语音,等待与思考,1.236 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V65.wav,给我一秒。
+chen-yao_V66,陈瑶,V66,普通话人物语音,等待与思考,1.194 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V66.wav,让我想想。
+chen-yao_V67,陈瑶,V67,普通话人物语音,等待与思考,0.67 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V67.wav,先等等。
+chen-yao_V68,陈瑶,V68,普通话人物语音,过牌,0.86 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V68.wav,先请吧。
+chen-yao_V69,陈瑶,V69,普通话人物语音,过牌,0.76 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V69.wav,过了吧。
+chen-yao_V70,陈瑶,V70,普通话人物语音,过牌,0.88 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V70.wav,请继续。
+chen-yao_V71,陈瑶,V71,普通话人物语音,跟注,1.66 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V71.wav,这次我跟。
+chen-yao_V72,陈瑶,V72,普通话人物语音,跟注,0.74 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V72.wav,我也跟。
+chen-yao_V73,陈瑶,V73,普通话人物语音,跟注,0.74 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V73.wav,就跟你。
+chen-yao_V74,陈瑶,V74,普通话人物语音,下注,1.03 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V74.wav,我先来吧。
+chen-yao_V75,陈瑶,V75,普通话人物语音,下注,0.9 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V75.wav,先投一点。
+chen-yao_V76,陈瑶,V76,普通话人物语音,下注,1.058 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V76.wav,这些吧。
+chen-yao_V77,陈瑶,V77,普通话人物语音,加注,1.04 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V77.wav,往上添。
+chen-yao_V78,陈瑶,V78,普通话人物语音,加注,0.9 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V78.wav,加到这里。
+chen-yao_V79,陈瑶,V79,普通话人物语音,加注,1.06 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V79.wav,加些筹码。
+chen-yao_V80,陈瑶,V80,普通话人物语音,再加注,1.071 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V80.wav,再加一轮。
+chen-yao_V81,陈瑶,V81,普通话人物语音,再加注,0.86 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V81.wav,继续往上。
+chen-yao_V82,陈瑶,V82,普通话人物语音,弃牌,0.8 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V82.wav,先让了。
+chen-yao_V83,陈瑶,V83,普通话人物语音,弃牌,1.061 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V83.wav,我就不跟了。
+chen-yao_V84,陈瑶,V84,普通话人物语音,弃牌,0.96 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V84.wav,这手让你。
+chen-yao_V85,陈瑶,V85,普通话人物语音,全下,1.88 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V85.wav,全押，奉陪。
+chen-yao_V86,陈瑶,V86,普通话人物语音,全下,1.23 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V86.wav,全部推过去。
+chen-yao_V87,陈瑶,V87,普通话人物语音,全下,2.27 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V87.wav,我的筹码，都在这里。
+chen-yao_V88,陈瑶,V88,普通话人物语音,全下,2.76 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V88.wav,到了这一步，就别回头了。
+chen-yao_V89,陈瑶,V89,普通话人物语音,全下,3.24 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V89.wav,答案就在桌上，全押。
+chen-yao_V90,陈瑶,V90,普通话人物语音,亮牌,0.83 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V90.wav,请亮吧。
+chen-yao_V91,陈瑶,V91,普通话人物语音,亮牌,0.76 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V91.wav,看这里。
+chen-yao_V92,陈瑶,V92,普通话人物语音,亮牌,0.85 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V92.wav,就这两张。
+chen-yao_V93,陈瑶,V93,普通话人物语音,小赢,0.75 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V93.wav,正好。
+chen-yao_V94,陈瑶,V94,普通话人物语音,小赢,0.84 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V94.wav,我收下了。
+chen-yao_V95,陈瑶,V95,普通话人物语音,小赢,0.89 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V95.wav,侥幸了。
+chen-yao_V96,陈瑶,V96,普通话人物语音,大赢,2.34 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V96.wav,刚才那一秒，我也捏了把汗。
+chen-yao_V97,陈瑶,V97,普通话人物语音,大赢,2.4 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V97.wav,等的，就是你这一步。
+chen-yao_V98,陈瑶,V98,普通话人物语音,大赢,4.21 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V98.wav,终于肯把这局让给我了？
+chen-yao_V99,陈瑶,V99,普通话人物语音,大赢,2.03 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V99.wav,这一局，我记住了。
+chen-yao_V100,陈瑶,V100,普通话人物语音,史诗胜利,2.62 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V100.wav,今晚，请记住我的名字。
+chen-yao_V101,陈瑶,V101,普通话人物语音,史诗胜利,2.67 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V101.wav,我等这一刻，已经很久了。
+chen-yao_V102,陈瑶,V102,普通话人物语音,史诗胜利,3.01 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V102.wav,这杯酒，敬每一个看好我的人。
+chen-yao_V103,陈瑶,V103,普通话人物语音,小输,1.724 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V103.wav,你技高一筹。
+chen-yao_V104,陈瑶,V104,普通话人物语音,小输,1.03 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V104.wav,真漂亮。
+chen-yao_V105,陈瑶,V105,普通话人物语音,小输,1.04 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V105.wav,我输了。
+chen-yao_V106,陈瑶,V106,普通话人物语音,大输,2.32 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V106.wav,那一眼，原来是装的。
+chen-yao_V107,陈瑶,V107,普通话人物语音,大输,2.42 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V107.wav,这一局，确实是你赢了。
+chen-yao_V108,陈瑶,V108,普通话人物语音,大输,1.74 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V108.wav,是我低估了你。
+chen-yao_V109,陈瑶,V109,普通话人物语音,大输,2.33 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V109.wav,你赢得很漂亮，真的。
+chen-yao_V110,陈瑶,V110,普通话人物语音,破产,1.63 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V110.wav,到这里吧，把灯留着。
+chen-yao_V111,陈瑶,V111,普通话人物语音,破产,2.95 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V111.wav,失陪，我想出去透透气。
+chen-yao_V112,陈瑶,V112,普通话人物语音,破产,2.57 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V112.wav,下次见面，我会记得这局。
+chen-yao_V113,陈瑶,V113,普通话人物语音,入场,2.46 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V113.wav,这张椅子，我喜欢。
+chen-yao_V114,陈瑶,V114,普通话人物语音,选中,2.4 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V114.wav,你倒是很会选。
+chen-yao_V115,陈瑶,V115,普通话人物语音,等待与思考,1.01 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V115.wav,一下就好。
+chen-yao_V116,陈瑶,V116,普通话人物语音,亮牌,0.83 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V116.wav,请看牌。
+chen-yao_V117,陈瑶,V117,普通话人物语音,全下,1.9 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V117.wav,不必再试了。我全押。
+chen-yao_V118,陈瑶,V118,普通话人物语音,大赢,4.53 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V118.wav,这一次，我猜对了。
+chen-yao_V119,陈瑶,V119,普通话人物语音,大输,4.11 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V119.wav,算得再准，也有意外。
+chen-yao_V120,陈瑶,V120,普通话人物语音,史诗胜利,2.81 秒,待听审,MiMo 2.5,production/chen-yao/voice-encore/V120.wav,这场戏，终于轮到我谢幕。
+chen-yao_M01,陈瑶,M01,音乐与音效,主题音乐,45–60 秒，角色馆循环,初稿待审,Sound 01,production/chen-yao/audio/M01.wav,
+chen-yao_M02,陈瑶,M02,音乐与音效,人物选中,3–5 秒，主题动机,初稿待审,Sound 01,production/chen-yao/audio/M02.wav,
+chen-yao_M03,陈瑶,M03,音乐与音效,全下配乐,3–5 秒，匹配主动作,初稿待审,Sound 01,production/chen-yao/audio/M03.wav,
+chen-yao_M04,陈瑶,M04,音乐与音效,胜利音乐,3–6 秒，留短版切点,初稿待审,Sound 01,production/chen-yao/audio/M04.wav,
+chen-yao_M05,陈瑶,M05,音乐与音效,失败音乐,2–4 秒，尾音自然消退,初稿待审,Sound 01,production/chen-yao/audio/M05.wav,
+chen-yao_M06,陈瑶,M06,音乐与音效,标志动作音效,1–2 秒，随手势同步,初稿待审,Sound 01,production/chen-yao/audio/M06.wav,
+da-run-fa_S01,大润发,S01,标准设定图,正面特写,平视闭口，锁定脸型,初稿待审,v01,standard/da-run-fa/01.png,
+da-run-fa_S02,大润发,S02,标准设定图,朝画左 45°,双眼可见，核对鼻梁和近侧耳廓,初稿待审,v01,standard/da-run-fa/02.png,
+da-run-fa_S03,大润发,S03,标准设定图,朝画右 45°,对侧轮廓，发缝不镜像,初稿待审,v01,standard/da-run-fa/03.png,
+da-run-fa_S04,大润发,S04,标准设定图,侧脸 90°,朝画左，核对鼻尖与下颌,初稿待审,v01,standard/da-run-fa/04.png,
+da-run-fa_S05,大润发,S05,标准设定图,正面全身,空手站立，头脚完整,初稿待审,v01,standard/da-run-fa/05.png,
+da-run-fa_S06,大润发,S06,标准设定图,侧面全身,朝画左，核对领高、衣长和鞋跟,初稿待审,v01,standard/da-run-fa/06.png,
+da-run-fa_S07,大润发,S07,标准设定图,背面全身,看清发尾、肩缝和裤线,初稿待审,v01,standard/da-run-fa/07.png,
+da-run-fa_S08,大润发,S08,标准设定图,服装与配饰,领口、材质、腰带、鞋与标志道具,初稿待审,v01,standard/da-run-fa/08.png,
+da-run-fa_P01,大润发,P01,静态立绘与海报,大厅主视觉,大半身，保留底部操作区,初稿待审,v01,production/da-run-fa/art/P01.png,
+da-run-fa_P01B,大润发,P01B,静态立绘与海报,大厅主视觉,1024 × 1536,待实机验收,P01B,production/da-run-fa/variants/P01B/P01B.png,production/da-run-fa/variants/P01B/prompt.txt
+da-run-fa_P02,大润发,P02,静态立绘与海报,角色馆,全身，人物和背景分层,初稿待审,v01,production/da-run-fa/art/P02.png,
+da-run-fa_P03,大润发,P03,静态立绘与海报,角色详情,面部近景，保留发际线,初稿待审,v01,production/da-run-fa/art/P03.png,
+da-run-fa_P04,大润发,P04,静态立绘与海报,牌桌标准,坐姿半身，双手与桌沿对齐,初稿待审,v01,production/da-run-fa/art/P04.png,
+da-run-fa_P05,大润发,P05,静态立绘与海报,圆形头像,方形母版，32／48 px 两档可辨,初稿待审,v01,production/da-run-fa/art/P05.png,
+da-run-fa_P06,大润发,P06,静态立绘与海报,胜利结算,大半身，留金额区,初稿待审,v01,production/da-run-fa/art/P06.png,
+da-run-fa_P07,大润发,P07,静态立绘与海报,失利结算,大半身，保持人物尊严,初稿待审,v01,production/da-run-fa/art/P07.png,
+da-run-fa_P08,大润发,P08,静态立绘与海报,电影海报,场景全构图，加载和分享可裁切,初稿待审,v01,production/da-run-fa/art/P08.png,
+da-run-fa_D01,大润发,D01,动态立绘,大厅待机,8–12 秒循环，呼吸和环境光,初稿待审,888API H3 768P,production/da-run-fa/motion/D01/clean.mp4,独立母片
+da-run-fa_D02,大润发,D02,动态立绘,角色馆待机,6–10 秒循环，重心微移,补拍待审,888API H3 768P,production/da-run-fa/motion/D02/clean.mp4,独立母片
+da-run-fa_D03,大润发,D03,动态立绘,人物选中,2–3 秒，标志动作落回待机,初稿待审,888API H3 768P,production/da-run-fa/motion/D03/clean.mp4,独立母片
+da-run-fa_D04,大润发,D04,动态立绘,牌桌待机,5–8 秒循环，视线与筹码,初稿待审,888API H3 768P,production/da-run-fa/motion/D04/clean.mp4,独立母片
+da-run-fa_D04B,大润发,D04B,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/D04B/clean.mp4,production/da-run-fa/variants/D04B/prompt.txt
+da-run-fa_D04C,大润发,D04C,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/D04C/clean.mp4,production/da-run-fa/variants/D04C/prompt.txt
+da-run-fa_D04D,大润发,D04D,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/D04D/clean.mp4,production/da-run-fa/variants/D04D/prompt.txt
+da-run-fa_D04E,大润发,D04E,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/D04E/clean.mp4,production/da-run-fa/variants/D04E/prompt.txt
+da-run-fa_D05,大润发,D05,动态立绘,胜利展示,4–6 秒循环，姿态稳定,初稿待审,888API H3 768P,production/da-run-fa/motion/D05/clean.mp4,独立母片
+da-run-fa_T01,大润发,T01,牌桌动作与情绪,入座,1.5 秒，落座,初稿待审,888API H3 768P,production/da-run-fa/motion/T01/clean.mp4,独立母片
+da-run-fa_T02,大润发,T02,牌桌动作与情绪,等待发牌,循环，视线移向荷官,初稿待审,888API H3 768P,production/da-run-fa/motion/T02/clean.mp4,独立母片
+da-run-fa_T03,大润发,T03,牌桌动作与情绪,查看底牌,1 秒，掩牌，不露点数,初稿待审,888API H3 768P,production/da-run-fa/motion/T03/clean.mp4,独立母片
+da-run-fa_T04,大润发,T04,牌桌动作与情绪,思考,循环，动作与牌力无关,初稿待审,888API H3 768P,production/da-run-fa/motion/T04/clean.mp4,独立母片
+da-run-fa_T04B,大润发,T04B,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T04B/clean.mp4,production/da-run-fa/variants/T04B/prompt.txt
+da-run-fa_T04C,大润发,T04C,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T04C/clean.mp4,production/da-run-fa/variants/T04C/prompt.txt
+da-run-fa_T05,大润发,T05,牌桌动作与情绪,过牌,0.6 秒，轻点桌面,初稿待审,888API H3 768P,production/da-run-fa/motion/T05/clean.mp4,独立母片
+da-run-fa_T05B,大润发,T05B,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T05B/clean.mp4,production/da-run-fa/variants/T05B/prompt.txt
+da-run-fa_T05C,大润发,T05C,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T05C/clean.mp4,production/da-run-fa/variants/T05C/prompt.txt
+da-run-fa_T05D,大润发,T05D,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T05D/clean.mp4,production/da-run-fa/variants/T05D/prompt.txt
+da-run-fa_T06,大润发,T06,牌桌动作与情绪,跟注,0.8 秒，短推,初稿待审,888API H3 768P,production/da-run-fa/motion/T06/clean.mp4,独立母片
+da-run-fa_T06B,大润发,T06B,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T06B/clean.mp4,production/da-run-fa/variants/T06B/prompt.txt
+da-run-fa_T06C,大润发,T06C,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T06C/clean.mp4,production/da-run-fa/variants/T06C/prompt.txt
+da-run-fa_T06D,大润发,T06D,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T06D/clean.mp4,production/da-run-fa/variants/T06D/prompt.txt
+da-run-fa_T07,大润发,T07,牌桌动作与情绪,下注,0.8 秒，推出筹码,初稿待审,888API H3 768P,production/da-run-fa/motion/T07/clean.mp4,独立母片
+da-run-fa_T08,大润发,T08,牌桌动作与情绪,加注,1 秒，停顿后加码,初稿待审,888API H3 768P,production/da-run-fa/motion/T08/clean.mp4,独立母片
+da-run-fa_T08B,大润发,T08B,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T08B/clean.mp4,production/da-run-fa/variants/T08B/prompt.txt
+da-run-fa_T08C,大润发,T08C,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T08C/clean.mp4,production/da-run-fa/variants/T08C/prompt.txt
+da-run-fa_T09,大润发,T09,牌桌动作与情绪,再加注,1 秒，重音更明确,初稿待审,888API H3 768P,production/da-run-fa/motion/T09/clean.mp4,独立母片
+da-run-fa_T10,大润发,T10,牌桌动作与情绪,弃牌,0.8 秒，牌面向下送回,初稿待审,888API H3 768P,production/da-run-fa/motion/T10/clean.mp4,独立母片
+da-run-fa_T10B,大润发,T10B,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T10B/clean.mp4,production/da-run-fa/variants/T10B/prompt.txt
+da-run-fa_T10C,大润发,T10C,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/T10C/clean.mp4,production/da-run-fa/variants/T10C/prompt.txt
+da-run-fa_T11,大润发,T11,牌桌动作与情绪,全下,1.2 秒，作为完整演出替代,初稿待审,888API H3 768P,production/da-run-fa/motion/T11/clean.mp4,由全下镜头短剪
+da-run-fa_T12,大润发,T12,牌桌动作与情绪,亮牌,1 秒，仅在允许公开时翻牌,补拍待审,888API H3 768P,production/da-run-fa/motion/T12/clean.mp4,独立母片
+da-run-fa_T13,大润发,T13,牌桌动作与情绪,得意,结算后，克制笑意,初稿待审,888API H3 768P,production/da-run-fa/motion/T13/clean.mp4,独立母片
+da-run-fa_T14,大润发,T14,牌桌动作与情绪,惊讶,公开强牌后，眼神变化,初稿待审,888API H3 768P,production/da-run-fa/motion/T14/clean.mp4,独立母片
+da-run-fa_T15,大润发,T15,牌桌动作与情绪,不悦,大额失利，短暂收紧表情,初稿待审,888API H3 768P,production/da-run-fa/motion/T15/clean.mp4,独立母片
+da-run-fa_T16,大润发,T16,牌桌动作与情绪,冷静恢复,下一局前回到待机,初稿待审,888API H3 768P,production/da-run-fa/motion/T16/clean.mp4,独立母片
+da-run-fa_C01,大润发,C01,电影演出,人物登场,3–4 秒，首次入场,初稿待审,888API H3 768P,production/da-run-fa/motion/C01/C01.mp4,独立母片
+da-run-fa_C02,大润发,C02,电影演出,大额加注,1.5–2 秒，局部特写,初稿待审,888API H3 768P,production/da-run-fa/motion/C02/C02.mp4,独立母片
+da-run-fa_C03,大润发,C03,电影演出,全下,3–5 秒母片，游戏内不超过 2 秒,初稿待审,888API H3 768P,production/da-run-fa/motion/C03/C03.mp4,独立母片
+da-run-fa_C03B,大润发,C03B,电影演出,全下,2.00 秒　全押！,待实机验收,H3 768P,production/da-run-fa/variants/C03B/C03B.mp4,production/da-run-fa/variants/C03B/prompt.txt
+da-run-fa_C03C,大润发,C03C,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C03C/C03C.mp4,production/da-run-fa/variants/C03C/prompt.txt
+da-run-fa_C03D,大润发,C03D,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C03D/C03D.mp4,production/da-run-fa/variants/C03D/prompt.txt
+da-run-fa_C03E,大润发,C03E,电影演出,全下,2.00 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C03E/C03E.mp4,production/da-run-fa/variants/C03E/prompt.txt
+da-run-fa_C03F,大润发,C03F,电影演出,全下,2.00 秒　全部奉上！,待实机验收,H3 768P,production/da-run-fa/variants/C03F/C03F.mp4,production/da-run-fa/variants/C03F/prompt.txt
+da-run-fa_C04,大润发,C04,电影演出,终极对决,2–3 秒，多人全下合并镜头,初稿待审,888API H3 768P,production/da-run-fa/motion/C04/C04.mp4,独立母片
+da-run-fa_C05,大润发,C05,电影演出,小赢,1–1.5 秒，短台词与表情,初稿待审,888API H3 768P,production/da-run-fa/motion/C05/C05.mp4,独立母片
+da-run-fa_C05B,大润发,C05B,电影演出,小赢,1.30 秒　谢了。,待实机验收,H3 768P,production/da-run-fa/variants/C05B/C05B.mp4,production/da-run-fa/variants/C05B/prompt.txt
+da-run-fa_C05C,大润发,C05C,电影演出,小赢,1.30 秒　小赚。,待实机验收,H3 768P,production/da-run-fa/variants/C05C/C05C.mp4,production/da-run-fa/variants/C05C/prompt.txt
+da-run-fa_C05D,大润发,C05D,电影演出,小赢,1.20 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C05D/C05D.mp4,production/da-run-fa/variants/C05D/prompt.txt
+da-run-fa_C06,大润发,C06,电影演出,大赢,3–4 秒，半身动作,初稿待审,888API H3 768P,production/da-run-fa/motion/C06/C06.mp4,独立母片
+da-run-fa_C06B,大润发,C06B,电影演出,大赢,3.30 秒　赚了个满堂彩！,待实机验收,H3 768P,production/da-run-fa/variants/C06B/C06B.mp4,production/da-run-fa/variants/C06B/prompt.txt
+da-run-fa_C06C,大润发,C06C,电影演出,大赢,3.80 秒　老友，这手可真够贵的！,待实机验收,H3 768P,production/da-run-fa/variants/C06C/C06C.mp4,production/da-run-fa/variants/C06C/prompt.txt
+da-run-fa_C06D,大润发,C06D,电影演出,大赢,3.80 秒　漂亮！来，替我开瓶酒。,待实机验收,H3 768P,production/da-run-fa/variants/C06D/C06D.mp4,production/da-run-fa/variants/C06D/prompt.txt
+da-run-fa_C06E,大润发,C06E,电影演出,大赢,2.40 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C06E/C06E.mp4,production/da-run-fa/variants/C06E/prompt.txt
+da-run-fa_C07,大润发,C07,电影演出,史诗胜利,5–7 秒，完整镜头与音乐,初稿待审,888API H3 768P,production/da-run-fa/motion/C07/C07.mp4,独立母片
+da-run-fa_C08,大润发,C08,电影演出,小输,1–1.5 秒，微表情,初稿待审,888API H3 768P,production/da-run-fa/motion/C08/C08.mp4,独立母片
+da-run-fa_C08B,大润发,C08B,电影演出,小输,1.30 秒　高明。,待实机验收,H3 768P,production/da-run-fa/variants/C08B/C08B.mp4,production/da-run-fa/variants/C08B/prompt.txt
+da-run-fa_C08C,大润发,C08C,电影演出,小输,1.30 秒　漂亮。,待实机验收,H3 768P,production/da-run-fa/variants/C08C/C08C.mp4,production/da-run-fa/variants/C08C/prompt.txt
+da-run-fa_C08D,大润发,C08D,电影演出,小输,1.20 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C08D/C08D.mp4,production/da-run-fa/variants/C08D/prompt.txt
+da-run-fa_C09,大润发,C09,电影演出,大输,2–3 秒，失落特写,初稿待审,888API H3 768P,production/da-run-fa/motion/C09/C09.mp4,独立母片
+da-run-fa_C09B,大润发,C09B,电影演出,大输,3.00 秒　这笔账，我算错了。,待实机验收,H3 768P,production/da-run-fa/variants/C09B/C09B.mp4,production/da-run-fa/variants/C09B/prompt.txt
+da-run-fa_C09C,大润发,C09C,电影演出,大输,2.20 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C09C/C09C.mp4,production/da-run-fa/variants/C09C/prompt.txt
+da-run-fa_C09D,大润发,C09D,电影演出,大输,3.00 秒　好手段，连我都信了。,待实机验收,H3 768P,production/da-run-fa/variants/C09D/C09D.mp4,production/da-run-fa/variants/C09D/prompt.txt
+da-run-fa_C09E,大润发,C09E,电影演出,大输,2.30 秒　无对白,待实机验收,H3 768P,production/da-run-fa/variants/C09E/C09E.mp4,production/da-run-fa/variants/C09E/prompt.txt
+da-run-fa_C10,大润发,C10,电影演出,破产离场,4–5 秒，清零且离席时播放,初稿待审,888API H3 768P,production/da-run-fa/motion/C10/C10.mp4,独立母片
+da-run-fa_V01,大润发,V01,普通话人物语音,选中,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V01.wav,叫我大润发。
+da-run-fa_V02,大润发,V02,普通话人物语音,选中,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V02.wav,坐近点，好说话。
+da-run-fa_V03,大润发,V03,普通话人物语音,选中,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V03.wav,买卖好谈。
+da-run-fa_V04,大润发,V04,普通话人物语音,入场,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V04.wav,老位子还在啊。
+da-run-fa_V05,大润发,V05,普通话人物语音,入场,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V05.wav,借个座，老友。
+da-run-fa_V06,大润发,V06,普通话人物语音,入场,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V06.wav,人齐了？那就开席。
+da-run-fa_V07,大润发,V07,普通话人物语音,等待与思考,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V07.wav,等等。
+da-run-fa_V08,大润发,V08,普通话人物语音,等待与思考,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V08.wav,我瞧瞧。
+da-run-fa_V09,大润发,V09,普通话人物语音,等待与思考,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V09.wav,不忙。
+da-run-fa_V10,大润发,V10,普通话人物语音,过牌,第 1/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V10.wav,过。
+da-run-fa_V11,大润发,V11,普通话人物语音,过牌,第 2/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V11.wav,过牌。
+da-run-fa_V12,大润发,V12,普通话人物语音,过牌,第 3/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V12.wav,我过。
+da-run-fa_V13,大润发,V13,普通话人物语音,过牌,第 4/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V13.wav,您先。
+da-run-fa_V14,大润发,V14,普通话人物语音,跟注,第 1/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V14.wav,跟。
+da-run-fa_V15,大润发,V15,普通话人物语音,跟注,第 2/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V15.wav,跟了。
+da-run-fa_V16,大润发,V16,普通话人物语音,跟注,第 3/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V16.wav,奉陪。
+da-run-fa_V17,大润发,V17,普通话人物语音,跟注,第 4/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V17.wav,我跟。
+da-run-fa_V18,大润发,V18,普通话人物语音,下注,第 1/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V18.wav,开个价。
+da-run-fa_V19,大润发,V19,普通话人物语音,下注,第 2/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V19.wav,我下。
+da-run-fa_V20,大润发,V20,普通话人物语音,下注,第 3/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V20.wav,来点。
+da-run-fa_V21,大润发,V21,普通话人物语音,下注,第 4/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V21.wav,我先。
+da-run-fa_V22,大润发,V22,普通话人物语音,加注,第 1/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V22.wav,加点。
+da-run-fa_V23,大润发,V23,普通话人物语音,加注,第 2/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V23.wav,加注。
+da-run-fa_V24,大润发,V24,普通话人物语音,加注,第 3/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V24.wav,添一手。
+da-run-fa_V25,大润发,V25,普通话人物语音,加注,第 4/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V25.wav,往上走。
+da-run-fa_V26,大润发,V26,普通话人物语音,加注,第 5/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V26.wav,我加。
+da-run-fa_V27,大润发,V27,普通话人物语音,再加注,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V27.wav,再加。
+da-run-fa_V28,大润发,V28,普通话人物语音,再加注,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V28.wav,再添。
+da-run-fa_V29,大润发,V29,普通话人物语音,再加注,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V29.wav,再加点。
+da-run-fa_V30,大润发,V30,普通话人物语音,弃牌,第 1/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V30.wav,不跟。
+da-run-fa_V31,大润发,V31,普通话人物语音,弃牌,第 2/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V31.wav,弃了。
+da-run-fa_V32,大润发,V32,普通话人物语音,弃牌,第 3/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V32.wav,我弃。
+da-run-fa_V33,大润发,V33,普通话人物语音,弃牌,第 4/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V33.wav,免了。
+da-run-fa_V34,大润发,V34,普通话人物语音,全下,第 1/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V34.wav,全押！
+da-run-fa_V35,大润发,V35,普通话人物语音,全下,第 2/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V35.wav,一口价，全押！
+da-run-fa_V36,大润发,V36,普通话人物语音,全下,第 3/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V36.wav,走过四海，还是这桌痛快。全押！
+da-run-fa_V37,大润发,V37,普通话人物语音,全下,第 4/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V37.wav,我手里这些，全押！
+da-run-fa_V38,大润发,V38,普通话人物语音,全下,第 5/5 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V38.wav,老朋友，我信你一次。全押！
+da-run-fa_V39,大润发,V39,普通话人物语音,亮牌,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V39.wav,开牌。
+da-run-fa_V40,大润发,V40,普通话人物语音,亮牌,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V40.wav,亮吧。
+da-run-fa_V41,大润发,V41,普通话人物语音,亮牌,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V41.wav,请开价。
+da-run-fa_V42,大润发,V42,普通话人物语音,小赢,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V42.wav,笑纳。
+da-run-fa_V43,大润发,V43,普通话人物语音,小赢,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V43.wav,谢了。
+da-run-fa_V44,大润发,V44,普通话人物语音,小赢,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V44.wav,小赚。
+da-run-fa_V45,大润发,V45,普通话人物语音,大赢,第 1/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V45.wav,哈，这趟值了！
+da-run-fa_V46,大润发,V46,普通话人物语音,大赢,第 2/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V46.wav,老友，这手可真够贵的！
+da-run-fa_V47,大润发,V47,普通话人物语音,大赢,第 3/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V47.wav,漂亮！来，替我开瓶酒。
+da-run-fa_V48,大润发,V48,普通话人物语音,大赢,第 4/4 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V48.wav,赚了个满堂彩！
+da-run-fa_V49,大润发,V49,普通话人物语音,史诗胜利,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V49.wav,四海的朋友，这杯我敬你们！
+da-run-fa_V50,大润发,V50,普通话人物语音,史诗胜利,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V50.wav,今晚，最后一排也上好酒！
+da-run-fa_V51,大润发,V51,普通话人物语音,史诗胜利,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V51.wav,我等这声喝彩，等了二十年！
+da-run-fa_V52,大润发,V52,普通话人物语音,小输,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V52.wav,漂亮。
+da-run-fa_V53,大润发,V53,普通话人物语音,小输,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V53.wav,高明。
+da-run-fa_V54,大润发,V54,普通话人物语音,小输,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V54.wav,您赢。
+da-run-fa_V55,大润发,V55,普通话人物语音,大输,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V55.wav,好手段，连我都信了。
+da-run-fa_V56,大润发,V56,普通话人物语音,大输,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V56.wav,这笔账，我算错了。
+da-run-fa_V57,大润发,V57,普通话人物语音,大输,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V57.wav,没想到啊，是你。
+da-run-fa_V58,大润发,V58,普通话人物语音,破产,第 1/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V58.wav,口袋空了，票还在。
+da-run-fa_V59,大润发,V59,普通话人物语音,破产,第 2/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V59.wav,去后排，给我留两个座。
+da-run-fa_V60,大润发,V60,普通话人物语音,破产,第 3/3 条,初稿待审,MiMo 01,production/da-run-fa/voice-mimo-full/V60.wav,散了吧，我还想再听一首。
+da-run-fa_V61,大润发,V61,普通话人物语音,选中,2.18 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V61.wav,这一程，算我一份。
+da-run-fa_V62,大润发,V62,普通话人物语音,选中,2.66 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V62.wav,选我？有胆识。
+da-run-fa_V63,大润发,V63,普通话人物语音,入场,1.6 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V63.wav,好久没回澳门了。
+da-run-fa_V64,大润发,V64,普通话人物语音,入场,1.82 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V64.wav,各位，好兴致啊。
+da-run-fa_V65,大润发,V65,普通话人物语音,等待与思考,0.65 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V65.wav,慢着。
+da-run-fa_V66,大润发,V66,普通话人物语音,等待与思考,0.65 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V66.wav,我看看。
+da-run-fa_V67,大润发,V67,普通话人物语音,等待与思考,0.57 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V67.wav,别催。
+da-run-fa_V68,大润发,V68,普通话人物语音,过牌,1.284 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V68.wav,客随主便。
+da-run-fa_V69,大润发,V69,普通话人物语音,过牌,0.75 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V69.wav,过这手。
+da-run-fa_V70,大润发,V70,普通话人物语音,过牌,0.71 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V70.wav,看您的。
+da-run-fa_V71,大润发,V71,普通话人物语音,跟注,0.88 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V71.wav,跟您一手。
+da-run-fa_V72,大润发,V72,普通话人物语音,跟注,0.8 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V72.wav,跟上了。
+da-run-fa_V73,大润发,V73,普通话人物语音,跟注,1.05 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V73.wav,照跟。
+da-run-fa_V74,大润发,V74,普通话人物语音,下注,0.86 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V74.wav,我开个头。
+da-run-fa_V75,大润发,V75,普通话人物语音,下注,0.82 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V75.wav,下个小注。
+da-run-fa_V76,大润发,V76,普通话人物语音,下注,0.83 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V76.wav,先这样。
+da-run-fa_V77,大润发,V77,普通话人物语音,加注,0.64 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V77.wav,抬一点。
+da-run-fa_V78,大润发,V78,普通话人物语音,加注,0.91 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V78.wav,添点彩。
+da-run-fa_V79,大润发,V79,普通话人物语音,加注,0.92 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V79.wav,加一档。
+da-run-fa_V80,大润发,V80,普通话人物语音,再加注,1.163 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V80.wav,再上一级。
+da-run-fa_V81,大润发,V81,普通话人物语音,再加注,0.93 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V81.wav,再添一摞。
+da-run-fa_V82,大润发,V82,普通话人物语音,弃牌,1.063 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V82.wav,这局让您。
+da-run-fa_V83,大润发,V83,普通话人物语音,弃牌,0.9 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V83.wav,歇一手。
+da-run-fa_V84,大润发,V84,普通话人物语音,弃牌,1.066 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V84.wav,到此为止。
+da-run-fa_V85,大润发,V85,普通话人物语音,全下,1.32 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V85.wav,全部奉上！
+da-run-fa_V86,大润发,V86,普通话人物语音,全下,1.66 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V86.wav,这些，全押！
+da-run-fa_V87,大润发,V87,普通话人物语音,全下,2.74 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V87.wav,就这一把，定输赢！
+da-run-fa_V88,大润发,V88,普通话人物语音,全下,2.88 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V88.wav,远道而来，就为这一局！
+da-run-fa_V89,大润发,V89,普通话人物语音,全下,1.92 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V89.wav,这一桌，我全包了！
+da-run-fa_V90,大润发,V90,普通话人物语音,亮牌,0.8 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V90.wav,揭晓吧。
+da-run-fa_V91,大润发,V91,普通话人物语音,亮牌,0.93 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V91.wav,您过目。
+da-run-fa_V92,大润发,V92,普通话人物语音,亮牌,0.62 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V92.wav,请过目。
+da-run-fa_V93,大润发,V93,普通话人物语音,小赢,1.02 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V93.wav,好彩头。
+da-run-fa_V94,大润发,V94,普通话人物语音,小赢,0.84 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V94.wav,见笑了。
+da-run-fa_V95,大润发,V95,普通话人物语音,小赢,0.69 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V95.wav,小意思。
+da-run-fa_V96,大润发,V96,普通话人物语音,大赢,2.12 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V96.wav,痛快！这趟没白来！
+da-run-fa_V97,大润发,V97,普通话人物语音,大赢,2.54 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V97.wav,谁说老朋友靠不住？
+da-run-fa_V98,大润发,V98,普通话人物语音,大赢,2.14 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V98.wav,这一手，真够分量！
+da-run-fa_V99,大润发,V99,普通话人物语音,大赢,1.89 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V99.wav,刚才差点就让你得手了！
+da-run-fa_V100,大润发,V100,普通话人物语音,史诗胜利,3.01 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V100.wav,走遍四海，还是这桌最尽兴！
+da-run-fa_V101,大润发,V101,普通话人物语音,史诗胜利,2.54 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V101.wav,诸位，今晚这顿算我的！
+da-run-fa_V102,大润发,V102,普通话人物语音,史诗胜利,3.96 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V102.wav,好！这才是我想要的结局！
+da-run-fa_V103,大润发,V103,普通话人物语音,小输,0.94 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V103.wav,您请收。
+da-run-fa_V104,大润发,V104,普通话人物语音,小输,0.78 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V104.wav,有意思。
+da-run-fa_V105,大润发,V105,普通话人物语音,小输,0.79 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V105.wav,算你赢。
+da-run-fa_V106,大润发,V106,普通话人物语音,大输,3.17 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V106.wav,看来是我，开价太早了。
+da-run-fa_V107,大润发,V107,普通话人物语音,大输,2.75 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V107.wav,了不起。连我都信了。
+da-run-fa_V108,大润发,V108,普通话人物语音,大输,2.4 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V108.wav,是我把话说满了。
+da-run-fa_V109,大润发,V109,普通话人物语音,大输,3.14 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V109.wav,这么多年，还是会看走眼。
+da-run-fa_V110,大润发,V110,普通话人物语音,破产,2.25 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V110.wav,身上只剩回程的票了。
+da-run-fa_V111,大润发,V111,普通话人物语音,破产,1.97 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V111.wav,诸位留步，后会有期。
+da-run-fa_V112,大润发,V112,普通话人物语音,破产,1.96 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V112.wav,衣服拿来，咱们走。
+da-run-fa_V113,大润发,V113,普通话人物语音,入场,2.26 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V113.wav,老规矩，先敬各位。
+da-run-fa_V114,大润发,V114,普通话人物语音,选中,2.11 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V114.wav,来得正是时候。
+da-run-fa_V115,大润发,V115,普通话人物语音,等待与思考,1.597 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V115.wav,让我算算。
+da-run-fa_V116,大润发,V116,普通话人物语音,亮牌,0.92 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V116.wav,见分晓。
+da-run-fa_V117,大润发,V117,普通话人物语音,全下,1.29 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V117.wav,赌的就是这一刻！
+da-run-fa_V118,大润发,V118,普通话人物语音,大赢,2.7 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V118.wav,好啊，老天还记得我！
+da-run-fa_V119,大润发,V119,普通话人物语音,大输,2.0 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V119.wav,好一招，佩服！
+da-run-fa_V120,大润发,V120,普通话人物语音,史诗胜利,1.98 秒,待听审,MiMo 2.5,production/da-run-fa/voice-encore/V120.wav,来，为这场好局干杯！
+da-run-fa_M01,大润发,M01,音乐与音效,主题音乐,45–60 秒，角色馆循环,初稿待审,Sound 01,production/da-run-fa/audio/M01.wav,
+da-run-fa_M02,大润发,M02,音乐与音效,人物选中,3–5 秒，主题动机,初稿待审,Sound 01,production/da-run-fa/audio/M02.wav,
+da-run-fa_M03,大润发,M03,音乐与音效,全下配乐,3–5 秒，匹配主动作,初稿待审,Sound 01,production/da-run-fa/audio/M03.wav,
+da-run-fa_M04,大润发,M04,音乐与音效,胜利音乐,3–6 秒，留短版切点,初稿待审,Sound 01,production/da-run-fa/audio/M04.wav,
+da-run-fa_M05,大润发,M05,音乐与音效,失败音乐,2–4 秒，尾音自然消退,初稿待审,Sound 01,production/da-run-fa/audio/M05.wav,
+da-run-fa_M06,大润发,M06,音乐与音效,标志动作音效,1–2 秒，随手势同步,初稿待审,Sound 01,production/da-run-fa/audio/M06.wav,
+li-guorong_S01,李国荣,S01,标准设定图,正面特写,平视闭口，锁定脸型,初稿待审,v01,standard/li-guorong/01.png,
+li-guorong_S02,李国荣,S02,标准设定图,朝画左 45°,双眼可见，核对鼻梁和近侧耳廓,初稿待审,v01,standard/li-guorong/02.png,
+li-guorong_S03,李国荣,S03,标准设定图,朝画右 45°,对侧轮廓，发缝不镜像,初稿待审,v01,standard/li-guorong/03.png,
+li-guorong_S04,李国荣,S04,标准设定图,侧脸 90°,朝画左，核对鼻尖与下颌,初稿待审,v01,standard/li-guorong/04.png,
+li-guorong_S05,李国荣,S05,标准设定图,正面全身,空手站立，头脚完整,初稿待审,v01,standard/li-guorong/05.png,
+li-guorong_S06,李国荣,S06,标准设定图,侧面全身,朝画左，核对领高、衣长和鞋跟,初稿待审,v01,standard/li-guorong/06.png,
+li-guorong_S07,李国荣,S07,标准设定图,背面全身,看清发尾、肩缝和裤线,初稿待审,v01,standard/li-guorong/07.png,
+li-guorong_S08,李国荣,S08,标准设定图,服装与配饰,领口、材质、腰带、鞋与标志道具,初稿待审,v01,standard/li-guorong/08.png,
+li-guorong_P01,李国荣,P01,静态立绘与海报,大厅主视觉,大半身，保留底部操作区,初稿待审,v01,production/li-guorong/art/P01.png,
+li-guorong_P01B,李国荣,P01B,静态立绘与海报,大厅主视觉,1024 × 1536,待实机验收,P01B,production/li-guorong/variants/P01B/P01B.png,production/li-guorong/variants/P01B/prompt.txt
+li-guorong_P02,李国荣,P02,静态立绘与海报,角色馆,全身，人物和背景分层,初稿待审,v01,production/li-guorong/art/P02.png,
+li-guorong_P03,李国荣,P03,静态立绘与海报,角色详情,面部近景，保留发际线,初稿待审,v01,production/li-guorong/art/P03.png,
+li-guorong_P04,李国荣,P04,静态立绘与海报,牌桌标准,坐姿半身，双手与桌沿对齐,初稿待审,v01,production/li-guorong/art/P04.png,
+li-guorong_P05,李国荣,P05,静态立绘与海报,圆形头像,方形母版，32／48 px 两档可辨,初稿待审,v01,production/li-guorong/art/P05.png,
+li-guorong_P06,李国荣,P06,静态立绘与海报,胜利结算,大半身，留金额区,初稿待审,v01,production/li-guorong/art/P06.png,
+li-guorong_P07,李国荣,P07,静态立绘与海报,失利结算,大半身，保持人物尊严,初稿待审,v01,production/li-guorong/art/P07.png,
+li-guorong_P08,李国荣,P08,静态立绘与海报,电影海报,场景全构图，加载和分享可裁切,初稿待审,v01,production/li-guorong/art/P08.png,
+li-guorong_D01,李国荣,D01,动态立绘,大厅待机,8–12 秒循环，呼吸和环境光,初稿待审,888API H3 768P,production/li-guorong/motion/D01/clean.mp4,独立母片
+li-guorong_D02,李国荣,D02,动态立绘,角色馆待机,6–10 秒循环，重心微移,初稿待审,888API H3 768P,production/li-guorong/motion/D02/clean.mp4,独立母片
+li-guorong_D03,李国荣,D03,动态立绘,人物选中,2–3 秒，标志动作落回待机,初稿待审,888API H3 768P,production/li-guorong/motion/D03/clean.mp4,独立母片
+li-guorong_D04,李国荣,D04,动态立绘,牌桌待机,5–8 秒循环，视线与筹码,初稿待审,888API H3 768P,production/li-guorong/motion/D04/clean.mp4,独立母片
+li-guorong_D04B,李国荣,D04B,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/D04B/clean.mp4,production/li-guorong/variants/D04B/prompt.txt
+li-guorong_D04C,李国荣,D04C,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/D04C/clean.mp4,production/li-guorong/variants/D04C/prompt.txt
+li-guorong_D04D,李国荣,D04D,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/D04D/clean.mp4,production/li-guorong/variants/D04D/prompt.txt
+li-guorong_D04E,李国荣,D04E,动态立绘,牌桌待机,4.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/D04E/clean.mp4,production/li-guorong/variants/D04E/prompt.txt
+li-guorong_D05,李国荣,D05,动态立绘,胜利展示,4–6 秒循环，姿态稳定,初稿待审,888API H3 768P,production/li-guorong/motion/D05/clean.mp4,独立母片
+li-guorong_T01,李国荣,T01,牌桌动作与情绪,入座,1.5 秒，落座,初稿待审,888API H3 768P,production/li-guorong/motion/T01/clean.mp4,独立母片
+li-guorong_T02,李国荣,T02,牌桌动作与情绪,等待发牌,循环，视线移向荷官,初稿待审,888API H3 768P,production/li-guorong/motion/T02/clean.mp4,独立母片
+li-guorong_T03,李国荣,T03,牌桌动作与情绪,查看底牌,1 秒，掩牌，不露点数,初稿待审,888API H3 768P,production/li-guorong/motion/T03/clean.mp4,独立母片
+li-guorong_T04,李国荣,T04,牌桌动作与情绪,思考,循环，动作与牌力无关,初稿待审,888API H3 768P,production/li-guorong/motion/T04/clean.mp4,独立母片
+li-guorong_T04B,李国荣,T04B,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T04B/clean.mp4,production/li-guorong/variants/T04B/prompt.txt
+li-guorong_T04C,李国荣,T04C,牌桌动作与情绪,思考,3.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T04C/clean.mp4,production/li-guorong/variants/T04C/prompt.txt
+li-guorong_T05,李国荣,T05,牌桌动作与情绪,过牌,0.6 秒，轻点桌面,初稿待审,888API H3 768P,production/li-guorong/motion/T05/clean.mp4,独立母片
+li-guorong_T05B,李国荣,T05B,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T05B/clean.mp4,production/li-guorong/variants/T05B/prompt.txt
+li-guorong_T05C,李国荣,T05C,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T05C/clean.mp4,production/li-guorong/variants/T05C/prompt.txt
+li-guorong_T05D,李国荣,T05D,牌桌动作与情绪,过牌,0.60 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T05D/clean.mp4,production/li-guorong/variants/T05D/prompt.txt
+li-guorong_T06,李国荣,T06,牌桌动作与情绪,跟注,0.8 秒，短推,初稿待审,888API H3 768P,production/li-guorong/motion/T06/clean.mp4,独立母片
+li-guorong_T06B,李国荣,T06B,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T06B/clean.mp4,production/li-guorong/variants/T06B/prompt.txt
+li-guorong_T06C,李国荣,T06C,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T06C/clean.mp4,production/li-guorong/variants/T06C/prompt.txt
+li-guorong_T06D,李国荣,T06D,牌桌动作与情绪,跟注,0.80 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T06D/clean.mp4,production/li-guorong/variants/T06D/prompt.txt
+li-guorong_T07,李国荣,T07,牌桌动作与情绪,下注,0.8 秒，推出筹码,初稿待审,888API H3 768P,production/li-guorong/motion/T07/clean.mp4,独立母片
+li-guorong_T08,李国荣,T08,牌桌动作与情绪,加注,1 秒，停顿后加码,初稿待审,888API H3 768P,production/li-guorong/motion/T08/clean.mp4,独立母片
+li-guorong_T08B,李国荣,T08B,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T08B/clean.mp4,production/li-guorong/variants/T08B/prompt.txt
+li-guorong_T08C,李国荣,T08C,牌桌动作与情绪,加注,1.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T08C/clean.mp4,production/li-guorong/variants/T08C/prompt.txt
+li-guorong_T09,李国荣,T09,牌桌动作与情绪,再加注,1 秒，重音更明确,初稿待审,888API H3 768P,production/li-guorong/motion/T09/clean.mp4,独立母片
+li-guorong_T10,李国荣,T10,牌桌动作与情绪,弃牌,0.8 秒，牌面向下送回,初稿待审,888API H3 768P,production/li-guorong/motion/T10/clean.mp4,独立母片
+li-guorong_T10B,李国荣,T10B,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T10B/clean.mp4,production/li-guorong/variants/T10B/prompt.txt
+li-guorong_T10C,李国荣,T10C,牌桌动作与情绪,弃牌,0.80 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/T10C/clean.mp4,production/li-guorong/variants/T10C/prompt.txt
+li-guorong_T11,李国荣,T11,牌桌动作与情绪,全下,1.2 秒，作为完整演出替代,初稿待审,888API H3 768P,production/li-guorong/motion/T11/clean.mp4,由全下镜头短剪
+li-guorong_T12,李国荣,T12,牌桌动作与情绪,亮牌,1 秒，仅在允许公开时翻牌,初稿待审,888API H3 768P,production/li-guorong/motion/T12/clean.mp4,独立母片
+li-guorong_T13,李国荣,T13,牌桌动作与情绪,得意,结算后，克制笑意,初稿待审,888API H3 768P,production/li-guorong/motion/T13/clean.mp4,独立母片
+li-guorong_T14,李国荣,T14,牌桌动作与情绪,惊讶,公开强牌后，眼神变化,初稿待审,888API H3 768P,production/li-guorong/motion/T14/clean.mp4,独立母片
+li-guorong_T15,李国荣,T15,牌桌动作与情绪,不悦,大额失利，短暂收紧表情,初稿待审,888API H3 768P,production/li-guorong/motion/T15/clean.mp4,独立母片
+li-guorong_T16,李国荣,T16,牌桌动作与情绪,冷静恢复,下一局前回到待机,初稿待审,888API H3 768P,production/li-guorong/motion/T16/clean.mp4,独立母片
+li-guorong_C01,李国荣,C01,电影演出,人物登场,3–4 秒，首次入场,初稿待审,888API H3 768P,production/li-guorong/motion/C01/C01.mp4,独立母片
+li-guorong_C02,李国荣,C02,电影演出,大额加注,1.5–2 秒，局部特写,初稿待审,888API H3 768P,production/li-guorong/motion/C02/C02.mp4,独立母片
+li-guorong_C03,李国荣,C03,电影演出,全下,3–5 秒母片，游戏内不超过 2 秒,初稿待审,888API H3 768P,production/li-guorong/motion/C03/C03.mp4,独立母片
+li-guorong_C03B,李国荣,C03B,电影演出,全下,2.00 秒　全押！,待实机验收,H3 768P,production/li-guorong/variants/C03B/C03B.mp4,production/li-guorong/variants/C03B/prompt.txt
+li-guorong_C03C,李国荣,C03C,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C03C/C03C.mp4,production/li-guorong/variants/C03C/prompt.txt
+li-guorong_C03D,李国荣,C03D,电影演出,全下,1.80 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C03D/C03D.mp4,production/li-guorong/variants/C03D/prompt.txt
+li-guorong_C03E,李国荣,C03E,电影演出,全下,2.00 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C03E/C03E.mp4,production/li-guorong/variants/C03E/prompt.txt
+li-guorong_C03F,李国荣,C03F,电影演出,全下,2.00 秒　全押，来吧！,待实机验收,H3 768P,production/li-guorong/variants/C03F/C03F.mp4,production/li-guorong/variants/C03F/prompt.txt
+li-guorong_C04,李国荣,C04,电影演出,终极对决,2–3 秒，多人全下合并镜头,初稿待审,888API H3 768P,production/li-guorong/motion/C04/C04.mp4,独立母片
+li-guorong_C05,李国荣,C05,电影演出,小赢,1–1.5 秒，短台词与表情,初稿待审,888API H3 768P,production/li-guorong/motion/C05/C05.mp4,独立母片
+li-guorong_C05B,李国荣,C05B,电影演出,小赢,1.30 秒　好险。,待实机验收,H3 768P,production/li-guorong/variants/C05B/C05B.mp4,production/li-guorong/variants/C05B/prompt.txt
+li-guorong_C05C,李国荣,C05C,电影演出,小赢,1.30 秒　多谢。,待实机验收,H3 768P,production/li-guorong/variants/C05C/C05C.mp4,production/li-guorong/variants/C05C/prompt.txt
+li-guorong_C05D,李国荣,C05D,电影演出,小赢,1.20 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C05D/C05D.mp4,production/li-guorong/variants/C05D/prompt.txt
+li-guorong_C06,李国荣,C06,电影演出,大赢,3–4 秒，半身动作,初稿待审,888API H3 768P,production/li-guorong/motion/C06/C06.mp4,独立母片
+li-guorong_C06B,李国荣,C06B,电影演出,大赢,3.30 秒　好久没这么开心了！,待实机验收,H3 768P,production/li-guorong/variants/C06B/C06B.mp4,production/li-guorong/variants/C06B/prompt.txt
+li-guorong_C06C,李国荣,C06C,电影演出,大赢,3.80 秒　这一手，连我都吓了一跳！,待实机验收,H3 768P,production/li-guorong/variants/C06C/C06C.mp4,production/li-guorong/variants/C06C/prompt.txt
+li-guorong_C06D,李国荣,C06D,电影演出,大赢,3.80 秒　这掌声，我可收下了！,待实机验收,H3 768P,production/li-guorong/variants/C06D/C06D.mp4,production/li-guorong/variants/C06D/prompt.txt
+li-guorong_C06E,李国荣,C06E,电影演出,大赢,2.40 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C06E/C06E.mp4,production/li-guorong/variants/C06E/prompt.txt
+li-guorong_C07,李国荣,C07,电影演出,史诗胜利,5–7 秒，完整镜头与音乐,初稿待审,888API H3 768P,production/li-guorong/motion/C07/C07.mp4,独立母片
+li-guorong_C08,李国荣,C08,电影演出,小输,1–1.5 秒，微表情,初稿待审,888API H3 768P,production/li-guorong/motion/C08/C08.mp4,独立母片
+li-guorong_C08B,李国荣,C08B,电影演出,小输,1.30 秒　恭喜。,待实机验收,H3 768P,production/li-guorong/variants/C08B/C08B.mp4,production/li-guorong/variants/C08B/prompt.txt
+li-guorong_C08C,李国荣,C08C,电影演出,小输,1.30 秒　好牌。,待实机验收,H3 768P,production/li-guorong/variants/C08C/C08C.mp4,production/li-guorong/variants/C08C/prompt.txt
+li-guorong_C08D,李国荣,C08D,电影演出,小输,1.20 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C08D/C08D.mp4,production/li-guorong/variants/C08D/prompt.txt
+li-guorong_C09,李国荣,C09,电影演出,大输,2–3 秒，失落特写,初稿待审,888API H3 768P,production/li-guorong/motion/C09/C09.mp4,独立母片
+li-guorong_C09B,李国荣,C09B,电影演出,大输,3.00 秒　好可惜，我跟丢了。,待实机验收,H3 768P,production/li-guorong/variants/C09B/C09B.mp4,production/li-guorong/variants/C09B/prompt.txt
+li-guorong_C09C,李国荣,C09C,电影演出,大输,2.20 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C09C/C09C.mp4,production/li-guorong/variants/C09C/prompt.txt
+li-guorong_C09D,李国荣,C09D,电影演出,大输,3.00 秒　差一拍，就差这一拍。,待实机验收,H3 768P,production/li-guorong/variants/C09D/C09D.mp4,production/li-guorong/variants/C09D/prompt.txt
+li-guorong_C09E,李国荣,C09E,电影演出,大输,2.30 秒　无对白,待实机验收,H3 768P,production/li-guorong/variants/C09E/C09E.mp4,production/li-guorong/variants/C09E/prompt.txt
+li-guorong_C10,李国荣,C10,电影演出,破产离场,4–5 秒，清零且离席时播放,初稿待审,888API H3 768P,production/li-guorong/motion/C10/C10.mp4,独立母片
+li-guorong_V01,李国荣,V01,普通话人物语音,选中,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V01.wav,我是李国荣。
+li-guorong_V02,李国荣,V02,普通话人物语音,选中,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V02.wav,今晚，陪我一会儿。
+li-guorong_V03,李国荣,V03,普通话人物语音,选中,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V03.wav,听，开场了。
+li-guorong_V04,李国荣,V04,普通话人物语音,入场,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V04.wav,刚好赶上。
+li-guorong_V05,李国荣,V05,普通话人物语音,入场,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V05.wav,各位，晚上好。
+li-guorong_V06,李国荣,V06,普通话人物语音,入场,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V06.wav,掌声留到最后吧。
+li-guorong_V07,李国荣,V07,普通话人物语音,等待与思考,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V07.wav,慢一点。
+li-guorong_V08,李国荣,V08,普通话人物语音,等待与思考,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V08.wav,让我想想。
+li-guorong_V09,李国荣,V09,普通话人物语音,等待与思考,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V09.wav,等一拍。
+li-guorong_V10,李国荣,V10,普通话人物语音,过牌,第 1/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V10.wav,过牌。
+li-guorong_V11,李国荣,V11,普通话人物语音,过牌,第 2/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V11.wav,我过。
+li-guorong_V12,李国荣,V12,普通话人物语音,过牌,第 3/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V12.wav,过。
+li-guorong_V13,李国荣,V13,普通话人物语音,过牌,第 4/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V13.wav,你先。
+li-guorong_V14,李国荣,V14,普通话人物语音,跟注,第 1/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V14.wav,跟。
+li-guorong_V15,李国荣,V15,普通话人物语音,跟注,第 2/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V15.wav,我跟。
+li-guorong_V16,李国荣,V16,普通话人物语音,跟注,第 3/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V16.wav,陪你。
+li-guorong_V17,李国荣,V17,普通话人物语音,跟注,第 4/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V17.wav,跟上。
+li-guorong_V18,李国荣,V18,普通话人物语音,下注,第 1/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V18.wav,我先。
+li-guorong_V19,李国荣,V19,普通话人物语音,下注,第 2/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V19.wav,下注。
+li-guorong_V20,李国荣,V20,普通话人物语音,下注,第 3/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V20.wav,我来。
+li-guorong_V21,李国荣,V21,普通话人物语音,下注,第 4/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V21.wav,下一点。
+li-guorong_V22,李国荣,V22,普通话人物语音,加注,第 1/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V22.wav,加点。
+li-guorong_V23,李国荣,V23,普通话人物语音,加注,第 2/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V23.wav,加注。
+li-guorong_V24,李国荣,V24,普通话人物语音,加注,第 3/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V24.wav,加一点。
+li-guorong_V25,李国荣,V25,普通话人物语音,加注,第 4/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V25.wav,我加。
+li-guorong_V26,李国荣,V26,普通话人物语音,加注,第 5/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V26.wav,加一手。
+li-guorong_V27,李国荣,V27,普通话人物语音,再加注,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V27.wav,再加。
+li-guorong_V28,李国荣,V28,普通话人物语音,再加注,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V28.wav,再来点。
+li-guorong_V29,李国荣,V29,普通话人物语音,再加注,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V29.wav,再加一手。
+li-guorong_V30,李国荣,V30,普通话人物语音,弃牌,第 1/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V30.wav,我弃。
+li-guorong_V31,李国荣,V31,普通话人物语音,弃牌,第 2/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V31.wav,不跟。
+li-guorong_V32,李国荣,V32,普通话人物语音,弃牌,第 3/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V32.wav,弃牌。
+li-guorong_V33,李国荣,V33,普通话人物语音,弃牌,第 4/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V33.wav,这把让你。
+li-guorong_V34,李国荣,V34,普通话人物语音,全下,第 1/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V34.wav,全押！
+li-guorong_V35,李国荣,V35,普通话人物语音,全下,第 2/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V35.wav,最后一拍，全押！
+li-guorong_V36,李国荣,V36,普通话人物语音,全下,第 3/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V36.wav,听见了吗？他们还在等。全押！
+li-guorong_V37,李国荣,V37,普通话人物语音,全下,第 4/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V37.wav,这一回，全部押上！
+li-guorong_V38,李国荣,V38,普通话人物语音,全下,第 5/5 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V38.wav,陪你唱到最后。全押！
+li-guorong_V39,李国荣,V39,普通话人物语音,亮牌,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V39.wav,开吧。
+li-guorong_V40,李国荣,V40,普通话人物语音,亮牌,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V40.wav,亮牌。
+li-guorong_V41,李国荣,V41,普通话人物语音,亮牌,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V41.wav,一起吧。
+li-guorong_V42,李国荣,V42,普通话人物语音,小赢,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V42.wav,谢谢。
+li-guorong_V43,李国荣,V43,普通话人物语音,小赢,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V43.wav,好险。
+li-guorong_V44,李国荣,V44,普通话人物语音,小赢,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V44.wav,多谢。
+li-guorong_V45,李国荣,V45,普通话人物语音,大赢,第 1/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V45.wav,好！再来一场！
+li-guorong_V46,李国荣,V46,普通话人物语音,大赢,第 2/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V46.wav,这一手，连我都吓了一跳！
+li-guorong_V47,李国荣,V47,普通话人物语音,大赢,第 3/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V47.wav,这掌声，我可收下了！
+li-guorong_V48,李国荣,V48,普通话人物语音,大赢,第 4/4 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V48.wav,好久没这么开心了！
+li-guorong_V49,李国荣,V49,普通话人物语音,史诗胜利,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V49.wav,最后一排，我听见你们了！
+li-guorong_V50,李国荣,V50,普通话人物语音,史诗胜利,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V50.wav,今晚，大家一起唱！
+li-guorong_V51,李国荣,V51,普通话人物语音,史诗胜利,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V51.wav,再给我一首歌的时间，好吗？
+li-guorong_V52,李国荣,V52,普通话人物语音,小输,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V52.wav,好牌。
+li-guorong_V53,李国荣,V53,普通话人物语音,小输,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V53.wav,恭喜。
+li-guorong_V54,李国荣,V54,普通话人物语音,小输,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V54.wav,你赢了。
+li-guorong_V55,李国荣,V55,普通话人物语音,大输,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V55.wav,差一拍，就差这一拍。
+li-guorong_V56,李国荣,V56,普通话人物语音,大输,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V56.wav,好可惜，我跟丢了。
+li-guorong_V57,李国荣,V57,普通话人物语音,大输,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V57.wav,这一拍，是我错了。
+li-guorong_V58,李国荣,V58,普通话人物语音,破产,第 1/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V58.wav,曲终了。
+li-guorong_V59,李国荣,V59,普通话人物语音,破产,第 2/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V59.wav,谢谢你，陪我到最后。
+li-guorong_V60,李国荣,V60,普通话人物语音,破产,第 3/3 条,初稿待审,MiMo 01,production/li-guorong/voice-mimo-full/V60.wav,别开灯，让我再听听。
+li-guorong_V61,李国荣,V61,普通话人物语音,选中,1.19 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V61.wav,替我留个座吧。
+li-guorong_V62,李国荣,V62,普通话人物语音,选中,1.0 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V62.wav,那就一起吧。
+li-guorong_V63,李国荣,V63,普通话人物语音,入场,1.8 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V63.wav,今晚不用麦克风。
+li-guorong_V64,李国荣,V64,普通话人物语音,入场,2.75 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V64.wav,台下见，倒是头一回。
+li-guorong_V65,李国荣,V65,普通话人物语音,等待与思考,0.83 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V65.wav,借我一秒。
+li-guorong_V66,李国荣,V66,普通话人物语音,等待与思考,0.73 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V66.wav,再想想。
+li-guorong_V67,李国荣,V67,普通话人物语音,等待与思考,0.81 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V67.wav,想一下。
+li-guorong_V68,李国荣,V68,普通话人物语音,过牌,0.75 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V68.wav,换你了。
+li-guorong_V69,李国荣,V69,普通话人物语音,过牌,1.03 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V69.wav,这一轮过。
+li-guorong_V70,李国荣,V70,普通话人物语音,过牌,0.91 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V70.wav,你先来。
+li-guorong_V71,李国荣,V71,普通话人物语音,跟注,0.99 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V71.wav,跟你一手。
+li-guorong_V72,李国荣,V72,普通话人物语音,跟注,0.8 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V72.wav,这次跟。
+li-guorong_V73,李国荣,V73,普通话人物语音,跟注,0.71 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V73.wav,陪你走。
+li-guorong_V74,李国荣,V74,普通话人物语音,下注,0.69 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V74.wav,我开场。
+li-guorong_V75,李国荣,V75,普通话人物语音,下注,1.0 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V75.wav,轻一点。
+li-guorong_V76,李国荣,V76,普通话人物语音,下注,0.99 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V76.wav,从这开始。
+li-guorong_V77,李国荣,V77,普通话人物语音,加注,0.7 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V77.wav,加些吧。
+li-guorong_V78,李国荣,V78,普通话人物语音,加注,0.83 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V78.wav,往上走。
+li-guorong_V79,李国荣,V79,普通话人物语音,加注,0.67 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V79.wav,多加点。
+li-guorong_V80,李国荣,V80,普通话人物语音,再加注,0.74 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V80.wav,再往上。
+li-guorong_V81,李国荣,V81,普通话人物语音,再加注,0.87 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V81.wav,再补一手。
+li-guorong_V82,李国荣,V82,普通话人物语音,弃牌,1.231 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V82.wav,这手不跟。
+li-guorong_V83,李国荣,V83,普通话人物语音,弃牌,0.8 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V83.wav,先放下。
+li-guorong_V84,李国荣,V84,普通话人物语音,弃牌,0.98 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V84.wav,我先歇歇。
+li-guorong_V85,李国荣,V85,普通话人物语音,全下,1.23 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V85.wav,全押，来吧！
+li-guorong_V86,李国荣,V86,普通话人物语音,全下,1.65 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V86.wav,这一手，全押！
+li-guorong_V87,李国荣,V87,普通话人物语音,全下,2.17 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V87.wav,别眨眼，全押！
+li-guorong_V88,李国荣,V88,普通话人物语音,全下,2.01 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V88.wav,到最后一个音，也不能退！
+li-guorong_V89,李国荣,V89,普通话人物语音,全下,2.07 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V89.wav,最后一拍，全部押上！
+li-guorong_V90,李国荣,V90,普通话人物语音,亮牌,1.056 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V90.wav,打开吧。
+li-guorong_V91,李国荣,V91,普通话人物语音,亮牌,0.71 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V91.wav,看我的。
+li-guorong_V92,李国荣,V92,普通话人物语音,亮牌,1.061 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V92.wav,到揭晓了。
+li-guorong_V93,李国荣,V93,普通话人物语音,小赢,0.83 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V93.wav,真巧。
+li-guorong_V94,李国荣,V94,普通话人物语音,小赢,0.79 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V94.wav,承让了。
+li-guorong_V95,李国荣,V95,普通话人物语音,小赢,0.83 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V95.wav,运气不错。
+li-guorong_V96,李国荣,V96,普通话人物语音,大赢,2.48 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V96.wav,天哪，居然真的接住了！
+li-guorong_V97,李国荣,V97,普通话人物语音,大赢,2.17 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V97.wav,刚才心跳都快了一拍！
+li-guorong_V98,李国荣,V98,普通话人物语音,大赢,2.51 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V98.wav,我都忘了自己还会这么笑！
+li-guorong_V99,李国荣,V99,普通话人物语音,大赢,2.72 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V99.wav,太精彩了，差点忘了呼吸！
+li-guorong_V100,李国荣,V100,普通话人物语音,史诗胜利,3.76 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V100.wav,这一刻，我想听见你们的声音！
+li-guorong_V101,李国荣,V101,普通话人物语音,史诗胜利,2.41 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V101.wav,最后一排的朋友，也看到了吗！
+li-guorong_V102,李国荣,V102,普通话人物语音,史诗胜利,2.99 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V102.wav,这一局，送给一直等我的你！
+li-guorong_V103,李国荣,V103,普通话人物语音,小输,1.272 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V103.wav,这局你赢了。
+li-guorong_V104,李国荣,V104,普通话人物语音,小输,0.86 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V104.wav,真精彩。
+li-guorong_V105,李国荣,V105,普通话人物语音,小输,0.62 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V105.wav,厉害。
+li-guorong_V106,李国荣,V106,普通话人物语音,大输,2.94 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V106.wav,刚才那一下，我乱了节奏。
+li-guorong_V107,李国荣,V107,普通话人物语音,大输,2.16 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V107.wav,别安慰我，让我静一静。
+li-guorong_V108,李国荣,V108,普通话人物语音,大输,2.77 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V108.wav,差一点，就能唱到最后。
+li-guorong_V109,李国荣,V109,普通话人物语音,大输,2.33 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V109.wav,我以为，还来得及。
+li-guorong_V110,李国荣,V110,普通话人物语音,破产,1.76 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V110.wav,散场了，谢谢各位。
+li-guorong_V111,李国荣,V111,普通话人物语音,破产,2.38 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V111.wav,我想走一走，吹吹风。
+li-guorong_V112,李国荣,V112,普通话人物语音,破产,1.89 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V112.wav,今晚，就唱到这里。
+li-guorong_V113,李国荣,V113,普通话人物语音,入场,1.86 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V113.wav,灯光刚好，开始吧。
+li-guorong_V114,李国荣,V114,普通话人物语音,选中,1.73 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V114.wav,我们好像见过。
+li-guorong_V115,李国荣,V115,普通话人物语音,等待与思考,0.75 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V115.wav,先等一等。
+li-guorong_V116,李国荣,V116,普通话人物语音,亮牌,0.9 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V116.wav,一起开吧。
+li-guorong_V117,李国荣,V117,普通话人物语音,全下,2.1 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V117.wav,这一次，我不留余地。
+li-guorong_V118,李国荣,V118,普通话人物语音,大赢,2.72 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V118.wav,听见了吗？掌声来了！
+li-guorong_V119,李国荣,V119,普通话人物语音,大输,2.09 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V119.wav,没关系，还有下一场。
+li-guorong_V120,李国荣,V120,普通话人物语音,史诗胜利,1.89 秒,待听审,MiMo 2.5,production/li-guorong/voice-encore/V120.wav,掌声也送给我的对手！
+li-guorong_M01,李国荣,M01,音乐与音效,主题音乐,45–60 秒，角色馆循环,初稿待审,Sound 01,production/li-guorong/audio/M01.wav,
+li-guorong_M02,李国荣,M02,音乐与音效,人物选中,3–5 秒，主题动机,初稿待审,Sound 01,production/li-guorong/audio/M02.wav,
+li-guorong_M03,李国荣,M03,音乐与音效,全下配乐,3–5 秒，匹配主动作,初稿待审,Sound 01,production/li-guorong/audio/M03.wav,
+li-guorong_M04,李国荣,M04,音乐与音效,胜利音乐,3–6 秒，留短版切点,初稿待审,Sound 01,production/li-guorong/audio/M04.wav,
+li-guorong_M05,李国荣,M05,音乐与音效,失败音乐,2–4 秒，尾音自然消退,初稿待审,Sound 01,production/li-guorong/audio/M05.wav,
+li-guorong_M06,李国荣,M06,音乐与音效,标志动作音效,1–2 秒，随手势同步,初稿待审,Sound 01,production/li-guorong/audio/M06.wav,

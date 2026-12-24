@@ -1,0 +1,22 @@
+{
+ "actor": "yume",
+ "take": "room_in",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "46fe12ce158cef5628af58004a2bc53040b987faea6d76a04bd8604447a8c405",
+ "cuts": [
+  {
+   "source": "rooms/holdem/room_in/master.mp4",
+   "first": 7,
+   "count": 48,
+   "filters": [
+    "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=576:1024",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

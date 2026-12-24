@@ -1,0 +1,22 @@
+{
+ "actor": "fukada",
+ "take": "T07B",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "b42342e8968aa6bb1b48750050d33b8acd5039129bf08aa885460f26d2562f79",
+ "cuts": [
+  {
+   "source": "variants/T07B/master.mp4",
+   "first": 12,
+   "count": 48,
+   "filters": [
+    "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=512:512",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

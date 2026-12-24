@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>郑浩南 · 普通话试音对比</title>
+<style>
+*{box-sizing:border-box}body{max-width:920px;margin:36px auto;padding:0 20px;background:#091310;color:#f5ead7;font:16px/1.6 "PingFang SC",sans-serif}header{display:flex;align-items:center;gap:24px}img{border-radius:50%;width:92px}h1{font:600 clamp(23px,4vw,36px) "Songti SC",serif;margin:6px 0}small,a{color:#dcb371}p{color:#adbeb3}button{background:#193329;color:#f5ead7;font:inherit;border:1px solid #536459;padding:6px 15px;cursor:pointer}button:disabled{opacity:.42;cursor:default}button.active{background:#a03c28}section{border-top:1px solid #4d5342;padding:18px 0;display:grid;grid-template-columns:1fr 190px 190px;gap:14px;align-items:center}strong{display:block;font-size:19px}section button{width:100%}footer{margin-top:24px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}#status{color:#dbba89} @media(max-width:680px){section{grid-template-columns:1fr 1fr}section div{grid-column:span 2}img{width:66px}button{font-size:14px}}
+</style>
+<header><img src="art/P05.png" alt="郑浩南"><div><small>侠肝义胆　/　普通话试音</small><h1>郑浩南　声线对比</h1></div></header><a href="performance.html">郑浩南 · 三版电影对白试听 ↗</a>
+<p>两版使用同一份音色描述和试读句，分别设计声线。OpenAI 版从整段表演剪出，小米版逐句合成。盲听时每轮随机交换两列，四句保持同一顺序。</p>
+<nav><button id="blind" disabled>开始盲听</button><button id="stop">停止播放</button><button onclick="location.reload()">刷新音频</button></nav>
+<main></main><p id="status" role="status">正在检查音频…</p>
+<footer><a href="index.html#V">全部台词</a>　<a href="comparison.json">对照提示词</a></footer>
+<script>
+const lines=[{"id": "V26", "event": "加注", "text": "这把，玩大点。"}, {"id": "V36", "event": "全下", "text": "我郑浩南，说到做到。全押！"}, {"id": "V49", "event": "史诗胜利", "text": "今晚这顿，我请。"}, {"id": "V55", "event": "大输", "text": "这把我看走眼了。"}];
+const main=document.querySelector('main'),blind=document.querySelector('#blind'),info=document.querySelector('#status');
+const labels=['OpenAI Sound','小米 MiMo 2.5'], tracks=[];
+let order=[0,1],hidden=false,playing=null;
+function stop(){if(playing){playing.pause();playing.currentTime=0;playing=null}document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'))}
+function display(){
+ const count=tracks.filter(t=>t.ready).length;
+ blind.disabled=count!==8;
+ info.textContent=count===8?'四组音频已就绪。点击任一按钮可切换播放。':'已加载 '+count+' / 8 条。生成完毕后请刷新音频。';
+ for(const [i,row] of [...main.children].entries())for(let j=0;j<2;j++){
+  const t=tracks[i*2+order[j]],b=row.querySelectorAll('button')[j];
+  b.textContent=(hidden?['A','B'][j]:labels[order[j]])+(t.ready?' ▶':' · 待生成');
+  b.disabled=!t.ready;
+  b.onclick=()=>{stop();playing=t.audio;b.classList.add('active');playing.play().catch(()=>{stop();info.textContent='播放失败，请刷新音频。'})};
+ }
+}
+for(const {id,event,text} of lines){
+ const s=document.createElement('section');
+ s.innerHTML='<div><small>'+id+'　'+event+'</small><strong>'+text+'</strong></div><button disabled></button><button disabled></button>';main.append(s);
+ for(const dir of ['voice','voice-mimo']){
+  const audio=new Audio(), t={audio,ready:false};tracks.push(t);
+  audio.onloadedmetadata=()=>{t.ready=true;display()};audio.onended=stop;
+  audio.preload='metadata';audio.src=dir+'/'+id+'.wav';
+ }
+}
+blind.onclick=()=>{stop();hidden=!hidden;if(hidden)order=Math.random()<.5?[0,1]:[1,0];blind.textContent=hidden?'揭晓顺序':'开始盲听';display()};
+document.querySelector('#stop').onclick=stop;display();
+</script></html>

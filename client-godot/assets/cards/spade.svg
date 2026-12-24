@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="372" viewBox="0 0 120 186">
+<defs>
+<radialGradient id="silk"><stop stop-color="#ad2934"/><stop offset="1" stop-color="#560f1c"/></radialGradient>
+<linearGradient id="foil" x1="0" x2=".5" y1="0" y2="1"><stop stop-color="#cf9040"/><stop offset=".45" stop-color="#ffe4a3"/><stop offset="1" stop-color="#cc873e"/></linearGradient>
+</defs>
+<rect x="1" y="1" width="118" height="184" rx="8" fill="url(#silk)"/>
+<g fill="none" stroke="url(#foil)">
+<rect x="7" y="7" width="106" height="172" rx="5" stroke-width="2"/>
+<path stroke-width="1.5" d="M12 28Q28 28 28 12H92Q92 28 108 28V158Q92 158 92 174H28Q28 158 12 158Z"/>
+<path d="M60 14L104 93L60 172L16 93Z M60 26L98 93L60 160L22 93Z M60 36L91 93L60 150L29 93Z" stroke-width="1.6"/>
+<path d="M19 48L42 26M18 60L34 44M101 48L78 26M102 60L86 44M19 138L42 160M18 126L34 142M101 138L78 160M102 126L86 142"/>
+<circle cx="60" cy="93" r="36" fill="#6a1320" stroke-width="2.5"/>
+<circle cx="60" cy="93" r="30" stroke-width="1.5"/>
+</g>
+<path fill="url(#foil)" d="M60 70C55 80 38 86 38 98C38 109 52 111 58 102Q57 110 50 115H70Q63 110 62 102C68 111 82 109 82 98C82 86 65 80 60 70ZM60 86L65 94L60 101L55 94Z" fill-rule="evenodd"/>
+<path fill="#efbb69" d="M16 11L21 16L16 21L11 16ZM104 11L109 16L104 21L99 16ZM16 165L21 170L16 175L11 170ZM104 165L109 170L104 175L99 170ZM60 37L65 45L60 53L55 45ZM60 133L65 141L60 149L55 141Z"/>
+</svg>

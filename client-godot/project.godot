@@ -12,11 +12,12 @@ config_version=5
 
 config/quit_on_go_back=false
 
-config/version="1.1.0 Beta 1"
+config/version="1.1.0 Beta 3"
+config/apk_version_code=22
 
 config/name="皇家新葡京德扑"
 config/description="Royal Grand Lisboa Hold'em — 五人角色阵容 · 电影风 德州扑克手游"
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/AgeGate.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0.04, 0.015, 0.02, 1)
 boot_splash/image="res://assets/cinema/macau.png"
@@ -30,6 +31,13 @@ CinemaCast="*res://scripts/autoload/CinemaCast.gd"
 AudioManager="*res://scripts/autoload/AudioManager.gd"
 NetworkClient="*res://scripts/autoload/NetworkClient.gd"
 GameState="*res://scripts/autoload/GameState.gd"
+VoiceChat="*res://scripts/autoload/VoiceChat.gd"
+
+[audio]
+
+driver/enable_input=true
+driver/mix_rate=48000
+general/ios/session_category=2
 
 [display]
 

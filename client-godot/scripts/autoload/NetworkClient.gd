@@ -6,6 +6,7 @@ extends Node
 ## - Mobile pause/resume auto-reconnect with saved reconnectToken
 ## - Optional LAN UDP discovery (listens on port 41234 for self-hosted Rust servers)
 
+signal socket_closing
 signal signed_out
 signal restoring_login(active: bool)
 signal login_restored
@@ -70,8 +71,7 @@ func connect_to(url: String) -> void:
 		_clear_account(false)
 	_url = url.strip_edges()
 	if account.is_empty():
-		var path := _login_path()
-		_token = FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
+		_token = _read_login(_url)
 		restoring_login.emit(not _token.is_empty())
 	AppSettings.server_url = _url
 	AppSettings.save_settings()
@@ -83,6 +83,7 @@ func connect_to(url: String) -> void:
 
 
 func disconnect_from_server() -> void:
+	socket_closing.emit()
 	_want_connected = false
 	_reconnecting = false
 	_fail_all_pending("已主动断开连接")
@@ -92,6 +93,7 @@ func disconnect_from_server() -> void:
 
 
 func _open_socket() -> void:
+	socket_closing.emit()
 	_restoring = false
 	_reconnecting = false
 	if _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
@@ -174,8 +176,18 @@ func _schedule_reconnect(_reason: String) -> void:
 	_reconnect_delay = minf(_reconnect_delay * 1.6, 8.0)
 
 
-func _login_path() -> String:
-	return ProjectSettings.globalize_path("user://login-" + _url.sha256_text())
+func _login_path(url := _url) -> String:
+	return ProjectSettings.globalize_path("user://login-" + url.sha256_text())
+
+
+func _read_login(url: String) -> String:
+	var path := _login_path(url)
+	return FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
+
+
+func has_saved_login() -> bool:
+	var url := AppSettings.server_url.strip_edges()
+	return not url.is_empty() and not _read_login(url).is_empty()
 
 
 func _write_login(path: String, value: String) -> bool:
@@ -207,7 +219,7 @@ func set_account(data: Dictionary) -> void:
 		AppSettings.clear_session()
 	AppSettings.session_owner = owner
 	AppSettings.player_name = str(account["playerName"])
-	AppSettings.avatar_id = int(account["avatarId"])
+	AppSettings.avatar_id = AvatarBadge.normalize(account["avatarId"])
 	AppSettings.character_id = Characters.active_id(int(account["characterId"]))
 	account["characterId"] = AppSettings.character_id
 	AppSettings.save_settings()
@@ -238,8 +250,16 @@ func logout() -> Dictionary:
 	return result
 
 
+func can_request_voice() -> bool:
+	return is_ws_connected() and not _restoring
+
+
+func is_restoring_login() -> bool:
+	return account.is_empty() and not _token.is_empty()
+
+
 func cancel_login_restore() -> void:
-	if account.is_empty() and not _token.is_empty():
+	if is_restoring_login():
 		_clear_account()
 		_fail_all_pending("已取消自动登录")
 		_open_socket()
@@ -511,3 +531,20 @@ func _poll_lan_udp() -> void:
 			}
 			discovered_lan_servers[url] = info
 			lan_server_discovered.emit(info)
+
+
+func delete_account(password: String) -> Dictionary:
+	var owner := AppSettings.session_owner
+	var result := await request("auth:delete", {"password": password})
+	if result.get("ok", false):
+		var history := ConfigFile.new()
+		if history.load(GameState.RESULTS_PATH) == OK and history.has_section(owner):
+			history.erase_section(owner)
+			history.save(GameState.RESULTS_PATH)
+		if owner == AppSettings.session_owner:
+			AppSettings.session_owner = ""
+			AppSettings.player_name = "濠江赌神"
+			AppSettings.avatar_id = 0
+			AppSettings.character_id = 0
+			_clear_account()
+	return result

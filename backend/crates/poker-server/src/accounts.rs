@@ -22,6 +22,14 @@ fn session_key(raw: &str) -> String {
     format!("{:x}", Blake2s256::digest(raw.as_bytes()))
 }
 
+// SQLite keeps the existing integer IDs and stores the nonnumeric A-prefixed IDs as text.
+fn read_avatar(row: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<Value> {
+    match row.get_ref(index)? {
+        rusqlite::types::ValueRef::Integer(id) => Ok(json!(id)),
+        _ => row.get::<_, String>(index).map(Value::String),
+    }
+}
+
 pub struct Accounts {
     db: Mutex<Connection>,
     workers: Semaphore,
@@ -47,6 +55,8 @@ impl Accounts {
                 hands INTEGER NOT NULL DEFAULT 0,
                 chips INTEGER NOT NULL DEFAULT 10000
             );
+            CREATE INDEX IF NOT EXISTS players_ranking ON players(chips DESC, id);
+            CREATE TABLE IF NOT EXISTS deleted_players(id INTEGER PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS recovery(player INTEGER PRIMARY KEY, digest TEXT NOT NULL);
             CREATE TEMP TABLE stacks(room TEXT, player INTEGER, amount INTEGER NOT NULL CHECK(amount>=0), PRIMARY KEY(room,player));
             CREATE INDEX stacks_player ON stacks(player);
@@ -75,7 +85,7 @@ impl Accounts {
         // Cheap profile and reconnect operations should not compete with password hashing.
         let permit = if matches!(
             method.as_str(),
-            "auth:login" | "auth:register" | "auth:reset"
+            "auth:login" | "auth:register" | "auth:reset" | "auth:delete"
         ) {
             Some(
                 tokio::time::timeout(std::time::Duration::from_secs(3), self.workers.acquire())
@@ -138,6 +148,54 @@ impl Accounts {
     ) -> Result<Value> {
         if let Some(user) = login {
             match method {
+                "auth:delete" => {
+                    let password = data["password"].as_str().ok_or(INVALID)?;
+                    if !(6..=128).contains(&password.chars().count()) {
+                        return Err(INVALID);
+                    }
+                    let hash: String = self
+                        .db()?
+                        .query_row(
+                            "SELECT password_hash FROM players WHERE id=?",
+                            [user.id],
+                            |r| r.get(0),
+                        )
+                        .map_err(|_| INVALID)?;
+                    Argon2::default()
+                        .verify_password(
+                            password.as_bytes(),
+                            &PasswordHash::new(&hash).map_err(|_| UNAVAILABLE)?,
+                        )
+                        .map_err(|_| INVALID)?;
+                    let mut db = self.db()?;
+                    let tx = db.transaction().map_err(|_| UNAVAILABLE)?;
+                    // Recheck the session after hashing, while serialized with wallet operations.
+                    if tx
+                        .query_row(
+                            "SELECT EXISTS(SELECT 1 FROM stacks WHERE player=?)",
+                            [user.id],
+                            |r| r.get::<_, bool>(0),
+                        )
+                        .map_err(|_| UNAVAILABLE)?
+                    {
+                        return Err("请先在所有设备上离开牌桌，等待结算后重试");
+                    }
+                    if tx.execute("DELETE FROM players WHERE id=? AND password_hash=? AND EXISTS
+                        (SELECT 1 FROM sessions WHERE player=players.id AND token=? AND expires>unixepoch())",
+                        params![user.id,hash,user.token]).map_err(|_| UNAVAILABLE)? != 1 {
+                        return Err("请重新登录");
+                    }
+                    tx.execute("DELETE FROM sessions WHERE player=?", [user.id])
+                        .map_err(|_| UNAVAILABLE)?;
+                    tx.execute("DELETE FROM recovery WHERE player=?", [user.id])
+                        .map_err(|_| UNAVAILABLE)?;
+                    // Never reassign an ID that can still occur in a room or a local history.
+                    tx.execute("INSERT INTO deleted_players VALUES(?)", [user.id])
+                        .map_err(|_| UNAVAILABLE)?;
+                    tx.commit().map_err(|_| UNAVAILABLE)?;
+                    *login = None;
+                    return Ok(json!({}));
+                }
                 "auth:logout" => {
                     self.db()?
                         .execute("DELETE FROM sessions WHERE token=?", [&user.token])
@@ -147,12 +205,18 @@ impl Accounts {
                 }
                 "auth:profile" => {
                     let name = data["playerName"].as_str().unwrap_or("").trim();
-                    let avatar = data["avatarId"].as_u64().unwrap_or(99);
+                    let avatar = serde_json::from_value::<poker_core::AvatarId>(data["avatarId"].clone())
+                        .ok()
+                        .filter(poker_core::AvatarId::valid)
+                        .ok_or("头像无效")?;
+                    let avatar = match avatar {
+                        poker_core::AvatarId::Legacy(id) => rusqlite::types::Value::Integer(id.into()),
+                        poker_core::AvatarId::Custom(text) => rusqlite::types::Value::Text(text),
+                    };
                     let fighter = data["characterId"].as_u64().unwrap_or(99);
                     if name.is_empty()
                         || name.chars().count() > 16
                         || name.chars().any(char::is_control)
-                        || avatar >= 12
                         || fighter >= u64::from(poker_core::CHARACTER_COUNT)
                     {
                         return Err("玩家资料无效");
@@ -163,6 +227,22 @@ impl Accounts {
                             params![name, avatar, fighter, user.id],
                         )
                         .map_err(|_| UNAVAILABLE)?;
+                }
+                "auth:player" => {
+                    let id = data["accountId"]
+                        .as_str()
+                        .and_then(|v| v.parse::<i64>().ok())
+                        .filter(|id| *id > 0)
+                        .ok_or("玩家 ID 无效")?;
+                    return self.public_player(id);
+                }
+                "auth:leaderboard" => {
+                    let page = data
+                        .get("page")
+                        .map_or(Some(0), Value::as_u64)
+                        .and_then(|n| u32::try_from(n).ok())
+                        .ok_or("页码无效")?;
+                    return Self::leaderboard(&*self.db()?, user.id, page).map_err(|_| UNAVAILABLE);
                 }
                 "auth:me" => (),
                 _ => return Err("请先退出当前账号"),
@@ -249,7 +329,9 @@ impl Accounts {
                         tx.execute("DELETE FROM sessions WHERE player=?", [id])
                             .map_err(|_| UNAVAILABLE)?;
                     } else {
-                        if tx.execute("INSERT INTO players(email,password_hash) VALUES(?,?) ON CONFLICT(email) DO NOTHING",params![email,password_hash]).map_err(|_|UNAVAILABLE)?==0 {return Err("该邮箱已注册")}
+                        if tx.execute("INSERT INTO players(id,email,password_hash)
+                            VALUES(max(coalesce((SELECT max(id) FROM players),0),coalesce((SELECT max(id) FROM deleted_players),0))+1,?,?)
+                            ON CONFLICT(email) DO NOTHING",params![email,password_hash]).map_err(|_|UNAVAILABLE)?==0 {return Err("该邮箱已注册")}
                         tx.execute(
                             "INSERT INTO recovery VALUES(?,?)",
                             params![tx.last_insert_rowid(), digest],
@@ -315,6 +397,75 @@ impl Accounts {
         Ok(profile)
     }
 
+    fn public_player(&self, id: i64) -> Result<Value> {
+        self.db()?
+            .query_row(
+                "SELECT name,avatar,fighter,hands,chips,
+             1+(SELECT count(*) FROM players WHERE chips>p.chips)
+             FROM players p WHERE id=?",
+                [id],
+                |row| {
+                    Ok(json!({
+                        "accountId": id.to_string(),
+                        "playerName": row.get::<_, String>(0)?,
+                        "avatarId": read_avatar(row, 1)?,
+                        "characterId": row.get::<_, i64>(2)?,
+                        "handsPlayed": row.get::<_, i64>(3)?,
+                        "chips": row.get::<_, i64>(4)?,
+                        "rank": row.get::<_, i64>(5)?
+                    }))
+                },
+            )
+            .optional()
+            .map_err(|_| UNAVAILABLE)?
+            .ok_or("该玩家不存在")
+    }
+
+    fn leaderboard(db: &Connection, id: i64, page: u32) -> rusqlite::Result<Value> {
+        const SIZE: i64 = 20;
+        let offset = i64::from(page) * SIZE;
+        let (chips, rank): (i64, i64) = db.query_row(
+            "SELECT chips, 1+(SELECT count(*) FROM players WHERE chips>p.chips)
+             FROM players p WHERE id=?",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        let mut stmt = db.prepare(
+            "SELECT id,name,avatar,chips FROM players ORDER BY chips DESC,id LIMIT ? OFFSET ?",
+        )?;
+        let mut rows = stmt.query(params![SIZE + 1, offset])?;
+        let mut entries = Vec::new();
+        let mut previous = None;
+        let mut place = 1;
+        let mut more = false;
+        while let Some(row) = rows.next()? {
+            let index = entries.len() as i64;
+            if index == SIZE {
+                more = true;
+                break;
+            }
+            let total: i64 = row.get(3)?;
+            // A tie may start on a previous page.
+            if index == 0 && offset > 0 {
+                place = db.query_row(
+                    "SELECT 1+count(*) FROM players WHERE chips>?",
+                    [total],
+                    |r| r.get::<_, i64>(0),
+                )?;
+            } else if previous != Some(total) {
+                place = offset + index + 1;
+            }
+            previous = Some(total);
+            let account_id: i64 = row.get(0)?;
+            entries.push(json!({
+                "accountId": account_id.to_string(),
+                "rank": place, "playerName": row.get::<_,String>(1)?,
+                "avatarId": read_avatar(row, 2)?, "chips": total, "isMe": account_id == id
+            }));
+        }
+        Ok(json!({"entries": entries, "hasMore": more, "myRank": rank, "myChips": chips}))
+    }
+
     fn profile(&self, id: i64) -> Result<Value> {
         self.db()?
             .query_row(
@@ -325,7 +476,7 @@ impl Accounts {
                         "accountId": id.to_string(),
                         "email": row.get::<_,String>(0)?,
                         "playerName": row.get::<_,String>(1)?,
-                        "avatarId": row.get::<_,i64>(2)?,
+                        "avatarId": read_avatar(row, 2)?,
                         "characterId": row.get::<_,i64>(3)?,
                         "handsPlayed": row.get::<_,i64>(4)?,
                         "globalChips": row.get::<_,i64>(5)?
@@ -356,6 +507,95 @@ impl Accounts {
 mod tests {
     use super::*;
 
+    #[test]
+    fn leaderboard_ranks_totals_and_preserves_ties_across_pages() {
+        let store = Accounts::open(":memory:").unwrap();
+        let method = "auth:leaderboard";
+        assert!(store.handle(&mut None, method, json!({})).is_err());
+        let mut login = Some(Login {
+            id: 22,
+            token: String::new(),
+        });
+        store
+            .db()
+            .unwrap()
+            .execute_batch(
+                "
+            WITH RECURSIVE ids(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM ids WHERE n<22)
+            INSERT INTO players(id,email,password_hash) SELECT n,n,'secret' FROM ids;
+            UPDATE players SET chips=12000 WHERE id=2;
+            UPDATE players SET chips=8000 WHERE id=22;
+            INSERT INTO stacks VALUES('table',2,5000);
+        ",
+            )
+            .unwrap();
+        let first = store.handle(&mut login, method, json!({})).unwrap();
+        assert_eq!(first["entries"].as_array().unwrap().len(), 20);
+        assert_eq!(first["hasMore"], true);
+        assert_eq!(first["myRank"], 22);
+        assert_eq!(first["myChips"], 8000);
+        assert_eq!(
+            first["entries"][0],
+            json!({"accountId":"2","rank":1,"playerName":"濠江赌神","avatarId":0,"chips":12000,"isMe":false})
+        );
+        let target = json!({"accountId":first["entries"][0]["accountId"]});
+        assert!(store
+            .handle(&mut None, "auth:player", target.clone())
+            .is_err());
+        let public = store.handle(&mut login, "auth:player", target).unwrap();
+        assert_eq!(
+            public,
+            json!({"accountId":"2","playerName":"濠江赌神","avatarId":0,
+            "characterId":0,"handsPlayed":0,"chips":12000,"rank":1})
+        );
+        assert!(store
+            .handle(&mut login, "auth:player", json!({"accountId":"23"}))
+            .is_err());
+        let last = store.handle(&mut login, method, json!({"page":1})).unwrap();
+        assert_eq!(last["entries"][0]["rank"], 2);
+        assert_eq!(last["entries"][1]["rank"], 22);
+        assert_eq!(last["entries"][1]["isMe"], true);
+        assert_eq!(last["hasMore"], false);
+        assert!(store
+            .handle(&mut login, method, json!({"page":-1}))
+            .is_err());
+    }
+
+    #[test]
+    fn delete_requires_password_and_settlement_and_revokes_sessions() {
+        let db = Accounts::open(":memory:").unwrap();
+        let data =
+            json!({"email":"review@example.com","password":"testing","confirmPassword":"testing"});
+        let mut a = None;
+        let mut b = None;
+        db.handle(&mut a, "auth:register", data.clone()).unwrap();
+        db.handle(&mut a, "auth:login", data.clone()).unwrap();
+        db.handle(&mut b, "auth:login", data.clone()).unwrap();
+        let id = a.as_ref().unwrap().id;
+        assert!(db
+            .handle(&mut a, "auth:delete", json!({"password":"incorrect"}))
+            .is_err());
+        db.db()
+            .unwrap()
+            .execute("INSERT INTO stacks VALUES('table',?,50)", [id])
+            .unwrap();
+        assert!(db.handle(&mut a, "auth:delete", data.clone()).is_err());
+        db.db().unwrap().execute("DELETE FROM stacks", []).unwrap();
+        db.handle(&mut a, "auth:delete", data.clone()).unwrap();
+        assert!(a.is_none() && !db.valid(b.as_ref().unwrap()));
+        assert!(db.handle(&mut a, "auth:login", data.clone()).is_err());
+        assert_eq!(
+            db.db()
+                .unwrap()
+                .query_row("SELECT count(*) FROM recovery", [], |r| r.get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+        db.handle(&mut a, "auth:register", data.clone()).unwrap();
+        db.handle(&mut a, "auth:login", data).unwrap();
+        assert_ne!(a.unwrap().id, id);
+    }
+
     #[tokio::test]
     async fn database_reopen_preserves_progress_and_balance() {
         let path = std::env::temp_dir().join(format!("dp-{}.sqlite3", rand::random::<u64>()));
@@ -372,7 +612,7 @@ mod tests {
         db.record_hand(vec![id]).await;
         db.db()
             .unwrap()
-            .execute("UPDATE players SET chips=8500,fighter=7 WHERE id=?", [id])
+            .execute("UPDATE players SET chips=8500,fighter=99 WHERE id=?", [id])
             .unwrap();
         drop(db);
 
@@ -387,6 +627,24 @@ mod tests {
         assert!(db
             .handle(&mut None, "auth:resume", json!({"token":first["token"]}))
             .is_err());
+        let last = poker_core::CHARACTER_COUNT - 1;
+        let selected = db
+            .handle(
+                &mut login,
+                "auth:profile",
+                json!({"playerName":"玩家", "avatarId":0, "characterId":last}),
+            )
+            .unwrap();
+        assert_eq!(selected["characterId"], last);
+        assert!(db
+            .handle(
+                &mut login,
+                "auth:profile",
+                json!({
+                    "playerName":"玩家", "avatarId":0, "characterId":poker_core::CHARACTER_COUNT
+                })
+            )
+            .is_err());
         db.db()
             .unwrap()
             .execute("UPDATE sessions SET expires=unixepoch()", [])
@@ -399,15 +657,6 @@ mod tests {
         assert_eq!(next["handsPlayed"], 1);
         assert_eq!(next["globalChips"], 8500);
         assert_eq!(next["characterId"], 0);
-        assert!(db
-            .handle(
-                &mut login,
-                "auth:profile",
-                json!({
-                    "playerName":"玩家", "avatarId":0, "characterId":5
-                })
-            )
-            .is_err());
         drop(db);
         std::fs::remove_file(path).unwrap();
     }

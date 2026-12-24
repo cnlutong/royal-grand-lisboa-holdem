@@ -1,0 +1,22 @@
+{
+ "actor": "fukada",
+ "take": "C05B",
+ "frames": 60,
+ "fps": 24,
+ "voice": "V43",
+ "delay": 1.6509,
+ "sha256": "e195bb41c1d3f5a981885ba8d09247990d97ac93626971f1c552f4248b059232",
+ "cuts": [
+  {
+   "source": "variants/C05B/master.mp4",
+   "first": 29,
+   "count": 60,
+   "filters": [
+    "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=1024:576",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

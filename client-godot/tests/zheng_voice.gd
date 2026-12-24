@@ -11,6 +11,20 @@ func verify(ok: bool, label: String) -> void:
 func _ready() -> void:
 	AppSettings.muted = false
 	AppSettings.voice_enabled = true
+	AudioManager.set_voice_volume(true, 25)
+	AudioManager.set_voice_volume(false, 50)
+	verify(AudioManager.play_voice(Characters.DEALER_ID, "deal") > 0, "dealer line")
+	verify(is_equal_approx(AudioManager._voice_player.volume_db, linear_to_db(0.25)), "dealer volume")
+	AudioManager.set_voice_volume(true, 0)
+	verify(not AudioManager.is_voice_playing(), "mute active dealer")
+	verify(AudioManager.play_voice(0, "check", 1, true, -1, 3) > 0, "character line")
+	verify(is_equal_approx(AudioManager._voice_player.volume_db, 3 + linear_to_db(0.5)), "character gain")
+	verify(AudioManager.play_voice(Characters.DEALER_ID, "deal") == 0 and AudioManager.is_char_speaking(0), "silent dealer cannot interrupt")
+	AudioManager.set_voice_volume(true, 100)
+	verify(is_equal_approx(AudioManager._voice_player.volume_db, 3 + linear_to_db(0.5)), "independent volumes")
+	AudioManager.set_voice_volume(false, 100)
+	verify(AudioManager._voice_player.volume_db == 3, "live volume preserves gain")
+	AudioManager.stop_all_voices()
 	var cues: Dictionary = AudioManager._manifest.chars["0"]
 	var files := {}
 	var longest := 0.0

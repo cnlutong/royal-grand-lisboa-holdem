@@ -1,0 +1,18 @@
+{
+ "event": "小输",
+ "ratio": "16:9",
+ "seconds": 4,
+ "length": 2.5,
+ "loop": false,
+ "voice": "V52",
+ "music": null,
+ "id": "C08",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/yume/voice-mimo-full/V52.wav",
+ "text": "あ、惜しかった。",
+ "model": "ME-MiniMax-H3-768P"
+}

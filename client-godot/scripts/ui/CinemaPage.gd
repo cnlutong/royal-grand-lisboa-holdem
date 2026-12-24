@@ -2,6 +2,7 @@ extends Control
 ## Full-screen route hosted on the same modal layer as the existing drawers.
 signal key_input(event: InputEventKey)
 
+const Navigation := preload("res://scripts/ui/BottomNavigation.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 var art := preload("res://scripts/ui/CinemaArt.gd").new()
 var pad := preload("res://scripts/ui/KeyboardFrame.gd").new()
@@ -11,6 +12,7 @@ var header := Control.new()
 var heading: Label
 var back: Button
 var scroll := ScrollContainer.new()
+var nav_index := -1
 var index: int
 var insets := Vector4i.ZERO
 
@@ -54,7 +56,8 @@ func layout() -> void:
 	pad.add_theme_constant_override("margin_right",maxi(side,insets.w+12))
 	var top := maxi(22,insets.x+4)
 	pad.add_theme_constant_override("margin_top",top)
-	pad.add_theme_constant_override("margin_bottom",maxi(32,insets.y+10))
+	var bottom := Navigation.content_margin(insets.y) if nav_index >= 0 else maxi(32, insets.y + 10)
+	pad.add_theme_constant_override("margin_bottom", bottom)
 	var height := clampf(size.y-top-maxi(32,insets.y+10)-686,116,190)
 	header.custom_minimum_size.y = height if index >= 0 else 68
 	if index >= 0:

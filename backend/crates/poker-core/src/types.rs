@@ -301,10 +301,12 @@ impl Default for RoomConfig {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SeatPlayerView {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<String>,
     pub id: String,
     pub seat_index: usize,
     pub name: String,
-    pub avatar_id: u8,
+    pub avatar_id: AvatarId,
     pub character_id: u8,
     pub chips: i64,
     pub total_buy_in: i64,
@@ -378,7 +380,7 @@ pub struct ActionLogEntry {
 pub struct SpectatorView {
     pub id: String,
     pub name: String,
-    pub avatar_id: u8,
+    pub avatar_id: AvatarId,
     pub character_id: u8,
     pub connected: bool,
     pub is_host: bool,
@@ -389,6 +391,8 @@ pub struct SpectatorView {
 pub struct RoomSnapshot {
     #[serde(default)]
     pub state_version: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voice_epoch: Option<u64>,
     #[serde(default)]
     pub practice: bool,
     pub room_code: String,
@@ -440,7 +444,7 @@ pub struct CreateRoomPayload {
     pub password: Option<String>,
     pub player_name: String,
     #[serde(default)]
-    pub avatar_id: u8,
+    pub avatar_id: AvatarId,
     #[serde(default)]
     pub character_id: Option<i64>,
     #[serde(default)]
@@ -461,7 +465,7 @@ pub struct JoinRoomPayload {
     pub room_code: String,
     pub player_name: String,
     #[serde(default)]
-    pub avatar_id: u8,
+    pub avatar_id: AvatarId,
     #[serde(default)]
     pub character_id: Option<i64>,
     #[serde(default)]
@@ -555,6 +559,40 @@ impl ActionResult {
         Self {
             ok: false,
             error: Some(msg.into()),
+        }
+    }
+}
+
+
+pub const AVATAR_COUNT: u32 = 12;
+
+/// Numeric IDs are built-ins or original single-character badges.
+/// New IDs use A, one font digit, one effect digit, then 1–4 Han characters.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum AvatarId {
+    Legacy(u32),
+    Custom(String),
+}
+
+impl Default for AvatarId {
+    fn default() -> Self {
+        Self::Legacy(0)
+    }
+}
+
+impl AvatarId {
+    pub fn valid(&self) -> bool {
+        let han = |code: u32| matches!(code, 0x3400..=0x4dbf | 0x4e00..=0x9fff);
+        match self {
+            Self::Legacy(id) => {
+                *id < AVATAR_COUNT || (matches!(id >> 16, 0x10..=0x15) && han(id & 0xffff))
+            }
+            Self::Custom(value) => {
+                matches!(value.as_bytes(), [b'A', b'0'..=b'3', b'0'..=b'5', ..])
+                    && (6..=15).contains(&value.len())
+                    && value[3..].chars().all(|c| han(c as u32))
+            }
         }
     }
 }

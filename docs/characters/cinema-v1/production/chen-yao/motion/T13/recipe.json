@@ -1,0 +1,16 @@
+{
+  "id": "T13",
+  "seconds": 3,
+  "length": 1.4,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/production/chen-yao/frames/T13.png",
+    "docs/characters/cinema-v1/portraits/03.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P"
+}

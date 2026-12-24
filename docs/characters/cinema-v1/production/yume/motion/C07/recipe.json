@@ -1,0 +1,18 @@
+{
+ "event": "史诗胜利",
+ "ratio": "16:9",
+ "seconds": 6,
+ "length": 6,
+ "loop": false,
+ "voice": "V49",
+ "music": "M04",
+ "id": "C07",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P02.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/yume/voice-mimo-full/V49.wav",
+ "text": "最高の夜ですね！",
+ "model": "ME-MiniMax-H3-768P"
+}

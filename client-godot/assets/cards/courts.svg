@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="600" viewBox="0 0 300 200">
+<defs>
+ <g id="head">
+  <path fill="#161c2e" d="M27 27Q16 49 25 62L18 76L47 85L76 65L70 21Z"/>
+  <path fill="#ffebbc" d="M41 25L67 27L66 39L72 48H66L64 58Q64 64 54 63L49 76L34 65L43 54Z"/>
+  <path fill="#151a26" d="M49 38L62 36L61 40ZM54 41H60L58 45H55Z"/>
+  <path fill="#a81c2b" d="M57 53L66 52L63 55Z"/>
+  <path fill="#e1a539" d="M34 38L38 53L30 68L29 60Z"/>
+ </g>
+ <g id="coat">
+  <path fill="#173f81" d="M0 100V81L29 65L48 75L72 61L100 79V100Z"/>
+  <path fill="#be202f" d="M0 100V82L17 74L44 100ZM47 100L83 69L100 79V100Z"/>
+  <path fill="#f3bd43" d="M17 72L25 68L60 100H47ZM67 63L74 67L40 100H28Z"/>
+  <path fill="#fff6df" d="M10 83L17 90L10 97L3 90ZM83 77L92 87L83 97L74 87Z"/>
+ </g>
+ <g id="jack"><use xlink:href="#head"/><use xlink:href="#coat"/>
+  <path fill="#bd1828" d="M13 25Q15 1 43 7L80 20L65 32L29 31Z"/>
+  <path fill="#efb634" d="M20 24L71 25L69 33L24 32ZM15 40Q-3 34 8 4Q29 19 15 40"/>
+  <path fill="#1d3052" d="M56 49Q66 48 69 52L56 51Z"/>
+ </g>
+ <g id="queen"><use xlink:href="#head"/><use xlink:href="#coat"/>
+  <path fill="#d41d39" d="M19 73Q12 25 39 21Q22 52 33 67Z"/>
+  <path fill="#efb634" d="M28 31L20 9L40 17L50 2L60 17L78 9L69 31Z"/>
+  <path fill="#17437b" d="M45 21L50 13L55 21L50 28Z"/>
+  <circle cx="37" cy="51" r="5" fill="#f9cd5c"/>
+  <path fill="#1d5e41" d="M85 78L79 51L85 52L90 63L98 56L94 70Z"/>
+  <circle cx="84" cy="48" r="11" fill="#c91f39"/><circle cx="84" cy="48" r="5" fill="#ffca4b"/>
+ </g>
+ <g id="king"><use xlink:href="#head"/><use xlink:href="#coat"/>
+  <path fill="#13192a" d="M39 43L53 58L66 56L62 70L47 81L37 60ZM46 53Q59 44 69 52L62 51L54 55Z"/>
+  <path fill="#efb634" d="M23 32L15 3L35 16L48 1L60 16L79 3L72 32Z"/>
+  <path fill="#bf2230" d="M20 21H75V27H20Z"/>
+  <path fill="#23467c" d="M41 23L48 14L55 23L48 31Z"/>
+  <path fill="#163456" d="M82 59V21L89 8L96 21V59Z"/>
+  <path fill="#e8aa26" d="M78 56H100V62H92V79H85V62H78Z"/>
+ </g>
+</defs>
+<use xlink:href="#jack"/><use xlink:href="#jack" transform="rotate(180 50 100)"/>
+<use xlink:href="#queen" x="100"/><use xlink:href="#queen" transform="translate(200 200) rotate(180)"/>
+<use xlink:href="#king" x="200"/><use xlink:href="#king" transform="translate(300 200) rotate(180)"/>
+</svg>

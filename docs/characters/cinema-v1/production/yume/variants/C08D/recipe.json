@@ -1,0 +1,18 @@
+{
+ "event": "小输",
+ "ratio": "16:9",
+ "seconds": 3,
+ "length": 2.5,
+ "loop": false,
+ "voice": null,
+ "music": "M06",
+ "id": "C08D",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P04.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": null,
+ "text": "",
+ "model": "ME-MiniMax-H3-768P"
+}

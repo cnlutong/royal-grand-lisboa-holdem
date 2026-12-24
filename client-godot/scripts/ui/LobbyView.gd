@@ -3,13 +3,12 @@ extends Control
 
 const AccountPages := preload("res://scripts/ui/AccountPages.gd")
 const SettingsPages := preload("res://scripts/ui/SettingsPages.gd")
+const Navigation := preload("res://scripts/ui/BottomNavigation.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Forms := preload("res://scripts/ui/RoomForms.gd")
-signal section_requested(index: int)
 signal entered_room
 signal back_to_home_requested
 signal toast_requested(msg: String, is_error: bool)
-signal preview_allin_requested(char_id: int)
 
 var _pad: MarginContainer
 var _name_edit: LineEdit
@@ -31,7 +30,7 @@ var _sheet: BottomSheet
 
 # Create room presets
 var _selected_char: int = 0
-var _selected_avatar: int = 0
+var _selected_avatar: Variant = 0
 var _cfg_chips: int = 2000
 var _cfg_blind_idx: int = 1
 var _cfg_ante: int = 0
@@ -70,7 +69,7 @@ func apply_safe_insets(top_pad: int, bottom_pad: int, left_pad: int, right_pad: 
 	if _pad == null:
 		return
 	_pad.add_theme_constant_override("margin_top", maxi(23, top_pad + 6))
-	_pad.add_theme_constant_override("margin_bottom", maxi(20, bottom_pad + 10))
+	_pad.add_theme_constant_override("margin_bottom", Navigation.content_margin(bottom_pad))
 	_update_side_padding()
 
 
@@ -127,7 +126,7 @@ func _ready() -> void:
 	_select_fighter(_selected_char, false)
 	_refresh_connection_ui()
 
-	if not AppSettings.server_url.is_empty():
+	if not AppSettings.server_url.is_empty() and not NetworkClient.is_ws_connected():
 		NetworkClient.connect_to(AppSettings.server_url)
 
 
@@ -172,12 +171,12 @@ func _build_ui() -> void:
 	_action_badge_lbl.offset_left = -290
 	_action_badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_stage.add_child(_action_badge_lbl)
-	_options = Style.options(page,"",["图鉴","神态","演出","全押","台词"],1,func(i):
+	_options = Style.options(page,"",["人物介绍","图鉴","神态","演出","台词"],2,func(i):
 		match i:
-			0: _on_cycle_stance()
-			1: _on_cycle_expression()
-			2: _on_cycle_performance()
-			3: preview_allin_requested.emit(_selected_char)
+			0: _open_biography()
+			1: _on_cycle_stance()
+			2: _on_cycle_expression()
+			3: _on_cycle_performance()
 			4: _audition()
 	)
 	var tiles := HBoxContainer.new()
@@ -213,7 +212,7 @@ func _build_ui() -> void:
 	profile.add_theme_constant_override("separation",10)
 	page.add_child(profile)
 	var avatar := Style.button("","",_open_avatar_sheet)
-	avatar.accessibility_name = "选择牌桌头像"
+	avatar.accessibility_name = "合成头像"
 	_avatar_badge = AvatarBadge.new(_selected_avatar,44)
 	avatar.add_child(_avatar_badge)
 	profile.add_child(avatar)
@@ -226,12 +225,11 @@ func _build_ui() -> void:
 	_name_edit.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 	profile.add_child(_name_edit)
 	_name_edit.accessibility_name = "编辑昵称"
-	var edit := Style.button("更换头像","swap",_open_avatar_sheet,14,Style.MUTED)
+	var edit := Style.button("合成头像","swap",_open_avatar_sheet,14,Style.MUTED)
 	edit.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	profile.add_child(edit)
 	_save = Style.action("保存形象",_commit,true)
 	page.add_child(_save)
-	Style.navigation(page,1,[back_to_home_requested.emit,_stage.rest,section_requested.emit.bind(2),section_requested.emit.bind(3)])
 
 
 func _commit() -> void:
@@ -302,6 +300,24 @@ func _select_fighter(fid: int, play_fx: bool) -> void:
 
 
 
+func _open_biography() -> void:
+	_stage.rest()
+	AudioManager.stop_all_voices()
+	_action_badge_lbl.text = ""
+	var fighter := Characters.get_fighter(_selected_char)
+	var body := _sheet.open_sheet("人物介绍", 410)
+	body.add_child(Style.label("%s　·　%s" % [fighter.name, fighter.title], 24, Style.IVORY, UiTheme.font_cn()))
+	body.add_child(Style.label(fighter.profile, 14, Style.MUTED))
+	var lead := Style.label(fighter.tagline, 19, Style.GOLD, UiTheme.font_cn())
+	lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(lead)
+	for paragraph in fighter.story:
+		var line := Style.label(paragraph, 16)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.add_theme_constant_override("line_spacing", 5)
+		body.add_child(line)
+
+
 func _audition() -> void:
 	if not CinemaCast.has_actor(_selected_char): return
 	_stage.rest()
@@ -326,13 +342,18 @@ func _on_cycle_expression() -> void:
 		_stage.clip(event)
 		return
 
+const PERFORMANCES := {
+	"C01":"登场", "C02":"大额加注", "C03":"全押", "C04":"对决", "C05":"小赢",
+	"C06":"大赢", "C07":"史诗胜利", "C08":"小输", "C09":"大输", "C10":"离场", "M01":"主题曲",
+}
+
 func _on_cycle_performance() -> void:
 	if CinemaCast.has_actor(_selected_char):
-		var event: String = CinemaCast.preview_bags.pick("show"+str(_selected_char),["C01","C02","C04","C05","C06","C07","C08","C09","C10","M01"])
-		_action_badge_lbl.text = {"C01":"登场","C02":"大额加注","C04":"对决","C05":"小赢","C06":"大赢","C07":"史诗胜利","C08":"小输","C09":"大输","C10":"离场","M01":"主题曲"}[event]
+		var event: String = CinemaCast.preview_bags.pick("show"+str(_selected_char),PERFORMANCES.keys())
+		_action_badge_lbl.text = PERFORMANCES[event]
 		if event=="M01": CinemaCast.theme(_selected_char,_stage)
 		else: _stage.clip(event)
-		return
+
 
 func _refresh_connection_ui() -> void:
 	_save.disabled = _saving or not NetworkClient.is_ws_connected()
@@ -350,8 +371,8 @@ func _on_lan_discovered(info: Dictionary) -> void:
 
 
 func _open_avatar_sheet() -> void:
-	var page := _sheet.open_page("选择牌桌头像",3)
-	AccountPages.avatars(page,_selected_avatar,func(aid: int):
+	var page := _sheet.open_page("合成头像",3)
+	AccountPages.avatars(page,_selected_avatar,func(aid: Variant):
 		_selected_avatar = aid
 		_avatar_badge.set_avatar(aid,44.0,false)
 		_sheet.close_sheet(true))
@@ -366,7 +387,7 @@ func _effective_name() -> String:
 
 func _save_changes() -> bool:
 	var profile := NetworkClient.account
-	if profile.get("playerName") == _effective_name() and profile.get("characterId") == _selected_char and profile.get("avatarId") == _selected_avatar:
+	if profile.get("playerName") == _effective_name() and profile.get("characterId") == _selected_char and is_same(AvatarBadge.normalize(profile.get("avatarId")), _selected_avatar):
 		return true
 	var result := await NetworkClient.request("auth:profile",{
 		"playerName":_effective_name(), "avatarId":_selected_avatar, "characterId":_selected_char

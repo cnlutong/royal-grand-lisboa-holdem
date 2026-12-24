@@ -1,0 +1,95 @@
+diff --git a/livekit-ffi/src/room_apis/server/mod.rs b/livekit-ffi/src/room_apis/server/mod.rs
+index 43a2dcd..6087fe3 100644
+--- a/livekit-ffi/src/room_apis/server/mod.rs
++++ b/livekit-ffi/src/room_apis/server/mod.rs
+@@ -85,6 +85,10 @@ impl FfiHandle for BoxVideoBuffer {}
+ impl FfiHandle for Box<[u8]> {}
+ impl FfiHandle for () {}
+ 
++// Retain the client-owned ID after the underlying track has been released.
++struct ClosedTrack;
++impl FfiHandle for ClosedTrack {}
++
+ pub struct FfiServer {
+     /// Store all Ffi handles inside an HashMap, if this isn't efficient enough
+     /// We can still use Box::into_raw & Box::from_raw in the future (but keep it safe for now)
+@@ -282,14 +286,14 @@ impl FfiServer {
+     }
+ 
+     pub fn watch_handle_dropped(&self, handle: FfiHandleId) -> oneshot::Receiver<()> {
+-        // Create vec if not exists
+-        if self.handle_dropped_txs.get(&handle).is_none() {
+-            self.handle_dropped_txs.insert(handle, Vec::new());
++        let (tx, rx) = oneshot::channel();
++        // Register atomically, then check for an earlier drop. IDs are unique.
++        // Never hold guards on both maps at once.
++        self.handle_dropped_txs.entry(handle).or_default().push(tx);
++        if self.ffi_handles.get(&handle).is_none_or(|entry| entry.is::<ClosedTrack>()) {
++            self.handle_dropped_txs.remove(&handle);
+         }
+-        let (tx, rx) = oneshot::channel::<()>();
+-        let mut tx_vec = self.handle_dropped_txs.get_mut(&handle).unwrap();
+-        tx_vec.push(tx);
+-        return rx;
++        rx
+     }
+ 
+     pub fn send_panic(&self, err: Box<dyn Error>) {
+diff --git a/livekit-ffi/src/room_apis/server/room.rs b/livekit-ffi/src/room_apis/server/room.rs
+index bc4f17c..b92b069 100644
+--- a/livekit-ffi/src/room_apis/server/room.rs
++++ b/livekit-ffi/src/room_apis/server/room.rs
+@@ -378,12 +378,16 @@ impl FfiRoom {
+ 
+     /// Close the room and stop the tasks
+     pub async fn close(&self, server: &'static FfiServer, reason: DisconnectReason) {
+-        // drop associated track handles
+-        for (_, &handle) in self.inner.track_handle_lookup.lock().iter() {
+-            if server.drop_handle(handle) {
+-                // Store an empty handle for the FFI client that assumes a handle exists for this id.
+-                server.store_handle(handle, ());
+-            }
++        // A remote track can already have been released by the FFI client.
++        // Replace only live entries, atomically with respect to client drops.
++        // Destroy tracks outside both locks, leaving the client's placeholder.
++        let tracks = std::mem::take(&mut *self.inner.track_handle_lookup.lock());
++        for handle in tracks.into_values() {
++            let previous = server.ffi_handles.get_mut(&handle).map(|mut entry| {
++                std::mem::replace(entry.value_mut(), Box::new(super::ClosedTrack))
++            });
++            drop(previous);
++            server.handle_dropped_txs.remove(&handle);
+         }
+ 
+         let _ = self.inner.room.close_with_reason(reason.into()).await;
+diff --git a/livekit-ffi/src/room_apis/server/tests.rs b/livekit-ffi/src/room_apis/server/tests.rs
+index cb6fddc..bc8fe57 100644
+--- a/livekit-ffi/src/room_apis/server/tests.rs
++++ b/livekit-ffi/src/room_apis/server/tests.rs
+@@ -430,3 +430,26 @@ fn dispose_cleans_up_resources() {
+     assert!(FFI_SERVER.ffi_handles.is_empty());
+     assert!(!FFI_SERVER.is_setup());
+ }
++
++#[serial_test::parallel]
++#[test]
++fn track_watchers_follow_handle_lifetime() {
++    use tokio::sync::oneshot::error::TryRecvError::{Closed, Empty};
++
++    let id = FFI_SERVER.next_id();
++    FFI_SERVER.store_handle(id, ());
++    let mut first = FFI_SERVER.watch_handle_dropped(id);
++    let mut second = FFI_SERVER.watch_handle_dropped(id);
++    assert_eq!(first.try_recv(), Err(Empty));
++    assert_eq!(second.try_recv(), Err(Empty));
++    assert!(FFI_SERVER.drop_handle(id));
++    assert_eq!(first.try_recv(), Err(Closed));
++    assert_eq!(second.try_recv(), Err(Closed));
++    assert_eq!(FFI_SERVER.watch_handle_dropped(id).try_recv(), Err(Closed));
++
++    let placeholder = FFI_SERVER.next_id();
++    FFI_SERVER.store_handle(placeholder, super::ClosedTrack);
++    assert_eq!(FFI_SERVER.watch_handle_dropped(placeholder).try_recv(), Err(Closed));
++    assert!(!FFI_SERVER.handle_dropped_txs.contains_key(&placeholder));
++    assert!(FFI_SERVER.drop_handle(placeholder));
++}

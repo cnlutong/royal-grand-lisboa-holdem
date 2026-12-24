@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最后一排 · 普通话录音室</title>
+<style>
+*{box-sizing:border-box}body{max-width:1220px;margin:auto;background:#091312;color:#ede8d9;padding:30px 4vw 100px;font:15px/1.6 system-ui}a,small,label{color:#d7b87d;text-decoration:none}a:hover{text-decoration:underline}header,nav,aside,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #69593a;padding-bottom:14px}h1{font:500 clamp(30px,4vw,48px) 'Songti SC',serif;margin:30px 0 16px}button,input,select{font:inherit;color:inherit;cursor:pointer;background:#132420;padding:9px 16px;border:1px solid #28413b;border-radius:4px}button:hover,article:hover{border-color:#edc783}button.on,#sequence{background:#e2bf83;border-color:#e2bf83;color:#1c211c}nav button{flex:1;display:flex;align-items:center;gap:14px;min-width:132px}nav img{width:44px;height:55px;object-fit:cover;object-position:50% 20%;border-radius:2px}aside{margin:16px 0 24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:12px}article{padding:16px;border:1px solid #304038;background:#0f1c19;border-radius:5px}article.playing{border-color:#edc783}article button{float:right}summary,details{color:#adc3b7;font-size:13px;cursor:pointer}footer{position:fixed;bottom:0;background:#11201e;padding:12px 4vw;left:0;right:0;justify-content:center;border-top:1px solid #69593a}audio{height:36px;width:min(450px,70vw)}@media(max-width:620px){nav button{min-width:95px;gap:6px;padding:6px}nav img{width:28px;height:38px}nav,aside{gap:6px}button,input,select{padding:6px 11px}body{padding-bottom:160px}}
+</style>
+<header><span>最后一排　/　普通话录音室</span><a href="rotation.html">演出审片</a><a href="encore.csv">台词表</a></header>
+<h1>听一听他们怎么说</h1><nav></nav>
+<aside><select id="scope" aria-label="批次"><option value="new">本次新增</option><option value="any">全部批次</option><option value="old">首批</option></select><select id="event" aria-label="动作"><option value="">全部事件</option></select><input placeholder="搜索台词或编号" aria-label="搜索"><small></small></aside>
+<main></main><footer><button id="sequence">连续试听</button><span></span><audio controls></audio></footer>
+<script>
+const bank=/*BANK*/,names=/*NAMES*/,q=s=>document.querySelector(s),player=q('audio'),btn=q('#sequence')
+let actor=Object.keys(bank)[0],picks=[],idx=0,auto=false
+for(const e of new Set(Object.values(bank).flat().map(x=>x.event)))q('#event').add(new Option(e,e))
+function stop(){auto=false;player.pause();btn.textContent='连续试听'}
+function play(i){idx=i;const l=picks[i];if(!l){stop();return}
+document.querySelectorAll('article').forEach((a,j)=>a.classList.toggle('playing',j===i))
+q('footer span').textContent=names[l.a]+' · '+l.id;player.src=l.file;player.play().catch(stop)}
+function render(){stop();player.removeAttribute('src');player.load();q('footer span').textContent='';q('nav').replaceChildren();q('main').replaceChildren()
+for(let [a,n] of Object.entries({...names,all:'五人同听'})){let b=document.createElement('button');b.innerHTML=(a==='all'?'':'<img alt="" src="production/'+a+'/art/P05.png">')+n;b.className=a===actor?'on':'';b.onclick=()=>{actor=a;render()};q('nav').append(b)}
+let term=q('input').value.trim().toUpperCase(),ev=q('#event').value,v=q('#scope').value
+picks=Object.keys(bank).filter(a=>actor==='all'||a===actor).flatMap(a=>bank[a].map(l=>({...l,a}))).filter(l=>(!ev||ev===l.event)&&(v==='any'||l.new===(v==='new'))&&(l.id+l.text).includes(term)).sort((x,y)=>Number(x.id.slice(1))-Number(y.id.slice(1)))
+q('aside small').textContent=picks.length+' 条';btn.disabled=!picks.length
+picks.forEach((l,i)=>{let a=document.createElement('article');a.innerHTML='<button>试听</button><small>'+names[l.a]+'　'+l.id+'　'+l.event+' · '+l.seconds.toFixed(2)+'s</small><h3>'+l.text+'</h3><details><summary>表演指导</summary>'+l.direction+'　<a href="'+l.file+'">WAV</a></details>';a.querySelector('button').onclick=()=>{stop();play(i)};q('main').append(a)})}
+btn.onclick=()=>{if(auto){stop();return}auto=true;btn.textContent='停止连播';play(0)}
+player.onended=()=>{if(auto)play(idx+1)}
+for(const el of document.querySelectorAll('select,input'))el.oninput=render
+render()
+</script></html>

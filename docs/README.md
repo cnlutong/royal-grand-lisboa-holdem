@@ -4,10 +4,16 @@
 | --- | --- |
 | [architecture.md](architecture.md) | 系统总览：客户端、服务端、局域网发现与通信流程 |
 | [backend.md](backend.md) | Rust 服务端：运行、环境变量、HTTP / WebSocket 协议、测试、Docker |
+| [store-release.md](store-release.md) | 双平台首发、德国分级、打包和中英德商店文案 |
+| [beta.md](beta.md) | 公测源站、Cloudflare Tunnel、日常检查和备份恢复 |
+| [官网](../website/README.md) | Astro 静态官网与 Android 公测下载 |
 | [client-godot.md](client-godot.md) | Godot 手游客户端：代码结构、本地运行、iOS / Android 导出 |
+| [voice-chat.md](voice-chat.md) | LiveKit 语音配置、多人联调、上线验收 |
 | [asset-pipeline.md](asset-pipeline.md) | 资产管线：角色绑骨、Mixamo 动画、道具、语音、Cut-In 视频 |
 | [legacy-web.md](legacy-web.md) | Legacy 网页版（React 客户端 + Node 服务端）的说明与用法 |
-| [characters/character-bible.md](characters/character-bible.md) | 9 套角色美术设定集 |
+| [人物素材制作清单](characters/cinema-v1/production.md) | [逐件进度表](characters/cinema-v1/assets.csv) · [郑浩南八图](characters/cinema-v1/standard/zheng-haonan/index.html) |
+| [电影版人物设定集 · 最后一排](characters/cinema-v1/index.html) | [五人群像](characters/cinema-v1/preview.png)、定妆原图、角色档案与演出指引 |
+| [characters/character-bible.md](characters/character-bible.md) | 旧版角色设定归档，已退役 |
 
 ## 目录约定
 

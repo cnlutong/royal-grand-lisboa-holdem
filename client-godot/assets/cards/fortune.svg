@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="744" viewBox="0 0 240 372">
+<rect width="240" height="372" rx="20" fill="#b6291b"/>
+<g id="fish" fill="#ffe2aa">
+ <path d="M50 200C16 105 121 44 156 97C170 124 141 142 117 149Q74 162 65 204Q59 218 50 200"/>
+ <path d="M59 190C64 231 111 235 95 283Q83 257 58 253Q34 245 24 210Q43 222 59 190M88 118Q77 75 40 98Q63 100 59 138M106 136Q114 171 78 187Q86 155 79 141"/>
+ <circle cx="139" cy="105" r="6" fill="#b6291b"/>
+ <path fill="#b6291b" d="M107 80Q100 119 136 144Q86 127 107 80"/>
+</g>
+<use xlink:href="#fish" transform="rotate(180 120 186)"/>
+</svg>

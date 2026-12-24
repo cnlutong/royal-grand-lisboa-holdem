@@ -1,0 +1,18 @@
+{
+  "detail": [
+    520,
+    520,
+    84,
+    248
+  ],
+  "source": "variants/T05C/master.mp4",
+  "source_in": 0,
+  "source_out": 2.1,
+  "voice_ms": 175,
+  "voice_tempo": 1,
+  "frames": 18,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "clean.mp4"
+}

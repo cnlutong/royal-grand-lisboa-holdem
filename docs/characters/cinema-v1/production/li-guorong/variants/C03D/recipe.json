@@ -1,0 +1,18 @@
+{
+  "id": "C03D",
+  "event": "全下",
+  "actor": "li-guorong",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 1.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": "M06",
+  "refs": [
+    "docs/characters/cinema-v1/standard/li-guorong/04.png",
+    "docs/characters/cinema-v1/production/li-guorong/frames/T09.png"
+  ],
+  "audio": null
+}

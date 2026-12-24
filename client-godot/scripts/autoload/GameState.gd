@@ -81,6 +81,19 @@ func apply_snapshot(next_snap: Dictionary) -> void:
 				bot.characterId = id
 				occupied[id] = true
 				break
+	# The server encodes an opening postflop bet as a raise. Keep its display
+	# label through later snapshots while preserving the original wire action.
+	var same_street: bool = snapshot.get("handNumber") == next_snap.get("handNumber") and snapshot.get("street") == next_snap.get("street")
+	if same_street and next_snap.get("street") in ["flop","turn","river"]:
+		var old_seats: Array = snapshot.get("seats", [])
+		for seat in next_snap.get("seats", []):
+			if not seat is Dictionary or not seat.get("lastAction") is Dictionary or seat.lastAction.type != "raise":
+				continue
+			var idx := int(seat.get("seatIndex", -1))
+			var old = old_seats[idx] if idx >= 0 and idx < old_seats.size() else null
+			var prior = old.get("lastAction") if old is Dictionary and old.get("id") == seat.get("id") else null
+			if int(snapshot.get("currentHighestBet", 0)) == 0 or (prior is Dictionary and prior.get("displayType") == "bet" and prior.get("amount") == seat.lastAction.get("amount")):
+				seat.lastAction["displayType"] = "bet"
 	snapshot = next_snap
 	if next_snap.has("roomCode"):
 		var next_code := str(next_snap["roomCode"])
@@ -238,7 +251,7 @@ func _emit_diffs(prev: Dictionary, curr: Dictionary) -> void:
 					if not entry.is_empty():
 						var pname := str(s.get("name", "玩家"))
 						var act_txt := ""
-						match act_type:
+						match la.get("displayType", act_type):
 							"fold": act_txt = "弃牌"
 							"check": act_txt = "过牌"
 							"call": act_txt = "跟注 %s" % UiTheme.format_chips(amt) if amt > 0 else "跟注"
@@ -253,9 +266,19 @@ func _emit_diffs(prev: Dictionary, curr: Dictionary) -> void:
 							"text": "%s  %s" % [pname, act_txt],
 						})
 						log_dirty = true
-					player_acted.emit(s, act_type, amt)
+					# Raises and all-ins carry street totals. Keep the original
+					# amount for history and character cues, only move the delta.
+					var paid := amt
+					if act_type in ["raise","allin"] and prev_hand == curr_hand and prev_street == curr_street:
+						var old_seats: Array = prev.get("seats", [])
+						var idx := int(s.get("seatIndex",-1))
+						if idx >= 0 and idx < old_seats.size():
+							var old = old_seats[idx]
+							if old is Dictionary and old.get("id") == pid:
+								paid = maxi(0, amt - int(old.get("betThisStreet",0)))
+					player_acted.emit(s, act_type, paid)
 					if act_type == "allin":
-						allin_triggered.emit(s, amt)
+						allin_triggered.emit(s, paid)
 
 	# 4. Detect showdown & record winners + revealed hole cards
 	if curr_street == "showdown" and prev_street != "showdown":

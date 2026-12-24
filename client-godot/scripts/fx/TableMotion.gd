@@ -32,11 +32,31 @@ func deal_cards(origin: Vector2, targets: Array[Vector2], stagger: float) -> voi
 		var direction := signf(targets[i].x-origin.x)
 		_slide(card,origin,targets[i],.16+i*stagger,.39,direction*.18)
 
-func chips_fly(origin: Vector2, destination: Vector2, count: int, intensity: int) -> void:
+func chips_fly(origin: Vector2, destination: Vector2, amount: int, intensity: int) -> void:
 	if not AppSettings.high_fx_quality: return
-	var stacks := clampi(ceili(count/4.0),1,3)
+	var piles := ChipStackView.split_amount(amount)
 	var side := (destination-origin).normalized().orthogonal()
-	for i in stacks:
-		var offset := side * (i-(stacks-1)*.5)*9
-		var stack := ChipStackView.new(count,2,17.0 if intensity>1 else 15.0)
-		_slide(stack,origin+offset,destination+offset*.45,i*.055,.43,0)
+	for i in piles.size():
+		var offset := side * (i-(piles.size()-1)*.5)*12
+		var stack := ChipStackView.new(piles[i],19.0 if intensity>1 else 17.0)
+		_slide(stack,origin+offset,destination+offset*.55,i*.09/maxi(1,piles.size()-1),.43,0)
+
+
+func show_net(center: Vector2, net: int, major: bool) -> void:
+	if not AppSettings.high_fx_quality or net == 0: return
+	const Style := preload("res://scripts/ui/Lounge.gd")
+	var win := net > 0
+	var text := ("净赢 +" if win else "净输 −") + Style.amount(net)
+	var label := Style.label(text, 32 if major else 24, Style.GOLD if win else Color("#ff9786"))
+	label.add_theme_color_override("font_outline_color", Color("#160d13"))
+	label.add_theme_constant_override("outline_size", 7)
+	add_child(label)
+	label.reset_size()
+	label.pivot_offset = label.size * .5
+	label.position = center - label.pivot_offset
+	label.scale = Vector2.ONE * (.58 if win else 1.32)
+	var motion := label.create_tween()
+	motion.tween_property(label, "scale", Vector2.ONE, .24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	motion.parallel().tween_property(label, "position:y", label.position.y + (-36 if win else 28), .9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if win else Tween.EASE_IN)
+	motion.tween_property(label, "modulate:a", 0.0, .28)
+	motion.tween_callback(label.queue_free)

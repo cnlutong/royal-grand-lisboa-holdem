@@ -23,10 +23,17 @@ func _ready() -> void:
 	while GameState.snapshot.handNumber != 1:
 		await GameState.snapshot_updated
 	var cards: Array = GameState.get_my_seat().cards.duplicate(true)
+	var voice := GameState.snapshot.has("voiceEpoch")
 	for i in 3:
+		if voice:
+			while not VoiceChat._track: await get_tree().process_frame
+			assert(not VoiceChat.transmitting and not VoiceChat.hands_free)
+			VoiceChat.set_free(true)
+			assert(VoiceChat.transmitting)
 		var old := NetworkClient._token
 		NetworkClient._ws.close()
 		await NetworkClient.connected_to_server
+		assert(not VoiceChat.transmitting and not VoiceChat.hands_free)
 		assert(GameState.my_player_id == data.playerId and GameState.room_code == data.roomCode)
 		assert(GameState.get_my_seat().cards == cards and GameState.snapshot.handNumber == 1)
 		assert(NetworkClient._token != old)
@@ -44,6 +51,7 @@ func _ready() -> void:
 	var left := await NetworkClient.request("room:leave")
 	assert(left.ok)
 	GameState.clear_room()
+	assert(not VoiceChat._room and not VoiceChat._mic.playing)
 	# Send create without waiting for its ack. Only the original request key survives.
 	NetworkClient._pending_entry = Crypto.new().generate_random_bytes(32).hex_encode()
 	var error := NetworkClient._send_raw({

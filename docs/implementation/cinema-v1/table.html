@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电影版 V1 · 九人桌运行对照</title>
+<style>
+*{box-sizing:border-box}body{background:#09110f;color:#f8f2e7;font:15px/1.5 system-ui;margin:0 auto;width:min(94%,900px);padding:16px 0 42px}h1{font-size:21px;margin:0}p,figcaption{color:#bdc6c2}nav{display:flex;gap:6px;flex-wrap:wrap}button{border:1px solid #ffffff24;background:#18231f;color:inherit;padding:10px 12px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:#ffdc9e;background:#362f22;border-color:#c5a26b}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:min(100%,71vh);margin:auto}figure{margin:0}figcaption{text-align:center;margin:14px 0 6px}img{width:100%;display:block}footer{text-align:center;margin-top:12px;color:#dfc291}
+</style>
+<h1>皇家新葡京德扑 · 九人桌常规行动</h1>
+<p>左侧为归档定稿，右侧为 Godot 4.8 桌面运行截图，使用固定测试牌局。可用左右方向键切换。</p>
+<nav></nav>
+<main><figure><figcaption>定稿</figcaption><img alt="定稿"></figure><figure><figcaption>客户端</figcaption><img alt="客户端运行截图"></figure></main>
+<footer></footer>
+<script>
+const names=['等待行动','轮到你','多人下注','河牌圈']
+const notes=['蝶姐行动，倒计时 16 秒。预操作可选中或取消。','跟注 200，点选半池后加注至 700。','转牌 9♥，面对 300，半池加注至 1,150。','河牌 A♣，过牌或下注。选择半池为 950，最后 5 秒计时条转红。']
+let active=0
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=(i+1)+' '+name
+ b.onclick=()=>show(i)
+ document.querySelector('nav').append(b)
+ return b
+})
+function show(i){
+ active=(i+names.length)%names.length
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===active))
+ const [design,client]=document.images
+ design.src='../../design/cinema-v1/round1/'+(active+1)+'.png'
+ client.src='phase3/'+(active+1)+'.png'
+ document.querySelector('footer').textContent=notes[active]
+}
+document.onkeydown=e=>{if(e.key==='ArrowRight')show(active+1);if(e.key==='ArrowLeft')show(active-1)}
+show(Math.min(4,Math.max(1,parseInt(location.hash.slice(1))||1))-1)
+</script>
+</html>

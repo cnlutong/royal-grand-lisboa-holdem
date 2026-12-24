@@ -38,7 +38,7 @@ static func create(page: Page, lobby: Control) -> void:
 	page.footer.add_child(submit)
 	body.add_child(Style.label("牌桌规则",14,Style.GOLD))
 	var refresh := func():
-		hint.text = "练习桌 · 不影响全局筹码" if lobby._cfg_bots else "真人桌 · 入座买入 %s 枚，离座返还余额" % Style.amount(lobby._cfg_chips)
+		hint.text = "练习桌 · 不影响刀乐余额" if lobby._cfg_bots else "真人桌 · 入座买入 %s 刀乐，离座返还余额" % Style.amount(lobby._cfg_chips)
 	Style.options(body,"初始筹码",["1K","2K","5K","10K"],lobby.CHIPS_OPTS.find(lobby._cfg_chips),func(i):
 		lobby._cfg_chips = lobby.CHIPS_OPTS[i]
 		refresh.call())
@@ -155,8 +155,8 @@ static func join(page: Page, lobby: Control) -> void:
 			detail.text = "请核对房号，删除末位后可重新输入"
 			return
 		var data: Dictionary = result.data
-		mode.text = "练习桌" if data.practice else "真人桌　·　入座买入 %s 枚" % Style.amount(int(data.initialChips))
-		detail.text = "不影响全局筹码" if data.practice else "离座时剩余筹码返还至账号"
+		mode.text = "练习桌" if data.practice else "真人桌　·　入座买入 %s 刀乐" % Style.amount(int(data.initialChips))
+		detail.text = "不影响刀乐余额" if data.practice else "离座时剩余筹码转回刀乐余额"
 		if code == AppSettings.last_room_code and not AppSettings.last_reconnect_token.is_empty():
 			mode.text = "返回原桌"
 			detail.text = "不重复买入"

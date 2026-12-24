@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="744" viewBox="0 0 240 372">
+<defs>
+ <g id="leaf" fill="#edf3fb"><path d="M0 -29C-4 -18 -14 -16 -14 -8Q-14 3 -3 -1L0 -16L3 -1Q14 3 14 -8C14 -16 4 -18 0 -29M-3 4H3L0 10Z"/></g>
+ <g id="cross"><use xlink:href="#leaf"/><use xlink:href="#leaf" transform="rotate(90)"/><use xlink:href="#leaf" transform="rotate(180)"/><use xlink:href="#leaf" transform="rotate(270)"/><circle r="8" fill="#203f79"/><circle r="4" fill="white"/></g>
+ <g id="seal"><use xlink:href="#cross"/><use xlink:href="#cross" transform="rotate(45) scale(.73)"/></g>
+ <g id="row"><use xlink:href="#seal"/><use xlink:href="#seal" x="66"/><use xlink:href="#seal" x="132"/></g>
+</defs>
+<rect width="240" height="372" rx="19" fill="#fffefa"/>
+<rect x="13" y="13" width="214" height="346" rx="9" fill="#203f79"/>
+<g transform="translate(54 54)"><use xlink:href="#row"/><use xlink:href="#row" y="66"/><use xlink:href="#row" y="132"/><use xlink:href="#row" y="198"/><use xlink:href="#row" y="264"/></g>
+</svg>

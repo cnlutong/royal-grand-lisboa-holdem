@@ -1,0 +1,18 @@
+{
+  "id": "C06D",
+  "event": "大赢",
+  "actor": "zheng-haonan",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V47",
+  "text": "好险，差点就输了！",
+  "music": "M04",
+  "refs": [
+    "docs/characters/cinema-v1/standard/zheng-haonan/04.png",
+    "docs/characters/cinema-v1/production/zheng-haonan/frames/D04.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/zheng-haonan/voice-mimo-full/V47.wav"
+}

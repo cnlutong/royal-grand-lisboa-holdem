@@ -6337,5 +6337,3182 @@
     ]
    }
   ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D01",
+  "frames": 192,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "e042dc246fcfe920d83613c6d3e09013c148c0021f180d78abd42ffacdf93164",
+  "cuts": [
+   {
+    "source": "motion/D01/master.mp4",
+    "first": 0,
+    "count": 192,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D02",
+  "frames": 144,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "0c4699cb4e701162650b977d1eaa7c346d2da50a092302a11a1f798ad2a89830",
+  "cuts": [
+   {
+    "source": "motion/D02/master.mp4",
+    "first": 0,
+    "count": 144,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D03",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "b6a158e3843ae0079a2a483f3f2e65ef8b9ebc3ea138b1c1c789fa582c96b440",
+  "cuts": [
+   {
+    "source": "motion/D03/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D04",
+  "frames": 120,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "3e61d0851950a7532d0325828c490701cd3926d8871df8b55626f4523961829b",
+  "cuts": [
+   {
+    "source": "motion/D04/master.mp4",
+    "first": 0,
+    "count": 120,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D04B",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "1649ec796314e49649d2dab4238f6493155b41973c1dc9c8d3bec4197213ecd0",
+  "cuts": [
+   {
+    "source": "variants/D04B/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D04C",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "dff567d72aba265742764370d401067c10c175476e6776329afc9d0258c96e25",
+  "cuts": [
+   {
+    "source": "variants/D04C/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D04D",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "ebfa5afa1db3f9f8e2531173b6c5fcb53ae7f66c20fa0dcb70204c8942ec94b2",
+  "cuts": [
+   {
+    "source": "variants/D04D/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D04E",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "3ae37104084ec4877e0093df565bb0adf4217c72fc3984b921aba94386a7509a",
+  "cuts": [
+   {
+    "source": "variants/D04E/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "D05",
+  "frames": 120,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "6da429df8ddf127d1f3ef76075928a18cc28b6b6761f2de924f8ec8d6a64a9cd",
+  "cuts": [
+   {
+    "source": "motion/D05/master.mp4",
+    "first": 0,
+    "count": 120,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T01",
+  "frames": 60,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "6f5005cf256dc0e9a775883b939c1035f7e2a741db6aa94f415e44f14b47d21e",
+  "cuts": [
+   {
+    "source": "motion/T01/master.mp4",
+    "first": 0,
+    "count": 60,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T02",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "547661aba87d98bd4685de149fc74d3066ea09052cb301bae34339e493f04f34",
+  "cuts": [
+   {
+    "source": "motion/T02/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T03",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "0e7e689e7ac535f012d2cb06f368c1bbca4da4de330df6a421547b6986329db7",
+  "cuts": [
+   {
+    "source": "motion/T03/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "crop=544:544:120:0",
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T04",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "b02bdbf7c3d19d58f504ba6132736c83ef79a9174afc69113c004be7030599b3",
+  "cuts": [
+   {
+    "source": "motion/T04/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T04B",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "5aade281239157c725bf795b14dcfb779fbb0cb288734de9b12b59491bbcb5ed",
+  "cuts": [
+   {
+    "source": "variants/T04B/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T04C",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "f89140e1c8d4fc720b21e7df4754754a614eec337a1e1454fa8aeafec71497ed",
+  "cuts": [
+   {
+    "source": "variants/T04C/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T05",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "98cc7ceab6cbfabe55ac3fe0e5ae40d5bb92c271b526c90ee31ebc73608a1c62",
+  "cuts": [
+   {
+    "source": "motion/T05/master.mp4",
+    "first": 1,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T05B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "95ae18213688b140ace9e7f4a1b77f04e9c0670269352a0d16355dc627da7447",
+  "cuts": [
+   {
+    "source": "variants/T05B/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T05C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "3179d2b550bc1a158a2ea84f59762ff7c411fdc0f568456a909d7cfeffa8d6d3",
+  "cuts": [
+   {
+    "source": "variants/T05C/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T05D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "bec6e0c41936691f4b6e5b1880714f802f813a045a9ad8ae1e1d00115c5a0407",
+  "cuts": [
+   {
+    "source": "variants/T05D/master.mp4",
+    "first": 2,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T06",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "a183ffe4b2006125bd87edc62220029ffc08f42a6e300ea10c15cddd5c6f9a77",
+  "cuts": [
+   {
+    "source": "motion/T06/master.mp4",
+    "first": 6,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T06B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "1615ea81ce85e5a57c2a1568177c3b5dda1e1bd7346a40fd8f5587293f794b74",
+  "cuts": [
+   {
+    "source": "variants/T06B/master.mp4",
+    "first": 19,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T06C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "b5871d179dff9f7a8450199898c17f537a3e299d290657ac57a8be31a0646e05",
+  "cuts": [
+   {
+    "source": "variants/T06C/master.mp4",
+    "first": 16,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T06D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "a39828b07c03d909f733eb22ea8c6c846ed4b11ba933cac8d051e7ba944dbc5c",
+  "cuts": [
+   {
+    "source": "variants/T06D/master.mp4",
+    "first": 25,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T07",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "ab9596e041d28ced5f73c311c47f49e4b1a1de114e91cfe790e4c11d8e6d7492",
+  "cuts": [
+   {
+    "source": "motion/T07/master.mp4",
+    "first": 21,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T07B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "b42342e8968aa6bb1b48750050d33b8acd5039129bf08aa885460f26d2562f79",
+  "cuts": [
+   {
+    "source": "variants/T07B/master.mp4",
+    "first": 12,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T07C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "22509226fb5a1e019d2b94a2962eded25e2cd3dd338c82c3164473a62685db09",
+  "cuts": [
+   {
+    "source": "variants/T07C/master.mp4",
+    "first": 29,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T08",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "3aa01f1945b7e49af9abefd88ac47efdb350e8b9371549df8064828c6f399250",
+  "cuts": [
+   {
+    "source": "motion/T08/master.mp4",
+    "first": 27,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T08B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "a8dacc0260a3eafe19edcd19e1e19eff2eba68c3c062934a6457ab00064a81ab",
+  "cuts": [
+   {
+    "source": "variants/T08B/master.mp4",
+    "first": 27,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T08C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "2a49da0996ce38c2e43e6427ee7e0d1c597f6a398b2d961fec47e91799359fec",
+  "cuts": [
+   {
+    "source": "variants/T08C/master.mp4",
+    "first": 20,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T08D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "7f94344dc672790913ba0db8af51625ad26bd406af97cda9c17f113eac7e7b1f",
+  "cuts": [
+   {
+    "source": "variants/T08D/master.mp4",
+    "first": 22,
+    "count": 48,
+    "filters": [
+     "crop=550:550:106:0",
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T09",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "3250b87af99e57ccefd5708982e1e91fcecc75b7fe2a47b8391e68267a580087",
+  "cuts": [
+   {
+    "source": "motion/T09/master.mp4",
+    "first": 27,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T09B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "77d97e093722a023261555e7f06341cdc5d9b18a2098d41a489be80ae7482322",
+  "cuts": [
+   {
+    "source": "variants/T09B/master.mp4",
+    "first": 18,
+    "count": 48,
+    "filters": [
+     "crop=560:560:102:0",
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T10",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "785d616ad1cbb5bf73d1e1a72a65f4f2198d4e14a4372ae5190ebabeb3932561",
+  "cuts": [
+   {
+    "source": "motion/T10/master.mp4",
+    "first": 14,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T10B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "856fdf0ebc963a1bc9f8c71d328ad8abeeed9382ce7ffb86534fdd6c092ff554",
+  "cuts": [
+   {
+    "source": "variants/T10B/master.mp4",
+    "first": 14,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T10C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "9cd4b7868ade0165e33a06e62f457c48c18326577e444f9ce299a6205d2eb2b3",
+  "cuts": [
+   {
+    "source": "variants/T10C/master.mp4",
+    "first": 1,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T10D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "1460c6aefc3e9e2071d7c01354ad74c0f40d46f11075d047c75ce0977489a7e8",
+  "cuts": [
+   {
+    "source": "variants/T10D/master.mp4",
+    "first": 18,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T11",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "fdb346d399ba3fae2f3616880c401fa943ea4652ed5185bf5e599fe92c4dc896",
+  "cuts": [
+   {
+    "source": "motion/C03/master.mp4",
+    "first": 35,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T12",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "46a850e3820cff7f567ce5bf9a88d2e3df245ffbb3e8edec004735480793f958",
+  "cuts": [
+   {
+    "source": "motion/T12/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "crop=602:602:86:0",
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T12B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "bd05bd6c45e486e866b125a5e33dd9247513c6f10999df1dfa3f95d11d459508",
+  "cuts": [
+   {
+    "source": "variants/T12B/master.mp4",
+    "first": 3,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T13",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "d038cc04f810d0d774eb679af20741bce50f249bf0d1733503174b3296ab8116",
+  "cuts": [
+   {
+    "source": "motion/T13/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T14",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "4b9d76488f194b9d3530ce47856f2d1768c4c443908d73d2ca9efb846e58c7b6",
+  "cuts": [
+   {
+    "source": "motion/T14/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T15",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "8db1318b8ab9ac8dfa3c5f406ecdf3083330cf6123c90828a086acfda19123de",
+  "cuts": [
+   {
+    "source": "motion/T15/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "T16",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "a92e337c9c0c1b6e7e5152a2a16cb834fe0d1618f19622316f7923354fb6619b",
+  "cuts": [
+   {
+    "source": "motion/T16/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C01",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V05",
+  "delay": 2.951,
+  "sha256": "9826fa74076d86e30dc4411833e9c1dd19973bda662ab10fc6870e596e5cfde7",
+  "cuts": [
+   {
+    "source": "motion/C01/master.mp4",
+    "first": 9,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C02",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "f020719cb6dd99a9e3d1b32b87ff0d1c7b7ff20acca8b8bdd20bd71ecfdb606d",
+  "cuts": [
+   {
+    "source": "motion/C02/master.mp4",
+    "first": 5,
+    "count": 72,
+    "filters": [
+     "crop=1024:576:156:0",
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C03",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V34",
+  "delay": 0.3355,
+  "sha256": "81645fe4c12ec39425afbda3eecde3c71a2f5b6f71693b4034af4f0d7f175848",
+  "cuts": [
+   {
+    "source": "motion/C03/master.mp4",
+    "first": 27,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C03B",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V34",
+  "delay": 2.2758,
+  "sha256": "2443dae731d1179d81c51282e88abf63426f470b5623e1995e18d7719c3e86e7",
+  "cuts": [
+   {
+    "source": "variants/C03B/master.mp4",
+    "first": 13,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C03C",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "6b4614b330645022e034a784dedff53b6908124d18a870273b7eead33beb7e09",
+  "cuts": [
+   {
+    "source": "variants/C03C/master.mp4",
+    "first": 15,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C03D",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "c5cdcf06e22ca1e067ae0c23edd198a8a152f93140f9f49208aecfcc21e9ce9f",
+  "cuts": [
+   {
+    "source": "variants/C03D/master.mp4",
+    "first": 26,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C03E",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "419dcf0ef5562905908bdd372a6fb32ae01281e22871f9a05bdfed1575ba9333",
+  "cuts": [
+   {
+    "source": "variants/C03E/master.mp4",
+    "first": 25,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C03F",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V85",
+  "delay": 0.1,
+  "sha256": "27459b46a0d51be715b67411ade7a4ee648ec10d431c81ecb04c26ca72b15a81",
+  "cuts": [
+   {
+    "source": "variants/C03F/master.mp4",
+    "first": 6,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C04",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V41",
+  "delay": 1.869,
+  "sha256": "b7780347ce5c7cf6a90f3a4a30001fa77b17ca1aaf2cd785859c50c0e0fabbaf",
+  "cuts": [
+   {
+    "source": "motion/C04/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C05",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V42",
+  "delay": 1.725,
+  "sha256": "0f51d686c20019bf34c4c3399d4597d9ef506a3299736069744368e2b09b324b",
+  "cuts": [
+   {
+    "source": "motion/C05/master.mp4",
+    "first": 12,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C05B",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V43",
+  "delay": 1.6509,
+  "sha256": "e195bb41c1d3f5a981885ba8d09247990d97ac93626971f1c552f4248b059232",
+  "cuts": [
+   {
+    "source": "variants/C05B/master.mp4",
+    "first": 29,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C05C",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V44",
+  "delay": 1.7064,
+  "sha256": "db6c0b26788163d68208183f95b63da17233f69c2e49267a28271ee3395c4801",
+  "cuts": [
+   {
+    "source": "variants/C05C/master.mp4",
+    "first": 2,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C05D",
+  "frames": 60,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "85a2d47c1f0eb37c21b94a8b58dd82d2b7f46d3885aaddc8c579872c3213865d",
+  "cuts": [
+   {
+    "source": "variants/C05D/master.mp4",
+    "first": 0,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C06",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V45",
+  "delay": 0.35,
+  "sha256": "6d9bff33502a7d414e4708efb50954ccbf4321d1076093eb3a38c3c2792551ce",
+  "cuts": [
+   {
+    "source": "motion/C06/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C06B",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V48",
+  "delay": 2.9377,
+  "sha256": "b5dd4368066a5a227e4ce64dedf9b7ecfc3c3755a372de75d55be5ef2de8599d",
+  "cuts": [
+   {
+    "source": "variants/C06B/master.mp4",
+    "first": 2,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C06C",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V46",
+  "delay": 0.35,
+  "sha256": "0d07ebc4faf3f3ccd35c494af92d921db0870d367bba18cfb3492988e922ab4b",
+  "cuts": [
+   {
+    "source": "variants/C06C/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C06D",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V47",
+  "delay": 2.238,
+  "sha256": "19f4ab4003066582bf35bac6c4e2aa536d332b2510e6f877e9acf0ce79114631",
+  "cuts": [
+   {
+    "source": "variants/C06D/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C06E",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "bef5df7d3cbe6f1c8265f749e54db7cbf40cd1389e41c1fa8b6503df2ba4515f",
+  "cuts": [
+   {
+    "source": "variants/C06E/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C07",
+  "frames": 144,
+  "fps": 24,
+  "voice": "V49",
+  "delay": 0.5503,
+  "sha256": "1d4d1aef6cd789dd55987afd4185677de6791a78ef79a874d6061cf1a1eb99ee",
+  "cuts": [
+   {
+    "source": "motion/C07/master.mp4",
+    "first": 0,
+    "count": 144,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C08",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V52",
+  "delay": 1.23,
+  "sha256": "9ec0e7a16e2e614bcd6d1d0e98ab45af8650f0b953e2fd2e6e5e73e9cbdfdfce",
+  "cuts": [
+   {
+    "source": "motion/C08/master.mp4",
+    "first": 15,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C08B",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V53",
+  "delay": 0.35,
+  "sha256": "64df6361033b1c5be7f73a104edd9b4907cd4f4b203fa661bac6d4bc19295f6e",
+  "cuts": [
+   {
+    "source": "variants/C08B/master.mp4",
+    "first": 0,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C08C",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V52",
+  "delay": 1.2355,
+  "sha256": "85572362c49f202e19ce1492aee7792082e2b543f9c6dd07c5f1038730351f29",
+  "cuts": [
+   {
+    "source": "variants/C08C/master.mp4",
+    "first": 21,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C08D",
+  "frames": 60,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "6b927570aa6b395ca2b3318565aa8b0df5027dfd45c351dc30090af198b13c1d",
+  "cuts": [
+   {
+    "source": "variants/C08D/master.mp4",
+    "first": 0,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C09",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V57",
+  "delay": 2.7917,
+  "sha256": "3514e9030ecfa1845088cc981eadd611c0d55d92b36ad439390c13d64dc2a31a",
+  "cuts": [
+   {
+    "source": "motion/C09/master.mp4",
+    "first": 2,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C09B",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V56",
+  "delay": 1.7525,
+  "sha256": "a640c6fe01d0c5cfb2b117de8fb9ccff78f007071780015f7610cdcaaece926a",
+  "cuts": [
+   {
+    "source": "variants/C09B/master.mp4",
+    "first": 6,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C09C",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "0e6154bea3aecfcaebeeb70eabfbe7b76f82652045abc17c30948193cf19eef9",
+  "cuts": [
+   {
+    "source": "variants/C09C/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C09D",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V55",
+  "delay": 1.7427,
+  "sha256": "43a881e3f6f0cd5eaee677667dff79cf83e9df158cf2ccb8a9781ac460e3905a",
+  "cuts": [
+   {
+    "source": "variants/C09D/master.mp4",
+    "first": 8,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C09E",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "c8126db2d1b36ed8776edddec7d49150d79b127e9bd6a8ec67521cc0d8b54599",
+  "cuts": [
+   {
+    "source": "variants/C09E/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "fukada",
+  "take": "C10",
+  "frames": 120,
+  "fps": 24,
+  "voice": "V59",
+  "delay": 1.45,
+  "sha256": "af69263de6ac173653aa208b67a5635fb90c996cb1631965565d80bc687791aa",
+  "cuts": [
+   {
+    "source": "motion/C10/master.mp4",
+    "first": 0,
+    "count": 120,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D01",
+  "frames": 192,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "41a0d6d5e6854d88e34ae01e23732a75ceba02156cfddab48ae50ee466906751",
+  "cuts": [
+   {
+    "source": "motion/D01/master.mp4",
+    "first": 0,
+    "count": 192,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D02",
+  "frames": 144,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "82ec61783bdb4b23174eae98e8cef14e5eafb4bd3cb2989c7dd4ed0720c2accc",
+  "cuts": [
+   {
+    "source": "motion/D02/master.mp4",
+    "first": 0,
+    "count": 144,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D03",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "ed0aceae57091433388f091d4cdbe17ec0c78986ff7416a2a7f0219b954ea7fc",
+  "cuts": [
+   {
+    "source": "motion/D03/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D04",
+  "frames": 120,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "b37f5a07ff1699c256c4125bfdfb62e9cf5a8ac1203024a8bcaec594919f733d",
+  "cuts": [
+   {
+    "source": "motion/D04/master.mp4",
+    "first": 0,
+    "count": 120,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D04B",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "875eb06f7a9252d5ecfc7784a78b94039b60f3e49b668421b402ae3075abbb06",
+  "cuts": [
+   {
+    "source": "variants/D04B/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D04C",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "ed7423b60dbe1449792e4d75a81874b6f9eec3b0c5fbdc3cbfb1122567878fb7",
+  "cuts": [
+   {
+    "source": "variants/D04C/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D04D",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "f1c5c79e0e75c5483fe8c2b4493bf9919128504ec3a977fbc357ea830a533264",
+  "cuts": [
+   {
+    "source": "variants/D04D/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D04E",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "3007ac5381008effd5a52eb6f481c7141525fd358ce26edf494aaee63f18d7d0",
+  "cuts": [
+   {
+    "source": "variants/D04E/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "D05",
+  "frames": 120,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "47e05c8e445d5c85a5c888d68e1f622a57a292aa44d91337b071f09339597f28",
+  "cuts": [
+   {
+    "source": "motion/D05/master.mp4",
+    "first": 0,
+    "count": 120,
+    "filters": [
+     "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=576:1024",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T01",
+  "frames": 60,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "de4250f45de790444ff5e3b4c3f44d0feb96515f13c5e58116211f5e82007678",
+  "cuts": [
+   {
+    "source": "motion/T01/master.mp4",
+    "first": 21,
+    "count": 60,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T02",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "feced3e9d330adf90d1a25a0c0bb3c85907127428f28f0c6ab30c7630147862c",
+  "cuts": [
+   {
+    "source": "motion/T02/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T03",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "544d5a1eafa07a389834da4a14164be385aa3a091d00da91f1e81b827309e0fa",
+  "cuts": [
+   {
+    "source": "motion/T03/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T04",
+  "frames": 96,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "e4b14aa7918f59f7056ad3d986f509c3f3275f3a2918fa8cbbd536e2701b0efb",
+  "cuts": [
+   {
+    "source": "motion/T04/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T04B",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "474825960c53d2faabe038ead1e4ce25bab4d2ec581878b01df4972ded99271d",
+  "cuts": [
+   {
+    "source": "variants/T04B/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T04C",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "9654bd898d99d91c73a1bc06402d0211917584bb20f626cd0a8efa3678278d4b",
+  "cuts": [
+   {
+    "source": "variants/T04C/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T05",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "24857953342f9985fb5cff346d1c8a513887bb5689d2024a3f151c863eaf1b8b",
+  "cuts": [
+   {
+    "source": "motion/T05/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T05B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "f15416ffa509c19b88c40b23d13c221be705d25f69d8f154ad23fa746dfba9b7",
+  "cuts": [
+   {
+    "source": "variants/T05B/master.mp4",
+    "first": 4,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T05C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "e5e09de0bb014e9946470521ae37aaee09f0cac30a4a2bcd50ed3f8a8e5f2fd4",
+  "cuts": [
+   {
+    "source": "variants/T05C/master.mp4",
+    "first": 1,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T05D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "f437a1c6596f7e2cdd9ff1125f5fd6477ad8c353bd509ca6d14ce9e69251bada",
+  "cuts": [
+   {
+    "source": "variants/T05D/master.mp4",
+    "first": 3,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T06",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "0ed087b36fa1d6620633bd9a07e55abed5393fc8de48e007405213615ce2d2ae",
+  "cuts": [
+   {
+    "source": "motion/T06/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T06B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "4893a9579a189d9276a153b9b3ea2faa2d78ba0d06364a59b705dac3837b7cc5",
+  "cuts": [
+   {
+    "source": "variants/T06B/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T06C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "45750aa8f06aa0c4c497e3abf675575ce7a090b6ef3669f4ffd2c8f288de6ace",
+  "cuts": [
+   {
+    "source": "variants/T06C/master.mp4",
+    "first": 1,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T06D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "98adb0b4850aa85c81dc28ccba23b8266f310892a132bc168587f3a45937f0b5",
+  "cuts": [
+   {
+    "source": "variants/T06D/master.mp4",
+    "first": 6,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T07",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "ac6120158df69824f057b92dbaa36c81d1abc86c685bd497ad85a3071816e779",
+  "cuts": [
+   {
+    "source": "motion/T07/master.mp4",
+    "first": 13,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T07B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "86cb1fb003011e6d8b97d839af4c8a253bcf24a0c55d1bedf00ee4e34f79e385",
+  "cuts": [
+   {
+    "source": "variants/T07B/master.mp4",
+    "first": 15,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T07C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "f01a2b00a1b8a64a1aed4289d2f9302e4029fd2ffc7a6c2ef970f43d48f61d77",
+  "cuts": [
+   {
+    "source": "variants/T07C/master.mp4",
+    "first": 1,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T08",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "f154ba2440857af54c907f8572c1331b5d5d1f70d9486fcdc25299743fc4e80f",
+  "cuts": [
+   {
+    "source": "motion/T08/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T08B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "a54643502caf62e32a153e66232e13a70c965cf77f6693eb2cf1abe95580748d",
+  "cuts": [
+   {
+    "source": "variants/T08B/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T08C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "9e2ec7adaf4841de6fca0d692bb56a010fad0c6e0833ed0fc2cc0b36425b58ea",
+  "cuts": [
+   {
+    "source": "variants/T08C/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T08D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "685ebd9e0b313a67d79f996b50f0a3b3c1a8d1be38ba95cc08ed06ffda453405",
+  "cuts": [
+   {
+    "source": "variants/T08D/master.mp4",
+    "first": 4,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T09",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "c43d73b25e8207d51a74fdea425bc940498d8e09d77da7a0922cc8bc1c4fbbd0",
+  "cuts": [
+   {
+    "source": "motion/T09/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T09B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "85e229a23eaf9a29e2be8453b600731d25800c49c2a35fc7d14193523c44d03e",
+  "cuts": [
+   {
+    "source": "variants/T09B/master.mp4",
+    "first": 0,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T10",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "e82f2fe2ec3cc07eeaa3e7cc541364d842863eb5773e8ba35a9670aa713b6268",
+  "cuts": [
+   {
+    "source": "motion/T10/master.mp4",
+    "first": 18,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T10B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "d766044b0186079cf79fdf2c4c895a253401a935a6bfae790d1c02af04ce182f",
+  "cuts": [
+   {
+    "source": "variants/T10B/master.mp4",
+    "first": 5,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T10C",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "b5b0ca9f2542a536abe26ac0f41abf89a4c718b02e4630ff5e3da4e48717e626",
+  "cuts": [
+   {
+    "source": "variants/T10C/master.mp4",
+    "first": 6,
+    "count": 48,
+    "filters": [
+     "crop=660:660:54:0",
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T10D",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "1fb245fa88ff411d81b9f4b486f89b5b2b5f4c068d0ef9ba99531944e07f0f66",
+  "cuts": [
+   {
+    "source": "variants/T10D/master.mp4",
+    "first": 16,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T11",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "425940254acdca36c2d4df162835c67331b403ec5301ffe05087a7fd2953688b",
+  "cuts": [
+   {
+    "source": "motion/C03/master.mp4",
+    "first": 35,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T12",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "bc92b88229dbd1c30e1511ec8ead37743216dc2ce5483ee40de89562f6b7bded",
+  "cuts": [
+   {
+    "source": "motion/T12/master.mp4",
+    "first": 8,
+    "count": 48,
+    "filters": [
+     "crop=680:680:44:0",
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T12B",
+  "frames": 48,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "5cfba01818456b2398279ca45fb560deef45c0a93d8dd10200ebed302be9dfcc",
+  "cuts": [
+   {
+    "source": "variants/T12B/master.mp4",
+    "first": 1,
+    "count": 48,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T13",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "2beb8ee212e4389f3d5db57c95a12e3716522ff6eb4eacb5759c59f86adc3505",
+  "cuts": [
+   {
+    "source": "motion/T13/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T14",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "6f67cc1e26dc5ea3615b340cc55d273de61232368767d3edb12cb51bd9002568",
+  "cuts": [
+   {
+    "source": "motion/T14/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T15",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "40cc9071b7fef94a9abc48b9fa4793471b9e70e638292565df226af06dadb71f",
+  "cuts": [
+   {
+    "source": "motion/T15/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "T16",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "624e13b2e52f8d5b6e544c6e3909999bcf259b964b4ffb87d27b33e43251681a",
+  "cuts": [
+   {
+    "source": "motion/T16/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=512:512",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C01",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V05",
+  "delay": 2.3,
+  "sha256": "41d835abed38ed895a5d1f44f1d7bee4fc94f39c2718a418d904a633fd74ae25",
+  "cuts": [
+   {
+    "source": "motion/C01/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C02",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "b89ff3192b5608219daf53b8cca47b6315009539b541731c779a7491f53e7a2e",
+  "cuts": [
+   {
+    "source": "motion/C02/master.mp4",
+    "first": 9,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C03",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V34",
+  "delay": 0.0856,
+  "sha256": "20e808dc0f6656884cd74cd5de31d5cef2c957165e778fe10e2373bb60f98277",
+  "cuts": [
+   {
+    "source": "motion/C03/master.mp4",
+    "first": 4,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C03B",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V34",
+  "delay": 0.3538,
+  "sha256": "27931877566d75e4196195e45d9e79321b3b65a314099fb8082f2ad2b1ff158a",
+  "cuts": [
+   {
+    "source": "variants/C03B/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C03C",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "a92576317d6f849c69f981dd91f1695a10ffbbce8975bc78fe8c97ca81414c62",
+  "cuts": [
+   {
+    "source": "variants/C03C/master.mp4",
+    "first": 16,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C03D",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "4fba0453a6eb32b2d94823b6b513922729ef4fd753bf11826455669653560108",
+  "cuts": [
+   {
+    "source": "variants/C03D/master.mp4",
+    "first": 20,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C03E",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "10a292a427fbf76b8a0ecdb6ae272ebe11118a31dffd442eeac210d05aa25b6b",
+  "cuts": [
+   {
+    "source": "variants/C03E/master.mp4",
+    "first": 20,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C03F",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V85",
+  "delay": 0.1,
+  "sha256": "db75eee4ab62896ce9e4490bc22d444b6ed5be8d4cae272717aec0051374a990",
+  "cuts": [
+   {
+    "source": "variants/C03F/master.mp4",
+    "first": 6,
+    "count": 72,
+    "filters": [
+     "crop=1120:630:112:0",
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C04",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V41",
+  "delay": 0.449,
+  "sha256": "3eb14d92eca778c72bcea40eb622b309defa139d74616542e5bd847abaf209ba",
+  "cuts": [
+   {
+    "source": "motion/C04/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C05",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V42",
+  "delay": 1.3083,
+  "sha256": "49e065f1023b0274d7da790dc0def925d94c073354ff6b82a434cf0b0b34c158",
+  "cuts": [
+   {
+    "source": "motion/C05/master.mp4",
+    "first": 22,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C05B",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V43",
+  "delay": 1.23,
+  "sha256": "63849f4e087d35dbd4febeb2adec048f5f3451b4bce2c934a63414032922fd31",
+  "cuts": [
+   {
+    "source": "variants/C05B/master.mp4",
+    "first": 25,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C05C",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V44",
+  "delay": 1.3137,
+  "sha256": "7cf442188c3cf980a49a0f6e0b0024af630dd69da6526f8ec15917acd373a068",
+  "cuts": [
+   {
+    "source": "variants/C05C/master.mp4",
+    "first": 23,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C05D",
+  "frames": 60,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "ebba47bfe9097609e1bfda84a0b93de2bbf2e2880de2083d9a6bd6d4b2489c86",
+  "cuts": [
+   {
+    "source": "variants/C05D/master.mp4",
+    "first": 0,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C06",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V45",
+  "delay": 2.25,
+  "sha256": "da18f6dcc1f17c467c79425f2c196407cea662bb5b844395a8f53b15c90cad2c",
+  "cuts": [
+   {
+    "source": "motion/C06/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C06B",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V48",
+  "delay": 1.425,
+  "sha256": "3b2f6db5dbdebb70647eaefd047676e06638534c1482ca15bb9664d1dcfd654d",
+  "cuts": [
+   {
+    "source": "variants/C06B/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C06C",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V46",
+  "delay": 2.8301,
+  "sha256": "df8b7b6fdb8643555aee614c62471db4051505fe5aa3fcddf627353ace4fb0d2",
+  "cuts": [
+   {
+    "source": "variants/C06C/master.mp4",
+    "first": 1,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C06D",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V47",
+  "delay": 0.35,
+  "sha256": "0f16e48bf2ad94f06306148bb1025bbfb4434f63cf8b05724af7263208d1a078",
+  "cuts": [
+   {
+    "source": "variants/C06D/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C06E",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "2a5c0f71199cac5dab044bf1f3eaef54a1f22ed0419e04ddd164b834bc695b63",
+  "cuts": [
+   {
+    "source": "variants/C06E/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C07",
+  "frames": 144,
+  "fps": 24,
+  "voice": "V49",
+  "delay": 2.08,
+  "sha256": "b1ef7925864c002424891402b821cf4aa6563283a37cb9c3cbad4e0d1f3fad4c",
+  "cuts": [
+   {
+    "source": "motion/C07/master.mp4",
+    "first": 0,
+    "count": 144,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C08",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V52",
+  "delay": 0.35,
+  "sha256": "aa3a5df9687b059298f7b05b73cecc15d306d27fe1308fd74135cb96481fc1c7",
+  "cuts": [
+   {
+    "source": "motion/C08/master.mp4",
+    "first": 0,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C08B",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V53",
+  "delay": 1.6117,
+  "sha256": "74514bd8d86784f931a77ba275c1cf95675d1e12c5be3e82a9719c492f8d13c5",
+  "cuts": [
+   {
+    "source": "variants/C08B/master.mp4",
+    "first": 15,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C08C",
+  "frames": 60,
+  "fps": 24,
+  "voice": "V52",
+  "delay": 0.69,
+  "sha256": "6482e80f4cd0902af46e806a6688762faaf0030dc519cb5e883c9752f8b55e52",
+  "cuts": [
+   {
+    "source": "variants/C08C/master.mp4",
+    "first": 20,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C08D",
+  "frames": 60,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "e7249cf91110d4c9fdfafa900529fd7533ad607405d85b1f7348243ec620b248",
+  "cuts": [
+   {
+    "source": "variants/C08D/master.mp4",
+    "first": 0,
+    "count": 60,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C09",
+  "frames": 96,
+  "fps": 24,
+  "voice": "V57",
+  "delay": 2.2075,
+  "sha256": "9b989fa9bde4fec0f3ac1c7883b34ee23774b20e338a24692d727000d7a52b99",
+  "cuts": [
+   {
+    "source": "motion/C09/master.mp4",
+    "first": 0,
+    "count": 96,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C09B",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V56",
+  "delay": 1.2868,
+  "sha256": "eda8ff0cba7a37292eccd706b8c0f14efd971c13ea09a992fa760f82077985fc",
+  "cuts": [
+   {
+    "source": "variants/C09B/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C09C",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "7178fa7850572a676e76162d57609263f196d6f7f87621f150e414f03822fd26",
+  "cuts": [
+   {
+    "source": "variants/C09C/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C09D",
+  "frames": 72,
+  "fps": 24,
+  "voice": "V55",
+  "delay": 1.8181,
+  "sha256": "de3462519cf56a8f90812d9a9631a704aaad750af78a20f725b399779a9532fc",
+  "cuts": [
+   {
+    "source": "variants/C09D/master.mp4",
+    "first": 10,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C09E",
+  "frames": 72,
+  "fps": 24,
+  "voice": "",
+  "delay": 0,
+  "sha256": "99e273b6b2d13a13e9ff3ba2b00cacb3fa116c97213cbacb66abeb0073cbfa29",
+  "cuts": [
+   {
+    "source": "variants/C09E/master.mp4",
+    "first": 0,
+    "count": 72,
+    "filters": [
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
+ },
+ {
+  "actor": "yume",
+  "take": "C10",
+  "frames": 120,
+  "fps": 24,
+  "voice": "V59",
+  "delay": 1.287,
+  "sha256": "636a9d63435e0d658dcfe5db750c947f5ca269a3727adbe37599e359b22ec4f9",
+  "cuts": [
+   {
+    "source": "motion/C10/master.mp4",
+    "first": 0,
+    "count": 120,
+    "filters": [
+     "crop=1248:702:48:0",
+     "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+     "crop=1024:576",
+     "setsar=1",
+     "format=yuv420p"
+    ]
+   }
+  ]
  }
 ]

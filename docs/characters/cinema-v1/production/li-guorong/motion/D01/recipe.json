@@ -1,0 +1,16 @@
+{
+  "id": "D01",
+  "seconds": 8,
+  "length": 8,
+  "ratio": "9:16",
+  "loop": true,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/production/li-guorong/frames/D01.png",
+    "docs/characters/cinema-v1/portraits/05.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P"
+}

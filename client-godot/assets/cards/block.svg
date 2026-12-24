@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1664" height="100" viewBox="0 0 1664 100" fill="none" stroke="#fff" stroke-width="17" stroke-linejoin="round">
+<!-- Condensed ranks, 2 through ace, in the same cells as indices.svg. -->
+<path transform="translate(14)" d="M22 35C22 0 78 3 78 32Q78 47 23 84V88H83"/>
+<path transform="translate(142)" d="M23 32C24 3 77 4 77 30Q77 48 45 48Q79 48 79 69C79 95 23 97 21 66"/>
+<path transform="translate(270)" d="M69 96V12H59L17 65V68H88"/>
+<path transform="translate(398)" d="M80 14H29L26 48C45 34 78 38 78 65C78 96 24 96 21 68"/>
+<path transform="translate(526)" d="M76 30C68 1 21 2 22 55C22 100 78 96 78 65C78 35 33 33 23 58"/>
+<path transform="translate(654)" d="M17 14H79V19L39 95"/>
+<path transform="translate(782)" d="M50 48C15 48 15 11 50 11C85 11 85 48 50 48C12 48 12 89 50 89C88 89 88 48 50 48Z"/>
+<path transform="translate(910)" d="M24 70C32 99 79 98 78 45C78 0 22 4 22 35C22 65 67 67 77 42"/>
+<g transform="translate(1038)" stroke-width="14"><path d="M5 28L24 13V95"/><rect x="46" y="12" width="44" height="76" rx="22"/></g>
+<path transform="translate(1166)" d="M69 5V64C69 97 19 96 19 63"/>
+<g transform="translate(1294)"><rect x="19" y="12" width="60" height="74" rx="28"/><path d="M51 61L86 94" stroke-width="13"/></g>
+<path transform="translate(1422)" d="M23 5V95M83 9L25 63M49 42L84 93"/>
+<path transform="translate(1550)" d="M13 94L47 13H53L87 94M26 70H74"/>
+</svg>

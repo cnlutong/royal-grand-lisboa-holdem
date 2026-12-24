@@ -1,0 +1,10 @@
+{
+  "actor": "zheng-haonan",
+  "art": "P01B",
+  "voice": "V61",
+  "text": "我陪你走这一趟。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

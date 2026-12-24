@@ -1,0 +1,18 @@
+{
+  "detail": [
+    1024,
+    576,
+    160,
+    180
+  ],
+  "source": "variants/C03D/master.mp4",
+  "source_in": 0,
+  "source_out": 3.55,
+  "voice_ms": 175,
+  "voice_tempo": 1,
+  "frames": 54,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C03D.mp4"
+}

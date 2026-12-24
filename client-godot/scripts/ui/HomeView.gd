@@ -9,8 +9,10 @@ signal open_join_room_requested
 signal open_server_config_requested
 signal toast_requested(msg: String, is_error: bool)
 
+const Panels := preload("res://scripts/ui/TablePanels.gd")
 const AccountPages := preload("res://scripts/ui/AccountPages.gd")
 const SettingsPages := preload("res://scripts/ui/SettingsPages.gd")
+const Navigation := preload("res://scripts/ui/BottomNavigation.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 
 var _pad := MarginContainer.new()
@@ -44,12 +46,13 @@ func apply_safe_insets(top: int, bottom: int, left: int, right: int) -> void:
 	_pad.add_theme_constant_override("margin_left", maxi(left+12, side))
 	_pad.add_theme_constant_override("margin_right", maxi(right+12, side))
 	_pad.add_theme_constant_override("margin_top", maxi(23, top+6))
-	_pad.add_theme_constant_override("margin_bottom", maxi(22, bottom+4))
+	_pad.add_theme_constant_override("margin_bottom", Navigation.content_margin(bottom))
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_sky)
+	_sky.add_child(preload("res://scripts/fx/HarbourWeather.gd").new())
 	_pad.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_pad)
 	var page := VBoxContainer.new()
@@ -58,7 +61,6 @@ func _ready() -> void:
 	_header(page)
 	_stage(page)
 	_actions(page)
-	_navigation(page)
 	NetworkClient.connected_to_server.connect(_refresh_connection_ui)
 	NetworkClient.disconnected_from_server.connect(func(_r: String): _refresh_connection_ui())
 	GameState.room_left.connect(_refresh_connection_ui)
@@ -92,12 +94,13 @@ func _header(page: VBoxContainer) -> void:
 	wallet.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_child(wallet)
 	var coin := TextureRect.new()
-	coin.texture = Style.icon("coin")
+	coin.texture = Style.icon("daole")
 	coin.custom_minimum_size.x = 23
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	coin.modulate = Style.GOLD
 	wallet.add_child(coin)
+	_balance.accessibility_name = "刀乐余额"
 	wallet.add_child(_balance)
 	_settings = Style.button("", "gear", _open_settings)
 	_settings.accessibility_name = "设置"
@@ -167,10 +170,6 @@ func _actions(page: VBoxContainer) -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 1
 	page.add_child(gap)
-
-
-func _navigation(page: VBoxContainer) -> void:
-	Style.navigation(page,0,[_reset_stage,open_characters_requested.emit,_open_records,_open_account])
 
 
 func _reset_stage() -> void:
@@ -243,28 +242,22 @@ func _on_quick_play_pressed() -> void:
 	if not NetworkClient.is_ws_connected():
 		toast_requested.emit("尚未连接到服务器", true)
 		return
+	if _joining:
+		return
+	var page := _sheet.open_page("快速开始", -1)
+	var quick := preload("res://scripts/ui/QuickPlay.gd").new()
+	quick.setup(page, AppSettings.session_owner, _start_quick_play)
+
+
+func _start_quick_play(payload: Dictionary) -> void:
+	if _joining:
+		return
 	_joining = true
 	_refresh_connection_ui()
-	var res := await NetworkClient.request("room:create", {
-		"playerName": AppSettings.player_name,
-		"avatarId": AppSettings.avatar_id,
-		"characterId": AppSettings.character_id,
-		"config": {
-			"maxPlayers": 6,
-			"initialChips": 2000,
-			"smallBlind": 10,
-			"bigBlind": 20,
-			"ante": 0,
-			"turnSeconds": 30,
-			"nextHandSeconds": 5,
-		},
-		"bots": 3,
-		"botLevel": "normal",
-		"botStyle": "random",
-	})
-	_joining = false
-	_refresh_connection_ui()
+	var res := await NetworkClient.request("room:create", payload)
 	if not bool(res.get("ok", false)):
+		_joining = false
+		_refresh_connection_ui()
 		toast_requested.emit(str(res.get("error", "快速开局失败")), true)
 		return
 	var data: Dictionary = res.get("data", {})
@@ -274,8 +267,13 @@ func _on_quick_play_pressed() -> void:
 		str(data.get("reconnectToken", "")),
 		data.get("snapshot", {})
 	)
+	var start := await NetworkClient.request("room:start")
+	_joining = false
+	_refresh_connection_ui()
 	AudioManager.play_voice(Characters.DEALER_ID, "welcome", 1.0, true)
 	entered_room.emit()
+	if not start.get("ok", false):
+		toast_requested.emit(str(start.get("error", "发牌失败，请在牌桌重试")), true)
 
 
 func _on_resume_pressed() -> void:
@@ -321,6 +319,26 @@ func _read_profile(inline_error: Label = null) -> Dictionary:
 	return res["data"]
 
 
+func _return_to_hall() -> void:
+	_sheet.close_sheet(true)
+	on_entered_home()
+
+
+func _open_leaderboard(index := 0) -> void:
+	_reset_stage()
+	var page := _sheet.open_page("刀乐榜", 2, _return_to_hall, 3)
+	var loading := page.note("加载中…")
+	var result := await NetworkClient.request("auth:leaderboard", {"page": index})
+	if not is_instance_valid(page) or _sheet.page != page:
+		return
+	if not result.get("ok", false):
+		loading.text = str(result.get("error", "读取排行榜失败"))
+		page.body.add_child(Style.action("重试", _open_leaderboard.bind(index)))
+		return
+	loading.queue_free()
+	AccountPages.leaderboard(page, result.data, index, _open_leaderboard, Panels.player.bind(_sheet))
+
+
 func _open_records() -> void:
 	_profile_page(false)
 
@@ -330,12 +348,10 @@ func _open_account() -> void:
 
 
 func _profile_page(account: bool) -> void:
-	var page := _sheet.open_page("我的账号" if account else "战绩", -1 if account else 2)
+	_reset_stage()
+	var page := _sheet.open_page("我的账号" if account else "战绩", -1 if account else 2, _return_to_hall, 4 if account else 2)
 	if account:
 		page.art.account(AppSettings.character_id)
-	Style.navigation(page.footer,3 if account else 2,[
-		_sheet.close_sheet.bind(true),open_characters_requested.emit,_open_records,_open_account
-	])
 	var loading := page.note("正在读取账号…")
 	var info := await _read_profile(loading)
 	if not is_instance_valid(page) or _sheet.page != page:
@@ -348,7 +364,10 @@ func _profile_page(account: bool) -> void:
 		return
 	loading.queue_free()
 	if account:
-		AccountPages.account(page,info,open_characters_requested.emit,_confirm_logout)
+		AccountPages.account(page, info, open_characters_requested.emit, _confirm_logout,
+			Panels.player.bind(str(info.accountId), _sheet))
+		page.body.add_child(Style.button("隐私政策与支持", "", func(): OS.shell_open("https://hjxpj.win/privacy/"), 15, Style.MUTED))
+		page.body.add_child(Style.button("删除账号", "", _delete_page, 15, Style.MUTED))
 	else:
 		AccountPages.records(page,info)
 
@@ -361,3 +380,31 @@ func _logout() -> void:
 	var result := await NetworkClient.logout()
 	if not result.get("ok", false):
 		toast_requested.emit(str(result.get("error", "退出失败")), true)
+
+func _delete_page() -> void:
+	var page := _sheet.open_page("删除账号", -1, _open_account)
+	page.menu_spacing()
+	page.note("请先在所有设备上退出牌桌。删除后无法恢复账号、刀乐余额、角色设置和战绩，所有设备将退出登录。备份按隐私政策轮换。")
+	var field := LineEdit.new()
+	Style.input(field)
+	field.secret = true
+	field.placeholder_text = "输入当前登录密码"
+	field.max_length = 128
+	page.body.add_child(field)
+	page.body.add_child(Style.action("继续删除", func():
+		if field.text.is_empty():
+			field.grab_focus()
+			return
+		var password := field.text
+		field.clear()
+		_sheet.confirm("永久删除账号？", "此操作无法撤销。", "永久删除", _delete_account.bind(password), "取消", _open_account)
+	))
+	page.body.add_child(Style.button("取消", "", _open_account, 15, Style.MUTED))
+
+
+func _delete_account(password: String) -> void:
+	var result := await NetworkClient.delete_account(password)
+	if result.get("ok", false):
+		toast_requested.emit("账号已删除", false)
+	else:
+		toast_requested.emit(str(result.get("error", "删除失败，请稍后重试")), true)

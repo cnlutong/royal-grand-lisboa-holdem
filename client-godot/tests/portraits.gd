@@ -52,9 +52,10 @@ func _ready() -> void:
 		var lobby := LobbyView.new()
 		add_child(lobby)
 		lobby.on_entered_lobby()
-		for i in 5: lobby._select_fighter(i,true)
+		var last := Characters.FIGHTERS.size()-1
+		for i in Characters.FIGHTERS.size(): lobby._select_fighter(i,true)
 		await get_tree().create_timer(.6).timeout
-		check(CinemaCast.actor==4 and CinemaCast.active=="P02" and AudioManager.is_char_speaking(4),"last choice wins")
+		check(CinemaCast.actor==last and CinemaCast.active=="P02" and AudioManager.is_char_speaking(last),"last choice wins")
 		AppSettings.voice_enabled=false
 		lobby._select_fighter(1,true)
 		await get_tree().create_timer(1.0).timeout

@@ -1,5 +1,5 @@
 # Multi-stage build for Royal Grand Lisboa Hold'em Rust Authoritative Server
-FROM rust:1.85-slim AS builder
+FROM rust:1.100-slim-bookworm AS builder
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates

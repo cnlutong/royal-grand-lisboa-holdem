@@ -1,0 +1,150 @@
+diff --git a/livekit/src/rtc_engine/peer_transport.rs b/livekit/src/rtc_engine/peer_transport.rs
+index 90d3a3e..f10183b 100644
+--- a/livekit/src/rtc_engine/peer_transport.rs
++++ b/livekit/src/rtc_engine/peer_transport.rs
+@@ -50,6 +50,9 @@ struct TransportInner {
+ }
+ 
+ pub struct PeerTransport {
++    closing: tokio::sync::watch::Sender<bool>,
++    #[cfg(test)]
++    close_before_set_local: std::sync::atomic::AtomicBool,
+     signal_target: proto::SignalTarget,
+     peer_connection: PeerConnection,
+     on_offer_handler: Mutex<Option<OnOfferCreated>>,
+@@ -75,6 +78,9 @@ impl PeerTransport {
+         single_pc_mode: bool,
+     ) -> Self {
+         Self {
++            #[cfg(test)]
++            close_before_set_local: Default::default(),
++            closing: tokio::sync::watch::channel(false).0,
+             signal_target,
+             peer_connection,
+             on_offer_handler: Mutex::new(None),
+@@ -135,7 +141,16 @@ impl PeerTransport {
+         *self.on_offer_handler.lock() = handler;
+     }
+ 
++    pub(super) async fn wait_closed(&self) {
++        let mut rx = self.closing.subscribe();
++        let _ = rx.wait_for(|closed| *closed).await;
++    }
++
+     pub fn close(&self) {
++        // Closing must stay synchronous even if a WebRTC callback never arrives.
++        // Cancel queued/in-flight offers before tearing down the native PC.
++        self.closing.send_replace(true);
++        self.on_offer_handler.lock().take();
+         if let Ok(mut inner) = self.inner.try_lock() {
+             inner.pending_initial_offer = None;
+         }
+@@ -509,6 +524,19 @@ impl PeerTransport {
+     }
+ 
+     pub async fn create_and_send_offer(&self, options: OfferOptions) -> EngineResult<()> {
++        tokio::select! {
++            biased;
++            _ = self.wait_closed() => Ok(()),
++            result = self.negotiate_offer(options) => match result {
++                // A native callback can finish in the same poll as close.
++                Err(super::EngineError::Rtc(err))
++                    if err.error_type == RtcErrorType::InvalidState && *self.closing.borrow() => Ok(()),
++                other => other,
++            },
++        }
++    }
++
++    async fn negotiate_offer(&self, options: OfferOptions) -> EngineResult<()> {
+         let mut inner = self.inner.lock().await;
+         if options.ice_restart {
+             inner.restarting_ice = true;
+@@ -607,6 +635,14 @@ impl PeerTransport {
+             }
+         }
+ 
++        // Force shutdown precisely between creating and applying publisher SDP.
++        #[cfg(test)]
++        if self.close_before_set_local.swap(false, Ordering::SeqCst) {
++            self.close();
++        }
++        if *self.closing.borrow() {
++            return Ok(());
++        }
+         self.peer_connection.set_local_description(offer.clone()).await?;
+ 
+         // Only consume the one-shot hint once the offer carrying it is accepted locally.
+@@ -628,6 +664,47 @@ mod tests {
+ 
+     use super::PeerTransport;
+ 
++    #[tokio::test]
++    async fn close_between_create_and_set_local_cancels_offer() {
++        use libwebrtc::prelude::*;
++        use std::sync::atomic::Ordering;
++        let factory = PeerConnectionFactory::default();
++        for single_pc in [false, true] {
++            let pc = factory.create_peer_connection(RtcConfiguration::default()).unwrap();
++            let _dc = pc.create_data_channel("close-race", DataChannelInit::default()).unwrap();
++            let transport = PeerTransport::new(
++                pc, livekit_protocol::SignalTarget::Publisher, single_pc,
++            );
++            transport.on_offer(Some(Box::new(|_| panic!("sent SDP after close"))));
++            transport.close_before_set_local.store(true, Ordering::SeqCst);
++            tokio::time::timeout(
++                Duration::from_secs(3),
++                transport.create_and_send_offer(OfferOptions::default()),
++            ).await.expect("negotiation stalled").expect("shutdown must cancel the offer");
++            assert_eq!(transport.peer_connection().signaling_state(), SignalingState::Closed);
++            transport.create_and_send_offer(OfferOptions::default()).await.unwrap();
++        }
++    }
++
++    #[tokio::test]
++    async fn close_cancels_queued_offer_and_answer_waiter() {
++        use libwebrtc::prelude::*;
++        let factory = PeerConnectionFactory::default();
++        let pc = factory.create_peer_connection(RtcConfiguration::default()).unwrap();
++        let transport = PeerTransport::new(pc, livekit_protocol::SignalTarget::Publisher, false);
++        let _locked = transport.inner.lock().await;
++        let offer = transport.create_and_send_offer(OfferOptions::default());
++        let waiter = transport.wait_closed();
++        let close = async {
++            tokio::task::yield_now().await;
++            transport.close();
++        };
++        let (result, _, _) = tokio::time::timeout(Duration::from_secs(2), async {
++            tokio::join!(offer, waiter, close)
++        }).await.expect("shutdown waited on a blocked offer");
++        result.unwrap();
++    }
++
+     /// Reproduces the publisher-transport self-deadlock.
+     ///
+     /// `PeerTransport::set_remote_description` locks `self.inner` and then, when
+diff --git a/livekit/src/rtc_engine/rtc_session.rs b/livekit/src/rtc_engine/rtc_session.rs
+index 96b41a1..c5fdd97 100644
+--- a/livekit/src/rtc_engine/rtc_session.rs
++++ b/livekit/src/rtc_engine/rtc_session.rs
+@@ -2576,6 +2576,9 @@ impl SessionInner {
+ 
+     /// Start publisher negotiation
+     fn publisher_negotiation_needed(self: &Arc<Self>) {
++        if self.closed.load(Ordering::Acquire) {
++            return;
++        }
+         let fast_publish = self.fast_publish.load(Ordering::Acquire);
+         self.has_published.store(true, Ordering::Release);
+ 
+@@ -2642,6 +2645,11 @@ impl SessionInner {
+                 tokio::pin!(timeout);
+ 
+                 tokio::select! {
++                    _ = self.publisher_pc.wait_closed() => {
++                        self.negotiation_queue.waiting_for_answer.store(false, Ordering::Release);
++                        *self.negotiation_queue.state.lock() = NegotiationState::Idle;
++                        return;
++                    }
+                     _ = self.negotiation_queue.waker.notified() => {
+                         log::debug!("answer received successfully");
+                     }

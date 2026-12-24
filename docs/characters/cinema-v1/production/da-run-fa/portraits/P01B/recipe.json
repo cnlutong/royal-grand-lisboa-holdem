@@ -1,0 +1,10 @@
+{
+  "actor": "da-run-fa",
+  "art": "P01B",
+  "voice": "V02",
+  "text": "坐近点，好说话。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

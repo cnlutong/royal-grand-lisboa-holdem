@@ -1,0 +1,18 @@
+{
+  "id": "C06D",
+  "event": "大赢",
+  "actor": "da-run-fa",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V47",
+  "text": "漂亮！来，替我开瓶酒。",
+  "music": "M04",
+  "refs": [
+    "docs/characters/cinema-v1/standard/da-run-fa/04.png",
+    "docs/characters/cinema-v1/production/da-run-fa/frames/D04.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/da-run-fa/voice-mimo-full/V47.wav"
+}

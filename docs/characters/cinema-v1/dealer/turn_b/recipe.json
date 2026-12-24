@@ -1,0 +1,7 @@
+{
+  "id": "turn_b",
+  "event": "turn",
+  "variant": 2,
+  "seconds": 4,
+  "text": "转牌——"
+}

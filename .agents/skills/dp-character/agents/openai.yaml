@@ -1,0 +1,4 @@
+interface:
+  display_name: "德扑角色制作与接入"
+  short_description: "按当前游戏画幅制作角色、牌桌动作和进出房过场，支持单项补拍与验收"
+  default_prompt: "使用 $dp-character，按当前游戏版本从简介和参考图制作角色，先检查样片，再完成动作轮换、立绘、进出房过场与接入验收。"

@@ -6,6 +6,8 @@ const IVORY := Color("#f8f2e7")
 const MUTED := Color("#b6beba")
 const WINE := Color("#180c13")
 const ICONS := {
+	"mic": '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>',
+	"mic_hold": '<path d="M9 5a3 3 0 0 1 6 0v6M9 10v2a3 3 0 0 0 4 3M5 10v2a7 7 0 0 0 11 6M19 10v2l-.4 2M12 19v3M9 22h6M3 3l18 18"/>',
 	"log": '<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h8M8 17h5"/>',
 	"erase": '<path d="M9 4H22V20H9L2 12Z M11 9l6 6m0-6-6 6"/>',
 	"back": '<path d="M15 5l-7 7 7 7"/>',
@@ -15,11 +17,12 @@ const ICONS := {
 	"hidden": '<path d="M3 3l18 18M5 6q-2 2-3 6 5 8 13 6M9 5q8-2 13 7l-3 4M9 9q-2 8 6 6"/>',
 	"server": '<path d="M2 8Q12-1 22 8M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1"/>',
 	"gear": '<path d="m9 2-.6 2.6-2 .9-2.5-.8L1.7 9l2 1.8v2.5l-2 1.8 2.2 4.2 2.5-.8 2 .9L9 22h6l.6-2.6 2-.9 2.5.8 2.2-4.2-2-1.8v-2.5l2-1.8-2.2-4.3-2.5.8-2-.9L15 2Z"/><circle cx="12" cy="12" r="3.5"/>',
-	"coin": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 8 3 4-3 4-3-4Z" fill="white"/>',
+	"daole": '<path fill="white" stroke="none" fill-rule="evenodd" d="M3 4H12C24 4 24 20 12 20H3L4 18H6V6H3ZM8.4 6.5V17.5H12C20.8 17.5 20.8 6.5 12 6.5Z"/><path fill="white" stroke="none" d="M10.4 1H12.2V21L10.4 23ZM14 1H15.8V21L14 23Z"/>',
 	"add": '<path d="M4 12h16M12 4v16"/>',
 	"enter": '<path d="M11 3h7q3 0 3 3v12q0 3-3 3h-7M2 12h13m-5-5 5 5-5 5"/>',
 	"hall": '<path d="M2 10 12 2l10 8M5 8v13h14V8M10 21v-7h4v7"/>',
 	"fighters": '<path d="M12 2Q8 6 4 10C-1 16 6 21 11 16L9 22H15L13 16C18 21 25 16 20 10Z"/>',
+	"trophy": '<path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5M12 15v5M7 21h10"/>',
 	"cup": '<path d="M4 20v-8h4v8zm6 0V4h4v16zm6 0V8h4v12z"/>',
 	"me": '<circle cx="12" cy="7" r="4.3"/><path d="M3 21a9 8 0 0 1 18 0Z"/>',
 	"swap": '<path d="M9 5l7 7-7 7"/>',
@@ -64,6 +67,15 @@ static func button(text: String, symbol: String, cb: Callable, px := 16, color :
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if text.is_empty() else HORIZONTAL_ALIGNMENT_LEFT
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	tint_button(b, color)
+	b.pressed.connect(func(): AudioManager.play_sfx("click"))
+	if cb.is_valid():
+		b.pressed.connect(cb)
+	return b
+
+
+static func tint_button(b: Button, color: Color) -> void:
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var tint := color
 		match state:
 			"hover": tint = color.lightened(0.2)
@@ -71,10 +83,6 @@ static func button(text: String, symbol: String, cb: Callable, px := 16, color :
 			"disabled": tint.a = 0.45
 		b.add_theme_color_override("font_" + ("" if state == "normal" else state + "_") + "color", tint)
 		b.add_theme_color_override("icon_" + state + "_color", tint)
-	b.pressed.connect(func(): AudioManager.play_sfx("click"))
-	if cb.is_valid():
-		b.pressed.connect(cb)
-	return b
 
 
 static func action(text: String, cb: Callable, primary := false, symbol := "") -> Button:
@@ -132,23 +140,6 @@ static func input(field: LineEdit) -> void:
 	field.add_theme_color_override("font_color", IVORY)
 	for state in ["normal","focus"]:
 		field.add_theme_stylebox_override(state,UiTheme.make_panel(Color("#131e1b"),GOLD if state == "focus" else LINE,6,1,12,8))
-
-static func navigation(page: VBoxContainer, active: int, callbacks: Array) -> void:
-	var divider := ColorRect.new()
-	divider.color = LINE
-	divider.custom_minimum_size.y = 1
-	page.add_child(divider)
-	var bar := HBoxContainer.new()
-	page.add_child(bar)
-	for i in range(4):
-		var b := button(["大厅","角色","战绩","我的"][i],["hall","fighters","cup","me"][i],callbacks[i],13,GOLD if active == i else MUTED)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 55
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("icon_max_width",23)
-		b.add_theme_constant_override("v_separation",4)
-		bar.add_child(b)
 
 static func options(parent: Container, title: String, names: Array, selected: int, changed: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()

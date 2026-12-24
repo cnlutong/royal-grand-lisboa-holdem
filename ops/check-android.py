@@ -55,13 +55,14 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     if set(portraits) != {actor["slug"] for actor in cast.values()}:
         raise ValueError("Portrait roster differs from cast")
     banks = manifest("manifest.json")["chars"]
-    if set(cast) != set("01234") or set(banks) != {"99"}:
+    if not 5 <= len(cast) <= 99 or set(cast) != set(map(str, range(len(cast)))) or set(banks) != {"99"}:
         raise ValueError("Unexpected cast or fallback voice IDs")
     for key, actor in cast.items():
         banks[key] = actor["voices"]
         base = "cast/" + actor["slug"] + "/"
         counts = [len(actor[k]) for k in ("movies", "art", "sounds")]
-        if counts != [66, 17, 6]:
+        expected = [66, 17, 6] if int(key) < 5 else [72, 6, 6]
+        if counts != expected or not {"P01", "P01B", "P02", "P03", "P04", "P05"} <= actor["art"].keys():
             raise ValueError(f"Incomplete {base}")
         for take, movie in actor["movies"].items():
             if movie["tempo"] != 1:
@@ -79,6 +80,9 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
                     or movie["seconds"] != cut["frames"] / cut["fps"]
                     or movie["delay"] != cut["delay"] or movie["voice"] != cut["voice"]):
                 raise ValueError(f"Native edit mismatch {base}{take}")
+        # RoomTransition resolves these two clips directly through CinemaCast.asset.
+        for transition in ("room_in", "room_out"):
+            video(f"res://assets/{base}{transition}.ogv")
         slots = portraits[actor["slug"]]
         if set(slots) != {"P01", "P01B", "P02"}:
             raise ValueError(f"Incomplete portraits for {base}")
@@ -104,15 +108,21 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
                 or not 0 <= spec["delay"] < spec["seconds"]):
             raise ValueError(f"Invalid dealer cue {key}")
         video(f"res://assets/cast/dealer/{key}.ogv")
-    if {f for f in files if f.startswith("assets/assets/") and f.endswith(".ogv")} != {
-            path.replace("res://", "assets/") for path in videos}:
-        raise ValueError("Unreferenced cast video")
+    packaged = {f for f in files if f.startswith("assets/assets/") and f.endswith(".ogv")}
+    expected_videos = {path.replace("res://", "assets/") for path in videos}
+    if packaged != expected_videos:
+        raise ValueError(f"Cast video mismatch: {sorted(packaged ^ expected_videos)}")
     resource("cast/zheng-haonan/B2.wav")
     for key, bank in banks.items():
         clips = {clip["f"] for group in bank.values() for clip in group}
-        if not clips or (key in cast and len(clips) != 120):
+        if key in cast:
+            omitted = {28,29,31,32,33,35,36,37,38,39} if cast[key]['slug']=='yume' else set()
+            expected_ids = {f'V{i:02}' for i in range(1,121+len(omitted)) if i not in omitted}
+            if {clip['id'] for group in bank.values() for clip in group} != expected_ids:
+                raise ValueError(f'Voice IDs differ for {key}')
+        if not clips or (key in cast and len(clips) != len(expected_ids)):
             raise ValueError(f"Incomplete voices for {key}")
         for clip in clips:
             resource("voices/" + clip)
-    print(f"APK validated: 5 actors, {len(videos)} videos including 15 portraits, "
-          f"{len(dealer)} dealer actions and room loop, 85 images, 30 sounds, 6 voice banks")
+    print(f"APK validated: {len(cast)} actors, {len(videos)} videos including {3*len(cast)} portraits, "
+          f"{len(dealer)} dealer actions and room loop, {sum(len(a['art']) for a in cast.values())} images, {6*len(cast)} sounds, {len(banks)} voice banks")

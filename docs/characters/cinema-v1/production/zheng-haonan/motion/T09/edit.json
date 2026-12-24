@@ -1,0 +1,11 @@
+{
+  "source": "motion/T09/insert.mp4",
+  "source_in": 0,
+  "source_out": 1,
+  "voice_ms": 0,
+  "frames": 30,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "clean.mp4"
+}

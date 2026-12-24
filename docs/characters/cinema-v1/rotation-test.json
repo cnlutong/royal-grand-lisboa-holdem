@@ -1,0 +1,13 @@
+{
+  "daily": 1500,
+  "draws": 7200,
+  "eligible": 475,
+  "event_gap": 35,
+  "fallbacks": 364,
+  "films": 111,
+  "fx": 480,
+  "hands": 1000,
+  "min_gap": 8,
+  "ogv": 175,
+  "repeat_gap": 180
+}

@@ -51,3 +51,18 @@ func set_tone(tone: String) -> void:
 		add_theme_stylebox_override(state,UiTheme.make_panel(fill,border,6,1,1,0))
 		var key: String = "font_color" if state == "normal" else "font_"+state+"_color"
 		add_theme_color_override(key,Style.MUTED.darkened(.32) if state == "disabled" else fg)
+
+var _press_motion: Tween
+
+func enable_feedback(chip := false) -> void:
+	button_down.connect(func():
+		if disabled: return
+		AudioManager.play_sfx("chip" if chip else "click",-4.0,1.08 if chip else 1.0)
+		if _press_motion: _press_motion.kill()
+		pivot_offset = size*.5
+		scale = Vector2(.95,.94)
+		self_modulate = Color(1.22,1.17,1.1)
+		_press_motion = create_tween().set_parallel()
+		_press_motion.tween_property(self,"scale",Vector2.ONE,.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_press_motion.tween_property(self,"self_modulate",Color.WHITE,.15)
+	)

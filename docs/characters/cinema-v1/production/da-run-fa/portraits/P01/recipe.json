@@ -1,0 +1,10 @@
+{
+  "actor": "da-run-fa",
+  "art": "P01",
+  "voice": "V114",
+  "text": "来得正是时候。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

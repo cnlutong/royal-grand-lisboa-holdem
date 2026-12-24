@@ -54,33 +54,33 @@ func open(id: String, title: String, height: float) -> VBoxContainer:
 	current = id
 	return body
 
-func line(parent: Control, text: String, px := 14, color := Style.IVORY) -> Label:
+static func line(parent: Control, text: String, px := 14, color := Style.IVORY) -> Label:
 	var l := Style.label(text,px,color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(l)
 	return l
 
-func row(parent: Control, h := 38) -> HBoxContainer:
+static func row(parent: Control, h := 38) -> HBoxContainer:
 	var box := HBoxContainer.new()
 	box.custom_minimum_size.y = h
 	box.add_theme_constant_override("separation",8)
 	parent.add_child(box)
 	return box
 
-func rule(parent: Control) -> void:
+static func rule(parent: Control) -> void:
 	var r := ColorRect.new()
 	r.custom_minimum_size.y = 1
 	r.color = Color("#ffffff18")
 	parent.add_child(r)
 
-func pair(parent: Control, left: String, right: String, color := Style.IVORY) -> void:
+static func pair(parent: Control, left: String, right: String, color := Style.IVORY) -> void:
 	var box := row(parent,30)
 	line(box,left)
 	box.add_child(Style.label(right,15,color))
 	rule(parent)
 
-func button(parent: Control, text: String, cb: Callable, tone := "sheet", px := 15) -> Button:
+func button(parent: Control, text: String, cb: Callable, tone := "sheet", px := 15) -> Btn:
 	var b := Btn.new(text,tone,px)
 	b.custom_minimum_size.y = 46
 	b.pressed.connect(cb)
@@ -101,6 +101,41 @@ func footer() -> HBoxContainer:
 	sheet.set_footer(f)
 	return f
 
+static func player(id: String, drawer: BottomSheet) -> void:
+	var body := drawer.open_sheet("玩家主页", 260, true)
+	var status := line(body, "加载中…", 15, Style.MUTED)
+	var result := await NetworkClient.request("auth:player", {"accountId": id})
+	if not is_instance_valid(status) or status.is_queued_for_deletion() or not status.is_visible_in_tree() or drawer.closing:
+		return
+	if not result.get("ok", false):
+		status.text = str(result.get("error", "加载失败"))
+		body.add_child(Style.button("重试", "", player.bind(id, drawer)))
+		return
+	status.queue_free()
+	player_details(body, result.data)
+
+
+static func player_details(body: Control, info: Dictionary) -> void:
+	var identity := row(body, 60)
+	var avatar := AvatarBadge.new(info.avatarId, 48)
+	avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	identity.add_child(avatar)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_theme_constant_override("separation", 0)
+	identity.add_child(names)
+	var nickname := Style.label(str(info.playerName), 19)
+	nickname.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	names.add_child(nickname)
+	names.add_child(Style.label("ID  " + str(info.accountId), 13, Style.MUTED))
+	rule(body)
+	pair(body, "角色", Characters.get_fighter(int(info.characterId)).name)
+	pair(body, "全局排名", "第 %d 名" % int(info.rank), Style.GOLD)
+	pair(body, "筹码", Style.amount(int(info.chips)), Style.GOLD)
+	pair(body, "累计手数", Style.amount(int(info.handsPlayed)))
+
+
 func menu() -> void:
 	var s := GameState.snapshot
 	var title := "练习桌" if s.get("practice",true) else "真人桌"
@@ -110,6 +145,7 @@ func menu() -> void:
 	var g := grid(body)
 	button(g,"补充筹码",buy).disabled = GameState.get_my_seat().is_empty()
 	button(g,"牌桌风格",func(): Settings.themes(sheet,menu))
+	button(g,"扑克牌样式",func(): Settings.cards(sheet,menu))
 	button(g,"切换角色",characters)
 	button(g,"牌型大小",func(): Settings.rules(sheet,menu))
 	button(g,"回合日志",logs)
@@ -123,13 +159,15 @@ func menu() -> void:
 		var b := button(body,"",toggle.bind(i))
 		b.custom_minimum_size.y = 36
 		b.flat = true
-		var text: String = ["四色牌","游戏音效","角色语音","角色演出"][i]
+		var text: String = ["四色牌","游戏声音","游戏语音","角色演出"][i]
 		b.accessibility_name = text+" "+state
 		for align in [0,2]:
 			var label := Style.label(text if align==0 else state,15,Style.IVORY if align==0 else Style.GOLD)
 			label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			label.horizontal_alignment = align
 			b.add_child(label)
+		if i == 2:
+			Settings.voice_sliders(body)
 	rule(body)
 	line(body,"第 %d 手账单 · 节选"%int(s.handNumber),13,Style.GOLD)
 	bill(body,3)
@@ -179,12 +217,13 @@ func stand() -> void:
 
 func request(event: String, data: Dictionary) -> void:
 	sheet.close_sheet()
+	var actor := int(GameState.get_my_seat().get("characterId", AppSettings.character_id))
 	var res := await NetworkClient.request(event,data)
 	if not res.get("ok",false):
 		table.toast_requested.emit(str(res.get("error","操作失败")),true)
 	elif event=="room:leave":
 		GameState.clear_room()
-		table.leave_completed.emit()
+		table.leave_completed.emit(actor)
 
 func leave() -> void:
 	sheet.confirm("离开牌桌？", "离开房间 #"+GameState.room_code+" 并返回大厅。",
@@ -203,7 +242,7 @@ func choose_seat(index := -1) -> void:
 	var practice := bool(s.get("practice",true))
 	var body := open("seat","入座练习桌" if practice else "入座真人桌",98)
 	line(body,"%d 号位　初始筹码 %s 枚"%[index+1,Style.amount(int(s.config.initialChips))],16)
-	line(body,"不影响全局余额" if practice else "买入将从全局筹码扣除",14,Style.GOLD)
+	line(body,"不影响刀乐余额" if practice else "买入将从刀乐余额扣除",14,Style.GOLD)
 	if s.street!="waiting":
 		line(body,"本手已开始，下一手加入。")
 	var f := footer()
@@ -240,7 +279,7 @@ func buy(amount := 1000) -> void:
 		return
 	var s := GameState.snapshot
 	var body := open("buy","补充筹码",270)
-	line(body,"练习桌 · 不影响全局余额" if s.get("practice",true) else "真人桌 · 从全局筹码扣除",14,Style.MUTED)
+	line(body,"练习桌 · 不影响刀乐余额" if s.get("practice",true) else "真人桌 · 从刀乐余额扣除",14,Style.MUTED)
 	pair(body,"当前筹码",Style.amount(int(me.chips)))
 	pair(body,"已申请",Style.amount(int(me.pendingRebuy)))
 	line(body,"选择补充金额",14,Style.GOLD)
@@ -248,11 +287,15 @@ func buy(amount := 1000) -> void:
 	var immediate: bool = s.street in ["waiting","showdown"] or me.status in ["busted","waiting_next_hand"]
 	var label := "立即到账" if immediate else "下一手补入"
 	for n in [500,1000,2000,5000]:
-		button(g,"+"+Style.amount(n),buy.bind(n),"selected" if n==amount else "sheet",14).disabled = n<int(s.config.bigBlind)
+		var choice := button(g,"+"+Style.amount(n),buy.bind(n),"selected" if n==amount else "sheet",14)
+		choice.enable_feedback(true)
+		choice.disabled = n<int(s.config.bigBlind)
 	pair(body,label,signed(amount))
 	var f := footer()
 	button(f,"取消",sheet.close_sheet)
-	button(f,"确认补充",table._do_buy_chips.bind(amount),"gold").disabled = amount<int(s.config.bigBlind)
+	var confirm := button(f,"确认补充",table._do_buy_chips.bind(amount),"gold")
+	confirm.enable_feedback()
+	confirm.disabled = amount<int(s.config.bigBlind)
 
 func add_bot(index: int) -> void:
 	sheet.close_sheet()

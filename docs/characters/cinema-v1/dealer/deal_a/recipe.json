@@ -1,0 +1,7 @@
+{
+  "id": "deal_a",
+  "event": "deal",
+  "variant": 0,
+  "seconds": 4,
+  "text": "发牌。"
+}

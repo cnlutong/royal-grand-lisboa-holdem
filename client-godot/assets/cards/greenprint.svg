@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="744" viewBox="0 0 240 372">
+<defs>
+ <g id="tile">
+  <path fill="#eee7c6" d="M0 -19L20 0L0 19L-20 0Z"/>
+  <path fill="#14604b" d="M0 -13L13 0L0 13L-13 0Z"/>
+  <circle r="4" fill="#eee7c6"/>
+ </g>
+ <g id="row"><use xlink:href="#tile"/><use xlink:href="#tile" x="40"/><use xlink:href="#tile" x="80"/><use xlink:href="#tile" x="120"/><use xlink:href="#tile" x="160"/></g>
+ <g id="band"><use xlink:href="#row"/><use xlink:href="#row" y="38"/><use xlink:href="#row" y="76"/></g>
+</defs>
+<rect width="240" height="372" rx="19" fill="#fff6e2"/>
+<rect x="13" y="13" width="214" height="346" rx="9" fill="#14604b"/>
+<g transform="translate(40 34)"><use xlink:href="#band"/><use xlink:href="#band" y="114"/><use xlink:href="#band" y="228"/></g>
+</svg>

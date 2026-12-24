@@ -7228,5 +7228,2985 @@
    "M05": "失败音乐",
    "M06": "标志动作音效"
   }
+ },
+ "5": {
+  "slug": "fukada",
+  "voices": {
+   "select": [
+    {
+     "f": "fukada/V01.wav",
+     "id": "V01",
+     "d": 2.088,
+     "t": "ようこそ、最前列へ。"
+    },
+    {
+     "f": "fukada/V02.wav",
+     "id": "V02",
+     "d": 0.9996,
+     "t": "こっち、見て。"
+    },
+    {
+     "f": "fukada/V03.wav",
+     "id": "V03",
+     "d": 0.9981,
+     "t": "逃げないでね。"
+    },
+    {
+     "f": "fukada/V61.wav",
+     "id": "V61",
+     "d": 0.9787,
+     "t": "来てくれたんだ。"
+    },
+    {
+     "f": "fukada/V62.wav",
+     "id": "V62",
+     "d": 2.0766,
+     "t": "いい席、空いてるよ。"
+    },
+    {
+     "f": "fukada/V114.wav",
+     "id": "V114",
+     "d": 1.0163,
+     "t": "見つけた。"
+    }
+   ],
+   "sit": [
+    {
+     "f": "fukada/V04.wav",
+     "id": "V04",
+     "d": 1.3041,
+     "t": "お疲れさま。"
+    },
+    {
+     "f": "fukada/V05.wav",
+     "id": "V05",
+     "d": 0.9752,
+     "t": "お待たせ。"
+    },
+    {
+     "f": "fukada/V06.wav",
+     "id": "V06",
+     "d": 1.0303,
+     "t": "始めよっか。"
+    },
+    {
+     "f": "fukada/V63.wav",
+     "id": "V63",
+     "d": 1.25,
+     "t": "ここ、いい？"
+    },
+    {
+     "f": "fukada/V64.wav",
+     "id": "V64",
+     "d": 1.1126,
+     "t": "今夜もよろしく。"
+    },
+    {
+     "f": "fukada/V113.wav",
+     "id": "V113",
+     "d": 1.3173,
+     "t": "席はここね。"
+    }
+   ],
+   "think": [
+    {
+     "f": "fukada/V07.wav",
+     "id": "V07",
+     "d": 1.156,
+     "t": "ちょっと待って。"
+    },
+    {
+     "f": "fukada/V08.wav",
+     "id": "V08",
+     "d": 1.2404,
+     "t": "考え中。"
+    },
+    {
+     "f": "fukada/V09.wav",
+     "id": "V09",
+     "d": 1.0174,
+     "t": "急かさないで。"
+    },
+    {
+     "f": "fukada/V65.wav",
+     "id": "V65",
+     "d": 0.9805,
+     "t": "静かに。"
+    },
+    {
+     "f": "fukada/V66.wav",
+     "id": "V66",
+     "d": 0.9373,
+     "t": "まだだよ。"
+    },
+    {
+     "f": "fukada/V67.wav",
+     "id": "V67",
+     "d": 1.1325,
+     "t": "あと少し。"
+    },
+    {
+     "f": "fukada/V115.wav",
+     "id": "V115",
+     "d": 1.2207,
+     "t": "あと一拍。"
+    }
+   ],
+   "check": [
+    {
+     "f": "fukada/V10.wav",
+     "id": "V10",
+     "d": 0.7483,
+     "t": "チェック。"
+    },
+    {
+     "f": "fukada/V11.wav",
+     "id": "V11",
+     "d": 0.8045,
+     "t": "どうぞ。"
+    },
+    {
+     "f": "fukada/V12.wav",
+     "id": "V12",
+     "d": 1.115,
+     "t": "先にいいよ。"
+    },
+    {
+     "f": "fukada/V13.wav",
+     "id": "V13",
+     "d": 0.9318,
+     "t": "様子見。"
+    },
+    {
+     "f": "fukada/V68.wav",
+     "id": "V68",
+     "d": 0.9131,
+     "t": "お先に。"
+    },
+    {
+     "f": "fukada/V69.wav",
+     "id": "V69",
+     "d": 1.1982,
+     "t": "そのまま。"
+    },
+    {
+     "f": "fukada/V70.wav",
+     "id": "V70",
+     "d": 1.1618,
+     "t": "待つよ。"
+    }
+   ],
+   "call": [
+    {
+     "f": "fukada/V14.wav",
+     "id": "V14",
+     "d": 0.6296,
+     "t": "コール。"
+    },
+    {
+     "f": "fukada/V15.wav",
+     "id": "V15",
+     "d": 0.9004,
+     "t": "乗るよ。"
+    },
+    {
+     "f": "fukada/V16.wav",
+     "id": "V16",
+     "d": 1.0906,
+     "t": "付き合う。"
+    },
+    {
+     "f": "fukada/V17.wav",
+     "id": "V17",
+     "d": 1.0366,
+     "t": "見るね。"
+    },
+    {
+     "f": "fukada/V71.wav",
+     "id": "V71",
+     "d": 1.168,
+     "t": "ついてく。"
+    },
+    {
+     "f": "fukada/V72.wav",
+     "id": "V72",
+     "d": 1.0553,
+     "t": "同じだけ。"
+    },
+    {
+     "f": "fukada/V73.wav",
+     "id": "V73",
+     "d": 0.9399,
+     "t": "受けるよ。"
+    }
+   ],
+   "bet": [
+    {
+     "f": "fukada/V18.wav",
+     "id": "V18",
+     "d": 0.7909,
+     "t": "ベット。"
+    },
+    {
+     "f": "fukada/V19.wav",
+     "id": "V19",
+     "d": 1.1472,
+     "t": "私から。"
+    },
+    {
+     "f": "fukada/V20.wav",
+     "id": "V20",
+     "d": 0.8941,
+     "t": "これで。"
+    },
+    {
+     "f": "fukada/V21.wav",
+     "id": "V21",
+     "d": 1.178,
+     "t": "まずは、これ。"
+    },
+    {
+     "f": "fukada/V74.wav",
+     "id": "V74",
+     "d": 0.9597,
+     "t": "置くね。"
+    },
+    {
+     "f": "fukada/V75.wav",
+     "id": "V75",
+     "d": 1.1228,
+     "t": "いくよ。"
+    },
+    {
+     "f": "fukada/V76.wav",
+     "id": "V76",
+     "d": 1.0261,
+     "t": "ひとつ。"
+    }
+   ],
+   "raise": [
+    {
+     "f": "fukada/V22.wav",
+     "id": "V22",
+     "d": 0.6251,
+     "t": "レイズ。"
+    },
+    {
+     "f": "fukada/V23.wav",
+     "id": "V23",
+     "d": 1.0722,
+     "t": "上げるよ。"
+    },
+    {
+     "f": "fukada/V24.wav",
+     "id": "V24",
+     "d": 1.1445,
+     "t": "もっと。"
+    },
+    {
+     "f": "fukada/V25.wav",
+     "id": "V25",
+     "d": 1.075,
+     "t": "足りない。"
+    },
+    {
+     "f": "fukada/V26.wav",
+     "id": "V26",
+     "d": 1.1855,
+     "t": "上乗せ。"
+    },
+    {
+     "f": "fukada/V77.wav",
+     "id": "V77",
+     "d": 1.1086,
+     "t": "増やすね。"
+    },
+    {
+     "f": "fukada/V78.wav",
+     "id": "V78",
+     "d": 1.0539,
+     "t": "もう少し。"
+    },
+    {
+     "f": "fukada/V79.wav",
+     "id": "V79",
+     "d": 0.8984,
+     "t": "上げます。"
+    }
+   ],
+   "reraise": [
+    {
+     "f": "fukada/V27.wav",
+     "id": "V27",
+     "d": 1.0222,
+     "t": "リレイズ。"
+    },
+    {
+     "f": "fukada/V28.wav",
+     "id": "V28",
+     "d": 0.9192,
+     "t": "もう一度。"
+    },
+    {
+     "f": "fukada/V29.wav",
+     "id": "V29",
+     "d": 0.8975,
+     "t": "さらに上。"
+    },
+    {
+     "f": "fukada/V80.wav",
+     "id": "V80",
+     "d": 1.2323,
+     "t": "倍返し。"
+    },
+    {
+     "f": "fukada/V81.wav",
+     "id": "V81",
+     "d": 1.2535,
+     "t": "もう一段。"
+    }
+   ],
+   "fold": [
+    {
+     "f": "fukada/V30.wav",
+     "id": "V30",
+     "d": 0.6702,
+     "t": "フォールド。"
+    },
+    {
+     "f": "fukada/V31.wav",
+     "id": "V31",
+     "d": 0.4632,
+     "t": "降りる。"
+    },
+    {
+     "f": "fukada/V32.wav",
+     "id": "V32",
+     "d": 0.519,
+     "t": "パス。"
+    },
+    {
+     "f": "fukada/V33.wav",
+     "id": "V33",
+     "d": 0.8146,
+     "t": "やめとく。"
+    },
+    {
+     "f": "fukada/V82.wav",
+     "id": "V82",
+     "d": 1.3168,
+     "t": "今回は降りる。"
+    },
+    {
+     "f": "fukada/V83.wav",
+     "id": "V83",
+     "d": 1.0781,
+     "t": "譲るね。"
+    },
+    {
+     "f": "fukada/V84.wav",
+     "id": "V84",
+     "d": 1.2689,
+     "t": "また今度。"
+    }
+   ],
+   "allin": [
+    {
+     "f": "fukada/V34.wav",
+     "id": "V34",
+     "d": 0.6624,
+     "t": "オールイン。"
+    },
+    {
+     "f": "fukada/V35.wav",
+     "id": "V35",
+     "d": 0.7727,
+     "t": "全部だよ。"
+    },
+    {
+     "f": "fukada/V36.wav",
+     "id": "V36",
+     "d": 0.8648,
+     "t": "覚悟はいい？"
+    },
+    {
+     "f": "fukada/V37.wav",
+     "id": "V37",
+     "d": 1.2111,
+     "t": "もう戻れないよ。"
+    },
+    {
+     "f": "fukada/V38.wav",
+     "id": "V38",
+     "d": 1.3957,
+     "t": "さあ、どうする？"
+    },
+    {
+     "f": "fukada/V85.wav",
+     "id": "V85",
+     "d": 1.2412,
+     "t": "全部、行くよ。"
+    },
+    {
+     "f": "fukada/V86.wav",
+     "id": "V86",
+     "d": 0.9715,
+     "t": "残さない。"
+    },
+    {
+     "f": "fukada/V87.wav",
+     "id": "V87",
+     "d": 1.1957,
+     "t": "これで最後。"
+    },
+    {
+     "f": "fukada/V88.wav",
+     "id": "V88",
+     "d": 1.2235,
+     "t": "全部あげようか？"
+    },
+    {
+     "f": "fukada/V89.wav",
+     "id": "V89",
+     "d": 1.0865,
+     "t": "引き返せないね。"
+    },
+    {
+     "f": "fukada/V117.wav",
+     "id": "V117",
+     "d": 1.2339,
+     "t": "全部、受け止めて。"
+    }
+   ],
+   "reveal": [
+    {
+     "f": "fukada/V39.wav",
+     "id": "V39",
+     "d": 0.925,
+     "t": "見せるね。"
+    },
+    {
+     "f": "fukada/V40.wav",
+     "id": "V40",
+     "d": 1.2253,
+     "t": "これが私の手。"
+    },
+    {
+     "f": "fukada/V41.wav",
+     "id": "V41",
+     "d": 0.6619,
+     "t": "見せて。"
+    },
+    {
+     "f": "fukada/V90.wav",
+     "id": "V90",
+     "d": 1.025,
+     "t": "さあ、見て。"
+    },
+    {
+     "f": "fukada/V91.wav",
+     "id": "V91",
+     "d": 1.1917,
+     "t": "隠さないよ。"
+    },
+    {
+     "f": "fukada/V92.wav",
+     "id": "V92",
+     "d": 1.0214,
+     "t": "お披露目。"
+    },
+    {
+     "f": "fukada/V116.wav",
+     "id": "V116",
+     "d": 1.179,
+     "t": "答え合わせ。"
+    }
+   ],
+   "win1": [
+    {
+     "f": "fukada/V42.wav",
+     "id": "V42",
+     "d": 0.7081,
+     "t": "ありがと。"
+    },
+    {
+     "f": "fukada/V43.wav",
+     "id": "V43",
+     "d": 0.771,
+     "t": "いただき。"
+    },
+    {
+     "f": "fukada/V44.wav",
+     "id": "V44",
+     "d": 0.7199,
+     "t": "少しだけ。"
+    },
+    {
+     "f": "fukada/V93.wav",
+     "id": "V93",
+     "d": 1.136,
+     "t": "ちょうどいい。"
+    },
+    {
+     "f": "fukada/V94.wav",
+     "id": "V94",
+     "d": 1.3578,
+     "t": "悪くないね。"
+    },
+    {
+     "f": "fukada/V95.wav",
+     "id": "V95",
+     "d": 1.2116,
+     "t": "ふふ、勝った。"
+    }
+   ],
+   "win2": [
+    {
+     "f": "fukada/V45.wav",
+     "id": "V45",
+     "d": 1.3473,
+     "t": "拍手、聞こえた？"
+    },
+    {
+     "f": "fukada/V46.wav",
+     "id": "V46",
+     "d": 1.1081,
+     "t": "目、そらしたね。"
+    },
+    {
+     "f": "fukada/V47.wav",
+     "id": "V47",
+     "d": 1.0445,
+     "t": "素直でいい子。"
+    },
+    {
+     "f": "fukada/V48.wav",
+     "id": "V48",
+     "d": 0.9754,
+     "t": "私の勝ち。"
+    },
+    {
+     "f": "fukada/V96.wav",
+     "id": "V96",
+     "d": 1.1816,
+     "t": "声、出していいよ。"
+    },
+    {
+     "f": "fukada/V97.wav",
+     "id": "V97",
+     "d": 1.2856,
+     "t": "強がりはそこまで。"
+    },
+    {
+     "f": "fukada/V98.wav",
+     "id": "V98",
+     "d": 1.3341,
+     "t": "よく頑張ったね。"
+    },
+    {
+     "f": "fukada/V99.wav",
+     "id": "V99",
+     "d": 1.1522,
+     "t": "ごちそうさま。"
+    },
+    {
+     "f": "fukada/V118.wav",
+     "id": "V118",
+     "d": 0.9763,
+     "t": "余裕だった？"
+    }
+   ],
+   "win3": [
+    {
+     "f": "fukada/V49.wav",
+     "id": "V49",
+     "d": 2.1627,
+     "t": "今夜の主役は、私。"
+    },
+    {
+     "f": "fukada/V50.wav",
+     "id": "V50",
+     "d": 1.2642,
+     "t": "アンコール、いる？"
+    },
+    {
+     "f": "fukada/V51.wav",
+     "id": "V51",
+     "d": 2.1184,
+     "t": "最後まで、私だけ見て。"
+    },
+    {
+     "f": "fukada/V100.wav",
+     "id": "V100",
+     "d": 2.1545,
+     "t": "一番後ろも見えてるよ。"
+    },
+    {
+     "f": "fukada/V101.wav",
+     "id": "V101",
+     "d": 1.2813,
+     "t": "もっと聞かせて。"
+    },
+    {
+     "f": "fukada/V102.wav",
+     "id": "V102",
+     "d": 1.3135,
+     "t": "今夜は眠れないね。"
+    },
+    {
+     "f": "fukada/V120.wav",
+     "id": "V120",
+     "d": 1.2973,
+     "t": "最高の夜だね。"
+    }
+   ],
+   "lose": [
+    {
+     "f": "fukada/V52.wav",
+     "id": "V52",
+     "d": 1.1881,
+     "t": "やるね。"
+    },
+    {
+     "f": "fukada/V53.wav",
+     "id": "V53",
+     "d": 1.1675,
+     "t": "そっか。"
+    },
+    {
+     "f": "fukada/V54.wav",
+     "id": "V54",
+     "d": 0.901,
+     "t": "お見事。"
+    },
+    {
+     "f": "fukada/V103.wav",
+     "id": "V103",
+     "d": 0.5287,
+     "t": "惜しい。"
+    },
+    {
+     "f": "fukada/V104.wav",
+     "id": "V104",
+     "d": 1.0464,
+     "t": "一枚上か。"
+    },
+    {
+     "f": "fukada/V105.wav",
+     "id": "V105",
+     "d": 1.0723,
+     "t": "上手だね。"
+    }
+   ],
+   "biglose": [
+    {
+     "f": "fukada/V55.wav",
+     "id": "V55",
+     "d": 1.1716,
+     "t": "今のは効いた。"
+    },
+    {
+     "f": "fukada/V56.wav",
+     "id": "V56",
+     "d": 1.165,
+     "t": "笑ってないよ。"
+    },
+    {
+     "f": "fukada/V57.wav",
+     "id": "V57",
+     "d": 1.1162,
+     "t": "覚えとく。"
+    },
+    {
+     "f": "fukada/V106.wav",
+     "id": "V106",
+     "d": 0.9557,
+     "t": "まいったな。"
+    },
+    {
+     "f": "fukada/V107.wav",
+     "id": "V107",
+     "d": 1.131,
+     "t": "悔しいな。"
+    },
+    {
+     "f": "fukada/V108.wav",
+     "id": "V108",
+     "d": 1.1895,
+     "t": "次は逃がさない。"
+    },
+    {
+     "f": "fukada/V109.wav",
+     "id": "V109",
+     "d": 0.8986,
+     "t": "油断した。"
+    },
+    {
+     "f": "fukada/V119.wav",
+     "id": "V119",
+     "d": 1.1074,
+     "t": "今は黙って。"
+    }
+   ],
+   "bust": [
+    {
+     "f": "fukada/V58.wav",
+     "id": "V58",
+     "d": 1.1799,
+     "t": "もう空っぽ。"
+    },
+    {
+     "f": "fukada/V59.wav",
+     "id": "V59",
+     "d": 1.2297,
+     "t": "今日は、ここまで。"
+    },
+    {
+     "f": "fukada/V60.wav",
+     "id": "V60",
+     "d": 1.5752,
+     "t": "私の出番、終わり。"
+    },
+    {
+     "f": "fukada/V110.wav",
+     "id": "V110",
+     "d": 1.3025,
+     "t": "幕引きだね。"
+    },
+    {
+     "f": "fukada/V111.wav",
+     "id": "V111",
+     "d": 2.0735,
+     "t": "終電、間に合うかな。"
+    },
+    {
+     "f": "fukada/V112.wav",
+     "id": "V112",
+     "d": 1.3239,
+     "t": "また会いに来て。"
+    }
+   ]
+  },
+  "movies": {
+   "D01": {
+    "path": "res://assets/cast/fukada/D01.ogv",
+    "seconds": 8,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D02": {
+    "path": "res://assets/cast/fukada/D02.ogv",
+    "seconds": 6,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D03": {
+    "path": "res://assets/cast/fukada/D03.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04": {
+    "path": "res://assets/cast/fukada/D04.ogv",
+    "seconds": 5,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04B": {
+    "path": "res://assets/cast/fukada/D04B.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04C": {
+    "path": "res://assets/cast/fukada/D04C.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04D": {
+    "path": "res://assets/cast/fukada/D04D.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04E": {
+    "path": "res://assets/cast/fukada/D04E.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D05": {
+    "path": "res://assets/cast/fukada/D05.ogv",
+    "seconds": 5,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T01": {
+    "path": "res://assets/cast/fukada/T01.ogv",
+    "seconds": 2.5,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T02": {
+    "path": "res://assets/cast/fukada/T02.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T03": {
+    "path": "res://assets/cast/fukada/T03.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T04": {
+    "path": "res://assets/cast/fukada/T04.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T04B": {
+    "path": "res://assets/cast/fukada/T04B.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T04C": {
+    "path": "res://assets/cast/fukada/T04C.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05": {
+    "path": "res://assets/cast/fukada/T05.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05B": {
+    "path": "res://assets/cast/fukada/T05B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05C": {
+    "path": "res://assets/cast/fukada/T05C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05D": {
+    "path": "res://assets/cast/fukada/T05D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06": {
+    "path": "res://assets/cast/fukada/T06.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06B": {
+    "path": "res://assets/cast/fukada/T06B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06C": {
+    "path": "res://assets/cast/fukada/T06C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06D": {
+    "path": "res://assets/cast/fukada/T06D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T07": {
+    "path": "res://assets/cast/fukada/T07.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T07B": {
+    "path": "res://assets/cast/fukada/T07B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T07C": {
+    "path": "res://assets/cast/fukada/T07C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08": {
+    "path": "res://assets/cast/fukada/T08.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08B": {
+    "path": "res://assets/cast/fukada/T08B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08C": {
+    "path": "res://assets/cast/fukada/T08C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08D": {
+    "path": "res://assets/cast/fukada/T08D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T09": {
+    "path": "res://assets/cast/fukada/T09.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T09B": {
+    "path": "res://assets/cast/fukada/T09B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10": {
+    "path": "res://assets/cast/fukada/T10.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10B": {
+    "path": "res://assets/cast/fukada/T10B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10C": {
+    "path": "res://assets/cast/fukada/T10C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10D": {
+    "path": "res://assets/cast/fukada/T10D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T11": {
+    "path": "res://assets/cast/fukada/T11.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T12": {
+    "path": "res://assets/cast/fukada/T12.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T12B": {
+    "path": "res://assets/cast/fukada/T12B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T13": {
+    "path": "res://assets/cast/fukada/T13.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T14": {
+    "path": "res://assets/cast/fukada/T14.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T15": {
+    "path": "res://assets/cast/fukada/T15.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T16": {
+    "path": "res://assets/cast/fukada/T16.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C01": {
+    "path": "res://assets/cast/fukada/C01.ogv",
+    "seconds": 4,
+    "voice": "V05",
+    "music": "M02",
+    "delay": 2.951,
+    "tempo": 1
+   },
+   "C02": {
+    "path": "res://assets/cast/fukada/C02.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03": {
+    "path": "res://assets/cast/fukada/C03.ogv",
+    "seconds": 3,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.3355,
+    "tempo": 1
+   },
+   "C03B": {
+    "path": "res://assets/cast/fukada/C03B.ogv",
+    "seconds": 3,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 2.2758,
+    "tempo": 1
+   },
+   "C03C": {
+    "path": "res://assets/cast/fukada/C03C.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03D": {
+    "path": "res://assets/cast/fukada/C03D.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03E": {
+    "path": "res://assets/cast/fukada/C03E.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M03",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03F": {
+    "path": "res://assets/cast/fukada/C03F.ogv",
+    "seconds": 3,
+    "voice": "V85",
+    "music": "M03",
+    "delay": 0.1,
+    "tempo": 1
+   },
+   "C04": {
+    "path": "res://assets/cast/fukada/C04.ogv",
+    "seconds": 4,
+    "voice": "V41",
+    "music": "M03",
+    "delay": 1.869,
+    "tempo": 1
+   },
+   "C05": {
+    "path": "res://assets/cast/fukada/C05.ogv",
+    "seconds": 2.5,
+    "voice": "V42",
+    "music": "",
+    "delay": 1.725,
+    "tempo": 1
+   },
+   "C05B": {
+    "path": "res://assets/cast/fukada/C05B.ogv",
+    "seconds": 2.5,
+    "voice": "V43",
+    "music": "",
+    "delay": 1.6509,
+    "tempo": 1
+   },
+   "C05C": {
+    "path": "res://assets/cast/fukada/C05C.ogv",
+    "seconds": 2.5,
+    "voice": "V44",
+    "music": "",
+    "delay": 1.7064,
+    "tempo": 1
+   },
+   "C05D": {
+    "path": "res://assets/cast/fukada/C05D.ogv",
+    "seconds": 2.5,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C06": {
+    "path": "res://assets/cast/fukada/C06.ogv",
+    "seconds": 4,
+    "voice": "V45",
+    "music": "M04",
+    "delay": 0.35,
+    "tempo": 1
+   },
+   "C06B": {
+    "path": "res://assets/cast/fukada/C06B.ogv",
+    "seconds": 4,
+    "voice": "V48",
+    "music": "M04",
+    "delay": 2.9377,
+    "tempo": 1
+   },
+   "C06C": {
+    "path": "res://assets/cast/fukada/C06C.ogv",
+    "seconds": 4,
+    "voice": "V46",
+    "music": "M04",
+    "delay": 0.35,
+    "tempo": 1
+   },
+   "C06D": {
+    "path": "res://assets/cast/fukada/C06D.ogv",
+    "seconds": 4,
+    "voice": "V47",
+    "music": "M04",
+    "delay": 2.238,
+    "tempo": 1
+   },
+   "C06E": {
+    "path": "res://assets/cast/fukada/C06E.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M04",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C07": {
+    "path": "res://assets/cast/fukada/C07.ogv",
+    "seconds": 6,
+    "voice": "V49",
+    "music": "M04",
+    "delay": 0.5503,
+    "tempo": 1
+   },
+   "C08": {
+    "path": "res://assets/cast/fukada/C08.ogv",
+    "seconds": 2.5,
+    "voice": "V52",
+    "music": "",
+    "delay": 1.23,
+    "tempo": 1
+   },
+   "C08B": {
+    "path": "res://assets/cast/fukada/C08B.ogv",
+    "seconds": 2.5,
+    "voice": "V53",
+    "music": "",
+    "delay": 0.35,
+    "tempo": 1
+   },
+   "C08C": {
+    "path": "res://assets/cast/fukada/C08C.ogv",
+    "seconds": 2.5,
+    "voice": "V52",
+    "music": "",
+    "delay": 1.2355,
+    "tempo": 1
+   },
+   "C08D": {
+    "path": "res://assets/cast/fukada/C08D.ogv",
+    "seconds": 2.5,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C09": {
+    "path": "res://assets/cast/fukada/C09.ogv",
+    "seconds": 4,
+    "voice": "V57",
+    "music": "M05",
+    "delay": 2.7917,
+    "tempo": 1
+   },
+   "C09B": {
+    "path": "res://assets/cast/fukada/C09B.ogv",
+    "seconds": 3,
+    "voice": "V56",
+    "music": "M05",
+    "delay": 1.7525,
+    "tempo": 1
+   },
+   "C09C": {
+    "path": "res://assets/cast/fukada/C09C.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C09D": {
+    "path": "res://assets/cast/fukada/C09D.ogv",
+    "seconds": 3,
+    "voice": "V55",
+    "music": "M05",
+    "delay": 1.7427,
+    "tempo": 1
+   },
+   "C09E": {
+    "path": "res://assets/cast/fukada/C09E.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C10": {
+    "path": "res://assets/cast/fukada/C10.ogv",
+    "seconds": 5,
+    "voice": "V59",
+    "music": "M05",
+    "delay": 1.45,
+    "tempo": 1
+   }
+  },
+  "pools": {
+   "D01": [
+    "D01"
+   ],
+   "D02": [
+    "D02"
+   ],
+   "D03": [
+    "D03"
+   ],
+   "D04": [
+    "D04",
+    "D04B",
+    "D04C",
+    "D04D",
+    "D04E"
+   ],
+   "D05": [
+    "D05"
+   ],
+   "T01": [
+    "T01"
+   ],
+   "T02": [
+    "T02"
+   ],
+   "T03": [
+    "T03"
+   ],
+   "T04": [
+    "T04",
+    "T04B",
+    "T04C"
+   ],
+   "T05": [
+    "T05",
+    "T05B",
+    "T05C",
+    "T05D"
+   ],
+   "T06": [
+    "T06",
+    "T06B",
+    "T06C",
+    "T06D"
+   ],
+   "T07": [
+    "T07",
+    "T07B",
+    "T07C"
+   ],
+   "T08": [
+    "T08",
+    "T08B",
+    "T08C",
+    "T08D"
+   ],
+   "T09": [
+    "T09",
+    "T09B"
+   ],
+   "T10": [
+    "T10",
+    "T10B",
+    "T10C",
+    "T10D"
+   ],
+   "T11": [
+    "T11"
+   ],
+   "T12": [
+    "T12",
+    "T12B"
+   ],
+   "T13": [
+    "T13"
+   ],
+   "T14": [
+    "T14"
+   ],
+   "T15": [
+    "T15"
+   ],
+   "T16": [
+    "T16"
+   ],
+   "C01": [
+    "C01"
+   ],
+   "C02": [
+    "C02"
+   ],
+   "C03": [
+    "C03",
+    "C03B",
+    "C03C",
+    "C03D",
+    "C03E",
+    "C03F"
+   ],
+   "C04": [
+    "C04"
+   ],
+   "C05": [
+    "C05",
+    "C05B",
+    "C05C",
+    "C05D"
+   ],
+   "C06": [
+    "C06",
+    "C06B",
+    "C06C",
+    "C06D",
+    "C06E"
+   ],
+   "C07": [
+    "C07"
+   ],
+   "C08": [
+    "C08",
+    "C08B",
+    "C08C",
+    "C08D"
+   ],
+   "C09": [
+    "C09",
+    "C09B",
+    "C09C",
+    "C09D",
+    "C09E"
+   ],
+   "C10": [
+    "C10"
+   ]
+  },
+  "art": {
+   "P01": "大厅主视觉",
+   "P01B": "大厅副视觉",
+   "P02": "角色馆",
+   "P03": "我的 · 定妆近景",
+   "P04": "牌桌动作参考",
+   "P05": "圆形头像"
+  },
+  "sounds": {
+   "M01": "主题音乐",
+   "M02": "人物选中",
+   "M03": "全下配乐",
+   "M04": "胜利音乐",
+   "M05": "失败音乐",
+   "M06": "标志动作音效"
+  },
+  "language": "日语"
+ },
+ "6": {
+  "slug": "yume",
+  "voices": {
+   "select": [
+    {
+     "f": "yume/V01.wav",
+     "id": "V01",
+     "d": 2.2852,
+     "t": "こんばんは、ゆめです。"
+    },
+    {
+     "f": "yume/V02.wav",
+     "id": "V02",
+     "d": 2.193,
+     "t": "一枚、撮ってもいい？"
+    },
+    {
+     "f": "yume/V03.wav",
+     "id": "V03",
+     "d": 2.1769,
+     "t": "一緒に遊びましょう。"
+    },
+    {
+     "f": "yume/V61.wav",
+     "id": "V61",
+     "d": 1.072,
+     "t": "隣、いいですか？"
+    },
+    {
+     "f": "yume/V62.wav",
+     "id": "V62",
+     "d": 1.1592,
+     "t": "今日はお休みなの。"
+    },
+    {
+     "f": "yume/V114.wav",
+     "id": "V114",
+     "d": 1.095,
+     "t": "会えて嬉しいです。"
+    },
+    {
+     "f": "yume/V121.wav",
+     "id": "V121",
+     "d": 2.3258,
+     "t": "今日は私がカメラマン。"
+    },
+    {
+     "f": "yume/V122.wav",
+     "id": "V122",
+     "d": 2.6804,
+     "t": "笑うと、えくぼが出るんですね。"
+    }
+   ],
+   "sit": [
+    {
+     "f": "yume/V04.wav",
+     "id": "V04",
+     "d": 1.4341,
+     "t": "ここ、空いてますか？"
+    },
+    {
+     "f": "yume/V05.wav",
+     "id": "V05",
+     "d": 1.6074,
+     "t": "マカオは初めてです。"
+    },
+    {
+     "f": "yume/V06.wav",
+     "id": "V06",
+     "d": 1.7808,
+     "t": "よろしくお願いします。"
+    },
+    {
+     "f": "yume/V63.wav",
+     "id": "V63",
+     "d": 1.0608,
+     "t": "お邪魔します。"
+    },
+    {
+     "f": "yume/V64.wav",
+     "id": "V64",
+     "d": 1.2067,
+     "t": "教えてくださいね。"
+    },
+    {
+     "f": "yume/V113.wav",
+     "id": "V113",
+     "d": 2.4207,
+     "t": "旅の記念に、一度だけ。"
+    },
+    {
+     "f": "yume/V123.wav",
+     "id": "V123",
+     "d": 2.7467,
+     "t": "海風で、前髪がふわふわ。"
+    },
+    {
+     "f": "yume/V124.wav",
+     "id": "V124",
+     "d": 2.8034,
+     "t": "この席、光がきれい。"
+    }
+   ],
+   "think": [
+    {
+     "f": "yume/V07.wav",
+     "id": "V07",
+     "d": 0.9216,
+     "t": "ちょっと待ってね。"
+    },
+    {
+     "f": "yume/V08.wav",
+     "id": "V08",
+     "d": 1.8022,
+     "t": "どっちにしようかな。"
+    },
+    {
+     "f": "yume/V09.wav",
+     "id": "V09",
+     "d": 1.2477,
+     "t": "いい顔してますね。"
+    },
+    {
+     "f": "yume/V65.wav",
+     "id": "V65",
+     "d": 2.165,
+     "t": "その笑顔、気になる。"
+    },
+    {
+     "f": "yume/V66.wav",
+     "id": "V66",
+     "d": 1.4095,
+     "t": "少し考えさせて。"
+    },
+    {
+     "f": "yume/V67.wav",
+     "id": "V67",
+     "d": 1.9242,
+     "t": "手が冷たくなってきた。"
+    },
+    {
+     "f": "yume/V115.wav",
+     "id": "V115",
+     "d": 2.1263,
+     "t": "その仕草、さっきも。"
+    },
+    {
+     "f": "yume/V125.wav",
+     "id": "V125",
+     "d": 2.6167,
+     "t": "あ、お茶のいい香り。"
+    },
+    {
+     "f": "yume/V126.wav",
+     "id": "V126",
+     "d": 1.575,
+     "t": "あと一枚か。"
+    }
+   ],
+   "check": [
+    {
+     "f": "yume/V10.wav",
+     "id": "V10",
+     "d": 1.3253,
+     "t": "チェック。"
+    },
+    {
+     "f": "yume/V11.wav",
+     "id": "V11",
+     "d": 0.9512,
+     "t": "チェックです。"
+    },
+    {
+     "f": "yume/V12.wav",
+     "id": "V12",
+     "d": 0.7739,
+     "t": "このままで。"
+    },
+    {
+     "f": "yume/V13.wav",
+     "id": "V13",
+     "d": 0.7941,
+     "t": "チェックで。"
+    },
+    {
+     "f": "yume/V68.wav",
+     "id": "V68",
+     "d": 0.9347,
+     "t": "チェックします。"
+    },
+    {
+     "f": "yume/V69.wav",
+     "id": "V69",
+     "d": 0.8465,
+     "t": "そのままで。"
+    },
+    {
+     "f": "yume/V70.wav",
+     "id": "V70",
+     "d": 1.5355,
+     "t": "私はチェック。"
+    }
+   ],
+   "call": [
+    {
+     "f": "yume/V14.wav",
+     "id": "V14",
+     "d": 1.3126,
+     "t": "コール。"
+    },
+    {
+     "f": "yume/V15.wav",
+     "id": "V15",
+     "d": 0.8213,
+     "t": "コールです。"
+    },
+    {
+     "f": "yume/V16.wav",
+     "id": "V16",
+     "d": 1.0885,
+     "t": "ついていきます。"
+    },
+    {
+     "f": "yume/V17.wav",
+     "id": "V17",
+     "d": 0.9753,
+     "t": "同じだけ。"
+    },
+    {
+     "f": "yume/V71.wav",
+     "id": "V71",
+     "d": 0.9361,
+     "t": "合わせます。"
+    },
+    {
+     "f": "yume/V72.wav",
+     "id": "V72",
+     "d": 1.1426,
+     "t": "私もコール。"
+    },
+    {
+     "f": "yume/V73.wav",
+     "id": "V73",
+     "d": 1.0587,
+     "t": "同じ額で。"
+    }
+   ],
+   "bet": [
+    {
+     "f": "yume/V18.wav",
+     "id": "V18",
+     "d": 1.2984,
+     "t": "ベットします。"
+    },
+    {
+     "f": "yume/V19.wav",
+     "id": "V19",
+     "d": 0.7875,
+     "t": "少しだけ。"
+    },
+    {
+     "f": "yume/V20.wav",
+     "id": "V20",
+     "d": 0.7078,
+     "t": "これくらい。"
+    },
+    {
+     "f": "yume/V21.wav",
+     "id": "V21",
+     "d": 1.1617,
+     "t": "まずはこれで。"
+    },
+    {
+     "f": "yume/V74.wav",
+     "id": "V74",
+     "d": 0.8277,
+     "t": "ひとつだけ。"
+    },
+    {
+     "f": "yume/V75.wav",
+     "id": "V75",
+     "d": 1.1615,
+     "t": "ここに置きます。"
+    },
+    {
+     "f": "yume/V76.wav",
+     "id": "V76",
+     "d": 0.8502,
+     "t": "ベットです。"
+    }
+   ],
+   "raise": [
+    {
+     "f": "yume/V22.wav",
+     "id": "V22",
+     "d": 1.2852,
+     "t": "レイズ。"
+    },
+    {
+     "f": "yume/V23.wav",
+     "id": "V23",
+     "d": 0.5562,
+     "t": "上げます。"
+    },
+    {
+     "f": "yume/V24.wav",
+     "id": "V24",
+     "d": 0.9097,
+     "t": "もう少し。"
+    },
+    {
+     "f": "yume/V25.wav",
+     "id": "V25",
+     "d": 0.7071,
+     "t": "レイズです。"
+    },
+    {
+     "f": "yume/V26.wav",
+     "id": "V26",
+     "d": 0.9643,
+     "t": "少し足します。"
+    },
+    {
+     "f": "yume/V77.wav",
+     "id": "V77",
+     "d": 0.9827,
+     "t": "上げますね。"
+    },
+    {
+     "f": "yume/V78.wav",
+     "id": "V78",
+     "d": 1.1145,
+     "t": "少し上に。"
+    },
+    {
+     "f": "yume/V79.wav",
+     "id": "V79",
+     "d": 1.2138,
+     "t": "じゃ、レイズ。"
+    }
+   ],
+   "reraise": [
+    {
+     "f": "yume/V27.wav",
+     "id": "V27",
+     "d": 0.7115,
+     "t": "リレイズ。"
+    },
+    {
+     "f": "yume/V80.wav",
+     "id": "V80",
+     "d": 1.1487,
+     "t": "さらに上げます。"
+    },
+    {
+     "f": "yume/V81.wav",
+     "id": "V81",
+     "d": 0.9484,
+     "t": "もう一回。"
+    }
+   ],
+   "fold": [
+    {
+     "f": "yume/V30.wav",
+     "id": "V30",
+     "d": 1.3693,
+     "t": "おります。"
+    },
+    {
+     "f": "yume/V82.wav",
+     "id": "V82",
+     "d": 0.7827,
+     "t": "やめときます。"
+    },
+    {
+     "f": "yume/V83.wav",
+     "id": "V83",
+     "d": 0.9134,
+     "t": "パスします。"
+    },
+    {
+     "f": "yume/V84.wav",
+     "id": "V84",
+     "d": 0.9506,
+     "t": "ここはおります。"
+    }
+   ],
+   "allin": [
+    {
+     "f": "yume/V34.wav",
+     "id": "V34",
+     "d": 1.4884,
+     "t": "オールイン。"
+    },
+    {
+     "f": "yume/V85.wav",
+     "id": "V85",
+     "d": 1.3762,
+     "t": "全部、いきます。"
+    },
+    {
+     "f": "yume/V86.wav",
+     "id": "V86",
+     "d": 1.0475,
+     "t": "残りも全部。"
+    },
+    {
+     "f": "yume/V87.wav",
+     "id": "V87",
+     "d": 2.2435,
+     "t": "勇気を出して、全部。"
+    },
+    {
+     "f": "yume/V88.wav",
+     "id": "V88",
+     "d": 0.9061,
+     "t": "私もオールイン！"
+    },
+    {
+     "f": "yume/V89.wav",
+     "id": "V89",
+     "d": 1.4575,
+     "t": "これが私の全部。"
+    },
+    {
+     "f": "yume/V117.wav",
+     "id": "V117",
+     "d": 2.1446,
+     "t": "迷わず、オールイン。"
+    }
+   ],
+   "reveal": [
+    {
+     "f": "yume/V40.wav",
+     "id": "V40",
+     "d": 0.9061,
+     "t": "見せますね。"
+    },
+    {
+     "f": "yume/V41.wav",
+     "id": "V41",
+     "d": 1.156,
+     "t": "私のは、これ。"
+    },
+    {
+     "f": "yume/V90.wav",
+     "id": "V90",
+     "d": 1.2359,
+     "t": "お待たせしました。"
+    },
+    {
+     "f": "yume/V91.wav",
+     "id": "V91",
+     "d": 0.966,
+     "t": "こんな感じです。"
+    },
+    {
+     "f": "yume/V92.wav",
+     "id": "V92",
+     "d": 1.1157,
+     "t": "じゃあ、開きます。"
+    },
+    {
+     "f": "yume/V116.wav",
+     "id": "V116",
+     "d": 1.2018,
+     "t": "見比べましょう。"
+    }
+   ],
+   "win1": [
+    {
+     "f": "yume/V42.wav",
+     "id": "V42",
+     "d": 1.1251,
+     "t": "ちょっと嬉しい。"
+    },
+    {
+     "f": "yume/V43.wav",
+     "id": "V43",
+     "d": 1.1603,
+     "t": "一歩、前進。"
+    },
+    {
+     "f": "yume/V44.wav",
+     "id": "V44",
+     "d": 1.0854,
+     "t": "やった、勝てた。"
+    },
+    {
+     "f": "yume/V93.wav",
+     "id": "V93",
+     "d": 1.0093,
+     "t": "少し増えた。"
+    },
+    {
+     "f": "yume/V94.wav",
+     "id": "V94",
+     "d": 1.0911,
+     "t": "なんだか嬉しい。"
+    },
+    {
+     "f": "yume/V95.wav",
+     "id": "V95",
+     "d": 1.0173,
+     "t": "ほっとしました。"
+    },
+    {
+     "f": "yume/V127.wav",
+     "id": "V127",
+     "d": 2.6596,
+     "t": "帰りにエッグタルト、買おう。"
+    },
+    {
+     "f": "yume/V129.wav",
+     "id": "V129",
+     "d": 2.8348,
+     "t": "照れると、耳が赤くなるの。"
+    }
+   ],
+   "win2": [
+    {
+     "f": "yume/V45.wav",
+     "id": "V45",
+     "d": 1.1015,
+     "t": "こんなにたくさん？"
+    },
+    {
+     "f": "yume/V46.wav",
+     "id": "V46",
+     "d": 1.1092,
+     "t": "夢みたいです。"
+    },
+    {
+     "f": "yume/V47.wav",
+     "id": "V47",
+     "d": 1.2501,
+     "t": "笑顔が止まらない。"
+    },
+    {
+     "f": "yume/V48.wav",
+     "id": "V48",
+     "d": 1.7806,
+     "t": "今の、撮りたかった。"
+    },
+    {
+     "f": "yume/V96.wav",
+     "id": "V96",
+     "d": 1.0445,
+     "t": "こんなにいいの？"
+    },
+    {
+     "f": "yume/V97.wav",
+     "id": "V97",
+     "d": 1.1061,
+     "t": "頬が熱いな。"
+    },
+    {
+     "f": "yume/V98.wav",
+     "id": "V98",
+     "d": 1.1059,
+     "t": "思わず笑っちゃう。"
+    },
+    {
+     "f": "yume/V99.wav",
+     "id": "V99",
+     "d": 1.6867,
+     "t": "素敵なお土産ね。"
+    },
+    {
+     "f": "yume/V118.wav",
+     "id": "V118",
+     "d": 1.2177,
+     "t": "いい旅になりそう。"
+    },
+    {
+     "f": "yume/V128.wav",
+     "id": "V128",
+     "d": 1.532,
+     "t": "絵はがきを送ろう。"
+    }
+   ],
+   "win3": [
+    {
+     "f": "yume/V49.wav",
+     "id": "V49",
+     "d": 1.3855,
+     "t": "最高の夜ですね！"
+    },
+    {
+     "f": "yume/V50.wav",
+     "id": "V50",
+     "d": 2.113,
+     "t": "この瞬間、忘れない。"
+    },
+    {
+     "f": "yume/V51.wav",
+     "id": "V51",
+     "d": 2.1058,
+     "t": "みんなで写真、撮ろう！"
+    },
+    {
+     "f": "yume/V100.wav",
+     "id": "V100",
+     "d": 1.2752,
+     "t": "雑誌の表紙みたい！"
+    },
+    {
+     "f": "yume/V101.wav",
+     "id": "V101",
+     "d": 1.4864,
+     "t": "今日いちばんの笑顔！"
+    },
+    {
+     "f": "yume/V102.wav",
+     "id": "V102",
+     "d": 1.8172,
+     "t": "最後の一枚、撮ろう。"
+    },
+    {
+     "f": "yume/V120.wav",
+     "id": "V120",
+     "d": 1.3929,
+     "t": "今夜の主役は私？"
+    }
+   ],
+   "lose": [
+    {
+     "f": "yume/V52.wav",
+     "id": "V52",
+     "d": 1.1155,
+     "t": "あ、惜しかった。"
+    },
+    {
+     "f": "yume/V53.wav",
+     "id": "V53",
+     "d": 0.8235,
+     "t": "お見事です。"
+    },
+    {
+     "f": "yume/V54.wav",
+     "id": "V54",
+     "d": 1.3124,
+     "t": "一枚、差でしたね。"
+    },
+    {
+     "f": "yume/V103.wav",
+     "id": "V103",
+     "d": 0.8336,
+     "t": "あとちょっと。"
+    },
+    {
+     "f": "yume/V104.wav",
+     "id": "V104",
+     "d": 1.0085,
+     "t": "上手ですね。"
+    },
+    {
+     "f": "yume/V105.wav",
+     "id": "V105",
+     "d": 1.0316,
+     "t": "参りました。"
+    }
+   ],
+   "biglose": [
+    {
+     "f": "yume/V55.wav",
+     "id": "V55",
+     "d": 1.0963,
+     "t": "顔に出てたかな。"
+    },
+    {
+     "f": "yume/V56.wav",
+     "id": "V56",
+     "d": 1.3397,
+     "t": "すっかり読まれました。"
+    },
+    {
+     "f": "yume/V57.wav",
+     "id": "V57",
+     "d": 1.0639,
+     "t": "深呼吸しよう。"
+    },
+    {
+     "f": "yume/V106.wav",
+     "id": "V106",
+     "d": 1.069,
+     "t": "一瞬、迷ったの。"
+    },
+    {
+     "f": "yume/V107.wav",
+     "id": "V107",
+     "d": 1.9276,
+     "t": "思い切りすぎたかな。"
+    },
+    {
+     "f": "yume/V108.wav",
+     "id": "V108",
+     "d": 1.0507,
+     "t": "お茶にしましょう。"
+    },
+    {
+     "f": "yume/V109.wav",
+     "id": "V109",
+     "d": 1.034,
+     "t": "今のは効いたな。"
+    },
+    {
+     "f": "yume/V119.wav",
+     "id": "V119",
+     "d": 2.6193,
+     "t": "ちょっと休憩ね。"
+    }
+   ],
+   "bust": [
+    {
+     "f": "yume/V58.wav",
+     "id": "V58",
+     "d": 1.174,
+     "t": "あれ、もう空っぽ。"
+    },
+    {
+     "f": "yume/V59.wav",
+     "id": "V59",
+     "d": 1.0815,
+     "t": "今日はここまで。"
+    },
+    {
+     "f": "yume/V60.wav",
+     "id": "V60",
+     "d": 1.0581,
+     "t": "楽しかったです。"
+    },
+    {
+     "f": "yume/V110.wav",
+     "id": "V110",
+     "d": 1.0349,
+     "t": "綺麗になくなった。"
+    },
+    {
+     "f": "yume/V111.wav",
+     "id": "V111",
+     "d": 1.0762,
+     "t": "また教えてね。"
+    },
+    {
+     "f": "yume/V112.wav",
+     "id": "V112",
+     "d": 2.1217,
+     "t": "そろそろ帰る時間ね。"
+    },
+    {
+     "f": "yume/V130.wav",
+     "id": "V130",
+     "d": 2.5247,
+     "t": "明日は朝から撮影です。"
+    }
+   ]
+  },
+  "movies": {
+   "D01": {
+    "path": "res://assets/cast/yume/D01.ogv",
+    "seconds": 8,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D02": {
+    "path": "res://assets/cast/yume/D02.ogv",
+    "seconds": 6,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D03": {
+    "path": "res://assets/cast/yume/D03.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04": {
+    "path": "res://assets/cast/yume/D04.ogv",
+    "seconds": 5,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04B": {
+    "path": "res://assets/cast/yume/D04B.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04C": {
+    "path": "res://assets/cast/yume/D04C.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04D": {
+    "path": "res://assets/cast/yume/D04D.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D04E": {
+    "path": "res://assets/cast/yume/D04E.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "D05": {
+    "path": "res://assets/cast/yume/D05.ogv",
+    "seconds": 5,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T01": {
+    "path": "res://assets/cast/yume/T01.ogv",
+    "seconds": 2.5,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T02": {
+    "path": "res://assets/cast/yume/T02.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T03": {
+    "path": "res://assets/cast/yume/T03.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T04": {
+    "path": "res://assets/cast/yume/T04.ogv",
+    "seconds": 4,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T04B": {
+    "path": "res://assets/cast/yume/T04B.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T04C": {
+    "path": "res://assets/cast/yume/T04C.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05": {
+    "path": "res://assets/cast/yume/T05.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05B": {
+    "path": "res://assets/cast/yume/T05B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05C": {
+    "path": "res://assets/cast/yume/T05C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T05D": {
+    "path": "res://assets/cast/yume/T05D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06": {
+    "path": "res://assets/cast/yume/T06.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06B": {
+    "path": "res://assets/cast/yume/T06B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06C": {
+    "path": "res://assets/cast/yume/T06C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T06D": {
+    "path": "res://assets/cast/yume/T06D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T07": {
+    "path": "res://assets/cast/yume/T07.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T07B": {
+    "path": "res://assets/cast/yume/T07B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T07C": {
+    "path": "res://assets/cast/yume/T07C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08": {
+    "path": "res://assets/cast/yume/T08.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08B": {
+    "path": "res://assets/cast/yume/T08B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08C": {
+    "path": "res://assets/cast/yume/T08C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T08D": {
+    "path": "res://assets/cast/yume/T08D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T09": {
+    "path": "res://assets/cast/yume/T09.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T09B": {
+    "path": "res://assets/cast/yume/T09B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10": {
+    "path": "res://assets/cast/yume/T10.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10B": {
+    "path": "res://assets/cast/yume/T10B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10C": {
+    "path": "res://assets/cast/yume/T10C.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T10D": {
+    "path": "res://assets/cast/yume/T10D.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T11": {
+    "path": "res://assets/cast/yume/T11.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T12": {
+    "path": "res://assets/cast/yume/T12.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T12B": {
+    "path": "res://assets/cast/yume/T12B.ogv",
+    "seconds": 2,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T13": {
+    "path": "res://assets/cast/yume/T13.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T14": {
+    "path": "res://assets/cast/yume/T14.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T15": {
+    "path": "res://assets/cast/yume/T15.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "T16": {
+    "path": "res://assets/cast/yume/T16.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C01": {
+    "path": "res://assets/cast/yume/C01.ogv",
+    "seconds": 4,
+    "voice": "V05",
+    "music": "M02",
+    "delay": 2.3,
+    "tempo": 1
+   },
+   "C02": {
+    "path": "res://assets/cast/yume/C02.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03": {
+    "path": "res://assets/cast/yume/C03.ogv",
+    "seconds": 3,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.0856,
+    "tempo": 1
+   },
+   "C03B": {
+    "path": "res://assets/cast/yume/C03B.ogv",
+    "seconds": 3,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.3538,
+    "tempo": 1
+   },
+   "C03C": {
+    "path": "res://assets/cast/yume/C03C.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03D": {
+    "path": "res://assets/cast/yume/C03D.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03E": {
+    "path": "res://assets/cast/yume/C03E.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M03",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C03F": {
+    "path": "res://assets/cast/yume/C03F.ogv",
+    "seconds": 3,
+    "voice": "V85",
+    "music": "M03",
+    "delay": 0.1,
+    "tempo": 1
+   },
+   "C04": {
+    "path": "res://assets/cast/yume/C04.ogv",
+    "seconds": 4,
+    "voice": "V41",
+    "music": "M03",
+    "delay": 0.449,
+    "tempo": 1
+   },
+   "C05": {
+    "path": "res://assets/cast/yume/C05.ogv",
+    "seconds": 2.5,
+    "voice": "V42",
+    "music": "",
+    "delay": 1.3083,
+    "tempo": 1
+   },
+   "C05B": {
+    "path": "res://assets/cast/yume/C05B.ogv",
+    "seconds": 2.5,
+    "voice": "V43",
+    "music": "",
+    "delay": 1.23,
+    "tempo": 1
+   },
+   "C05C": {
+    "path": "res://assets/cast/yume/C05C.ogv",
+    "seconds": 2.5,
+    "voice": "V44",
+    "music": "",
+    "delay": 1.3137,
+    "tempo": 1
+   },
+   "C05D": {
+    "path": "res://assets/cast/yume/C05D.ogv",
+    "seconds": 2.5,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C06": {
+    "path": "res://assets/cast/yume/C06.ogv",
+    "seconds": 4,
+    "voice": "V45",
+    "music": "M04",
+    "delay": 2.25,
+    "tempo": 1
+   },
+   "C06B": {
+    "path": "res://assets/cast/yume/C06B.ogv",
+    "seconds": 4,
+    "voice": "V48",
+    "music": "M04",
+    "delay": 1.425,
+    "tempo": 1
+   },
+   "C06C": {
+    "path": "res://assets/cast/yume/C06C.ogv",
+    "seconds": 4,
+    "voice": "V46",
+    "music": "M04",
+    "delay": 2.8301,
+    "tempo": 1
+   },
+   "C06D": {
+    "path": "res://assets/cast/yume/C06D.ogv",
+    "seconds": 4,
+    "voice": "V47",
+    "music": "M04",
+    "delay": 0.35,
+    "tempo": 1
+   },
+   "C06E": {
+    "path": "res://assets/cast/yume/C06E.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M04",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C07": {
+    "path": "res://assets/cast/yume/C07.ogv",
+    "seconds": 6,
+    "voice": "V49",
+    "music": "M04",
+    "delay": 2.08,
+    "tempo": 1
+   },
+   "C08": {
+    "path": "res://assets/cast/yume/C08.ogv",
+    "seconds": 2.5,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.35,
+    "tempo": 1
+   },
+   "C08B": {
+    "path": "res://assets/cast/yume/C08B.ogv",
+    "seconds": 2.5,
+    "voice": "V53",
+    "music": "",
+    "delay": 1.6117,
+    "tempo": 1
+   },
+   "C08C": {
+    "path": "res://assets/cast/yume/C08C.ogv",
+    "seconds": 2.5,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.69,
+    "tempo": 1
+   },
+   "C08D": {
+    "path": "res://assets/cast/yume/C08D.ogv",
+    "seconds": 2.5,
+    "voice": "",
+    "music": "M06",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C09": {
+    "path": "res://assets/cast/yume/C09.ogv",
+    "seconds": 4,
+    "voice": "V57",
+    "music": "M05",
+    "delay": 2.2075,
+    "tempo": 1
+   },
+   "C09B": {
+    "path": "res://assets/cast/yume/C09B.ogv",
+    "seconds": 3,
+    "voice": "V56",
+    "music": "M05",
+    "delay": 1.2868,
+    "tempo": 1
+   },
+   "C09C": {
+    "path": "res://assets/cast/yume/C09C.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C09D": {
+    "path": "res://assets/cast/yume/C09D.ogv",
+    "seconds": 3,
+    "voice": "V55",
+    "music": "M05",
+    "delay": 1.8181,
+    "tempo": 1
+   },
+   "C09E": {
+    "path": "res://assets/cast/yume/C09E.ogv",
+    "seconds": 3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0,
+    "tempo": 1
+   },
+   "C10": {
+    "path": "res://assets/cast/yume/C10.ogv",
+    "seconds": 5,
+    "voice": "V59",
+    "music": "M05",
+    "delay": 1.287,
+    "tempo": 1
+   }
+  },
+  "pools": {
+   "D01": [
+    "D01"
+   ],
+   "D02": [
+    "D02"
+   ],
+   "D03": [
+    "D03"
+   ],
+   "D04": [
+    "D04",
+    "D04B",
+    "D04C",
+    "D04D",
+    "D04E"
+   ],
+   "D05": [
+    "D05"
+   ],
+   "T01": [
+    "T01"
+   ],
+   "T02": [
+    "T02"
+   ],
+   "T03": [
+    "T03"
+   ],
+   "T04": [
+    "T04",
+    "T04B",
+    "T04C"
+   ],
+   "T05": [
+    "T05",
+    "T05B",
+    "T05C",
+    "T05D"
+   ],
+   "T06": [
+    "T06",
+    "T06B",
+    "T06C",
+    "T06D"
+   ],
+   "T07": [
+    "T07",
+    "T07B",
+    "T07C"
+   ],
+   "T08": [
+    "T08",
+    "T08B",
+    "T08C",
+    "T08D"
+   ],
+   "T09": [
+    "T09",
+    "T09B"
+   ],
+   "T10": [
+    "T10",
+    "T10B",
+    "T10C",
+    "T10D"
+   ],
+   "T11": [
+    "T11"
+   ],
+   "T12": [
+    "T12",
+    "T12B"
+   ],
+   "T13": [
+    "T13"
+   ],
+   "T14": [
+    "T14"
+   ],
+   "T15": [
+    "T15"
+   ],
+   "T16": [
+    "T16"
+   ],
+   "C01": [
+    "C01"
+   ],
+   "C02": [
+    "C02"
+   ],
+   "C03": [
+    "C03",
+    "C03B",
+    "C03C",
+    "C03D",
+    "C03E",
+    "C03F"
+   ],
+   "C04": [
+    "C04"
+   ],
+   "C05": [
+    "C05",
+    "C05B",
+    "C05C",
+    "C05D"
+   ],
+   "C06": [
+    "C06",
+    "C06B",
+    "C06C",
+    "C06D",
+    "C06E"
+   ],
+   "C07": [
+    "C07"
+   ],
+   "C08": [
+    "C08",
+    "C08B",
+    "C08C",
+    "C08D"
+   ],
+   "C09": [
+    "C09",
+    "C09B",
+    "C09C",
+    "C09D",
+    "C09E"
+   ],
+   "C10": [
+    "C10"
+   ]
+  },
+  "art": {
+   "P01": "大厅主视觉",
+   "P01B": "大厅副视觉",
+   "P02": "角色馆",
+   "P03": "我的 · 定妆近景",
+   "P04": "牌桌动作参考",
+   "P05": "圆形头像"
+  },
+  "sounds": {
+   "M01": "主题音乐",
+   "M02": "人物选中",
+   "M03": "全下配乐",
+   "M04": "胜利音乐",
+   "M05": "失败音乐",
+   "M06": "标志动作音效"
+  },
+  "language": "日语"
  }
 }

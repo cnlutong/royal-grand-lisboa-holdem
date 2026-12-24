@@ -8,6 +8,7 @@ Group=hjgame
 UMask=0077
 WorkingDirectory=/var/lib/hjxpj
 Environment=BIND_ADDR=127.0.0.1 PORT=13001 LAN_BEACON=0 PLAYER_DB=/var/lib/hjxpj/players.sqlite3 RUST_LOG=info
+EnvironmentFile=-/etc/hjxpj/livekit.env
 ExecStart=/opt/hjxpj/bin/poker-server
 NoNewPrivileges=yes
 CapabilityBoundingSet=

@@ -1,0 +1,16 @@
+{
+  "id": "D05",
+  "seconds": 5,
+  "length": 5,
+  "ratio": "9:16",
+  "loop": true,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/production/shan-ya/frames/D05.png",
+    "docs/characters/cinema-v1/portraits/02.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P"
+}

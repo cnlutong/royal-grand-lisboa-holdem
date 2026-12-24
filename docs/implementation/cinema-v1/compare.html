@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电影版 V1 · 局外运行对照</title>
+<style>
+*{box-sizing:border-box}body{background:#09110f;color:#f8f2e7;font:15px/1.5 system-ui;margin:0 auto;width:min(94%,900px);padding:16px 0 42px}h1{font-size:21px;margin:0}p,figcaption{color:#bdc6c2}nav{display:flex;gap:6px;flex-wrap:wrap}button{border:1px solid #ffffff24;background:#18231f;color:inherit;padding:10px 12px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:#ffdc9e;background:#362f22;border-color:#c5a26b}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:min(100%,71vh);margin:auto}figure{margin:0}figcaption{text-align:center;margin:14px 0 6px}img{width:100%;display:block}footer{text-align:center;margin-top:12px;color:#dfc291}
+</style>
+<h1>皇家新葡京德扑 · 局外 17 页</h1>
+<p>左侧为归档定稿，右侧为 Godot 4.8 桌面运行截图。可用左右方向键切换。</p>
+<nav></nav>
+<main><figure><figcaption>定稿</figcaption><img alt="定稿"></figure><figure><figcaption>客户端</figcaption><img alt="客户端运行截图"></figure></main>
+<footer></footer>
+<script>
+const names=['大厅','角色馆','创建房间','练习桌','真人桌','返回牌桌','登录','注册','重置密码','保存恢复码','战绩','我的账号','选择头像','大厅设置','牌桌风格','牌型规则','服务器']
+const notes=['账号、玩家 ID 和余额取自本地测试服。','按实际角色顺序排列。点击昵称可编辑，头像另选。','手选九人桌与五名机器人，思考时间在高级设置中。','房号由本地房主创建，练习桌不影响全局筹码。','买入金额来自当前房号的服务端报价。','重连凭据有效时保留独立的快速练习入口。',
+'保留密码显隐和真实连接状态。测试服与发布服地址不同。',
+'注册时保留赠送筹码说明和两次密码校验。',
+'重置时可使用注册或上次重置发放的恢复码。',
+'展示的是隔离测试账号的旧码，已通过重置作废。',
+'测试账号在本地练习桌完成一手，净变化取自本机结算记录。',
+'头像、昵称、ID、邮箱、筹码与手数取自本地测试账号。',
+'点击使用头像后回到角色馆，保存形象时同步到账号。',
+'声音开关即时生效。服务器名称按当前连接显示。',
+'预览使用项目五套真实配色，保存后生效。',
+'按强弱显示十种牌型，点击每行可展开说明。',
+'调试构建连接本地 Rust 服务，保留局域网入口。发布构建固定公测地址。']
+let active=0
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=(i+1)+' '+name
+ b.onclick=()=>show(i)
+ document.querySelector('nav').append(b)
+ return b
+})
+function show(i){
+ active=(i+names.length)%names.length
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===active))
+ const [design,client]=document.images
+ design.src='../../design/cinema-v1/outside/preview/'+(active+1)+'.png'
+ client.src=(active<6?'phase1/':'phase2/')+(active+1)+'.png'
+ document.querySelector('footer').textContent=notes[active]
+}
+document.onkeydown=e=>{if(e.key==='ArrowRight')show(active+1);if(e.key==='ArrowLeft')show(active-1)}
+show(Math.min(17,Math.max(1,parseInt(location.hash.slice(1))||1))-1)
+</script>
+</html>

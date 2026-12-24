@@ -17,7 +17,7 @@ client-godot/
 │   ├── fx/                  表现：CastRotation、TableMotion、FxDirector
 │   └── data/                静态数据：TableThemes
 └── assets/
-    ├── cast/                五名角色的立绘、短片与配乐
+    ├── cast/                七名玩家角色的立绘、短片与配乐
     ├── cinema/              页面与牌桌场景
     ├── voices/              五人语音库与本地生成的荷官提示
     └── fonts/
@@ -44,6 +44,8 @@ client-godot/
 
 ## 本地运行
 
+启用玩家实时语音参见[牌桌实时语音](voice-chat.md)，包括插件安装、服务端配置和双客户端测试。
+
 1. 启动 Rust 服务端（见 [backend.md](backend.md)）。
 2. 首次生成荷官语音：
 
@@ -60,7 +62,7 @@ client-godot/
 
 | 预设 | 导出路径 | 备注 |
 | --- | --- | --- |
-| Android | `build/android/DP-1.1.0-beta.1.apk` | arm64-v8a，申请网络 / Wi-Fi / 组播权限 |
+| Android | `build/android/DP-1.1.0-beta.3.apk` | arm64-v8a，申请网络 / Wi-Fi / 组播权限 |
 | Google Play | `build/android/royal-grand-lisboa-holdem.aab` | arm64-v8a，Gradle 与 JDK 17，详见[首发准备](store-release.md) |
 | iOS | `build/ios/RoyalGrandLisboaHoldem.ipa` | 导出 Xcode 工程后在 Xcode 中签名安装；已配置本地网络权限说明 |
 

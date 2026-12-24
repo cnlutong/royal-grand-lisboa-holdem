@@ -5,7 +5,7 @@ const Style := preload("res://scripts/ui/Lounge.gd")
 const TableArt := preload("res://scripts/ui/CinemaTable.gd")
 const DockButton := preload("res://scripts/ui/TableButton.gd")
 
-signal leave_completed
+signal leave_completed(actor: int)
 signal toast_requested(msg: String, is_error: bool)
 
 var _hud_pad: MarginContainer
@@ -29,6 +29,7 @@ var _seat_pods: Array[SeatPodView] = []
 var _room_code_lbl: Label
 var _blinds_lbl: Label
 var _log_btn: Button
+var _mic_btn: Button
 var _status_pill: PanelContainer
 var _seconds := Style.label("",20)
 var _status_lbl: Label
@@ -49,6 +50,9 @@ var _room_title := Style.label("",13,Style.GOLD)
 var _manage := DockButton.new("管理机器人","sheet",14)
 var _wait_host_lbl: Label
 
+var _preview := ChipStackView.new()
+var _preview_label := Style.label("",12,Style.GOLD)
+var _preview_motion: Tween
 var _action_dock: ActionDockView
 var _sheet: BottomSheet
 
@@ -62,7 +66,7 @@ var _safe_right: int = 12
 var _status_wrap: CenterContainer
 const Panels := preload("res://scripts/ui/TablePanels.gd")
 var _panels: Panels
-var _pot_title := Style.label("底池",16)
+var _pot_title := Style.label("底池",15)
 var _pool_summary := Style.label("",14,Style.GOLD)
 var _waiting_count := Style.label("",16)
 var _declined := -1
@@ -151,6 +155,25 @@ func _on_dealer_tapped(ev: InputEvent) -> void:
 			AudioManager.play_voice(Characters.DEALER_ID,"wink",.85,false)
 
 
+func _preview_wager(amount: int) -> void:
+	if amount == _preview.amount: return
+	if _preview_motion: _preview_motion.kill()
+	_preview.set_stack(amount,24)
+	if amount <= 0: return
+	_preview_label.text = "本次 " + Style.amount(amount)
+	Style.fit_label(_preview_label,109,12)
+	_preview_label.size = Vector2(114,23)
+	_preview_label.position = Vector2((_preview.size.x-114)*.5,-21)
+	_preview.pivot_offset = _preview.size*.5
+	_preview.scale = Vector2(.95,.9)
+	_preview_motion = _preview.create_tween()
+	_preview_motion.tween_property(_preview,"scale",Vector2.ONE,.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func get_wager_origin(seat_idx: int) -> Vector2:
+	if GameState.snapshot.get("mySeatIndex") == seat_idx:
+		return _preview.get_global_rect().get_center()
+	return get_seat_screen_pos(seat_idx)
+
 func get_seat_screen_pos(seat_idx: int) -> Vector2:
 	if seat_idx >= 0 and seat_idx < _seat_pods.size():
 		return _seat_pods[seat_idx].get_global_rect().position
@@ -178,6 +201,7 @@ func _process(_delta: float) -> void:
 		var rem_s := float(deadline - now_ms) / 1000.0
 		if rem_s>0 and rem_s<=5 and _hurry_acted_deadline!=deadline:
 			_hurry_acted_deadline = deadline
+			AudioManager.play_sfx("hurry")
 			AudioManager.play_voice(Characters.DEALER_ID, "hurry", 0.7, false)
 
 
@@ -282,9 +306,15 @@ func _build_ui() -> void:
 
 	_blinds_lbl = Style.label("",14)
 	hud.add_child(_blinds_lbl)
+	_mic_btn = Style.button("","mic_hold",_open_voice_sheet,16,Style.IVORY)
+	hud.add_child(_mic_btn)
 	_log_btn = Style.button("","log",_open_hand_log_sheet,16,Style.IVORY)
 	_log_btn.accessibility_name = "回合日志"
 	hud.add_child(_log_btn)
+	VoiceChat.changed.connect(_update_mic)
+	VoiceChat.notice.connect(func(message):
+		if is_visible_in_tree(): toast_requested.emit(message,false))
+	_update_mic()
 
 	_dock_pad = MarginContainer.new()
 	_dock_pad.anchor_left = 0.0
@@ -301,7 +331,15 @@ func _build_ui() -> void:
 	_dock_pad.add_theme_constant_override("margin_bottom", int(_safe_bottom))
 	add_child(_dock_pad)
 
+	_preview.bankroll = true
+	_preview.set_stack(0,24)
+	_preview.z_index = 25
+	_stage_area.add_child(_preview)
+	_preview_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_preview_label.mouse_filter = MOUSE_FILTER_IGNORE
+	_preview.add_child(_preview_label)
 	_action_dock = ActionDockView.new()
+	_action_dock.preview_changed.connect(_preview_wager)
 	_action_dock.action_submitted.connect(_on_action_submitted)
 	_dock_pad.add_child(_action_dock)
 
@@ -326,19 +364,24 @@ func _build_table_center() -> void:
 	_pot_center.add_child(_pot_pill)
 
 	var ph := HBoxContainer.new()
-	ph.add_theme_constant_override("separation", 6)
+	ph.add_theme_constant_override("separation", 4)
 	ph.alignment = BoxContainer.ALIGNMENT_CENTER
 	ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pot_pill.add_child(ph)
 
-	_pot_chips = ChipStackView.new(0,20,16)
+	_pot_chips = ChipStackView.new(0,16)
 	_pot_chips.bankroll = true
+	_pot_chips.stack_spacing = -4.0
+	_pot_chips.set_stack(0,16)
 	ph.add_child(_pot_chips)
 	ph.add_child(_pot_title)
-	_pot_lbl = Style.label("",22,Style.GOLD)
+	_pot_lbl = Style.label("",20,Style.GOLD)
 	ph.add_child(_pot_lbl)
 
-	ph.add_child(Style.label("›",18,Style.GOLD))
+	# Equal side widths keep the title and amount centered over the board.
+	var arrow := Style.label("›",18,Style.GOLD)
+	arrow.custom_minimum_size.x = _pot_chips.custom_minimum_size.x
+	ph.add_child(arrow)
 	for label in [_pot_title,_pot_lbl]:
 		label.add_theme_color_override("font_shadow_color",Color("#000000aa"))
 		label.add_theme_constant_override("shadow_offset_y",1)
@@ -363,13 +406,13 @@ func _build_table_center() -> void:
 
 	for _i in range(5):
 		var slot := _BoardSlotPanel.new()
-		slot.custom_minimum_size = Vector2(40,62)
+		slot.custom_minimum_size = PlayingCardView.BOARD_SIZE
 		slot.mouse_filter = MOUSE_FILTER_IGNORE
 		slot.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 		_board_row.add_child(slot)
 		_board_slots.append(slot)
 
-		var card := PlayingCardView.new(Vector2(40,62))
+		var card := PlayingCardView.new(PlayingCardView.BOARD_SIZE)
 		card.visible = false
 		slot.add_child(card)
 		_board_cards.append(card)
@@ -420,7 +463,6 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	var street := str(snap.get("street", "waiting"))
 	var waiting := (street == "waiting")
 	var is_sd := (street == "showdown")
-	var bb := maxi(1, int(cfg.get("bigBlind", 20)))
 
 	# Winner amounts & best-5 winning card IDs (focus on Hero's winning hand if Hero won, else Main Pot winners — keeps exact 5 cards lit!)
 	var win_map: Dictionary = {}
@@ -461,9 +503,9 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	_pool_summary.text = "主池 + %d 个边池" % (pots.size()-1) if _pool_summary.visible else ""
 	_pot_title.text = "总池" if _pool_summary.visible else "底池"
 	if _pot_pill.visible:
-		_pot_chips.set_stack(total_pot,bb,16)
+		_pot_chips.set_stack(total_pot,16)
 		_pot_lbl.text = Style.amount(total_pot)
-		Style.fit_label(_pot_lbl,82,22)
+		Style.fit_label(_pot_lbl,82,20)
 		_pot_button.tooltip_text = "查看结算" if is_sd else "查看底池明细"
 
 	# Board cards
@@ -567,6 +609,7 @@ func _ensure_seats(count: int) -> void:
 		var pod := SeatPodView.new(i)
 		pod.sit_requested.connect(_panels.choose_seat)
 		pod.add_bot_requested.connect(_on_add_bot_requested)
+		pod.player_clicked.connect(Panels.player.bind(_sheet))
 		pod.bot_clicked.connect(_panels.bot)
 		pod.hero_chips_clicked.connect(_open_buy_chips_sheet)
 		_seats_layer.add_child(pod)
@@ -591,6 +634,7 @@ func _relayout() -> void:
 	_stage_area.scale = Vector2.ONE*k
 	_stage_area.position = Vector2((size.x-426*k)*.5,top)
 	_stage_area.size = Vector2(426,h)
+	_preview.position = Vector2(298,h-113)
 	_dock_pad.offset_top = -_safe_bottom-100
 	_hud_pad.offset_bottom = _safe_top+44
 	var hud_edge := maxi(2,roundi(_stage_area.position.x))
@@ -628,8 +672,8 @@ func _relayout() -> void:
 			var left := vis <= left_count
 			var count := left_count if left else n-1-left_count
 			var row := left_count-vis if left else vis-left_count-1
-			var lane: int = row if count == 4 else [[0],[0,3],[0,1,3]][count-1][row]
-			var y := 215+lane*114+extra*(.08+lane*.16)
+			# The upper leather rail stays fixed as the felt stretches.
+			var y := lerpf(181.0,557.0+extra*.56,float(row)/maxi(1,count-1))
 			point = Vector2(54 if left else 372,y)
 		if vis==0 and seat_id==null:
 			point = Vector2(188,h-104)
@@ -688,6 +732,25 @@ func go_back() -> void:
 		CinemaCast.cancel()
 	elif not GameState.snapshot.is_empty():
 		_open_menu_sheet()
+
+
+func _update_mic() -> void:
+	_mic_btn.icon = Style.icon("mic" if VoiceChat.transmitting else "mic_hold")
+	_mic_btn.modulate = Color("#61edac") if VoiceChat.transmitting else Color.WHITE
+	_mic_btn.accessibility_name = "麦克风，自由麦" if VoiceChat.hands_free else "麦克风，按住自己的头像说话"
+
+
+func _open_voice_sheet() -> void:
+	var body := _sheet.open_sheet("麦克风",130)
+	var hint := VoiceChat.status()
+	Style.options(body,"",["按键说话","自由麦"],int(VoiceChat.hands_free),func(index):
+		_sheet.close_sheet()
+		VoiceChat.set_free(index == 1))
+	if hint.is_empty():
+		hint = "按住自己的头像说话，松开闭麦。自由麦会持续收音。"
+	var label := Style.label(hint,15,Style.MUTED)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(label)
 
 
 func _open_menu_sheet() -> void:
@@ -785,7 +848,6 @@ static func _result_line(results: Array, me: Dictionary, mine: Variant, seats: A
 
 func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) -> void:
 	var waiting := street == "waiting"
-	_status_pill.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	_status_pill.visible = not waiting
 	_time_bar.hide()
 	_seconds.hide()
@@ -798,7 +860,6 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 		var results = snap.get("showdownResults")
 		_status_lbl.text = _result_line(results if results is Array else [],GameState.get_my_seat(),snap.get("myEvaluatedHand"),snap.seats)
 		_status_lbl.add_theme_font_size_override("font_size",14 if _status_lbl.text.length()>16 else 17)
-		_status_pill.add_theme_stylebox_override("panel",UiTheme.make_panel(Color("#10231ffa"),Style.GOLD,12,1,10,2))
 		_deadline = _next_hand_at_ms
 		_duration = maxi(1,_deadline-_countdown_start)
 		_time_bar.visible = _deadline>0
@@ -808,7 +869,7 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 		var seat = snap.seats[int(snap.presentingSeat)]
 		_status_lbl.text = ""
 		if seat is Dictionary and seat.get("lastAction") is Dictionary:
-			var move: String = {"fold":"弃牌","check":"过牌","call":"跟注","bet":"下注","raise":"加注至","allin":"全下"}.get(seat.lastAction.type,"")
+			var move: String = {"fold":"弃牌","check":"过牌","call":"跟注","bet":"下注","raise":"加注至","allin":"全下"}.get(seat.lastAction.get("displayType", seat.lastAction.type),"")
 			_status_lbl.text = str(seat.name).left(6)+" · "+move
 			if seat.lastAction.get("amount",0)>0:
 				_status_lbl.text += " "+Style.amount(int(seat.lastAction.amount))

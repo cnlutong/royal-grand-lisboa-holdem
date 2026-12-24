@@ -1,0 +1,10 @@
+{
+  "source": "c03/performance/h3-motion/b2/clean.mp4",
+  "source_in": 0.4,
+  "source_out": 2,
+  "voice_ms": 0,
+  "frames": 36,
+  "fps": 30,
+  "loop_overlap": 0,
+  "preview": "clean.mp4"
+}

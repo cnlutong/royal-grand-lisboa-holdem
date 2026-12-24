@@ -16,7 +16,7 @@ flowchart LR
 ```
 
 - **服务端权威**：洗牌、发牌、下注轮转、边池拆分、摊牌结算、机器人决策都在 Rust 服务端完成；客户端只发送操作意图，渲染服务端推送的房间快照。
-- **客户端负责表现**：牌桌 UI、3D 角色、Cut-In 必杀演出、漫画特效、语音与音效全部在 Godot 客户端本地完成，不经过网络传输。
+- **客户端负责表现**：牌桌 UI、角色立绘、视频演出、发牌与筹码特效、语音与音效全部在 Godot 客户端本地完成，不经过网络传输。
 
 ## 组件
 
@@ -24,7 +24,7 @@ flowchart LR
 | --- | --- | --- |
 | `poker-core` | `backend/crates/poker-core` | 纯规则库：牌、牌型评估、边池、房间状态机、机器人 |
 | `poker-server` | `backend/crates/poker-server` | axum HTTP / WebSocket 服务、房间 actor、局域网广播 |
-| Godot 客户端 | `client-godot/` | 移动端 UI、3D 角色与特效、音频、网络 |
+| Godot 客户端 | `client-godot/` | 移动端 UI、角色视频与特效、音频、网络 |
 | 资产管线 | `scripts/` | 离线生成模型、动画、道具、语音、视频，产物写入 `client-godot/assets/` |
 
 ## 连接流程
@@ -39,12 +39,14 @@ flowchart LR
 
 客户端、服务端、资产管线和语音统一使用以下编号：
 
-| ID | 角色 | ID | 角色 |
-| --- | --- | --- | --- |
-| 0 | 龙哥 | 5 | 白石 |
-| 1 | 刃 | 6 | 浅田 美 |
-| 2 | 蝶姐 | 7 | 银成文 |
-| 3 | 红玫 | 99 | 首席荷官 莉莎（晚宴礼服版） |
-| 4 | 莉莎（玩家上桌版） | | |
+| ID | 角色 |
+| --- | --- |
+| 0 | 郑浩南 |
+| 1 | 山鸭 |
+| 2 | 陈瑶 |
+| 3 | 大润发 |
+| 4 | 李国荣 |
 
-人设详情见 [characters/character-bible.md](characters/character-bible.md)。
+编号 99 仅用于荷官提示。角色编号与玩家头像、座位号相互独立。旧资料编号 5–7 在服务端重新打开数据库时归到 0，客户端也兼容旧快照。新桌优先分配不同角色，超过五人时允许复用。
+
+[五人设定集](characters/cinema-v1/index.html) · [客户端资源表](../client-godot/assets/voices/cast.json)

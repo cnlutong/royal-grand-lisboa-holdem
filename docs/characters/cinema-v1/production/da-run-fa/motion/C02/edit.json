@@ -1,0 +1,11 @@
+{
+  "source": "motion/C02/master.mp4",
+  "source_in": 0.07,
+  "source_out": 2.55,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 57,
+  "fps": 30,
+  "loop_overlap": 0,
+  "preview": "C02.mp4"
+}

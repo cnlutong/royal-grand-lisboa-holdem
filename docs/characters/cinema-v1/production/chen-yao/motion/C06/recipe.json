@@ -1,0 +1,16 @@
+{
+  "id": "C06",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V45",
+  "text": "好，终于等到了！",
+  "music": "M04",
+  "refs": [
+    "docs/characters/cinema-v1/production/chen-yao/table.png",
+    "docs/characters/cinema-v1/portraits/03.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/chen-yao/voice-mimo-full/V45.wav",
+  "model": "ME-MiniMax-H3-768P"
+}

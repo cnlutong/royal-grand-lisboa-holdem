@@ -44,7 +44,7 @@ systemctl show hjxpj-backup.service -p Result
 ls -lt /var/backups/hjxpj
 ```
 
-恢复前确认无人对局。停止 hjxpj-tunnel、hjxpj-backup.timer、hjxpj-backup.service 和 hjxpj-game。保留原数据目录及二进制，创建属于 hjgame 的新数据目录，权限 0700。复制选定快照为 players.sqlite3，设属主 hjgame、权限 0600。用 sqlite3 检查 PRAGMA integrity_check 和玩家数量。先启动游戏服务，在本机核对资料、手数和余额，再恢复备份定时器与隧道。失败时停服并切回原目录和二进制。恢复只包含持久化账号数据，登录会话与进行中的牌桌需重建。
+恢复前确认无人对局。停止 hjxpj-tunnel、hjxpj-backup.timer、hjxpj-backup.service 和 hjxpj-game。保留原数据目录及二进制，创建属于 hjgame 的新数据目录，权限 0700。使用 `python3 ops/restore-accounts.py <选定快照> <停服后的最新数据库> <新目录>/players.sqlite3` 生成恢复副本，合并删除记录并撤销会话。若缺少最新删除记录，先核实备份后发生的删号，避免恢复已删除的玩家。检查后，设属主 hjgame、权限 0600。用 sqlite3 检查 PRAGMA integrity_check 和玩家数量。先启动游戏服务，在本机核对资料、手数和余额，再恢复备份定时器与隧道。失败时停服并切回原目录和二进制。恢复只包含持久化账号数据，登录会话与进行中的牌桌需重建。
 
 ## 回归测试
 
@@ -62,9 +62,13 @@ npm test
 
 ## 发布包
 
-Android 1.1.0 Beta 1 使用 versionCode 20。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.1.apk` 和校验文件。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
+官网 Android 1.1.0 Beta 3 使用 versionCode 22。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.3.apk`、校验文件和 android.json。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
 
-在指定测试设备上使用 `adb -s <设备序列号> install -r client-godot/build/android/DP-1.1.0-beta.1.apk` 保留数据升级。若签名不匹配，先查证原证书，避免卸载丢失数据。
+官网 APK 从版本码 22 起在登录前检查 https://hjxpj.win/android.json。未登录时先确认年龄。若本机保存了登录凭据，则先检查更新，再恢复登录。恢复成功直接进入首页，凭据失效或切换账号时再确认年龄。低于 minVersionCode 时必须安装新包，达到最低版本但低于最新版本时可稍后更新。检查失败须重试。版本码 21 仅支持可选提示，更早版本需手动更新。Google Play 和 iOS 不启用这一流程。
+
+后续发布时同步递增 Android 预设的 version/code 与 project.godot 的 config/apk_version_code，更新 version/name、config/version 和 ops/android-beta.sh 中的 APK 文件名。构建脚本核对包内版本，发布顺序见 website/README.md。
+
+在指定测试设备上使用 `adb -s <设备序列号> install -r client-godot/build/android/DP-1.1.0-beta.3.apk` 保留数据升级。若签名不匹配，先查证原证书，避免卸载丢失数据。
 
 Android 使用 arm64-v8a Release 构建，包名为 `com.royalgrandlisboa.holdem`。签名材料和使用说明位于本机私密目录，切勿将该目录打入安装包。后续更新沿用同一签名，每次提高版本号。iOS 导出 Xcode 工程后执行 `python3 ops/ios-plist.py <Info.plist路径>` 清理未使用的空权限声明，再通过 Xcode 构建。免签构建只用于编译检查。
 

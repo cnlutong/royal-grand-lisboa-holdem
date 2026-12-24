@@ -1,0 +1,12 @@
+{
+  "source": "variants/C08B/master.mp4",
+  "source_in": 0,
+  "source_out": 2.17,
+  "voice_ms": 200,
+  "voice_tempo": 1,
+  "frames": 39,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C08B.mp4"
+}

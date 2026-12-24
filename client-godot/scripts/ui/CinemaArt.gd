@@ -48,8 +48,11 @@ func fighter(id: int, studio := false) -> void:
 	queue_redraw()
 
 func account(id: int) -> void:
-	fighter(id)
-	if CinemaCast.has_actor(id): picture = CinemaCast.picture(id,"P03")
+	# Account art must not advance the lobby portrait rotation.
+	art_key = "P03"
+	picture = CinemaCast.picture(id, art_key) if CinemaCast.has_actor(id) else null
+	live = false
+	queue_redraw()
 	account_view = true
 	fraction = .64
 
@@ -66,16 +69,22 @@ func banner(index: int, height: float) -> void:
 func _fade(y: float, end: float, a: Color, b: Color) -> void:
 	draw_polygon(PackedVector2Array([Vector2(0,y),Vector2(size.x,y),Vector2(size.x,end),Vector2(0,end)]),PackedColorArray([a,a,b,b]))
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO,size),BASE)
-	if not picture or size.x < 1:
-		return
+func picture_rect() -> Rect2:
 	var h := banner_height if banner_height else size.y * fraction
 	var width := minf(size.x, h * (1.8 if banner_height else .79))
 	if picture == MACAU:
 		width = minf(size.x,h*1.25)
 	var x := (size.x-width)*.5
-	var rect := Rect2(x,0,width,h)
+	return Rect2(x,0,width,h)
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO,size),BASE)
+	if not picture or size.x < 1:
+		return
+	var rect := picture_rect()
+	var x := rect.position.x
+	var width := rect.size.x
+	var h := rect.size.y
 	var source := picture.get_size()
 	var crop := rect.size / maxf(width/source.x,h/source.y)
 	var origin := Vector2.ZERO

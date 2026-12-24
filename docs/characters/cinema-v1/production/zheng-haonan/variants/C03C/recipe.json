@@ -1,0 +1,17 @@
+{
+  "id": "C03C",
+  "event": "全押",
+  "actor": "zheng-haonan",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 1.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": "M06",
+  "refs": [
+    "docs/characters/cinema-v1/production/zheng-haonan/frames/T09.png"
+  ],
+  "audio": null
+}

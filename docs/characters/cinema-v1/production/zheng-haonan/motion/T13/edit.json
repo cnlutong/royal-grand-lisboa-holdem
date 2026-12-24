@@ -1,0 +1,11 @@
+{
+  "source": "motion/T13/master.mp4",
+  "source_in": 1.21,
+  "source_out": 3.29,
+  "voice_ms": 0,
+  "frames": 42,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "clean.mp4"
+}

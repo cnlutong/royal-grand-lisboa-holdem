@@ -1,0 +1,88 @@
+diff --git a/pkg/service/rtcservice.go b/pkg/service/rtcservice.go
+index af91c07..94b7b38 100644
+--- a/pkg/service/rtcservice.go
++++ b/pkg/service/rtcservice.go
+@@ -521,6 +521,10 @@ func (s *RTCService) serve(w http.ResponseWriter, r *http.Request, needsJoinRequ
+ 		s.mu.Unlock()
+ 	}()
+ 
++	// Gorilla replies to Close inside ReadRequest, before the read loop can
++	// observe the close error. Publish the state before that reply.
++	conn.SetCloseHandler(markClientClose(closedByClient, conn.CloseHandler()))
++
+ 	// websocket established
+ 	sigConn = NewWSSignalConnection(conn, s.limits.SignalMessageSizeLimit)
+ 	pLogger.Debugw("sending initial response", "response", logger.Proto(initialResponse))
+@@ -549,6 +553,10 @@ func (s *RTCService) serve(w http.ResponseWriter, r *http.Request, needsJoinRequ
+ 	// writes one response from the response source to the web socket,
+ 	// returns false if the response pump should stop
+ 	writeResponse := func(msg proto.Message) bool {
++		// A queued response and done may both be ready in the pump's select.
++		if closedByClient.Load() {
++			return false
++		}
+ 		res, ok := msg.(*livekit.SignalResponse)
+ 		if !ok {
+ 			pLogger.Errorw(
+@@ -604,7 +612,12 @@ func (s *RTCService) serve(w http.ResponseWriter, r *http.Request, needsJoinRequ
+ 		}
+ 
+ 		if count, err := sigConn.WriteResponse(res); err != nil {
+-			pLogger.Warnw("error writing to websocket", err)
++			// A write already in progress may lose the race to the close reply.
++			if closedByClient.Load() && errors.Is(err, websocket.ErrCloseSent) {
++				pLogger.Debugw("response overtaken by client close")
++			} else {
++				pLogger.Warnw("error writing to websocket", err)
++			}
+ 			return false
+ 		} else {
+ 			signalStats.AddBytes(uint64(count), true)
+@@ -830,3 +843,12 @@ func readInitialResponse(source routing.MessageSource, timeout time.Duration) (*
+ 		}
+ 	}
+ }
++
++func markClientClose(closed *atomic.Bool, reply func(int, string) error) func(int, string) error {
++	return func(code int, text string) error {
++		if IsWebSocketCloseError(&websocket.CloseError{Code: code}) {
++			closed.Store(true)
++		}
++		return reply(code, text)
++	}
++}
+diff --git a/pkg/service/rtcservice_test.go b/pkg/service/rtcservice_test.go
+index a8c8823..8bf7f71 100644
+--- a/pkg/service/rtcservice_test.go
++++ b/pkg/service/rtcservice_test.go
+@@ -21,7 +21,9 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/gorilla/websocket"
+ 	"github.com/stretchr/testify/require"
++	"go.uber.org/atomic"
+ 	"google.golang.org/protobuf/proto"
+ 
+ 	"github.com/livekit/protocol/auth"
+@@ -162,3 +164,20 @@ func TestStampJoinRequestTime(t *testing.T) {
+ 		}
+ 	})
+ }
++
++func TestMarkClientCloseBeforeReply(t *testing.T) {
++	for _, code := range []int{websocket.CloseNormalClosure, websocket.CloseGoingAway,
++		websocket.CloseNoStatusReceived, websocket.CloseProtocolError} {
++		closed := atomic.NewBool(false)
++		calls := 0
++		handler := markClientClose(closed, func(got int, text string) error {
++			calls++
++			require.Equal(t, code, got)
++			require.Equal(t, "bye", text)
++			require.Equal(t, code != websocket.CloseProtocolError, closed.Load())
++			return websocket.ErrCloseSent
++		})
++		require.ErrorIs(t, handler(code, "bye"), websocket.ErrCloseSent)
++		require.Equal(t, 1, calls)
++	}
++}

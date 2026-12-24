@@ -54,6 +54,7 @@ func bind(p_table_fx: TableMotion, p_table_view: TableView) -> void:
 
 
 func _on_room_left() -> void:
+	AudioManager.stop_sfx()
 	if table_fx: table_fx.clear()
 	if table_view and table_view._table_felt: table_view._table_felt.dealer.stop()
 	CinemaCast.cancel()
@@ -91,19 +92,22 @@ func _on_snapshot(snap: Dictionary) -> void:
 		var me := _find_seat_by_id(snap, GameState.my_player_id)
 		var prev_me := _find_seat_by_id(_prev_snap, GameState.my_player_id)
 		if CinemaCast.has_actor(int(me.get("characterId",-1))) and me.get("hasShownCards", false) and not prev_me.get("hasShownCards", false):
+			AudioManager.play_sfx("reveal")
 			play_action(me,"T12")
 			AudioManager.bark(int(me.characterId), "reveal", 1.0, false)
 	_prev_snap = snap.duplicate(true)
 
 
 func _on_hand_started(_hand_num: int) -> void:
+	AudioManager.stop_sfx()
 	if table_fx: table_fx.clear()
 	CinemaCast.cancel()
 	CinemaCast.hand += 1
 	_idle_at = Time.get_ticks_msec()+5000
 	var local_seat := GameState.get_my_seat()
 	_hand_gen += 1
-	AudioManager.play_sfx("card")
+	if GameState.snapshot.get("street") == "preflop":
+		AudioManager.play_sfx("deal")
 	AudioManager.stop_all_voices()
 	if GameState.snapshot.get("street","preflop")=="preflop" and not _dealer_move("deal"):
 		if not local_seat.is_empty(): play_action(local_seat,"T02" if _hand_num%2 else "T03")
@@ -125,15 +129,18 @@ func _on_hand_started(_hand_num: int) -> void:
 func _on_street_changed(street: String, _cards: Array) -> void:
 	if not (street in ["flop", "turn", "river"]):
 		return
-	AudioManager.play_sfx("card")
+	AudioManager.play_sfx(street)
 	if CinemaCast.mode!="film" and not _dealer_move(street):
 		AudioManager.play_voice(Characters.DEALER_ID, street, 0.85, false)
 
-func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -> void:
+func _on_player_acted(seat_view: Dictionary, action_type: String, paid: int) -> void:
+	var amount := paid
+	if seat_view.get("lastAction") is Dictionary:
+		amount = int(seat_view.lastAction.get("amount",paid)) if action_type=="raise" else paid
 	var char_id := int(seat_view.get("characterId", 0))
 	var s_idx := int(seat_view.get("seatIndex", 0))
 	var is_me := str(seat_view.get("id", "")) == GameState.my_player_id
-	var at := _seat_pos(s_idx)
+	var at := table_view.get_wager_origin(s_idx) if table_view else _seat_pos(s_idx)
 
 	# Suppress idle reactions during betting.
 	_idle_at = Time.get_ticks_msec()+4800
@@ -155,19 +162,19 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 			AudioManager.play_sfx("check")
 			if not dealer_started: AudioManager.bark(char_id, "check", 0.65 if is_me else 0.4, can_interrupt)
 		"call":
-			AudioManager.play_sfx("chip")
+			AudioManager.play_wager("call",paid)
 			if not dealer_started: AudioManager.bark(char_id, "call", 0.75 if is_me else 0.5, can_interrupt)
 			if table_fx:
-				table_fx.chips_fly(at, _pot_pos(), 6, 1)
+				table_fx.chips_fly(at, _pot_pos(), paid, 1)
 		"bet", "raise":
-			AudioManager.play_sfx("chip", 1.5, 1.08)
+			var cue := "bet" if action_type == "bet" else _raise_cue
+			AudioManager.play_wager(cue,paid)
 			if table_fx:
-				table_fx.chips_fly(at, _pot_pos(), 11, 1)
+				table_fx.chips_fly(at, _pot_pos(), paid, 1)
 			var snap := GameState.snapshot
 			var pot := int(snap.get("totalPot", 0))
 			var bb := maxi(1, int(snap.get("config", {}).get("bigBlind", 20)))
 			var big := amount >= int(float(maxi(pot, bb * 4)) * 0.72)
-			var cue := "bet" if action_type == "bet" else _raise_cue
 			if big:
 				if not dealer_started: AudioManager.bark(char_id, cue, 1.0, can_interrupt)
 			else:
@@ -177,11 +184,12 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 func _on_allin(seat_view: Dictionary, amount: int) -> void:
 	var char_id := int(seat_view.get("characterId", 0))
 	var s_idx := int(seat_view.get("seatIndex", 0))
-	var at := _seat_pos(s_idx)
+	var at := table_view.get_wager_origin(s_idx) if table_view else _seat_pos(s_idx)
 
+	AudioManager.play_wager("allin",amount)
 	Input.vibrate_handheld(65)
 
-	if table_fx: table_fx.chips_fly(at,_pot_pos(),12,2)
+	if table_fx: table_fx.chips_fly(at,_pot_pos(),amount,2)
 	if CinemaCast.has_actor(char_id):
 		if not _film(seat_view,"C03"):
 			play_action(seat_view,"T11")
@@ -197,12 +205,17 @@ func _find_seat_by_id(snap: Dictionary, pid: String) -> Dictionary:
 
 
 # Count each payout once, including side pots. A split can still be a net loss.
-static func settlement_cue(seat: Dictionary, results: Array, bb: int) -> String:
+static func settlement_net(seat: Dictionary, results: Array) -> int:
 	var net := -int(seat.get("totalBetThisHand", 0))
 	for pot in results:
 		for winner in pot.get("winners", []):
 			if winner.get("playerId") == seat.get("id"):
 				net += int(winner.get("amount", 0))
+	return net
+
+
+static func settlement_cue(seat: Dictionary, results: Array, bb: int) -> String:
+	var net := settlement_net(seat, results)
 	if net == 0:
 		return ""
 	if net < 0:
@@ -227,6 +240,12 @@ func _on_showdown(results: Array, snap: Dictionary) -> void:
 	var hero := _find_seat_by_id(snap,GameState.my_player_id)
 	var winner := _find_seat_by_id(snap,str(winners[0].get("playerId","")))
 	var subject := hero if not hero.is_empty() and hero.get("status") not in ["folded","sitting-out"] else winner
+	# Camera may follow another winner. Sound and signed amount stay local.
+	var bb := maxi(1, int(snap.get("config", {}).get("bigBlind", 20)))
+	var cue := settlement_cue(hero, results, bb) if not hero.is_empty() else ""
+	AudioManager.play_sfx(cue if cue else "payout")
+	if table_fx and cue:
+		table_fx.show_net(_pot_pos(), settlement_net(hero, results), cue in ["win3", "biglose", "bust"])
 	_cast_result(subject,results,snap)
 	# A player performance takes priority. Avoid announcing a split across unequal side pots.
 	if CinemaCast.active.is_empty() and not AudioManager.is_voice_playing() and results.size()==1:
@@ -243,10 +262,11 @@ func _cast_result(subject: Dictionary, results: Array, snap: Dictionary) -> void
 	for pot in results:
 		for w in pot.get("winners",[]):
 			var idx := int(w.get("seatIndex",-1))
-			if idx>=0 and not paid.has(idx) and table_fx:
-				table_fx.chips_fly(_pot_pos(),_seat_pos(idx),8,1)
-			paid[idx] = true
-	AudioManager.play_sfx("chip")
+			if idx>=0:
+				paid[idx] = int(paid.get(idx,0)) + int(w.get("amount",0))
+	if table_fx:
+		for idx in paid:
+			table_fx.chips_fly(_pot_pos(),_seat_pos(idx),paid[idx],1)
 	var id := int(subject.get("characterId",-1))
 	if not CinemaCast.has_actor(id) or CinemaCast.mode=="film": return
 	var cue := settlement_cue(subject,results,bb)

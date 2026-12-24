@@ -14,9 +14,11 @@ var _auth := preload("res://scripts/ui/AuthView.gd").new()
 var _home: HomeView
 var _lobby: LobbyView
 var _table: TableView
+var _navigation := preload("res://scripts/ui/BottomNavigation.gd").new()
 var _sheet: BottomSheet
 var _table_fx: TableMotion
 var _director: FxDirector
+var _transition := preload("res://scripts/fx/RoomTransition.gd").new()
 var _toast_panel: PanelContainer
 var _toast_lbl: Label
 var _toast_tween: Tween
@@ -31,7 +33,10 @@ func _ready() -> void:
 	_build_tree()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
-	_show_auth()
+	if NetworkClient.account.is_empty():
+		_show_auth()
+	else:
+		_show_home()
 
 
 func _notification(what: int) -> void:
@@ -50,6 +55,9 @@ func _request_back() -> void:
 	if now - _last_back_ms < 250:
 		return
 	_last_back_ms = now
+	if _transition.visible:
+		_transition.stop()
+		return
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit and DisplayServer.virtual_keyboard_get_height() > 0:
 		focus.release_focus()
@@ -116,7 +124,7 @@ func _build_tree() -> void:
 	NetworkClient.login_restored.connect(_show_home)
 	_auth.server_requested.connect(func(): _lobby.open_server_config_sheet())
 	NetworkClient.signed_out.connect(_show_auth)
-	NetworkClient.room_entry_recovered.connect(_show_table)
+	NetworkClient.room_entry_recovered.connect(_show_table.bind(false))
 	NetworkClient.room_restore_failed.connect(func(reason: String):
 		_show_home()
 		show_toast(reason, true)
@@ -124,6 +132,7 @@ func _build_tree() -> void:
 	_stage_root.add_child(_auth)
 
 	_home = HomeView.new()
+	_home.hide()
 	_home.bind_sheet(_sheet)
 	_home.exit_requested.connect(_confirm_exit)
 	_home.entered_room.connect(_show_table)
@@ -138,24 +147,22 @@ func _build_tree() -> void:
 	_lobby.bind_sheet(_sheet)
 	_lobby.entered_room.connect(_show_table)
 	_lobby.back_to_home_requested.connect(_show_home)
-	_lobby.section_requested.connect(func(index: int):
-		_show_home(false)
-		if index == 2:
-			_home._open_records()
-		else:
-			_home._open_account()
-	)
 	_lobby.toast_requested.connect(show_toast)
-	_lobby.preview_allin_requested.connect(_on_preview_allin)
 	_lobby.visible = false
 	_stage_root.add_child(_lobby)
 
 	_table = TableView.new()
 	_table.bind_sheet(_sheet)
-	_table.leave_completed.connect(_show_home)
+	_table.leave_completed.connect(_leave_table)
 	_table.toast_requested.connect(show_toast)
 	_table.visible = false
 	_stage_root.add_child(_table)
+
+	sheet_layer.add_child(_navigation)
+	_navigation.selected.connect(_select_section)
+	for view in [_home, _lobby, _sheet, _sheet._sheet_panel]:
+		view.visibility_changed.connect(_sync_navigation)
+	_sync_navigation()
 
 	# Layer 35: Table motion below dialogs
 	var tfx_layer := CanvasLayer.new()
@@ -168,12 +175,22 @@ func _build_tree() -> void:
 	add_child(_director)
 	_director.bind(_table_fx, _table)
 
+	var transition_layer := CanvasLayer.new()
+	transition_layer.layer = 75
+	add_child(transition_layer)
+	transition_layer.add_child(_transition)
+	_transition.departure_finished.connect(func():
+		if _home.visible and not _sheet.visible and AppSettings.high_fx_quality:
+			_home._showcase.introduce()
+	)
+
 	# Layer 80: Floating Toast banner
 	var toast_layer := CanvasLayer.new()
 	toast_layer.layer = 80
 	add_child(toast_layer)
 
 	_toast_panel = PanelContainer.new()
+	_toast_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_toast_panel.anchor_left = 0.08
 	_toast_panel.anchor_right = 0.92
 	_toast_panel.anchor_top = 0.0
@@ -185,6 +202,11 @@ func _build_tree() -> void:
 	toast_layer.add_child(_toast_panel)
 
 	_toast_lbl = Label.new()
+	_toast_lbl.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_toast_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	_toast_lbl.add_theme_color_override("font_outline_color", Color("#000000bb"))
+	_toast_lbl.add_theme_constant_override("outline_size", 3)
+	_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_toast_lbl.add_theme_font_override("font", UiTheme.font_ui())
@@ -217,13 +239,44 @@ func _apply_safe_area() -> void:
 	_home.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
 	_lobby.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
 	_table.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
+	_navigation.apply_safe_insets(bottom_pad, left_pad, right_pad)
 	_sheet.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
 
 	_toast_panel.offset_top = float(top_pad + 12)
 	_toast_panel.offset_bottom = float(top_pad + 54)
 
 
+func _sync_navigation() -> void:
+	var section := -1
+	if _sheet.visible:
+		if _sheet.page and not _sheet._sheet_panel.visible:
+			section = _sheet.page.nav_index
+	elif _lobby.visible:
+		section = 1
+	elif _home.visible:
+		section = 0
+	_navigation.set_active(section)
+
+
+func _select_section(index: int) -> void:
+	if index == 0:
+		if _lobby.visible:
+			_show_home()
+		elif _sheet.page:
+			_home._return_to_hall()
+		else:
+			_home._reset_stage()
+	elif index == 1:
+		if _lobby.visible:
+			_lobby._stage.rest()
+		else:
+			_show_lobby()
+	else:
+		_show_home(false, index)
+
+
 func _show_auth() -> void:
+	_transition.stop()
 	CinemaCast.cancel()
 	_sheet.close_sheet(true)
 	_home.hide()
@@ -232,7 +285,8 @@ func _show_auth() -> void:
 	_auth.show()
 
 
-func _show_home(play_intro := true) -> void:
+func _show_home(play_intro := true, section := 0) -> void:
+	_transition.stop()
 	CinemaCast.cancel()
 	if NetworkClient.account.is_empty():
 		_show_auth()
@@ -241,14 +295,20 @@ func _show_home(play_intro := true) -> void:
 	_lobby.sync_name()
 	AudioManager.stop_all_voices()
 	_sheet.close_sheet(true)
-	var introduce := play_intro and not _table.visible and not _home.visible
+	var introduce := play_intro and not _home.visible
 	_home.visible = true
 	_lobby.visible = false
 	_table.visible = false
-	_home.on_entered_home(introduce)
+	# Other tabs use the home layout underneath. Draw only when the hall is revealed.
+	match section:
+		2: _home._open_records()
+		3: _home._open_leaderboard()
+		4: _home._open_account()
+		_: _home.on_entered_home(introduce)
 
 
 func _show_lobby() -> void:
+	_transition.stop()
 	CinemaCast.cancel()
 	AudioManager.stop_all_voices()
 	_sheet.close_sheet(true)
@@ -258,7 +318,15 @@ func _show_lobby() -> void:
 	_lobby.on_entered_lobby()
 
 
-func _show_table() -> void:
+func _leave_table(actor: int) -> void:
+	_show_home(false)
+	if _home.visible and not _transition.play(actor, false) and AppSettings.high_fx_quality:
+		_home._showcase.introduce()
+
+
+func _show_table(animate := true) -> void:
+	animate = animate and not _table.visible
+	_transition.stop()
 	CinemaCast.cancel()
 	AudioManager.stop_all_voices()
 	_sheet.close_sheet(true)
@@ -266,23 +334,16 @@ func _show_table() -> void:
 	_lobby.visible = false
 	_table.visible = true
 	_table.on_entered_table()
-	var cid := int(GameState.get_my_seat().get("characterId", -1))
-	if CinemaCast.has_actor(cid):
+	if not animate or GameState.is_my_turn(): return
+	var cid := int(GameState.get_my_seat().get("characterId", AppSettings.character_id))
+	if not _transition.play(cid, true) and CinemaCast.has_actor(cid):
 		_director.play_action(GameState.get_my_seat(),"T01")
 	if cid>=0: AudioManager.play_voice(cid, "sit", 1.0, false)
 
 
-func _on_preview_allin(char_id: int) -> void:
-	if CinemaCast.has_actor(char_id):
-		_lobby._action_badge_lbl.text = "全押"
-		_lobby._stage.clip("C03")
-
-
 func show_toast(msg: String, is_error: bool = false) -> void:
-	var bg := Color("#991b1bf4") if is_error else Color("#065f46f4")
-	_toast_panel.add_theme_stylebox_override("panel", UiTheme.make_panel(bg, UiTheme.GOLD if not is_error else UiTheme.INK, 12, 2, 14, 8))
 	_toast_lbl.text = msg
-	_toast_lbl.add_theme_color_override("font_color", Color.WHITE)
+	_toast_lbl.add_theme_color_override("font_color", Color("#ffaaa1") if is_error else Color.WHITE)
 
 	if _toast_tween and _toast_tween.is_valid():
 		_toast_tween.kill()

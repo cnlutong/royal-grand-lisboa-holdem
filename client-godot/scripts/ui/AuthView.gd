@@ -127,6 +127,7 @@ func _ready() -> void:
 	server.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	server.size_flags_horizontal = SIZE_SHRINK_CENTER
 	column.add_child(server)
+	column.add_child(Style.button("隐私政策与支持", "", func(): OS.shell_open("https://hjxpj.win/privacy/"), 14, Style.MUTED))
 	var waiting := VBoxContainer.new()
 	waiting.size_flags_vertical = SIZE_EXPAND_FILL
 	waiting.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -283,7 +284,7 @@ func _mode(register: bool, reset := false, code := "") -> void:
 		field.clear()
 		if not field.secret:
 			_reveal(field)
-	_message("赠 10,000 枚虚拟筹码，不可提现或兑换" if _register else "")
+	_message("赠 10,000 刀乐，不可提现或兑换" if _register else "")
 	var text := "创建账号" if _register else "登录"
 	if _reset:
 		password.placeholder_text = "新密码（6 至 128 个字符）"

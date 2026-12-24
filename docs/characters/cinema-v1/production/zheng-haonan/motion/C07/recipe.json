@@ -1,0 +1,14 @@
+{
+  "id": "C07",
+  "seconds": 6,
+  "length": 5.9,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V49",
+  "text": "兄弟们，今晚我请客！",
+  "music": "M04",
+  "refs": [
+    "C07",
+    "T09"
+  ]
+}

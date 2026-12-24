@@ -270,7 +270,7 @@ fn room_heads_up_fold_and_privacy() {
     let p1 = room.add_player(
         AddPlayerParams {
             name: "Alice".into(),
-            avatar_id: 0,
+            avatar_id: poker_core::AvatarId::Legacy(0),
             character_id: Some(7),
             seat_index: None,
             buy_in_amount: None,
@@ -282,7 +282,7 @@ fn room_heads_up_fold_and_privacy() {
     let p2 = room.add_player(
         AddPlayerParams {
             name: "Bob".into(),
-            avatar_id: 1,
+            avatar_id: poker_core::AvatarId::Legacy(1),
             character_id: Some(99),
             seat_index: None,
             buy_in_amount: None,
@@ -358,7 +358,7 @@ fn room_mid_game_join_and_rebuy() {
     let p1 = room.add_player(
         AddPlayerParams {
             name: "Host".into(),
-            avatar_id: 0,
+            avatar_id: poker_core::AvatarId::Legacy(0),
             character_id: None,
             seat_index: None,
             buy_in_amount: None,
@@ -370,7 +370,7 @@ fn room_mid_game_join_and_rebuy() {
     let _p2 = room.add_player(
         AddPlayerParams {
             name: "P2".into(),
-            avatar_id: 1,
+            avatar_id: poker_core::AvatarId::Legacy(1),
             character_id: None,
             seat_index: None,
             buy_in_amount: None,
@@ -384,7 +384,7 @@ fn room_mid_game_join_and_rebuy() {
     let p3 = room.add_player(
         AddPlayerParams {
             name: "LateJoiner".into(),
-            avatar_id: 2,
+            avatar_id: poker_core::AvatarId::Legacy(2),
             character_id: None,
             seat_index: None,
             buy_in_amount: Some(2500),
@@ -434,7 +434,7 @@ fn room_short_allin_lockout_and_multi_pot_showdown() {
     let p1 = room.add_player(
         AddPlayerParams {
             name: "P1".into(),
-            avatar_id: 0,
+            avatar_id: poker_core::AvatarId::Legacy(0),
             character_id: None,
             seat_index: None,
             buy_in_amount: Some(1000),
@@ -446,7 +446,7 @@ fn room_short_allin_lockout_and_multi_pot_showdown() {
     let p2 = room.add_player(
         AddPlayerParams {
             name: "P2".into(),
-            avatar_id: 1,
+            avatar_id: poker_core::AvatarId::Legacy(1),
             character_id: None,
             seat_index: None,
             buy_in_amount: Some(130),
@@ -458,7 +458,7 @@ fn room_short_allin_lockout_and_multi_pot_showdown() {
     let p3 = room.add_player(
         AddPlayerParams {
             name: "P3".into(),
-            avatar_id: 2,
+            avatar_id: poker_core::AvatarId::Legacy(2),
             character_id: None,
             seat_index: None,
             buy_in_amount: Some(1000),
@@ -625,7 +625,7 @@ fn room_plays_50_hands_against_4_bots_with_strict_chip_conservation() {
     let host = room.add_player(
         AddPlayerParams {
             name: "Host".into(),
-            avatar_id: 0,
+            avatar_id: poker_core::AvatarId::Legacy(0),
             character_id: Some(0),
             seat_index: None,
             buy_in_amount: None,
@@ -639,7 +639,9 @@ fn room_plays_50_hands_against_4_bots_with_strict_chip_conservation() {
     }
     let roles: HashSet<_> = room.get_snapshot_for(&host.id).seats.into_iter()
         .flatten().map(|seat| seat.character_id).collect();
-    assert_eq!(roles, HashSet::from([0, 1, 2, 3, 4]));
+    assert_eq!(roles.len(), 5);
+    assert!(roles.contains(&0));
+    assert!(roles.iter().all(|&id| id < poker_core::CHARACTER_COUNT));
     assert!(room.start_game(&host.id, 0).ok);
 
     let mut now = 0u64;
@@ -706,7 +708,7 @@ fn room_turn_timeout_and_host_migration() {
     let p1 = room.add_player(
         AddPlayerParams {
             name: "Host".into(),
-            avatar_id: 0,
+            avatar_id: poker_core::AvatarId::Legacy(0),
             character_id: None,
             seat_index: None,
             buy_in_amount: None,
@@ -718,7 +720,7 @@ fn room_turn_timeout_and_host_migration() {
     let p2 = room.add_player(
         AddPlayerParams {
             name: "Guest".into(),
-            avatar_id: 1,
+            avatar_id: poker_core::AvatarId::Legacy(1),
             character_id: None,
             seat_index: None,
             buy_in_amount: None,
@@ -755,7 +757,7 @@ fn disconnected_player_skips_new_hands_and_blinds_until_reconnected() {
     let players: Vec<_> = (0..3)
         .map(|i| room.add_player(AddPlayerParams {
             name: format!("P{i}"),
-            avatar_id: 0,
+            avatar_id: poker_core::AvatarId::Legacy(0),
             character_id: None,
             seat_index: Some(i),
             buy_in_amount: None,
@@ -795,7 +797,7 @@ fn action_presentation_precedes_turn_street_and_settlement() {
             room.add_player(
                 AddPlayerParams {
                     name: format!("P{i}"),
-                    avatar_id: i,
+                    avatar_id: poker_core::AvatarId::Legacy(i),
                     character_id: None,
                     seat_index: None,
                     buy_in_amount: None,
@@ -853,7 +855,7 @@ fn network_player(room: &mut PokerRoom, seat: usize, now: u64) -> InternalPlayer
     room.add_player(
         AddPlayerParams {
             name: format!("P{seat}"),
-            avatar_id: 0,
+            avatar_id: poker_core::AvatarId::Legacy(0),
             character_id: None,
             seat_index: Some(seat),
             buy_in_amount: None,

@@ -1,0 +1,18 @@
+{
+ "event": "小赢",
+ "ratio": "16:9",
+ "seconds": 3,
+ "length": 2.5,
+ "loop": false,
+ "voice": "V44",
+ "music": null,
+ "id": "C05C",
+ "actor": "fukada",
+ "refs": [
+  "docs/characters/cinema-v1/production/fukada/art/P04.png",
+  "docs/characters/cinema-v1/production/fukada/art/P03.png"
+ ],
+ "audio": "docs/characters/cinema-v1/production/fukada/voice-mimo-full/V44.wav",
+ "text": "少しだけ。",
+ "model": "ME-MiniMax-H3-768P"
+}

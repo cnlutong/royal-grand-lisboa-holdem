@@ -30,7 +30,7 @@ impl TableFunds {
             )
             .map_err(|_| UNAVAILABLE)?;
         if changed != 1 {
-            return Err("全局筹码不足，无法买入");
+            return Err("刀乐余额不足，无法买入");
         }
         Ok(())
     }

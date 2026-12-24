@@ -1,0 +1,18 @@
+{
+ "event": "角色馆亮相",
+ "ratio": "9:16",
+ "seconds": 3,
+ "length": 3,
+ "loop": false,
+ "voice": null,
+ "music": null,
+ "id": "D03",
+ "actor": "yume",
+ "refs": [
+  "docs/characters/cinema-v1/production/yume/art/P02.png",
+  "docs/characters/cinema-v1/production/yume/art/P03.png"
+ ],
+ "audio": null,
+ "text": "",
+ "model": "ME-MiniMax-H3-768P"
+}

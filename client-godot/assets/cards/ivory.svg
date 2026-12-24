@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="372" viewBox="0 0 120 186">
+<defs>
+<linearGradient id="paper" x1="0" x2=".6" y1="0" y2="1">
+<stop stop-color="#fffef8"/><stop offset=".52" stop-color="#fffbef"/><stop offset="1" stop-color="#f2e6cf"/>
+</linearGradient>
+</defs>
+<rect x="1" y="1" width="118" height="184" rx="8" fill="url(#paper)"/>
+</svg>

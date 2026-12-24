@@ -1,0 +1,11 @@
+{
+  "source": "motion/C07/master.mp4",
+  "source_in": 0.58,
+  "source_out": 6.48,
+  "voice_ms": 2730,
+  "frames": 177,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C07.mp4"
+}

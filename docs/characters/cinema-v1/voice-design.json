@@ -1,0 +1,84 @@
+{
+  "version": "cinema-v1",
+  "audio": {
+    "format": "wav"
+  },
+  "characters": {
+    "zheng-haonan": {
+      "name": "郑浩南",
+      "desc": "原创虚构角色郑浩南，32岁男性，母语为标准普通话，发音自然清晰。偏低的胸声，温厚有磁性，尾音带一点自然砂感。像在牌桌对面跟熟人近距离说话，平时话不多，关键字落得稳，有分寸也有威严。语速中等，偶有短暂停顿，绝不刻意压嗓，不用播音腔或预告片腔。纯净录音棚干声。",
+      "ref": "先坐，别急，外面还下着雨，等人到齐了咱们再开局，今晚不管多晚散场，我都送大家回去。",
+      "audition": [
+        "我跟。",
+        "我答应过他，今天不退。全押！",
+        "你藏得够深啊。这把，我认。"
+      ],
+      "voice_status": "正式普通话台本第一版，60 条已合成，待实机试听",
+      "samples": [
+        "V11",
+        "V15",
+        "V23",
+        "V36",
+        "V49",
+        "V55"
+      ],
+      "provider": "小米 MiMo 2.5 TTS",
+      "reference": "production/zheng-haonan/voice-mimo/design.wav"
+    },
+    "shan-ya": {
+      "name": "山鸭",
+      "desc": "26岁澳门男性，自然标准普通话。明亮中音，带一点鼻腔共鸣，句头抢半拍，收尾利落。平时嘴角有笑，认真时突然放慢，字字清楚。干声，无配乐。",
+      "ref": "给我留个座！我从后门一路跑过来，连口水都没喝。行了，人到齐了，这把让我先来。",
+      "audition": [
+        "算我一个！",
+        "这把我说了算，全押！",
+        "行，我认。"
+      ],
+      "provider": "小米 MiMo 2.5 TTS",
+      "reference": "production/shan-ya/voice-mimo/design.wav",
+      "voice_status": "已合成 60/60，待试听"
+    },
+    "chen-yao": {
+      "name": "陈瑶",
+      "desc": "30岁女性，自然标准普通话。中低音区，圆润清透，气息平稳，语速从容。重音落在人名和动词上，礼貌微笑，决定时句尾轻落。避免过多气声。干声，无配乐。",
+      "ref": "请坐，您的位子我一直留着。等灯暗下来，我会亲自上台，告诉大家今晚的第一首歌是谁点的。",
+      "audition": [
+        "我也跟。",
+        "这一局，我全押。",
+        "下回我做东。"
+      ],
+      "provider": "小米 MiMo 2.5 TTS",
+      "reference": "production/chen-yao/voice-mimo/design.wav",
+      "voice_status": "已合成 60/60，待试听"
+    },
+    "da-run-fa": {
+      "name": "大润发",
+      "desc": "41岁男性，自然标准普通话。宽厚低音，胸腔共鸣饱满，开口舒展，带轻松笑意。停顿长，话到重点时声音聚拢，沉着有力。干声，无配乐。",
+      "ref": "以前我坐最后一排，整晚都看不清台上。今天这间舞厅随我挑，我还是想坐回老位子。",
+      "audition": [
+        "我跟。",
+        "桌上这些，我全押了。",
+        "好牌，再来。"
+      ],
+      "provider": "小米 MiMo 2.5 TTS",
+      "reference": "production/da-run-fa/voice-mimo/design.wav",
+      "voice_status": "已合成 60/60，待试听"
+    },
+    "li-guorong": {
+      "name": "李国荣",
+      "desc": "31岁香港男性，自然标准普通话。清亮柔和的中音，字头轻，尾音带温暖共鸣。呼吸有节奏，像演出结束后在后台轻声聊天，微笑而不唱歌。干声，无配乐。",
+      "ref": "听见了吗？最后一排还有人在跟着唱。再等一会儿，今晚我想陪大家把最后这首歌唱完。",
+      "audition": [
+        "我陪你跟。",
+        "最后一首，全部押上。",
+        "谢谢你，陪我到最后。"
+      ],
+      "provider": "小米 MiMo 2.5 TTS",
+      "reference": "production/li-guorong/voice-mimo/design.wav",
+      "voice_status": "已合成 60/60，待试听"
+    }
+  },
+  "provider": "小米 MiMo 2.5 TTS",
+  "language": "zh-CN",
+  "model": "mimo-v2.5-tts-voicedesign"
+}

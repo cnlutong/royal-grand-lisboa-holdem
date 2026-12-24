@@ -1,0 +1,18 @@
+{
+  "id": "T04B",
+  "event": "思考",
+  "actor": "zheng-haonan",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 3,
+  "ratio": "1:1",
+  "loop": true,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/standard/zheng-haonan/02.png",
+    "docs/characters/cinema-v1/production/zheng-haonan/frames/T04.png"
+  ],
+  "audio": null
+}

@@ -1,0 +1,152 @@
+{
+  "chen-yao_D04B": {
+    "seam": 0.53,
+    "p95": 1.16,
+    "range": 8.24
+  },
+  "chen-yao_D04C": {
+    "seam": 0.43,
+    "p95": 1.3,
+    "range": 5.84
+  },
+  "chen-yao_D04D": {
+    "seam": 1.46,
+    "p95": 5.43,
+    "range": 15.73
+  },
+  "chen-yao_D04E": {
+    "seam": 0.72,
+    "p95": 5.41,
+    "range": 23.4
+  },
+  "chen-yao_T04B": {
+    "seam": 0.34,
+    "p95": 1.33,
+    "range": 6.14
+  },
+  "chen-yao_T04C": {
+    "seam": 0.31,
+    "p95": 6.37,
+    "range": 12.05
+  },
+  "da-run-fa_D04B": {
+    "seam": 0.53,
+    "p95": 1.16,
+    "range": 8.76
+  },
+  "da-run-fa_D04C": {
+    "seam": 1.36,
+    "p95": 3.72,
+    "range": 10.91
+  },
+  "da-run-fa_D04D": {
+    "seam": 3.73,
+    "p95": 6.61,
+    "range": 22.9
+  },
+  "da-run-fa_D04E": {
+    "seam": 0.84,
+    "p95": 6.62,
+    "range": 20.48
+  },
+  "da-run-fa_T04B": {
+    "seam": 0.55,
+    "p95": 4.88,
+    "range": 11.71
+  },
+  "da-run-fa_T04C": {
+    "seam": 0.47,
+    "p95": 9.11,
+    "range": 16.54
+  },
+  "li-guorong_D04B": {
+    "seam": 0.36,
+    "p95": 0.76,
+    "range": 5.38
+  },
+  "li-guorong_D04C": {
+    "seam": 0.35,
+    "p95": 3.38,
+    "range": 9.53
+  },
+  "li-guorong_D04D": {
+    "seam": 1.15,
+    "p95": 6.28,
+    "range": 16.15
+  },
+  "li-guorong_D04E": {
+    "seam": 0.43,
+    "p95": 3.62,
+    "range": 13.37
+  },
+  "li-guorong_T04B": {
+    "seam": 0.42,
+    "p95": 7.99,
+    "range": 15.61
+  },
+  "li-guorong_T04C": {
+    "seam": 0.36,
+    "p95": 4.08,
+    "range": 9.64
+  },
+  "shan-ya_D04B": {
+    "seam": 0.62,
+    "p95": 0.99,
+    "range": 6.2
+  },
+  "shan-ya_D04C": {
+    "seam": 0.35,
+    "p95": 2.98,
+    "range": 6.74
+  },
+  "shan-ya_D04D": {
+    "seam": 2.46,
+    "p95": 6.3,
+    "range": 17.38
+  },
+  "shan-ya_D04E": {
+    "seam": 1.37,
+    "p95": 5.35,
+    "range": 15.36
+  },
+  "shan-ya_T04B": {
+    "seam": 0.39,
+    "p95": 4.87,
+    "range": 14.6
+  },
+  "shan-ya_T04C": {
+    "seam": 0.24,
+    "p95": 4.63,
+    "range": 9.94
+  },
+  "zheng-haonan_D04B": {
+    "seam": 0.49,
+    "p95": 0.83,
+    "range": 4.35
+  },
+  "zheng-haonan_D04C": {
+    "seam": 1.27,
+    "p95": 1.51,
+    "range": 5.2
+  },
+  "zheng-haonan_D04D": {
+    "seam": 0.91,
+    "p95": 5.06,
+    "range": 17.39
+  },
+  "zheng-haonan_D04E": {
+    "seam": 2.63,
+    "p95": 3.52,
+    "range": 12.5
+  },
+  "zheng-haonan_T04B": {
+    "seam": 0.54,
+    "p95": 1.38,
+    "range": 6.89
+  },
+  "zheng-haonan_T04C": {
+    "seam": 0.42,
+    "p95": 2.29,
+    "range": 5.71
+  }
+}

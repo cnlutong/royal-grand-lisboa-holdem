@@ -1,0 +1,22 @@
+{
+ "actor": "yume",
+ "take": "C08",
+ "frames": 60,
+ "fps": 24,
+ "voice": "V52",
+ "delay": 0.35,
+ "sha256": "aa3a5df9687b059298f7b05b73cecc15d306d27fe1308fd74135cb96481fc1c7",
+ "cuts": [
+  {
+   "source": "motion/C08/master.mp4",
+   "first": 0,
+   "count": 60,
+   "filters": [
+    "scale=1024:576:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=1024:576",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

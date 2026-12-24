@@ -1,0 +1,14 @@
+{
+  "id": "C05",
+  "seconds": 4,
+  "length": 1.5,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V42",
+  "text": "承让。",
+  "music": null,
+  "refs": [
+    "T13",
+    "T09"
+  ]
+}

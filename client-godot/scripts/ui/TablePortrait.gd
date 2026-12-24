@@ -3,9 +3,16 @@ extends Control
 const Art := preload("res://scripts/ui/CinemaArt.gd")
 var face: AtlasTexture
 var highlighted := false
+var mic_on := false
+
 var fighter := -1
 var focus_weight := 0.0
 var directions := PackedVector2Array()
+
+func set_mic(enabled: bool) -> void:
+	if mic_on != enabled:
+		mic_on = enabled
+		queue_redraw()
 
 func emphasize(weight: float) -> void:
 	focus_weight = weight
@@ -38,6 +45,9 @@ func _draw() -> void:
 	if focus_weight>0:
 		draw_arc(center,radius+3,0,TAU,64,Color(1,.74,.36,focus_weight),2.6,true)
 		draw_arc(center,radius+7,0,TAU,64,Color(1,.72,.28,focus_weight*.55),1.2,true)
+
+	if mic_on:
+		draw_arc(center,radius+2,0,TAU,64,Color("#61edac"),3.0,true)
 
 func _draw_face(points: PackedVector2Array, texture: Texture2D) -> void:
 	var uvs := PackedVector2Array()

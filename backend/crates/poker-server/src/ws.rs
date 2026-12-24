@@ -107,7 +107,7 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                     let Some(id) = req_id else { continue };
                     if matches!(
                         env.msg_type.as_str(),
-                        "auth:login" | "auth:register" | "auth:reset"
+                        "auth:login" | "auth:register" | "auth:reset" | "auth:delete"
                     ) {
                         let now = tokio::time::Instant::now();
                         auth_attempts.retain(|t| now.duration_since(*t) < Duration::from_secs(60));
@@ -119,8 +119,10 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                         auth_attempts.push_back(now);
                     }
                     let result = if ctx.is_some()
-                        && !matches!(env.msg_type.as_str(), "auth:me" | "auth:profile")
-                    {
+                        && !matches!(
+                            env.msg_type.as_str(),
+                            "auth:me" | "auth:profile" | "auth:player"
+                        ) {
                         Err("请先离开房间")
                     } else {
                         state
@@ -256,6 +258,25 @@ async fn dispatch_envelope(
             }
         }
 
+        "voice:token" => {
+            let id = req_id?;
+            let Some(bound) = ctx.as_ref() else {
+                return Some(AckEnvelope::err(id, "未加入房间"));
+            };
+            let Some(room) = state.get_room(&bound.room_code).await else {
+                return Some(AckEnvelope::err(id, "房间不存在"));
+            };
+            let (reply, rx) = oneshot::channel();
+            let cmd = RoomCommand::VoiceTicket { player_id: bound.player_id.clone(), reply };
+            if let Err(e) = room.from_connection(conn_id, cmd) {
+                return Some(AckEnvelope::err(id, e));
+            }
+            Some(match rx.await {
+                Ok(Ok(data)) => AckEnvelope::ok(id, Some(data)),
+                Ok(Err(e)) => AckEnvelope::err(id, e),
+                Err(_) => AckEnvelope::err(id, "连接已变更"),
+            })
+        }
         "room:current" => req_id.map(|id| {
             let code = ctx.as_ref().map(|bound| &bound.room_code);
             AckEnvelope::ok(id, Some(json!({"roomCode":code})))

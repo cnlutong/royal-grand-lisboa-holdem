@@ -1,8 +1,7 @@
 extends Node
 
 ## Manages character/dealer voice lines (from res://assets/voices/manifest.json)
-## and synthesized low-latency casino SFX (chips and cards)
-## without requiring external SFX audio packs.
+## and preloaded table effects on a separate bus.
 
 const VOICES_BASE := "res://assets/voices/"
 
@@ -14,10 +13,13 @@ var _last_variant: Dictionary = {} # "char|cue" -> int
 var _variant_bags: Dictionary = {} # "char|cue" -> Array[int] (shuffle bag for even variety)
 var _cooldown_ms: Dictionary = {} # char_id -> int
 var _voice_player: AudioStreamPlayer
+var _clip_gain_db := 0.0
 var _current_voice_char: int = -1
 var _current_voice_cue: String = ""
 var _sfx_pool: Array[AudioStreamPlayer] = []
-var _sfx_cache: Dictionary = {} # name -> AudioStreamWAV
+const SFX_VARIANTS := 5
+const UI_PITCH := [1.0, 0.965, 1.035, 0.93, 1.07]
+var _sfx_cache: Dictionary = {} # cue -> Array of preloaded streams
 
 
 func _ready() -> void:
@@ -113,6 +115,7 @@ func set_muted(muted: bool) -> void:
 	AppSettings.save_settings()
 	_apply_audio_settings()
 	if muted:
+		stop_sfx()
 		stop_all_voices()
 
 
@@ -124,8 +127,26 @@ func set_voice_enabled(enabled: bool) -> void:
 		stop_all_voices()
 
 
+func voice_volume(dealer: bool) -> int:
+	return AppSettings.dealer_volume if dealer else AppSettings.character_volume
+
+
+func set_voice_volume(dealer: bool, percent: int) -> void:
+	var volume := clampi(percent, 0, 100)
+	if dealer:
+		AppSettings.dealer_volume = volume
+	else:
+		AppSettings.character_volume = volume
+	if is_voice_playing() and dealer == (_current_voice_char == Characters.DEALER_ID):
+		if volume == 0:
+			stop_all_voices()
+		else:
+			_voice_player.volume_db = _clip_gain_db + linear_to_db(volume / 100.0)
+
+
 func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool = true, variant: int = -1, gain_db: float = 0.0, start_sec: float = 0.0) -> float:
-	if AppSettings.muted or not AppSettings.voice_enabled:
+	var volume := voice_volume(char_id == Characters.DEALER_ID)
+	if AppSettings.muted or not AppSettings.voice_enabled or volume == 0:
 		return 0.0
 	if chance < 1.0 and randf() > chance:
 		return 0.0
@@ -173,7 +194,8 @@ func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool 
 	_current_voice_cue = cue
 	current_voice_text = str(clip.get("t", ""))
 	_voice_player.stream = stream
-	_voice_player.volume_db = gain_db
+	_clip_gain_db = gain_db
+	_voice_player.volume_db = gain_db + linear_to_db(volume / 100.0)
 	_voice_player.play(start_sec)
 	var manifest_dur := float(clip.get("d", 1.2))
 	var stream_dur := stream.get_length()
@@ -234,22 +256,46 @@ func stop_all_voices() -> void:
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	if AppSettings.muted:
 		return
-	var stream: AudioStream = _sfx_cache.get(sfx_name, null)
-	if stream == null:
+	var bank: Array = _sfx_cache.get(sfx_name, [])
+	if bank.is_empty():
 		return
-	for p in _sfx_pool:
-		if not p.playing:
-			p.stream = stream
-			p.volume_db = volume_db
-			p.pitch_scale = pitch
-			p.play()
-			return
-	# All busy: steal first slot
-	var fallback := _sfx_pool[0]
-	fallback.stream = stream
-	fallback.volume_db = volume_db
-	fallback.pitch_scale = pitch
-	fallback.play()
+	# Keep each cue independent from dialogue and other table sounds.
+	var key := "sfx|" + sfx_name
+	var tone := sfx_name in ["click", "turn_ding"]
+	var index := _next_shuffled_variant(key, UI_PITCH.size() if tone else bank.size())
+	_last_variant[key] = index
+	var player := _sfx_pool[0]
+	for candidate in _sfx_pool:
+		if not candidate.playing:
+			player = candidate
+			break
+	player.stream = bank[0 if tone else index]
+	player.volume_db = volume_db
+	player.pitch_scale = pitch * UI_PITCH[index] if tone else pitch
+	player.play()
+
+
+var _wager_layers: Tween
+
+func play_wager(cue: String, paid: int) -> void:
+	if AppSettings.muted: return
+	play_sfx(cue)
+	if paid <= 0: return
+	if _wager_layers: _wager_layers.kill()
+	var heavy := cue == "allin" or paid >= 10 * int(GameState.snapshot.get("config",{}).get("bigBlind",20))
+	_wager_layers = create_tween()
+	_wager_layers.tween_interval(.045)
+	_wager_layers.tween_callback(play_sfx.bind("chip_slide",-5.0 if heavy else -9.0,1.15))
+	_wager_layers.tween_interval(.31)
+	_wager_layers.tween_callback(play_sfx.bind("chip",-3.0 if heavy else -6.0,.92))
+	if heavy:
+		_wager_layers.tween_interval(.06)
+		_wager_layers.tween_callback(play_sfx.bind("chip",-7.0,1.09))
+
+func stop_sfx() -> void:
+	if _wager_layers: _wager_layers.kill()
+	for player in _sfx_pool:
+		player.stop()
 
 
 func _build_sfx_pool() -> void:
@@ -261,12 +307,20 @@ func _build_sfx_pool() -> void:
 
 
 func _prebake_sfx() -> void:
-	_sfx_cache["click"] = _synth_tone(0.055, 680.0, 920.0, 0.25, 0.08)
-	_sfx_cache["card"] = _synth_noise_burst(0.075, 0.22, 0.7)
-	_sfx_cache["chip"] = _synth_chip_clink()
-	_sfx_cache["check"] = _synth_tone(0.09, 190.0, 110.0, 0.32, 0.0)
-	_sfx_cache["fold"] = _synth_noise_burst(0.12, 0.16, 0.35)
-	_sfx_cache["turn_ding"] = _synth_tone(0.22, 880.0, 1174.66, 0.22, 0.0)
+	_sfx_cache["click"] = [_synth_tone(0.055, 680.0, 920.0, 0.25, 0.08)]
+	for cue in ["chip_slide", "chip", "deal", "flop", "turn", "river", "reveal", "hurry",
+			"fold", "check", "call", "bet", "raise", "reraise", "allin",
+			"payout", "win1", "win2", "win3", "lose", "biglose", "bust"]:
+		var bank: Array[AudioStream] = []
+		for i in range(1, SFX_VARIANTS + 1):
+			var suffix := "" if i == 1 else "_%d" % i
+			var stream := load("res://assets/sfx/%s%s.wav" % [cue, suffix]) as AudioStream
+			if stream:
+				bank.append(stream)
+		_sfx_cache[cue] = bank
+	_sfx_cache["turn_ding"] = [_synth_tone(0.22, 880.0, 1174.66, 0.22, 0.0)]
+
+
 func _make_wav(samples: PackedByteArray, rate: int = 22050) -> AudioStreamWAV:
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
@@ -289,39 +343,5 @@ func _synth_tone(dur: float, f0: float, f1: float, amp: float, noise_mix: float)
 		var env := pow(1.0 - t, 2.2) * minf(1.0, float(i) / 40.0)
 		var s := sin(phase) * (1.0 - noise_mix) + (randf() * 2.0 - 1.0) * noise_mix
 		var sample := int(clampf(s * env * amp, -1.0, 1.0) * 32767.0)
-		data.encode_s16(i * 2, sample)
-	return _make_wav(data, rate)
-
-
-func _synth_noise_burst(dur: float, amp: float, sharpness: float) -> AudioStreamWAV:
-	var rate := 22050
-	var count := int(dur * rate)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	var prev := 0.0
-	for i in range(count):
-		var t := float(i) / float(count)
-		var raw := randf() * 2.0 - 1.0
-		prev = lerpf(prev, raw, sharpness)
-		var env := sin(PI * minf(1.0, t * 2.5)) * pow(1.0 - t, 1.8)
-		var sample := int(clampf(prev * env * amp, -1.0, 1.0) * 32767.0)
-		data.encode_s16(i * 2, sample)
-	return _make_wav(data, rate)
-
-
-func _synth_chip_clink() -> AudioStreamWAV:
-	var rate := 22050
-	var count := int(0.14 * rate)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	for i in range(count):
-		var t := float(i) / float(rate)
-		var env := exp(-t * 34.0)
-		var s := (
-			sin(TAU * 2350.0 * t) * 0.45
-			+ sin(TAU * 3890.0 * t) * 0.35
-			+ sin(TAU * 5720.0 * t) * 0.20
-		)
-		var sample := int(clampf(s * env * 0.32, -1.0, 1.0) * 32767.0)
 		data.encode_s16(i * 2, sample)
 	return _make_wav(data, rate)

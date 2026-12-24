@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最后一排 · 演出轮换审片</title>
+<style>
+*{box-sizing:border-box}body{max-width:1640px;margin:auto;background:#091312;color:#ede8d9;padding:30px 4vw 70px;font:15px/1.6 system-ui}a,small,label{color:#d7b87d;text-decoration:none}a:hover{text-decoration:underline}header,nav,aside,.top,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #69593a;padding-bottom:14px}h1{font:500 clamp(30px,4vw,48px) 'Songti SC',serif;margin:30px 0 4px}p{color:#b4c5bd;margin:0 0 25px}button{font:inherit;color:inherit;cursor:pointer;background:#132420;padding:9px 16px;border:1px solid #28413b;border-radius:4px}button.on,#sequence{background:#e2bf83;border-color:#e2bf83;color:#1c211c}button:focus-visible{outline:2px solid #f6e1bf}nav button{flex:1;display:flex;align-items:center;gap:14px;min-width:145px}nav img{width:44px;height:55px;object-fit:cover;object-position:50% 20%;border-radius:2px}aside{margin:16px 0 32px}.top{justify-content:space-between}h2{font-size:20px;font-weight:500}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}article{padding:10px;border:1px solid #304038;background:#0f1c19;border-radius:5px}article.playing{border-color:#edc783}article img,video{width:100%;display:block;background:#050909;object-fit:contain;max-height:65vh}article img{height:60vh}article div{display:flex;align-items:baseline;justify-content:space-between;padding:5px 0 12px}footer{margin-top:12px;font-size:13px}#hint{margin-top:20px;color:#a6b9b3;font-size:14px}button:disabled{opacity:.5;cursor:default}@media(max-width:600px){nav button{min-width:95px;gap:6px;padding:6px}nav img{width:28px;height:38px}nav,aside{gap:6px}aside button{padding:6px 11px}aside{margin-bottom:10px}body{padding-top:14px}}
+@media(min-width:950px){main.three{grid-template-columns:repeat(3,minmax(0,1fr))}main.two{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(max-width:949px){main.three{grid-template-columns:1fr}}
+</style>
+<header><span>最后一排　/　演出审片</span><a href="review.html">基础素材库 ↗</a><a href="rotation-allin-new.mp4">新增全押 · 15 条</a><a href="rotation-allin-all.mp4">全部全押 · 30 条</a><a href="encore.html">普通话台词</a><a href="variants.csv">增补清单</a></header>
+<h1>同一手牌，不同演法</h1>
+<p>选择人物和事件，连看原版与新拍镜头。选「五人同看」可横向比较同一事件的表演。</p>
+<nav></nav><aside></aside><div class="top"><h2></h2><button id="sequence">按顺序连播</button></div><main></main><p id="hint"></p>
+<script>
+const data=/*MOVIES*/,names=/*NAMES*/,el=s=>document.querySelector(s),seq=el('#sequence')
+let actor=Object.keys(data)[0],eventID='C03',run=0,all=false
+function stop(){run++;document.querySelectorAll('video').forEach(v=>v.pause());seq.textContent='按顺序连播'}
+function button(where,html,active,fn){let b=document.createElement('button');b.innerHTML=html;b.className=active?'on':'';b.onclick=fn;el(where).append(b)}
+function show(){
+ stop()
+ for(let s of ['nav','aside','main'])el(s).replaceChildren()
+ for(let [a,n] of Object.entries(names))button('nav','<img src="production/'+a+'/art/P05.png">'+n,!all&&a===actor,()=>{all=false;actor=a;show()})
+ button('nav','五人同看',all,()=>{all=true;show()})
+ for(let [id,list] of Object.entries(data[actor]))button('aside',id==='P01'?'大厅主视觉':id==='C03'?'全押':list[0].name,id===eventID,()=>{eventID=id;show()})
+ const group=data[actor][eventID],pic=eventID==='P01'
+ seq.hidden=pic
+ el('main').className=group.length%3===0?'three':group.length%2===0?'two':''
+ el('h2').textContent=(all?'五人 · 每人':names[actor])+'　'+group[0].name+'　/　'+group.length+' 版'
+ for(const who of (all?Object.keys(names):[actor]))for(const [index,entry] of data[who][eventID].entries()){
+  const card=document.createElement('article')
+  if(index===0&&all)card.style.gridColumnStart='1'
+  card.innerHTML='<div><b>'+(all?names[who]+'　':'')+entry.label+'</b><small>'+entry.id+'</small></div>'+(pic?'<a href="'+entry.path+'"><img src="'+entry.path+'"></a>':'<video controls playsinline preload="'+(all?'none':'metadata')+'"  src="'+entry.path+'" '+(entry.poster?'poster="'+entry.poster+'"':'')+'></video>')+'<footer><a href="'+entry.path+'">打开单片</a>'+(entry.prompt?'<a href="'+entry.prompt+'">分镜</a>':'')+(entry.ogv?'<a href="'+entry.ogv+'">OGV</a><a href="'+entry.ogv.replace(entry.id+'.ogv','master.mp4')+'">母片</a>':'')+'<small>'+(entry.info||'')+'</small></footer>'
+  el('main').append(card)
+  const v=card.querySelector('video')
+  if(v&&!entry.poster)v.preload='metadata'
+  if(v&&['D04','T04'].includes(eventID)){let loop=document.createElement('button');loop.textContent='循环';loop.onclick=()=>{v.loop=!v.loop;loop.classList.toggle('on',v.loop)};card.querySelector('footer').append(loop)}
+  if(v){v.onplay=()=>{document.querySelectorAll('video').forEach(other=>{if(other!==v)other.pause()});card.classList.add('playing')};v.onpause=()=>card.classList.remove('playing')}
+ }
+ el('#hint').textContent=pic?'竖幅主视觉按手机竖屏设计。保留原版供小图使用。':eventID==='D04'?'独立待机循环，适合在两手之间切换。':eventID.startsWith('T')?'短动作保留无声画面，语音由牌局独立调度。':'MP4 用于带声审片。OGV 为无声游戏画面，角色语音和音乐分轨。'
+}
+seq.onclick=async()=>{
+ if(seq.textContent==='停止连播'){stop();return}
+ stop();let id=run;seq.textContent='停止连播'
+ for(const v of document.querySelectorAll('video')){
+  if(id!==run)return
+  v.loop=false;v.closest("article").querySelector("footer button")?.classList.remove("on");v.currentTime=0
+  if(all||innerWidth<950)v.scrollIntoView({block:'center'})
+  try{await v.play()}catch{stop();return}
+  await new Promise(resolve=>{v.onended=resolve;v.onpause=()=>{v.closest('article').classList.remove('playing');if(!v.ended&&id===run){run++;seq.textContent='按顺序连播'}resolve()}})
+ }
+ if(id===run)stop()
+}
+show()
+</script></html>

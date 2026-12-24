@@ -31,7 +31,7 @@ pub const BOT_QUIRKS: [BotQuirk; 9] = [
     BotQuirk::SmallBets,
 ];
 
-pub const BOT_NAMES: [&str; 5] = ["郑浩南", "山鸭", "陈瑶", "大润发", "李国荣"];
+pub const BOT_NAMES: [&str; 7] = ["郑浩南", "山鸭", "陈瑶", "大润发", "李国荣", "深田很美", "三下有芽"];
 
 #[derive(Debug, Clone, Default)]
 pub struct BotMood {

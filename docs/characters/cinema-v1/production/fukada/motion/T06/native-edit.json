@@ -1,0 +1,22 @@
+{
+ "actor": "fukada",
+ "take": "T06",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "a183ffe4b2006125bd87edc62220029ffc08f42a6e300ea10c15cddd5c6f9a77",
+ "cuts": [
+  {
+   "source": "motion/T06/master.mp4",
+   "first": 6,
+   "count": 48,
+   "filters": [
+    "scale=512:512:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=512:512",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}

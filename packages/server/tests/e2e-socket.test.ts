@@ -52,7 +52,7 @@ describe('Full Server & Socket.IO Multiplayer Integration', () => {
     const htmlRes = await fetch(`${baseUrl}/`);
     expect(htmlRes.status).toBe(200);
     const html = await htmlRes.text();
-    expect(html).toContain('皇家新葡京德普');
+    expect(html).toContain('皇家新葡京德扑');
   });
 
   it('supports room creation, room-code join, mid-game chip buy-in, and reconnect', async () => {

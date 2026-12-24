@@ -1,0 +1,16 @@
+{
+  "id": "C02",
+  "seconds": 4,
+  "length": 1.9,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": "M06",
+  "refs": [
+    "docs/characters/cinema-v1/production/da-run-fa/table.png",
+    "docs/characters/cinema-v1/portraits/04.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P"
+}

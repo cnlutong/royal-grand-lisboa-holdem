@@ -1,0 +1,22 @@
+{
+ "actor": "fukada",
+ "take": "room_out",
+ "frames": 48,
+ "fps": 24,
+ "voice": "",
+ "delay": 0,
+ "sha256": "a9a5f1af9a423a3aa1a2353306d0e54aaaece572f2dc75bd0006f2af0bcf507d",
+ "cuts": [
+  {
+   "source": "rooms/holdem/room_out/master.mp4",
+   "first": 6,
+   "count": 48,
+   "filters": [
+    "scale=576:1024:force_original_aspect_ratio=increase:flags=lanczos",
+    "crop=576:1024",
+    "setsar=1",
+    "format=yuv420p"
+   ]
+  }
+ ]
+}
