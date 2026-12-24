@@ -32,8 +32,13 @@ func update(s: Dictionary) -> void:
 			history.erase(history.keys()[0])
 	if sheet.visible and current=="ledger" and not sheet.closing:
 		ledger()
-	if current=="pools" and s.street=="showdown":
-		sheet.close_sheet(true)
+	if current=="pools" and sheet.visible and not sheet.closing:
+		if s.street in ["showdown","waiting"] or GameState.is_my_turn():
+			sheet.close_sheet(true)
+		else:
+			var offset := sheet._scroll.scroll_vertical
+			pools()
+			sheet._scroll.set_deferred("scroll_vertical",offset)
 
 static func signed(n: int) -> String:
 	return ("+" if n>0 else ("−" if n<0 else ""))+Style.amount(n)
@@ -330,7 +335,18 @@ func logs(index := -1) -> void:
 
 func pools() -> void:
 	var s := GameState.snapshot
-	var body := open("pools","底池明细",320)
+	var body := open("pools","底池明细",520)
+	pair(body,"本手总底池",Style.amount(int(s.totalPot)),Style.GOLD)
+	pair(body,"玩家","本轮下注  /  本手累计",Style.MUTED)
+	for seat in s.seats:
+		if not seat is Dictionary or int(seat.get("totalBetThisHand",0))<=0:
+			continue
+		var text := str(seat.name)
+		if seat.get("status")=="folded": text += " · 弃牌"
+		var amounts := Style.amount(int(seat.get("betThisStreet",0)))+"  /  "+Style.amount(int(seat.totalBetThisHand))
+		pair(body,text,amounts)
+	if s.pots.size()<2: return
+	line(body,"分池金额及可参与玩家",13,Style.MUTED)
 	for pot in s.pots:
 		pair(body,pot.label,Style.amount(int(pot.amount)),Style.GOLD)
 		var names := PackedStringArray()

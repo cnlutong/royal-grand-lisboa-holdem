@@ -182,3 +182,14 @@ static func amount(value: int) -> String:
 		s = s.insert(pos, ",")
 		pos -= 3
 	return s
+
+## Keep numeric readouts exact while they fit. Reserve ellipses for names.
+static func fit_label(node: Label, width: float, preferred: int, smallest: int = 10) -> float:
+	var font := node.get_theme_font("font")
+	var px := preferred
+	var measured := font.get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	while px > smallest and measured > width:
+		px -= 1
+		measured = font.get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	node.add_theme_font_size_override("font_size",px)
+	return measured

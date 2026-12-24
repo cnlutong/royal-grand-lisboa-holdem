@@ -16,17 +16,14 @@ var _hurry_acted_deadline: int = 0
 var _table_felt: TableArt
 var _closeup := preload("res://scripts/ui/TableCloseup.gd").new()
 
-var _street_label := Style.label("",13,Color("#d2d0bd"))
 var _time_bar := ProgressBar.new()
 var _time_fill := UiTheme.make_panel(Style.GOLD,Color.TRANSPARENT,3,0,0,0)
 var _deadline := 0
 var _duration := 0
 var _last_second := -1
 var _prompt := ""
-var _bet_chips_layer: Control
 var _seats_layer: Control
 var _seat_pods: Array[SeatPodView] = []
-var _bet_stacks: Array[Control] = []
 
 # Minimal top HUD + Live Status Pill
 var _room_code_lbl: Label
@@ -40,9 +37,9 @@ var _status_lbl: Label
 var _center_root: Control
 var _pot_center: CenterContainer
 var _pot_pill: PanelContainer
+var _pot_button := Button.new()
 var _pot_chips: ChipStackView
 var _pot_lbl: Label
-var _side_pots_row: GridContainer
 var _board_row: HBoxContainer
 var _board_slots: Array[PanelContainer] = []
 var _board_cards: Array[PlayingCardView] = []
@@ -155,13 +152,6 @@ func get_seat_screen_pos(seat_idx: int) -> Vector2:
 	return _stage_area.get_global_rect().get_center() if _stage_area else Vector2(215, 460)
 
 
-func get_bet_screen_pos(seat_idx: int) -> Vector2:
-	if seat_idx >= 0 and seat_idx < _bet_stacks.size():
-		var r := _bet_stacks[seat_idx].get_global_rect()
-		return r.get_center()
-	return get_pot_screen_pos()
-
-
 func get_pot_screen_pos() -> Vector2:
 	if _pot_center:
 		return _pot_center.get_global_rect().get_center()
@@ -206,11 +196,6 @@ func _build_ui() -> void:
 	_dealer_tap_zone.z_index = 5
 	_dealer_tap_zone.gui_input.connect(_on_dealer_tapped)
 	_stage_area.add_child(_dealer_tap_zone)
-
-	_bet_chips_layer = Control.new()
-	_bet_chips_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_bet_chips_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stage_area.add_child(_bet_chips_layer)
 
 	# Seats layer (strictly MOUSE_FILTER_IGNORE so center felt CTA is NEVER blocked!)
 	_seats_layer = Control.new()
@@ -321,10 +306,8 @@ func _build_table_center() -> void:
 	_center_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_center_root.z_index = 25
 	_stage_area.add_child(_center_root)
-	_street_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_center_root.add_child(_street_label)
 
-	# Pot pill centered cleanly inside a 220px CenterContainer
+	# Keep the full tap target while drawing directly on the felt.
 	_pot_center = CenterContainer.new()
 	_pot_center.custom_minimum_size = Vector2(220.0, 38.0)
 	_pot_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -333,6 +316,7 @@ func _build_table_center() -> void:
 	_pot_pill = PanelContainer.new()
 	_pot_pill.visible = false
 	_pot_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pot_pill.custom_minimum_size = Vector2(196,42)
 	_pot_pill.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	_pot_center.add_child(_pot_pill)
 
@@ -342,19 +326,28 @@ func _build_table_center() -> void:
 	ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pot_pill.add_child(ph)
 
-	_pot_chips = ChipStackView.new(0,20,22)
+	_pot_chips = ChipStackView.new(0,20,16)
+	_pot_chips.bankroll = true
 	ph.add_child(_pot_chips)
 	ph.add_child(_pot_title)
-	_pot_lbl = Style.label("",22)
+	_pot_lbl = Style.label("",22,Style.GOLD)
 	ph.add_child(_pot_lbl)
 
-	# Side pots mini row
-	_side_pots_row = GridContainer.new()
-	_side_pots_row.columns = 2
-	_side_pots_row.add_theme_constant_override("h_separation", 2)
-	_side_pots_row.add_theme_constant_override("v_separation", 2)
-	_side_pots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_center_root.add_child(_side_pots_row)
+	ph.add_child(Style.label("›",18,Style.GOLD))
+	for label in [_pot_title,_pot_lbl]:
+		label.add_theme_color_override("font_shadow_color",Color("#000000aa"))
+		label.add_theme_constant_override("shadow_offset_y",1)
+	_pot_button.flat = true
+	for state in ["normal","hover","pressed","hover_pressed","focus","disabled"]:
+		_pot_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	_pot_button.accessibility_name = "查看底池明细"
+	_pot_button.focus_mode = FOCUS_NONE
+	_pot_button.pressed.connect(func():
+		if GameState.snapshot.get("street")=="showdown" and _panels.history.has(_panels.hand):
+			_panels.results(_panels.hand)
+		else:
+			_panels.pools())
+	_pot_pill.add_child(_pot_button)
 
 	# 5 dashed community card slots
 	_board_row = HBoxContainer.new()
@@ -457,38 +450,16 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	# Pot & side pots
 	var total_pot := int(snap.get("totalPot", 0))
 	_pot_pill.visible = total_pot > 0 and not waiting
-	if _pot_pill.visible:
-		_pot_chips.set_stack(total_pot,bb,22)
-		_pot_lbl.text = Style.amount(total_pot)
-
-	for c in _side_pots_row.get_children():
-		_side_pots_row.remove_child(c)
-		c.queue_free()
+	# Server totalPot already includes current-street bets and all side pots.
 	var pots: Array = snap.get("pots", [])
-	var runout := _running_out(snap)
-	var summary := (runout or is_sd) and pots.size() == 2
-	_pool_summary.visible = summary
-	var groups := PackedStringArray()
-	for pot in pots:
-		groups.append(str(pot.get("label","池"))+" "+Style.amount(int(pot.amount)))
-	_pool_summary.text = "  ·  ".join(groups)
-	_pool_summary.add_theme_font_size_override("font_size",12 if _pool_summary.text.length()>22 else 14)
-	_pot_title.text = "总池" if runout or is_sd else "底池"
-	_side_pots_row.visible = pots.size() > 1 and not waiting and not summary
-	if _side_pots_row.visible:
-		for i in range(pots.size()):
-			var pp := PanelContainer.new()
-			pp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			pp.add_theme_stylebox_override("panel", UiTheme.make_panel(Color("#0a050bcc"), UiTheme.INK, 7, 1, 2, 1))
-			var pl := Label.new()
-			pl.text = "%s %s" % ["主" if i == 0 else "边%d" % i, UiTheme.format_short(int(pots[i].get("amount", 0)))]
-			pl.add_theme_font_override("font", UiTheme.font_ui())
-			pl.add_theme_font_size_override("font_size", 10)
-			pl.add_theme_color_override("font_color", UiTheme.BONE)
-			pp.custom_minimum_size.x = 53
-			pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			pp.add_child(pl)
-			_side_pots_row.add_child(pp)
+	_pool_summary.visible = _pot_pill.visible and pots.size()>1
+	_pool_summary.text = "主池 + %d 个边池" % (pots.size()-1) if _pool_summary.visible else ""
+	_pot_title.text = "总池" if _pool_summary.visible else "底池"
+	if _pot_pill.visible:
+		_pot_chips.set_stack(total_pot,bb,16)
+		_pot_lbl.text = Style.amount(total_pot)
+		Style.fit_label(_pot_lbl,82,22)
+		_pot_button.tooltip_text = "查看结算" if is_sd else "查看底池明细"
 
 	# Board cards
 	_board_row.visible = not waiting
@@ -548,6 +519,12 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	# Refresh live action prompts and showdown results.
 	var my_turn_now := GameState.is_my_turn()
 	_update_status_pill(snap, street, my_turn_now)
+	if not waiting:
+		var width := 186 if is_sd else 206
+		if _seconds.visible: width -= 48
+		var measured := Style.fit_label(_status_lbl,width,17 if is_sd else 18)
+		_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_status_lbl.custom_minimum_size.x = minf(width,ceilf(measured))
 
 	_relayout()
 
@@ -569,19 +546,6 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 			elif sx > cx + 30.0:
 				side_hint = "right"
 		_seat_pods[i].update_seat(sv,snap,is_hero,w_amt,best_ids,can_sit,host,_four_color,side_hint)
-		var bet_box := _bet_stacks[i]
-		var amount := int(sv.get("betThisStreet",0)) if sv is Dictionary else 0
-		bet_box.visible = amount > 0 and not waiting and not is_sd
-		if bet_box.visible:
-			var cs: ChipStackView = bet_box.get_node("Chips")
-			var lbl: Label = bet_box.get_node("Lbl")
-			var caption: Label = bet_box.get_node("Chips/Action")
-			var last: Variant = sv.get("lastAction")
-			var kind := str(last.type) if last is Dictionary else ""
-			caption.text = {"call":"跟注","raise":"加注至","bet":"下注","allin":"全下","sb":"小盲","bb":"大盲"}.get(kind,"投入")
-			cs.set_stack(amount,bb,19)
-			lbl.text = Style.amount(amount)
-			lbl.add_theme_font_size_override("font_size",12 if amount>=10000 else 14)
 
 	_action_dock.update_from_snapshot(snap)
 	_context(snap,ready_cnt,has_empty,win_map)
@@ -592,10 +556,7 @@ func _ensure_seats(count: int) -> void:
 		return
 	for p in _seat_pods:
 		p.queue_free()
-	for b in _bet_stacks:
-		b.queue_free()
 	_seat_pods.clear()
-	_bet_stacks.clear()
 
 	for i in range(count):
 		var pod := SeatPodView.new(i)
@@ -606,31 +567,8 @@ func _ensure_seats(count: int) -> void:
 		_seats_layer.add_child(pod)
 		_seat_pods.append(pod)
 
-		var bet_h := HBoxContainer.new()
-		bet_h.add_theme_constant_override("separation", 3)
-		bet_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bet_h.visible = false
-		bet_h.alignment = BoxContainer.ALIGNMENT_CENTER
-		bet_h.size = Vector2(76,22)
-		var cs := ChipStackView.new(0,20,19)
-		cs.name = "Chips"
-		bet_h.add_child(cs)
-		var lbl := Style.label("",14)
-		lbl.name = "Lbl"
-		bet_h.add_child(lbl)
-		var caption := Style.label("",12,Style.GOLD)
-		caption.name = "Action"
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.size = Vector2(76,18)
-		caption.position = Vector2(0,-18)
-		bet_h.sort_children.connect(func(): caption.position.x = -cs.position.x)
-		cs.add_child(caption)
-		_bet_chips_layer.add_child(bet_h)
-		_bet_stacks.append(bet_h)
 
-
-## A 426-unit stage preserves the rail and card dimensions. Additional height
-## goes into the gaps between seats, never into a third betting row.
+## The two rails flank the shared pot and community cards.
 func _relayout() -> void:
 	if not _action_dock or size.x < 60 or size.y < 120:
 		return
@@ -656,26 +594,22 @@ func _relayout() -> void:
 	_dealer_tap_zone.position = Vector2(149,29)
 	_dealer_tap_zone.size = Vector2(128,119)
 	_center_root.position = Vector2(213,board_y)
-	_street_label.position = Vector2(-100,-112)
-	_street_label.size = Vector2(200,24)
 	_board_row.position = Vector2(-108,-31)
 	_board_row.size = Vector2(216,62)
-	_pot_center.position = Vector2(-110,-85)
-	_side_pots_row.reset_size()
-	_side_pots_row.position = Vector2(-_side_pots_row.size.x*.5,-121-_side_pots_row.size.y)
-	_closeup.fit_above(board_y - 121 - (_side_pots_row.size.y if _side_pots_row.visible else 0.0))
+	_pot_center.position = Vector2(-110,-86)
+	_closeup.fit_above(board_y - 121)
 	_waiting_box.custom_minimum_size = Vector2(200,140)
 	_waiting_box.reset_size()
 	_waiting_box.position = Vector2(-100,-88)
-	_status_wrap.position = Vector2(0,535+extra*.69)
+	_status_wrap.position = Vector2(0,529+extra*.69)
 	_status_wrap.size = Vector2(426,28)
 	_time_bar.position = Vector2(134,568+extra*.69)
 	_time_bar.size = Vector2(158,6)
-	_watch.position = Vector2(0,h-175)
+	_watch.position = Vector2(0,h-51)
 	_watch.size = Vector2(426,22)
-	_watch_hint.position = Vector2(0,h-52)
+	_watch_hint.position = Vector2(0,h-28)
 	_watch_hint.size = Vector2(426,22)
-	_pool_summary.position = Vector2(-111,37)
+	_pool_summary.position = Vector2(-111,-121)
 	_pool_summary.size = Vector2(222,25)
 	var n := _seat_pods.size()
 	var seat_id: Variant = GameState.snapshot.get("mySeatIndex")
@@ -684,24 +618,18 @@ func _relayout() -> void:
 	for seat in n:
 		var vis := (seat-anchor+n)%n
 		var point := Vector2(213,h-76)
-		var bet := Vector2(339,h-114)
 		if vis > 0:
 			# Clockwise order from the lower left up to the dealer and down the right.
 			var left := vis <= left_count
 			var count := left_count if left else n-1-left_count
 			var row := left_count-vis if left else vis-left_count-1
 			var lane: int = row if count == 4 else [[0],[0,3],[0,1,3]][count-1][row]
-			var y := 227+lane*112+extra*(.08+lane*.22)
-			point = Vector2(59 if left else 367,y)
-			var lane_y: float = [244+extra*.08,300+extra*.27,504+extra*.6,610+extra*.77][lane]
-			bet = Vector2(132 if left else 294,lane_y)
+			var y := 215+lane*114+extra*(.08+lane*.16)
+			point = Vector2(54 if left else 372,y)
 		if vis==0 and seat_id==null:
-			point.y = h-116
-			bet = Vector2(316,h-110)
-		_seat_pods[seat].beside_board = absf(point.y-board_y)<50
+			point = Vector2(188,h-104)
 		_seat_pods[seat].position = point
 		_seat_pods[seat].z_index = 20 if vis == 0 else 10
-		_bet_stacks[seat].position = bet-Vector2(38,11)
 
 
 # ---- Actions ----
@@ -850,8 +778,6 @@ static func _result_line(results: Array, me: Dictionary, mine: Variant, seats: A
 
 func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) -> void:
 	var waiting := street == "waiting"
-	var st_cn := str({"preflop":"翻牌前","flop":"翻牌圈","turn":"转牌圈","river":"河牌圈","showdown":"摊牌结算"}.get(street,""))
-	_street_label.text = "" if waiting else "第 %d 手　·　%s" % [int(snap.get("handNumber",0)),st_cn]
 	_status_pill.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	_status_pill.visible = not waiting
 	_time_bar.hide()
@@ -875,8 +801,10 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 		var seat = snap.seats[int(snap.presentingSeat)]
 		_status_lbl.text = ""
 		if seat is Dictionary and seat.get("lastAction") is Dictionary:
-			var move: String = {"fold":"弃牌","check":"过牌","call":"跟注","raise":"加注","allin":"全下"}.get(seat.lastAction.type,"")
+			var move: String = {"fold":"弃牌","check":"过牌","call":"跟注","bet":"下注","raise":"加注至","allin":"全下"}.get(seat.lastAction.type,"")
 			_status_lbl.text = str(seat.name).left(6)+" · "+move
+			if seat.lastAction.get("amount",0)>0:
+				_status_lbl.text += " "+Style.amount(int(seat.lastAction.amount))
 		return
 	if _running_out(snap):
 		_status_lbl.add_theme_font_size_override("font_size",17)

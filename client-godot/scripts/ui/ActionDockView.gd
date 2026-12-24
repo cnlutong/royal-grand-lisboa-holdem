@@ -179,8 +179,6 @@ func _make_pre_btn(title: String, mode: PreAction) -> DockButton:
 
 
 func _refresh_pre_ui() -> void:
-	if _pre_row.visible:
-		_info_lbl.text = "预操作　·　" + ("可提前选择" if _pre == PreAction.NONE else "已选，再点取消")
 	_apply_pre(_pre_cf, _pre == PreAction.CHECK_FOLD)
 	_apply_pre(_pre_check, _pre == PreAction.AUTO_CHECK)
 	_apply_pre(_pre_call, _pre == PreAction.CALL_ANY)
@@ -257,7 +255,6 @@ func update_from_snapshot(snap: Dictionary) -> void:
 		if not in_hand:
 			_pre = PreAction.NONE
 			return
-		_info_lbl.visible = true
 		_pre_row.visible = true
 		_pre_check.visible = (_to_call == 0)
 		_pre_call.set_content(("跟 %s" % Style.amount(call_amt)) if _to_call > 0 else "跟任何")

@@ -67,10 +67,6 @@ func _seat_pos(idx: int) -> Vector2:
 	return table_view.get_seat_screen_pos(idx) if table_view else Vector2(215, 460)
 
 
-func _bet_pos(idx: int) -> Vector2:
-	return table_view.get_bet_screen_pos(idx) if table_view else Vector2(215, 460)
-
-
 func _pot_pos() -> Vector2:
 	return table_view.get_pot_screen_pos() if table_view else Vector2(215, 380)
 
@@ -90,25 +86,6 @@ func _on_snapshot(snap: Dictionary) -> void:
 	elif highest > previous:
 		_raise_cue = "bet" if previous == 0 else ("reraise" if _raised_this_street else "raise")
 		_raised_this_street = previous > 0
-	# Detect street sweep (chips moving from seat bets into center pot)
-	if not _prev_snap.is_empty():
-		var prev_street := str(_prev_snap.get("street", ""))
-		var curr_street := str(snap.get("street", ""))
-		if prev_street != curr_street and curr_street in ["flop", "turn", "river", "showdown"]:
-			var prev_seats: Array = _prev_snap.get("seats", [])
-			var bb := maxi(1, int(snap.get("config", {}).get("bigBlind", 20)))
-			var pot := _pot_pos()
-			var swept := 0
-			for i in range(prev_seats.size()):
-				var ps: Variant = prev_seats[i]
-				if ps is Dictionary and int(ps.get("betThisStreet", 0)) > 0:
-					var bet_amt := int(ps["betThisStreet"])
-					var cnt := clampi(4 + int(bet_amt / bb), 4, 14)
-					if table_fx:
-						table_fx.chips_fly(_bet_pos(i), pot, cnt, 2 if bet_amt >= bb * 20 else 1)
-					swept += 1
-			if swept > 0:
-				AudioManager.play_sfx("chip", 0.0, 1.04)
 	# Voluntary reveal after an uncontested pot. Ignore reconnects and duplicates.
 	if snap.get("street") == "showdown" and _prev_snap.get("street") == "showdown" and snap.get("handNumber") == _prev_snap.get("handNumber") and CinemaCast.mode != "film":
 		var me := _find_seat_by_id(snap, GameState.my_player_id)
@@ -157,7 +134,6 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 	var s_idx := int(seat_view.get("seatIndex", 0))
 	var is_me := str(seat_view.get("id", "")) == GameState.my_player_id
 	var at := _seat_pos(s_idx)
-	var bet := _bet_pos(s_idx)
 
 	# Suppress idle reactions during betting.
 	_idle_at = Time.get_ticks_msec()+4800
@@ -182,11 +158,11 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 			AudioManager.play_sfx("chip")
 			if not dealer_started: AudioManager.bark(char_id, "call", 0.75 if is_me else 0.5, can_interrupt)
 			if table_fx:
-				table_fx.chips_fly(at, bet, 6, 1)
+				table_fx.chips_fly(at, _pot_pos(), 6, 1)
 		"bet", "raise":
 			AudioManager.play_sfx("chip", 1.5, 1.08)
 			if table_fx:
-				table_fx.chips_fly(at, bet, 11, 1)
+				table_fx.chips_fly(at, _pot_pos(), 11, 1)
 			var snap := GameState.snapshot
 			var pot := int(snap.get("totalPot", 0))
 			var bb := maxi(1, int(snap.get("config", {}).get("bigBlind", 20)))
@@ -202,12 +178,11 @@ func _on_allin(seat_view: Dictionary, amount: int) -> void:
 	var char_id := int(seat_view.get("characterId", 0))
 	var s_idx := int(seat_view.get("seatIndex", 0))
 	var at := _seat_pos(s_idx)
-	var bet := _bet_pos(s_idx)
 
 	Input.vibrate_handheld(65)
 
+	if table_fx: table_fx.chips_fly(at,_pot_pos(),12,2)
 	if CinemaCast.has_actor(char_id):
-		if table_fx: table_fx.chips_fly(at,bet,12,2)
 		if not _film(seat_view,"C03"):
 			play_action(seat_view,"T11")
 			if not GameState.is_my_turn() and CinemaCast.mode!="film":

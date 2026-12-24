@@ -28,7 +28,6 @@ var _empty_label := Style.label("",13,Style.MUTED)
 var _empty := Button.new()
 var _content := Control.new()
 var _can_sit := false
-var beside_board := false
 
 func _init(idx: int = 0) -> void:
 	seat_index = idx
@@ -65,7 +64,13 @@ func _init(idx: int = 0) -> void:
 		var card := PlayingCardView.new()
 		_cards.append(card)
 		_content.add_child(card)
+	# Remove excess vertical font metrics, keeping glyphs at full size.
+	var compact := FontVariation.new()
+	compact.base_font = UiTheme.font_ui()
+	compact.spacing_top = -3
+	compact.spacing_bottom = -3
 	for label in [_name,_chips,_role,_badge,_hand,_action,_winner]:
+		label.add_theme_font_override("font",compact)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		label.add_theme_color_override("font_shadow_color",Color("#000000bb"))
@@ -130,11 +135,13 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	_plate.mouse_filter = MOUSE_FILTER_IGNORE if _plate.disabled else MOUSE_FILTER_STOP
 	_plate.accessibility_name = player + (" 补充筹码" if hero else " 调整机器人")
 	_plate.tooltip_text = player+"　"+Style.amount(money)
-	_name.text = player + (" "+tag if tag else "")
+	_name.text = player
+	if tag:
+		var limit := 4 if hero else 3
+		_name.text = (player.left(limit)+"…" if player.length()>limit else player)+" "+tag
 	_name.add_theme_font_size_override("font_size",15 if hero else (11 if _name.text.length()>6 else 13))
 	_name.add_theme_color_override("font_color",Style.GOLD if acting or _is_winner else Style.IVORY)
 	_chips.text = Style.amount(money)
-	_chips.add_theme_font_size_override("font_size",18 if hero else (13 if money>=100000 else 16))
 	_name.modulate = Color(.76,.76,.76) if folded else Color.WHITE
 	_chips.modulate = _name.modulate
 	_role.text = ""
@@ -156,7 +163,6 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	_winner.text = "+"+Style.amount(win_amount)
 	_hand.text = _hand_text(snap,street,folded)
 	_hand.visible = not _hand.text.is_empty()
-	_hand.add_theme_font_size_override("font_size",16 if hero else 11)
 	_action.text = ""
 	if pending:
 		_action.text = "待补 +"+Style.amount(pending)
@@ -167,52 +173,55 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	if street=="waiting" and hero and _badge.text=="主":
 		_badge.text = "房主"
 	_action.visible = not _action.text.is_empty()
+	Style.fit_label(_chips,108 if hero else 90,18 if hero else 14)
+	Style.fit_label(_winner,108 if hero else 90,16 if hero else 13)
+	Style.fit_label(_hand,222 if hero else 92,16 if hero else 12)
+	Style.fit_label(_action,104 if hero else 90,12)
 	if hero:
-		_place(_portrait,-191,-49,97,97)
+		_place(_portrait,-189,-59,94,94)
 		_place(_plate,73,-25,110,85)
-		_place(_name,-192,42,115,23)
-		if street=="waiting" and _badge.text=="房主":
-			_place(_name,-207,42,99,23)
-			_place(_badge,-108,44,34,17)
-		else:
-			_place(_badge,-208,44,18,17)
-		_place(_role,-92,42,34,17)
+		_place(_name,-204,36,124,23)
+		_place(_badge,-202,-58,34 if _badge.text=="房主" else 18,17)
+		_place(_role,-124,-58,34,17)
 		_money.set_stack(money,int(snap.config.bigBlind),22)
 		_money.position = Vector2(127-_money.size.x*.5,-12)
 		_place(_chips,72,17,110,29)
 		_place(_hand,-111,-94,222,25)
-		if seat_view.get("betThisStreet",0):
-			_place(_action,-196,17,100,22)
-		else:
-			_place(_action,75,-40,104,22)
+		_place(_action,75,46,104,22)
 		_place(_winner,72,-68,112,25)
+	elif side=="center":
+		_place(_portrait,-83,-25,50,50)
+		_place(_badge,-88,-26,18,16)
+		_place(_role,-52,-26,32,17)
+		_place(_name,-29,-21,92,21)
+		_place(_chips,-29,1,92,23)
+		_place(_plate,-86,-27,154,56)
+		_place(_winner,-14,-44,90,20)
+		_place(_hand,-46,27,92,18)
+		_place(_action,-46,27,92,18)
+		_action.visible = _action.visible and not _hand.visible
 	else:
-		_place(_portrait,-24.5,-24.5,49,49)
-		_place(_plate,-40,-27,80,96)
-		_place(_name,-41,26,82,19)
-		_place(_chips,-41,44,82,22)
-		_place(_role,10,-28,32 if _role.text=="D/SB" else 23,17)
-		_place(_badge,-34,-26,16,16)
-		_place(_winner,-45,-48,90,22)
-		if side=="center":
-			_place(_portrait,-78,-25,50,50)
-			_place(_badge,-88,-26,18,16)
-			_place(_role,-46,-26,25,17)
-			_place(_name,-29,-21,92,21)
-			_place(_chips,-29,1,92,23)
-			_place(_plate,-86,-27,154,56)
-			_place(_winner,-14,-44,90,20)
-		_place(_hand,-46,27 if side=="center" else 65,92,18)
-		_place(_action,-40,65 if street=="waiting" else -46,80,18)
-		if not pending and snap.get("actingSeat")==null and street in ["flop","preflop","turn","river"] and not folded and int(seat_view.get("totalBetThisHand",0))>0:
-			_action.text = "总投入 "+Style.amount(int(seat_view.totalBetThisHand))
-			_action.show()
-			if side=="center":
-				_place(_action,-50,28,100,20)
-			elif not beside_board:
-				_place(_action,38 if side=="left" else -132,20,94,20)
-			else:
-				_action.hide()
+		# Each rail owns 92 units. At reveal, put the two cards beside
+		# the face within that rail, leaving the central board clear.
+		var left := side=="left"
+		var revealed: bool = seat_view.get("cards") is Array and seat_view.cards.size()==2
+		var top := 13 if revealed else 26
+		if revealed:
+			_place(_portrait,-45 if left else 7,-25,38,38)
+			_place(_role,-46 if left else 13,-3,32,16)
+			if _role.visible: _badge.hide()
+			_place(_badge,-46 if left else 30,-3,16,16)
+		else:
+			_place(_portrait,-24.5,-24.5,49,49)
+			_place(_role,10,-28,32 if _role.text=="D/SB" else 23,17)
+			_place(_badge,-34,-26,16,16)
+		_place(_plate,-46,-28,92,98)
+		_place(_name,-46,top,92,17)
+		_place(_chips,-46,top+17,92,18)
+		_place(_winner,-46,top+35,92,16)
+		_place(_hand,-46,top+35+(16 if _is_winner else 0),92,16)
+		_place(_action,-46,top+35,92,17)
+		_action.visible = _action.visible and not (_is_winner or _hand.visible)
 	_set_cards(seat_view,street,folded,best_ids,four_color,side)
 	queue_redraw()
 
@@ -220,12 +229,13 @@ func _draw() -> void:
 	if not _content.visible:
 		return
 	if _is_hero:
+		draw_style_box(UiTheme.make_panel(Color("#00000099"),Color.TRANSPARENT,6,0,0,0),_name.get_rect())
 		if GameState.is_my_turn():
-			draw_line(Vector2(-154,66),Vector2(-114,66),Style.GOLD,2)
+			draw_line(Vector2(-162,60),Vector2(-122,60),Style.GOLD,2)
 	else:
 		if GameState.get_my_seat().is_empty() and seat_index==0:
 			return
-		draw_style_box(UiTheme.make_panel(Color("#00000066"),Color.TRANSPARENT,5,0,0,0),Rect2(-40,27,80,41))
+		draw_style_box(UiTheme.make_panel(Color("#00000066"),Color.TRANSPARENT,5,0,0,0),Rect2(-46,_name.position.y,92,35))
 
 func _set_cards(seat: Dictionary, street: String, folded: bool, best_ids: Array, four_color: bool, side: String) -> void:
 	var pair: Variant = seat.get("cards")
@@ -246,7 +256,7 @@ func _set_cards(seat: Dictionary, street: String, folded: bool, best_ids: Array,
 			card.rotation_degrees = 0 if shown else -12
 		elif shown:
 			card.set_card_size(Vector2(24,36))
-			card.position = Vector2((37 if side=="left" else -87)+i*26,-72 if beside_board else -16)
+			card.position = Vector2((-4 if side=="left" else -46)+i*26,-24)
 			card.rotation = 0
 		else:
 			card.set_card_size(Vector2(10,15))

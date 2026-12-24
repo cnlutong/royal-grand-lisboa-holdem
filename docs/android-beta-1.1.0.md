@@ -1,6 +1,6 @@
 # Android 1.1.0 Beta 1 验收
 
-版本码 19，arm64-v8a。使用 `ops/android-beta.sh` 完成签名、对齐和资源检查。APK 与 SHA-256 位于 `client-godot/build/android/`。签名证书与 1.0.0 一致。
+版本码 20，arm64-v8a。使用 `ops/android-beta.sh` 完成签名、对齐和资源检查。APK 与 SHA-256 位于 `client-godot/build/android/`。签名证书与 1.0.0 一致。
 
 ## 已验证
 
@@ -92,3 +92,9 @@ PJZ110 已保留应用数据覆盖安装，系统确认版本码 18。启动后�
 在原始素材齐备的机器上运行 `uv run --python 3.12 --with numpy python scripts/cinema/native-cuts.py --install` 同步角色视频、播放清单及剪辑记录。发布检查会对照 `scripts/cinema/native-cuts.json` 核对视频摘要和语音时间。
 
 PJZ110 已覆盖安装并冷启动成功。七组 Godot 测试通过，实机未进行整局试玩。
+
+## 多人牌桌布局（版本码 20）
+
+两侧座位在摊牌时并排显示头像和底牌。下注筹码直接飞向桌心，点击底池可查看每人的本轮下注、本手累计和分池明细。手数保留在回合日志里，提前选择操作时用勾选和高亮反馈。
+
+新增 `tests/table_layout.tscn`，覆盖 2 至 9 人、三种屏幕尺寸、入座和观战、等待、下注、多人全押和摊牌。
