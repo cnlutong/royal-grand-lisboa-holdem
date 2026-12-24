@@ -10,8 +10,8 @@ const qr = await QRCode.toDataURL(invite, {
   color: { dark: "#061512", light: "#f8edd6" },
   errorCorrectionLevel: "M",
 });
-const apk = "/downloads/royal-grand-lisboa-1.0.0-arm64.apk";
-const hash = "43abf44955a2523a9dfe2358f634160604ef5cda3cb701b598349cd274e51b21";
+const apk = "/downloads/DP-1.1.0-beta.1.apk?build=20";
+const hash = "e026d02587c23080de4c662e9b7bc9cbfd79337474007548373c6c57300af80b";
 const cast = [
   ["zheng-haonan", "郑浩南", "侠肝义胆"],
   ["shan-ya", "山鸭", "义薄云天"],
@@ -22,7 +22,7 @@ const cast = [
 const questions = [
   [
     "哪些设备可以安装？",
-    "当前公测包支持 Android 7.0 及以上、支持 64 位 ARM 应用的设备。iOS 版暂未开放下载。",
+    "当前公测包支持 Android 7.0 及以上、支持 64 位 ARM 应用的设备。iOS 版将率先在德国区 App Store 免费上线，敬请期待。",
   ],
   [
     "装过调试版，为什么无法更新？",
@@ -55,13 +55,13 @@ const questions = [
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>皇家新葡京德扑官网｜Android 公测下载</title>
+    <title>皇家新葡京德扑官网｜Android 公测下载 · iOS 敬请期待</title>
     <meta
       name="description"
       content="我失去的东西，一定要亲手拿回来！下载皇家新葡京德扑 Android 公测版，创建好友桌，或先和机器人练习。虚拟筹码仅供娱乐。"
     />
     <meta name="theme-color" content="#071f1b" />
-    <meta property="og:title" content="皇家新葡京德扑 · Android 公测" />
+    <meta property="og:title" content="皇家新葡京德扑 · Android 公测 · iOS 敬请期待" />
     <meta
       property="og:description"
       content="我失去的东西，一定要亲手拿回来！下载客户端，用六位房间号加入好友桌。"
@@ -124,48 +124,58 @@ const questions = [
           </div>
         </div>
         <div class="download">
-          <a class="cta" href={apk} download>
-            <svg
-              width="25"
-              height="25"
-              viewBox="0 0 32 32"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M4 13h24a12 12 0 0 0-24 0M4 15h24v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
-              <path
+          <div class="platforms">
+            <a class="cta" href={apk} download>
+              <svg
+                width="25"
+                height="25"
+                viewBox="0 0 32 32"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M4 13h24a12 12 0 0 0-24 0M4 15h24v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+                <path
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  d="M1 16v8m30-8v8M10 26v4m12-4v4"
+                />
+                <path
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  d="m6 0 4 5m16-5-4 5"
+                />
+                <g fill="#111">
+                  <circle cx="11" cy="8" r="1.4" />
+                  <circle cx="21" cy="8" r="1.4" />
+                </g>
+              </svg>
+              下载 Android 版
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
                 stroke="currentColor"
-                stroke-width="3.5"
+                stroke-width="1.6"
                 stroke-linecap="round"
-                d="M1 16v8m30-8v8M10 26v4m12-4v4"
-              />
-              <path
-                stroke="currentColor"
-                stroke-width="1.5"
-                d="m6 0 4 5m16-5-4 5"
-              />
-              <g fill="#111">
-                <circle cx="11" cy="8" r="1.4" />
-                <circle cx="21" cy="8" r="1.4" />
-              </g>
-            </svg>
-            下载 Android 版
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 3v17m-7-7 7 7 7-7" />
-            </svg>
-          </a>
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v17m-7-7 7 7 7-7" />
+              </svg>
+            </a>
+            <div class="ios-preview">
+              <svg width="20" height="26" viewBox="0 0 20 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="2.5" y="1" width="15" height="24" rx="4" />
+                <path d="M8 4h4m-5 18h6" stroke-linecap="round" />
+              </svg>
+              <span>iOS 版</span>
+              <span>敬请期待</span>
+            </div>
+          </div>
           <p>
-            公测版 1.0.0 <i>·</i> 244 MiB <i>·</i> Android 7.0+ <i>·</i> arm64
+            1.1.0 Beta 1 <i>·</i> 318 MiB <i>·</i> Android 7.0+ <i>·</i> arm64
           </p>
         </div>
       </section>

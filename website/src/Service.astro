@@ -1,0 +1,22 @@
+---
+const {title} = Astro.props;
+---
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} · Royal Grand Lisboa Hold’em</title></head>
+<body><main>
+<nav><a href="/">♠ Royal Grand Lisboa Hold’em</a><a href="#zh">简体中文 ↓</a></nav>
+<h1>{title}</h1>
+<slot/>
+<footer><a href="/support/">Support · 支持</a>　<a href="/privacy/">Datenschutz · 隐私政策</a></footer>
+</main></body></html>
+<style is:global>
+body{margin:0;background:#0b1716;color:#eeeae2;font:17px/1.7 system-ui,sans-serif}
+main{max-width:45rem;margin:auto;padding:2rem max(5vw,20px);overflow-wrap:anywhere}
+nav,footer{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-size:.95rem}
+footer,section{margin-top:3rem;padding-top:1.6rem;border-top:1px solid #49514a}
+a{color:#ebc987;text-underline-offset:.2em}
+h1,h2{font-family:Georgia,serif;line-height:1.22;color:#fff4db}
+h1{font-size:clamp(2rem,7vw,3.8rem);margin:1em 0 .45em}
+h2{font-size:1.45rem;margin:1.6em 0 .45em}
+p{margin:.4em 0 1em}
+</style>
