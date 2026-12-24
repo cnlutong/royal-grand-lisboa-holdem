@@ -1,0 +1,377 @@
+---
+import QRCode from "qrcode";
+import "../site.css";
+const url = Astro.site!.href;
+const invite = "https://www.hjxpj.win/";
+const qr = await QRCode.toDataURL(invite, {
+  width: 300,
+  margin: 4,
+  color: { dark: "#061512", light: "#f8edd6" },
+  errorCorrectionLevel: "M",
+});
+const apk = "/downloads/DP-1.1.0-beta.1.apk";
+const hash = "d5c7cfc8bcc8c79cb0e1490ddc1db55bc492ef075031a1799d84345f97cb0831";
+const cast = [
+  ["zheng-haonan", "郑浩南", "侠肝义胆"],
+  ["shan-ya", "山鸭", "义薄云天"],
+  ["chen-yao", "陈瑶", "一世风华"],
+  ["da-run-fa", "大润发", "纵横四海"],
+  ["li-guorong", "李国荣", "香江明月"],
+];
+const features = [
+  [
+    "和好友坐上同一桌",
+    "在大厅创建房间，选择人数、盲注和初始筹码。把六位房间号发给好友，他们就能加入。",
+    "create",
+    "创建牌桌设置",
+  ],
+  [
+    "先和机器人练一手",
+    "点「快速开始」就能入座。练习桌使用独立筹码，试试不同的打法，不影响全局余额。",
+    "table",
+    "德州扑克牌桌",
+  ],
+  [
+    "选个角色上场",
+    "在角色馆左右滑动，挑选五位角色之一。点按立绘看神态，试听台词和全押演出。",
+    "characters",
+    "游戏角色馆",
+  ],
+];
+const questions = [
+  [
+    "哪些设备可以安装？",
+    "当前公测包支持 Android 7.0 及以上、支持 64 位 ARM 应用的设备。iOS 版暂未开放下载。",
+  ],
+  [
+    "装过调试版，为什么无法更新？",
+    "调试版与公测版使用不同签名。请先确认已保存账号、密码和恢复码，再卸载调试版并安装公测包。卸载会清除本机记录，原内网测试服账号不与公测服互通。",
+  ],
+  [
+    "如何创建真人桌？",
+    "在「创建房间」里把开局机器人数设为 0。入座时从全局筹码中扣除买入额，离座时返还桌上余额。正在参与一手牌时，请等结算后再离开。",
+  ],
+  [
+    "筹码可以兑换现金吗？",
+    "不可以。新账号有 10,000 枚虚拟筹码，仅用于游戏，不支持充值、提现或兑换。",
+  ],
+  [
+    "忘记密码怎么办？",
+    "在登录页点「忘记密码？」，输入注册邮箱、一次性恢复码和新密码。重置成功后请保存新码，原码会失效。若同时遗失密码和恢复码，目前无法自助找回。",
+  ],
+  [
+    "怎么确认安装包完整？",
+    "下载完成后，可将文件的 SHA-256 与下面的校验值逐位比对。若不一致，请删除文件并从本页重新下载。",
+  ],
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>皇家新葡京德扑官网｜Android 公测下载</title>
+    <meta
+      name="description"
+      content="我失去的东西，一定要亲手拿回来！下载皇家新葡京德扑 Android 公测版，创建好友桌，或先和机器人练习。虚拟筹码仅供娱乐。"
+    />
+    <meta name="theme-color" content="#071f1b" />
+    <meta property="og:title" content="皇家新葡京德扑 · Android 公测" />
+    <meta
+      property="og:description"
+      content="我失去的东西，一定要亲手拿回来！下载客户端，用六位房间号加入好友桌。"
+    />
+    <meta property="og:image" content={url + "cinema/home.webp"} />
+    <meta property="og:url" content={url} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/spade.svg" />
+    <link
+      rel="preload"
+      href="/fonts/cinema.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <nav aria-label="主要导航">
+      <a class="brand" aria-label="回到首页" href="#top">
+        <img src="/spade.svg" alt="" width="26" height="26" />
+        <span>皇家新葡京德扑</span>
+      </a>
+      <a href="#intro">游戏介绍</a>
+      <a href="#install">安装指南</a>
+      <a href="#faq">常见问题</a>
+      <a class="mini" href={apk} download>
+        下载 APK ↓
+      </a>
+    </nav>
+    <main>
+      <section class="hero" id="top">
+        <picture class="skyline" aria-hidden="true">
+          <source media="(max-aspect-ratio: 1/1)" srcset="/cinema/skyline-mobile.webp" />
+          <img src="/cinema/skyline.webp" alt="" fetchpriority="high" />
+        </picture>
+        <div class="weather" aria-hidden="true"><canvas></canvas></div>
+        <div class="title">
+          <p>我失去的东西，一定要亲手拿回来！</p>
+          <h1>皇家新葡京<span>德扑</span></h1>
+        </div>
+        <div class="portraits" aria-hidden="true">
+          {cast.map(([slug], i) => (
+            <div class:list={["portrait", { active: i === 0 }]}>
+              <img src={"/cast/" + slug + ".webp"} alt="" fetchpriority={i ? "low" : "high"} />
+              <video muted playsinline preload="none" data-src={"/cast/" + slug + ".mp4"}></video>
+            </div>
+          ))}
+        </div>
+        <div class="cast" role="group" aria-label="选择出场角色">
+          <div class="caption" aria-live="polite">
+            <span>{cast[0][2]}</span><strong>{cast[0][1]}</strong>
+          </div>
+          <div class="choices">
+            {cast.map(([slug, name, title], i) => (
+              <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-title={title} aria-label={name}>
+                <img src={"/cast/" + slug + "-small.webp"} alt="" />
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="download">
+          <a class="cta" href={apk} download>
+            <svg
+              width="25"
+              height="25"
+              viewBox="0 0 32 32"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M4 13h24a12 12 0 0 0-24 0M4 15h24v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+              <path
+                stroke="currentColor"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                d="M1 16v8m30-8v8M10 26v4m12-4v4"
+              />
+              <path
+                stroke="currentColor"
+                stroke-width="1.5"
+                d="m6 0 4 5m16-5-4 5"
+              />
+              <g fill="#111">
+                <circle cx="11" cy="8" r="1.4" />
+                <circle cx="21" cy="8" r="1.4" />
+              </g>
+            </svg>
+            下载 Android 版
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v17m-7-7 7 7 7-7" />
+            </svg>
+          </a>
+          <p>
+            1.1.0 Beta 1 <i>·</i> 302 MiB <i>·</i> Android 7.0+ <i>·</i> arm64
+          </p>
+        </div>
+      </section>
+      <section id="intro">
+        <div class="intro wrap">
+        <div>
+          <h2>一串房间号<span class="comma">，</span><br class="wide" />好友就位</h2>
+          <div class="features">
+            {features.map(([heading, desc], i) => (
+              <details name="games" open={i === 0}>
+                <summary>
+                  {heading}
+                </summary>
+                <p>{desc}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+        <div class="showcase">
+          <div class="demo">
+            {features.map(([, , src, alt], i) => (
+              <img class="device" data-position={i} src={"/cinema/" + src + ".webp"}
+                alt={alt} loading="lazy" width="430" height="932" />
+            ))}
+          </div>
+        </div>
+        </div>
+      </section>
+      <section id="install" class="guide">
+        <div class="wrap">
+          <div class="share">
+            <img
+              src={qr}
+              width="172"
+              height="172"
+              alt="手机扫描二维码打开 www.hjxpj.win"
+            />
+            <strong>用另一部手机扫码打开官网</strong>
+            <button type="button" aria-live="polite">
+              复制邀请链接
+            </button>
+            <input readonly value={invite} aria-label="邀请链接" hidden />
+          </div>
+          <div>
+            <h2>Android 安装指南</h2>
+            <ol>
+              <li>
+                <b>下载安装包</b>
+                <p>
+                  用手机浏览器打开 hjxpj.win，点「
+                  <a href={apk} download>
+                    下载 Android 版
+                  </a>
+                  」。若在聊天应用内无法下载，请用系统浏览器打开。
+                </p>
+              </li>
+              <li>
+                <b>打开 APK 文件</b>
+                <p>
+                  在下载列表中点开文件。确认来自本官网后，按系统提示允许本次安装。安装完成后可关闭该来源的安装权限。
+                </p>
+              </li>
+              <li>
+                <b>注册并保存恢复码</b>
+                <p>
+                  输入邮箱和两次密码即可注册，无需验证码。恢复码只显示一次，请单独保存，再返回登录。
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section id="faq">
+        <div class="wrap faq">
+          <h2>常见问题</h2>
+          <div>
+        {questions.map(([question, answer], i) => (
+          <details name="faq">
+            <summary>{question}</summary>
+            <p>
+              {answer}
+              {i === questions.length - 1 && <code>{hash}</code>}
+            </p>
+          </details>
+        ))}
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="#top">
+          <img src="/spade.svg" alt="" width="25" height="25" />
+          皇家新葡京德扑
+        </a>
+        <span>虚拟筹码仅供娱乐，不可兑换现金</span>
+        <a href="#top">回到顶部 ↑</a>
+      </div>
+    </footer>
+    <script>
+      import { animateRain } from "../rain";
+
+      const panels =
+        document.querySelectorAll<HTMLDetailsElement>(".features details");
+      const screens = document.querySelectorAll<HTMLImageElement>(".demo img");
+      panels.forEach((panel, index) =>
+        panel.addEventListener("toggle", () => {
+          if (!panel.open) return;
+          screens.forEach((screen, i) => {
+            screen.dataset.position = String((i - index + screens.length) % screens.length);
+          });
+        }),
+      );
+      const button =
+        document.querySelector<HTMLButtonElement>(".share button")!;
+      const link = document.querySelector<HTMLInputElement>(".share input")!;
+      button.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(link.value);
+          button.textContent = "已复制邀请链接 ✓";
+          setTimeout(() => (button.textContent = "复制邀请链接"), 2500);
+        } catch {
+          link.hidden = false;
+          link.select();
+          button.textContent = "请手动复制下方链接";
+        }
+      };
+      const cast = document.querySelectorAll<HTMLButtonElement>(".choices button");
+      const portraits = document.querySelectorAll<HTMLElement>(".portrait");
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      animateRain(
+        document.querySelector<HTMLCanvasElement>(".weather canvas")!,
+        document.querySelector<HTMLElement>(".skyline")!,
+        motion,
+      );
+      const caption = document.querySelector(".caption")!;
+      const hero = document.querySelector(".hero")!;
+      const nav = document.querySelector("nav")!;
+      new IntersectionObserver(([entry]) => {
+        nav.classList.toggle("compact", !entry.isIntersecting);
+      }, { rootMargin: "-100px 0px 0px" }).observe(hero);
+      const verticalCast = matchMedia("(min-width: 761px)");
+      let current = 0;
+
+      function select(index: number) {
+        const changed = current !== index;
+        current = index;
+        cast.forEach((item, i) => {
+          item.setAttribute("aria-pressed", String(i === index));
+          portraits[i].classList.toggle("active", i === index);
+          const clip = portraits[i].querySelector("video")!;
+          clip.classList.remove("playing");
+          clip.pause();
+          if (i !== index || motion.matches) return;
+          if (!clip.src) clip.src = clip.dataset.src!;
+          clip.muted = true;
+          clip.currentTime = 0;
+          clip.play().catch(() => clip.classList.remove("playing"));
+        });
+        caption.querySelector("span")!.textContent = cast[index].dataset.title!;
+        caption.querySelector("strong")!.textContent = cast[index].getAttribute("aria-label");
+        if (changed && verticalCast.matches && !motion.matches) {
+          Array.from(caption.children).forEach((column, i) => {
+            column.getAnimations().forEach((animation) => animation.cancel());
+            column.animate(
+              [{ opacity: 0, translate: i ? "0 14px" : "0 -10px" },
+               { opacity: 1, translate: "0 0" }],
+              { duration: 460, easing: "cubic-bezier(.2,.75,.22,1)" },
+            );
+          });
+        }
+      }
+      cast.forEach((item, index) => {
+        item.onclick = () => select(index);
+        const clip = portraits[index].querySelector("video")!;
+        clip.onplaying = () => clip.classList.add("playing");
+        clip.onended = () => clip.classList.remove("playing");
+      });
+      motion.onchange = () => select(current);
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) {
+          const clip = portraits[current].querySelector("video")!;
+          clip.classList.remove("playing");
+          clip.pause();
+        }
+      }).observe(hero);
+      if (hero.getBoundingClientRect().bottom > 0) select(0);
+    </script>
+  </body>
+</html>
