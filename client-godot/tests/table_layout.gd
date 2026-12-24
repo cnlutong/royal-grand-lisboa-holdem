@@ -189,6 +189,10 @@ func _ready() -> void:
 	for viewport in [Vector2(430,932),Vector2(430,1050),Vector2(700,932)]:
 		table.size = viewport
 		table.apply_safe_insets(42,28,6,6)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert(is_zero_approx(table._stage_area.position.y))
+		assert(is_equal_approx(table._log_btn.global_position.y, 10.0))
 		for n in range(2,10):
 			for street in ["waiting","river","turn","showdown"]:
 				for watching in [true,false]:

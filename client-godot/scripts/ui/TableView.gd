@@ -1,6 +1,7 @@
 class_name TableView
 extends Control
 
+const HUD_TOP_MARGIN := 10
 const Style := preload("res://scripts/ui/Lounge.gd")
 const TableArt := preload("res://scripts/ui/CinemaTable.gd")
 const DockButton := preload("res://scripts/ui/TableButton.gd")
@@ -59,7 +60,6 @@ var _sheet: BottomSheet
 var _next_hand_at_ms: int = 0
 var _four_color: bool = false
 var _geo: Dictionary = {}
-var _safe_top: float = 12.0
 var _safe_bottom: float = 14.0
 var _safe_left: int = 12
 var _safe_right: int = 12
@@ -80,14 +80,11 @@ func bind_sheet(sheet: BottomSheet) -> void:
 	_panels = Panels.new(self,sheet)
 
 
-func apply_safe_insets(top_pad: int, bottom_pad: int, left_pad: int, right_pad: int) -> void:
-	_safe_top = float(maxi(10, top_pad + 6))
+# The table fills the status bar area even on displays with a cutout.
+func apply_safe_insets(_top_pad: int, bottom_pad: int, left_pad: int, right_pad: int) -> void:
 	_safe_bottom = float(maxi(10, bottom_pad + 8))
 	_safe_left = maxi(12, left_pad + 8)
 	_safe_right = maxi(12, right_pad + 8)
-	if _hud_pad:
-		_hud_pad.add_theme_constant_override("margin_top", int(_safe_top))
-		_hud_pad.add_theme_constant_override("margin_bottom", 0)
 	if _dock_pad:
 		_dock_pad.add_theme_constant_override("margin_top", 0)
 		_dock_pad.add_theme_constant_override("margin_bottom", int(_safe_bottom))
@@ -273,7 +270,7 @@ func _build_ui() -> void:
 	_hud_pad.z_index = 40
 	_hud_pad.add_theme_constant_override("margin_left", 12)
 	_hud_pad.add_theme_constant_override("margin_right", 12)
-	_hud_pad.add_theme_constant_override("margin_top", int(_safe_top))
+	_hud_pad.add_theme_constant_override("margin_top", HUD_TOP_MARGIN)
 	_hud_pad.add_theme_constant_override("margin_bottom", 0)
 	add_child(_hud_pad)
 
@@ -621,8 +618,7 @@ func _relayout() -> void:
 	if not _action_dock or size.x < 60 or size.y < 120:
 		return
 	_update_chrome_padding()
-	var top := maxf(0,_safe_top-10)
-	var height := size.y-top-_safe_bottom-106
+	var height := size.y-_safe_bottom-106
 	var space := size.x-2*maxi(0,maxi(_safe_left,_safe_right)-12)
 	var k := minf(space/426.0,height/786.0)
 	if k <= 0:
@@ -632,11 +628,11 @@ func _relayout() -> void:
 	var board_y := 439+extra*.53
 	_geo = {"portrait": true, "cx":213.0, "rx":213.0}
 	_stage_area.scale = Vector2.ONE*k
-	_stage_area.position = Vector2((size.x-426*k)*.5,top)
+	_stage_area.position = Vector2((size.x-426*k)*.5,0)
 	_stage_area.size = Vector2(426,h)
 	_preview.position = Vector2(298,h-113)
 	_dock_pad.offset_top = -_safe_bottom-100
-	_hud_pad.offset_bottom = _safe_top+44
+	_hud_pad.offset_bottom = HUD_TOP_MARGIN+44
 	var hud_edge := maxi(2,roundi(_stage_area.position.x))
 	_hud_pad.add_theme_constant_override("margin_left",hud_edge)
 	_hud_pad.add_theme_constant_override("margin_right",hud_edge)
