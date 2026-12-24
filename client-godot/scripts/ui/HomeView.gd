@@ -18,7 +18,7 @@ var _sheet: BottomSheet
 var _sky := preload("res://scripts/ui/CinemaArt.gd").new()
 var _showcase := preload("res://scripts/ui/CinemaStage.gd").new(_sky)
 var _practice_link: Button
-var _profile_avatar := AvatarBadge.new(0, 42, true)
+var _profile_avatar := AvatarBadge.new(0, 42)
 var _profile_name_lbl := Style.label("", 15)
 var _profile_sub_lbl := Style.label("", 13, Style.MUTED)
 var _balance := Style.label("", 17)

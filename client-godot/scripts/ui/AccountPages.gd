@@ -38,7 +38,7 @@ static func account(page: Page, info: Dictionary, edit: Callable, logout: Callab
 	identity.custom_minimum_size.y = 96
 	identity.add_theme_constant_override("separation",16)
 	page.body.add_child(identity)
-	var avatar := AvatarBadge.new(int(info.avatarId),64,true)
+	var avatar := AvatarBadge.new(int(info.avatarId),64)
 	avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	identity.add_child(avatar)
 	var nickname := Style.label(str(info.playerName),40,Style.IVORY,UiTheme.font_brush())
@@ -88,7 +88,7 @@ static func avatars(page: Page, current: int, apply: Callable) -> void:
 		for state in ["pressed","hover_pressed"]:
 			b.add_theme_stylebox_override(state,UiTheme.make_panel(Color.TRANSPARENT,Style.GOLD,43,2,0,0))
 		center.add_child(b)
-		var badge := AvatarBadge.new(int(avatar.id),76,true)
+		var badge := AvatarBadge.new(int(avatar.id),76)
 		badge.position = Vector2(5,5)
 		b.add_child(badge)
 	page.gap(26)

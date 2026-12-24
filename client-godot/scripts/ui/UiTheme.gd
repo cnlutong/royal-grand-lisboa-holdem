@@ -4,8 +4,6 @@ extends RefCounted
 ## Macau night palette + crisp bundled typography:
 ## - font_ui / font_cn: NotoSansSC-Bold.otf (100% complete crisp bold CJK UI font)
 ## - font_brush: MaShanZheng-Regular.ttf (large calligraphy titles, glyphs & card back)
-## - font_num: Anton-Regular.ttf (bold tabular digits, blinds & room codes)
-## - font_display: DelaGothicOne-Regular.ttf (Japanese manga SFX & court cards)
 
 const INK := Color("#0a0506")
 const BG_DARK := Color("#070405")
@@ -36,8 +34,6 @@ const TEXT_MUTED := Color("#b8a8ab")
 static var _fonts_ready: bool = false
 static var _font_brush: Font
 static var _font_cn: Font
-static var _font_display: Font
-static var _font_num: Font
 static var _font_ui: Font
 
 
@@ -59,8 +55,6 @@ static func _ensure_fonts() -> void:
 	_font_cn = _font_ui
 
 	_font_brush = _load_with_fallback("res://assets/fonts/MaShanZheng-Regular.ttf", [_font_ui, sys])
-	_font_display = _load_with_fallback("res://assets/fonts/DelaGothicOne-Regular.ttf", [_font_ui, sys])
-	_font_num = _load_with_fallback("res://assets/fonts/Anton-Regular.ttf", [_font_ui, sys])
 
 
 static func _load_with_fallback(path: String, fallbacks: Array[Font]) -> Font:
@@ -82,38 +76,9 @@ static func font_cn() -> Font:
 	return _font_cn
 
 
-static func font_display() -> Font:
-	_ensure_fonts()
-	return _font_display
-
-
-static func font_num() -> Font:
-	_ensure_fonts()
-	return _font_num
-
-
 static func font_ui() -> Font:
 	_ensure_fonts()
 	return _font_ui
-
-
-static func style_manga_label(
-	lbl: Label,
-	font: Font,
-	font_size: int,
-	color: Color,
-	outline_size: int = 5,
-	shadow_offset: Vector2 = Vector2(3, 4)
-) -> void:
-	lbl.add_theme_font_override("font", font)
-	lbl.add_theme_font_size_override("font_size", font_size)
-	lbl.add_theme_color_override("font_color", color)
-	lbl.add_theme_color_override("font_outline_color", INK)
-	lbl.add_theme_constant_override("outline_size", outline_size)
-	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
-	lbl.add_theme_constant_override("shadow_offset_x", int(shadow_offset.x))
-	lbl.add_theme_constant_override("shadow_offset_y", int(shadow_offset.y))
-	lbl.add_theme_constant_override("shadow_outline_size", maxi(2, outline_size - 2))
 
 
 static func make_panel(

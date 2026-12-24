@@ -1,14 +1,6 @@
 class_name PlayingCardView
 extends PanelContainer
 
-## Casino playing card matching & exceeding original PlayingCard.tsx:
-## - Original crimson-gold card back texture + Ma Shan Zheng calligraphy "皇" emblem
-## - High-contrast ivory face: Anton bold rank + suit top-left, huge suit / Dela court bottom-right
-## - Supports 4-color deck mode, flip spring tween, tilt angle, winning gold lift & non-winner dimming
-
-static var _back_tex: Texture2D
-
-var cinema := false
 var card_data: Dictionary = {}
 var face_up: bool = false
 var highlighted: bool = false
@@ -19,16 +11,11 @@ var _face_box: Control
 var _rank_top: Label
 var _suit_top: Label
 var _big_corner: Label
-var _back_box: Control
-var _back_img: TextureRect
-var _back_emblem: Label
 var _last_card_id: String = ""
-var _base_y: float = 0.0
+var _turn: Tween
 
 
 func _init(card_size: Vector2 = Vector2(56, 78)) -> void:
-	if _back_tex == null and ResourceLoader.exists("res://assets/textures/card_back.png"):
-		_back_tex = load("res://assets/textures/card_back.png") as Texture2D
 	custom_minimum_size = card_size
 	size = card_size
 	pivot_offset = card_size * 0.5
@@ -78,28 +65,6 @@ func _build_ui() -> void:
 	_big_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_face_box.add_child(_big_corner)
 
-	_back_box = Control.new()
-	_back_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_back_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(_back_box)
-
-	_back_img = TextureRect.new()
-	_back_img.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_back_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_back_img.stretch_mode = TextureRect.STRETCH_SCALE
-	_back_img.texture = _back_tex
-	_back_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_back_box.add_child(_back_img)
-
-	_back_emblem = Label.new()
-	_back_emblem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_back_emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_back_emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_back_emblem.text = "皇"
-	_back_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_back_box.add_child(_back_emblem)
-
-
 func set_card_size(card_size: Vector2) -> void:
 	custom_minimum_size = card_size
 	size = card_size
@@ -112,7 +77,8 @@ func set_card(
 	is_highlighted: bool = false,
 	is_dimmed: bool = false,
 	animate_flip: bool = false,
-	use_four_color: bool = false
+	use_four_color: bool = false,
+	reveal_delay: float = 0.0
 ) -> void:
 	highlighted = is_highlighted
 	dimmed = is_dimmed
@@ -131,11 +97,14 @@ func set_card(
 	_last_card_id = new_id
 	_refresh_visual()
 
-	if should_flip and is_inside_tree():
+	if not face_up or should_flip:
+		if _turn: _turn.kill()
+		scale = Vector2.ONE
+	if should_flip and is_inside_tree() and AppSettings.high_fx_quality:
 		pivot_offset = custom_minimum_size * 0.5
-		scale = Vector2(0.05, 1.06)
-		var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-		tw.tween_property(self, "scale", Vector2.ONE, 0.24)
+		scale = Vector2(.04,1)
+		_turn = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		_turn.tween_property(self, "scale", Vector2.ONE, .34).set_delay(reveal_delay)
 
 
 func _suit_color(suit: String) -> Color:
@@ -150,53 +119,7 @@ func _suit_color(suit: String) -> Color:
 
 func _refresh_visual() -> void:
 	_face_box.visible = face_up
-	_back_box.visible = not face_up
-	if cinema:
-		_cinema_card()
-		return
-	var w := maxf(24.0, custom_minimum_size.x)
-
-	if face_up:
-		var rank := int(card_data.get("rank", 2))
-		var suit := str(card_data.get("suit", "spades"))
-		var r_txt := Characters.rank_label(rank)
-		var s_txt := Characters.suit_symbol(suit)
-		var col := _suit_color(suit)
-		var is_court := rank >= 11 and rank <= 13
-
-		_rank_top.text = r_txt
-		_rank_top.add_theme_font_override("font", UiTheme.font_num())
-		_rank_top.add_theme_font_size_override("font_size", maxi(11, int(w * 0.36)))
-		_rank_top.add_theme_color_override("font_color", col)
-
-		_suit_top.text = s_txt
-		_suit_top.add_theme_font_size_override("font_size", maxi(9, int(w * 0.24)))
-		_suit_top.add_theme_color_override("font_color", col)
-
-		_big_corner.text = r_txt if is_court else s_txt
-		if is_court:
-			_big_corner.add_theme_font_override("font", UiTheme.font_display())
-			_big_corner.add_theme_font_size_override("font_size", maxi(16, int(w * 0.50)))
-		else:
-			_big_corner.add_theme_font_override("font", UiTheme.font_ui())
-			_big_corner.add_theme_font_size_override("font_size", maxi(18, int(w * 0.56)))
-		_big_corner.add_theme_color_override("font_color", col)
-
-		var border_col := UiTheme.GOLD if highlighted else Color("#181016")
-		var border_w := 2
-		var bg_col := Color("#fffef9") if not dimmed else Color("#a6a098")
-		var sb := UiTheme.make_panel(bg_col, border_col, maxi(5, int(w * 0.12)), border_w, 0, 0)
-		sb.shadow_size = 7 if highlighted else 4
-		sb.shadow_color = Color("#ffcf4dcc") if highlighted else Color(0, 0, 0, 0.58)
-		sb.shadow_offset = Vector2(0, 3)
-		add_theme_stylebox_override("panel", sb)
-	else:
-		UiTheme.style_manga_label(_back_emblem, UiTheme.font_brush(), maxi(12, int(w * 0.44)), Color("#ffd97a"), 2, Vector2(1, 1))
-		var sb := UiTheme.make_panel(Color("#7a0e20"), Color("#d4a438"), maxi(4, int(w * 0.12)), 1, 0, 0)
-		sb.shadow_offset = Vector2(0, 3)
-		add_theme_stylebox_override("panel", sb)
-
-	modulate = Color(0.62, 0.62, 0.66, 0.9) if dimmed else Color.WHITE
+	_update_card()
 
 
 class _CardSheenOverlay extends Control:
@@ -214,8 +137,7 @@ class _CardSheenOverlay extends Control:
 		])
 		draw_colored_polygon(poly, Color(1.0, 0.98, 0.90, 0.14))
 
-func _cinema_card() -> void:
-	_back_box.hide()
+func _update_card() -> void:
 	modulate = Color(.60,.60,.60) if dimmed else Color.WHITE
 	var w := custom_minimum_size.x
 	if not face_up:

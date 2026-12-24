@@ -132,9 +132,6 @@ func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool 
 
 	var chars: Dictionary = _manifest.get("chars", {})
 	var char_cues: Dictionary = chars.get(str(char_id), {})
-	if CinemaCast.has_actor(char_id) and char_cues.has("reraise"):
-		# Older gallery choreography still uses these aliases.
-		cue = {"win4": "win3", "steal": "win1", "bigraise": "raise"}.get(cue, cue)
 	var clips: Array = char_cues.get(cue, [])
 	if clips.is_empty():
 		return 0.0

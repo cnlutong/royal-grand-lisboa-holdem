@@ -62,7 +62,7 @@ npm test
 
 ## 发布包
 
-Android 1.1.0 Beta 1 使用 versionCode 17。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.1.apk` 和校验文件。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
+Android 1.1.0 Beta 1 使用 versionCode 18。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.1.apk` 和校验文件。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
 
 在指定测试设备上使用 `adb -s <设备序列号> install -r client-godot/build/android/DP-1.1.0-beta.1.apk` 保留数据升级。若签名不匹配，先查证原证书，避免卸载丢失数据。
 

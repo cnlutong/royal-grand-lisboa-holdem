@@ -1,7 +1,7 @@
 extends Node
 
 ## Holds authoritative RoomSnapshot from Rust server and emits fine-grained
-## gameplay diff signals for UI, 2D Manga FX, 3D Hero Cut-ins, Voice/SFX,
+## gameplay diff signals for UI, table motion, cast performances and audio,
 ## and maintains a complete chronological turn-by-turn Hand History Log.
 
 signal snapshot_updated(snapshot: Dictionary)

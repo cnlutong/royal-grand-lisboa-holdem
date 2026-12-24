@@ -156,7 +156,7 @@ func start(id: int, take: String, host: Control, context: String) -> bool:
 	if fill:
 		track = GALLERY_AUDIO.get(take.left(3), "M06")
 	if not AppSettings.muted and not track.is_empty() and mode != "action":
-		var path := "res://assets/videos/cutin/zheng_c03.wav" if track=="B2" else asset(id,track)+".wav"
+		var path := asset(id,track)+".wav"
 		if ResourceLoader.exists(path):
 			score.stream = load(path)
 			score_gain = 0.0 if track=="B2" else (-15.0 if take.begins_with("P") else -11.0)

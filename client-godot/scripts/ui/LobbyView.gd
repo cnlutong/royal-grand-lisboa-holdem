@@ -9,7 +9,7 @@ signal section_requested(index: int)
 signal entered_room
 signal back_to_home_requested
 signal toast_requested(msg: String, is_error: bool)
-signal preview_cutin_requested(char_id: int)
+signal preview_allin_requested(char_id: int)
 
 var _pad: MarginContainer
 var _name_edit: LineEdit
@@ -176,8 +176,8 @@ func _build_ui() -> void:
 		match i:
 			0: _on_cycle_stance()
 			1: _on_cycle_expression()
-			2: _on_cycle_ultimate()
-			3: preview_cutin_requested.emit(_selected_char)
+			2: _on_cycle_performance()
+			3: preview_allin_requested.emit(_selected_char)
 			4: _audition()
 	)
 	var tiles := HBoxContainer.new()
@@ -214,7 +214,7 @@ func _build_ui() -> void:
 	page.add_child(profile)
 	var avatar := Style.button("","",_open_avatar_sheet)
 	avatar.accessibility_name = "选择牌桌头像"
-	_avatar_badge = AvatarBadge.new(_selected_avatar,44,true)
+	_avatar_badge = AvatarBadge.new(_selected_avatar,44)
 	avatar.add_child(_avatar_badge)
 	profile.add_child(avatar)
 	_name_edit = LineEdit.new()
@@ -326,7 +326,7 @@ func _on_cycle_expression() -> void:
 		_stage.clip(event)
 		return
 
-func _on_cycle_ultimate() -> void:
+func _on_cycle_performance() -> void:
 	if CinemaCast.has_actor(_selected_char):
 		var event: String = CinemaCast.preview_bags.pick("show"+str(_selected_char),["C01","C02","C04","C05","C06","C07","C08","C09","C10","M01"])
 		_action_badge_lbl.text = {"C01":"登场","C02":"大额加注","C04":"对决","C05":"小赢","C06":"大赢","C07":"史诗胜利","C08":"小输","C09":"大输","C10":"离场","M01":"主题曲"}[event]

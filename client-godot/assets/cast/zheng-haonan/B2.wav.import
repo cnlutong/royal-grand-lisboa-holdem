@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bfb8c2iatayg0"
-path="res://.godot/imported/zheng_c03.wav-c558ac254d09960345abf2ebb389e9eb.sample"
+path="res://.godot/imported/B2.wav-73a8fc78d2e5e2493f5547d9cd1b02dd.sample"
 
 [deps]
 
-source_file="res://assets/videos/cutin/zheng_c03.wav"
-dest_files=["res://.godot/imported/zheng_c03.wav-c558ac254d09960345abf2ebb389e9eb.sample"]
+source_file="res://assets/cast/zheng-haonan/B2.wav"
+dest_files=["res://.godot/imported/B2.wav-73a8fc78d2e5e2493f5547d9cd1b02dd.sample"]
 
 [params]
 

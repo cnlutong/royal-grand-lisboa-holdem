@@ -1,7 +1,7 @@
 class_name FxDirector
 extends Node
 
-var table_fx: TableFx3D
+var table_fx: TableMotion
 var table_view: TableView
 
 var _prev_snap: Dictionary = {}
@@ -39,7 +39,7 @@ func _process(_delta: float) -> void:
 			if play_action(seat,"D04"): return
 
 
-func bind(p_table_fx: TableFx3D, p_table_view: TableView) -> void:
+func bind(p_table_fx: TableMotion, p_table_view: TableView) -> void:
 	table_fx = p_table_fx
 	table_view = p_table_view
 
@@ -54,6 +54,7 @@ func bind(p_table_fx: TableFx3D, p_table_view: TableView) -> void:
 
 
 func _on_room_left() -> void:
+	if table_fx: table_fx.clear()
 	if table_view and table_view._table_felt: table_view._table_felt.dealer.stop()
 	CinemaCast.cancel()
 	_last_result = -1
@@ -72,10 +73,6 @@ func _bet_pos(idx: int) -> Vector2:
 
 func _pot_pos() -> Vector2:
 	return table_view.get_pot_screen_pos() if table_view else Vector2(215, 380)
-
-
-func _board_pos(idx: int) -> Vector2:
-	return table_view.get_board_card_screen_pos(idx) if table_view else Vector2(215, 440)
 
 
 func _dealer_pos() -> Vector2:
@@ -123,6 +120,7 @@ func _on_snapshot(snap: Dictionary) -> void:
 
 
 func _on_hand_started(_hand_num: int) -> void:
+	if table_fx: table_fx.clear()
 	CinemaCast.cancel()
 	CinemaCast.hand += 1
 	_idle_at = Time.get_ticks_msec()+5000
@@ -134,7 +132,7 @@ func _on_hand_started(_hand_num: int) -> void:
 		if not local_seat.is_empty(): play_action(local_seat,"T02" if _hand_num%2 else "T03")
 		AudioManager.play_voice(Characters.DEALER_ID, "deal", 0.70, true)
 
-	# 3D spinning cards dealt from Chief Dealer's hands to every active player (2 rounds)
+	# Deal two passes from the dealer to active seats.
 	var snap := GameState.snapshot
 	var seats: Array = snap.get("seats", [])
 	var targets: Array[Vector2] = []
@@ -147,24 +145,12 @@ func _on_hand_started(_hand_num: int) -> void:
 		table_fx.deal_cards(_dealer_pos(), targets, 0.055)
 
 
-func _on_street_changed(street: String, cards: Array) -> void:
+func _on_street_changed(street: String, _cards: Array) -> void:
 	if not (street in ["flop", "turn", "river"]):
 		return
 	AudioManager.play_sfx("card")
 	if CinemaCast.mode!="film" and not _dealer_move(street):
 		AudioManager.play_voice(Characters.DEALER_ID, street, 0.85, false)
-
-	var col := UiTheme.MAGENTA if street == "river" else (UiTheme.CYAN if street == "turn" else UiTheme.GOLD)
-	var idx := clampi(cards.size() - 1, 0, 4)
-	var cpos := _board_pos(idx)
-	if table_fx:
-		if street == "flop":
-			for k in range(mini(3, cards.size())):
-				table_fx.reveal_burst(_board_pos(k), UiTheme.GOLD)
-		else:
-			table_fx.reveal_burst(cpos, col)
-			table_fx.impact(cpos, col, 1.25 if street == "river" else 0.95)
-
 
 func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -> void:
 	var char_id := int(seat_view.get("characterId", 0))
@@ -173,7 +159,7 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 	var at := _seat_pos(s_idx)
 	var bet := _bet_pos(s_idx)
 
-	# User's own actions interrupt normal dialogue only when no cut-in ultimate is playing!
+	# Suppress idle reactions during betting.
 	_idle_at = Time.get_ticks_msec()+4800
 	if CinemaCast.has_actor(char_id) and action_type!="allin":
 		var action: String = {"fold":"T10","check":"T05","call":"T06","bet":"T07","raise":"T08"}.get(action_type,"")
@@ -208,8 +194,6 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, amount: int) -
 			var cue := "bet" if action_type == "bet" else _raise_cue
 			if big:
 				if not dealer_started: AudioManager.bark(char_id, cue, 1.0, can_interrupt)
-				if table_fx:
-					table_fx.impact(at, UiTheme.GOLD, 1.05)
 			else:
 				if not dealer_started: AudioManager.bark(char_id, cue, 0.85 if is_me else 0.65, can_interrupt)
 

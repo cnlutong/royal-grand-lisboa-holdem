@@ -220,7 +220,7 @@ func _ready() -> void:
 		lobby._select_fighter(i,true)
 		lobby._on_cycle_stance()
 		lobby._on_cycle_expression()
-		lobby._on_cycle_ultimate()
+		lobby._on_cycle_performance()
 		lobby._audition()
 		check(AudioManager.is_char_speaking(i),"audition")
 		lobby._stage.clip("C03")

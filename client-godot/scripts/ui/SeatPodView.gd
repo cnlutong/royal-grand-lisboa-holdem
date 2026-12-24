@@ -63,7 +63,6 @@ func _init(idx: int = 0) -> void:
 	_content.add_child(_money)
 	for i in 2:
 		var card := PlayingCardView.new()
-		card.cinema = true
 		_cards.append(card)
 		_content.add_child(card)
 	for label in [_name,_chips,_role,_badge,_hand,_action,_winner]:

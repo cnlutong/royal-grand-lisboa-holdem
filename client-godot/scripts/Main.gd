@@ -5,7 +5,7 @@ extends Control
 ## - Dedicated CanvasLayer stack:
 ##   layer 0  : LobbyView / TableView
 ##   layer 40 : Shared global BottomSheet (always above seats, never overlapped!)
-##   layer 35 : TableFx3D (chips, cards and reveals)
+##   layer 35 : TableMotion (chips, cards and reveals)
 ##   layer 80 : Floating Toast notification banner
 
 var _last_back_ms := -300
@@ -15,7 +15,7 @@ var _home: HomeView
 var _lobby: LobbyView
 var _table: TableView
 var _sheet: BottomSheet
-var _table_fx: TableFx3D
+var _table_fx: TableMotion
 var _director: FxDirector
 var _toast_panel: PanelContainer
 var _toast_lbl: Label
@@ -23,7 +23,7 @@ var _toast_tween: Tween
 
 
 func _ready() -> void:
-	# Cap at 60 FPS so ProMotion (120Hz) iPads do not overheat rendering 3D stages
+	# Cap at 60 FPS so ProMotion (120Hz) iPads do not overheat during video playback
 	Engine.max_fps = 60
 	_setup_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -145,7 +145,7 @@ func _build_tree() -> void:
 			_home._open_account()
 	)
 	_lobby.toast_requested.connect(show_toast)
-	_lobby.preview_cutin_requested.connect(_on_preview_cutin)
+	_lobby.preview_allin_requested.connect(_on_preview_allin)
 	_lobby.visible = false
 	_stage_root.add_child(_lobby)
 
@@ -156,11 +156,11 @@ func _build_tree() -> void:
 	_table.visible = false
 	_stage_root.add_child(_table)
 
-	# Layer 35: Fullscreen 3D Table FX (chips, cards, reveals)
+	# Layer 35: Table motion below dialogs
 	var tfx_layer := CanvasLayer.new()
 	tfx_layer.layer = 35
 	add_child(tfx_layer)
-	_table_fx = TableFx3D.new()
+	_table_fx = TableMotion.new()
 	tfx_layer.add_child(_table_fx)
 
 	_director = FxDirector.new()
@@ -271,7 +271,7 @@ func _show_table() -> void:
 	if cid>=0: AudioManager.play_voice(cid, "sit", 1.0, false)
 
 
-func _on_preview_cutin(char_id: int) -> void:
+func _on_preview_allin(char_id: int) -> void:
 	if CinemaCast.has_actor(char_id):
 		_lobby._action_badge_lbl.text = "全押"
 		_lobby._stage.clip("C03")

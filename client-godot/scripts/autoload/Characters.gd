@@ -12,8 +12,6 @@ const FIGHTERS: Array[Dictionary] = [
 		"color": Color("#ffcf3a"),
 		"accent": Color("#c8102e"),
 		"dark": Color("#2a0508"),
-		"moves": ["力挽狂澜", "一诺千金", "侠肝义胆", "同生共死"],
-		"allin_line": "全押！",
 	},
 	{
 		"id": 1,
@@ -24,8 +22,6 @@ const FIGHTERS: Array[Dictionary] = [
 		"color": Color("#2b3fa8"),
 		"accent": Color("#e0162f"),
 		"dark": Color("#070a1e"),
-		"moves": ["抢筹", "疾风破阵", "一往无前", "义薄云天"],
-		"allin_line": "全押！",
 	},
 	{
 		"id": 2,
@@ -36,8 +32,6 @@ const FIGHTERS: Array[Dictionary] = [
 		"color": Color("#d0102e"),
 		"accent": Color("#ffcf3a"),
 		"dark": Color("#1e0208"),
-		"moves": ["试探", "暗香", "回眸", "一世风华"],
-		"allin_line": "全押！",
 	},
 	{
 		"id": 3,
@@ -48,8 +42,6 @@ const FIGHTERS: Array[Dictionary] = [
 		"color": Color("#ff2a3c"),
 		"accent": Color("#ffd34d"),
 		"dark": Color("#2a0206"),
-		"moves": ["开价", "洗牌", "翻云覆雨", "纵横四海"],
-		"allin_line": "全押！",
 	},
 	{
 		"id": 4,
@@ -60,8 +52,6 @@ const FIGHTERS: Array[Dictionary] = [
 		"color": Color("#e8243f"),
 		"accent": Color("#ffd34d"),
 		"dark": Color("#1a0208"),
-		"moves": ["序曲", "变奏", "返场", "香江明月"],
-		"allin_line": "全押！",
 	},
 ]
 
@@ -74,8 +64,6 @@ const DEALER: Dictionary = {
 	"color": Color("#c8102e"),
 	"accent": Color("#ffd34d"),
 	"dark": Color("#160206"),
-	"moves": ["开牌", "开牌", "开牌", "开牌"],
-	"allin_line": "ALL IN",
 }
 
 const BOT_LEVELS: Array[Dictionary] = [

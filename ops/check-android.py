@@ -10,8 +10,15 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     files = set(apk.namelist())
     if apk.testzip():
         raise ValueError("APK CRC failure")
+    retired = re.compile(
+        r"^assets/(?:build/|tests/|assets/(?:models|animations|shaders|videos|textures)/"
+        r"|assets/voices/(?:[0-7]/|zheng[.]json)|assets/fonts/(?:DelaGothic|Anton-)"
+        r"|scripts/fx/(?:TableFx3D|MangaOverlay|HeroCutInStage|HeroRig3D)"
+        r"|[.]godot/imported/(?:DelaGothic|Anton-|chip[.]png|card_back[.]png|zheng_c03[.]wav))"
+        r"|[.](?:p12|pem|pass|keystore|jks)$"
+    )
     for path in files:
-        if re.search(r"^assets/(build/|tests/|assets/(?:models|animations|shaders)/|assets/voices/([0-7]/|zheng\.json)|assets/videos/cutin/hero_0_ult)|\.(p12|pem|pass|keystore|jks)$", path):
+        if retired.search(path):
             raise ValueError(f"Unexpected {path}")
 
     def resource(path):
@@ -54,6 +61,8 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
         if counts != [66, 17, 6]:
             raise ValueError(f"Incomplete {base}")
         for movie in actor["movies"].values():
+            if not movie["path"].startswith("res://assets/" + base):
+                raise ValueError(f"Unexpected actor directory: {movie['path']}")
             video(movie["path"])
         slots = portraits[actor["slug"]]
         if set(slots) != {"P01", "P01B", "P02"}:
@@ -83,7 +92,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     if {f for f in files if f.startswith("assets/assets/") and f.endswith(".ogv")} != {
             path.replace("res://", "assets/") for path in videos}:
         raise ValueError("Unreferenced cast video")
-    resource("videos/cutin/zheng_c03.wav")
+    resource("cast/zheng-haonan/B2.wav")
     for key, bank in banks.items():
         clips = {clip["f"] for group in bank.values() for clip in group}
         if not clips or (key in cast and len(clips) != 120):

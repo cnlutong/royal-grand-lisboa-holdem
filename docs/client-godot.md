@@ -14,14 +14,13 @@ client-godot/
 │   ├── Main.gd              根节点，管理各 CanvasLayer 的层级
 │   ├── autoload/            全局单例（见下表）
 │   ├── ui/                  界面：AuthView、HomeView、LobbyView、TableView 等
-│   ├── fx/                  表现：CastRotation、TableFx3D、FxDirector
+│   ├── fx/                  表现：CastRotation、TableMotion、FxDirector
 │   └── data/                静态数据：TableThemes
 └── assets/
     ├── cast/                五名角色的立绘、短片与配乐
     ├── cinema/              页面与牌桌场景
-    ├── videos/cutin/        Cut-In 视频（.ogv）
     ├── voices/              五人语音库与本地生成的荷官提示
-    ├── textures/ fonts/
+    └── fonts/
 ```
 
 ### 账号与大厅
@@ -57,7 +56,7 @@ client-godot/
 
 ## 导出
 
-`export_presets.cfg` 中已配置两个预设，包名均为 `com.royalgrandlisboa.holdem`：
+`export_presets.cfg` 中已配置三个预设，包名均为 `com.royalgrandlisboa.holdem`：
 
 | 预设 | 导出路径 | 备注 |
 | --- | --- | --- |
@@ -65,7 +64,7 @@ client-godot/
 | Google Play | `build/android/royal-grand-lisboa-holdem.aab` | arm64-v8a，Gradle 与 JDK 17，详见[首发准备](store-release.md) |
 | iOS | `build/ios/RoyalGrandLisboaHoldem.ipa` | 导出 Xcode 工程后在 Xcode 中签名安装；已配置本地网络权限说明 |
 
-导出过滤器会额外打包 `assets/voices/`、`assets/models/*.json` 与 `assets/videos/cutin/*.ogv`，所以**导出前务必先生成语音**。
+导出过滤器会额外打包 `assets/voices/`、`assets/cast/*/*.ogv`，所以**导出前务必先生成语音**。
 
 ## 缓存与产物
 

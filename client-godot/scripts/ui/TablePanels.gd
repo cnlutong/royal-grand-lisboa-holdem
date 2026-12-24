@@ -295,7 +295,6 @@ func cards(parent: Control, values: Array, width: int, best := []) -> void:
 	parent.add_child(box)
 	for value in values:
 		var card := PlayingCardView.new(Vector2(width,roundi(width*1.41)))
-		card.cinema = true
 		var hi := best.has(value.get("id",""))
 		card.set_card(value,hi,not best.is_empty() and not hi,false,table._four_color)
 		box.add_child(card)

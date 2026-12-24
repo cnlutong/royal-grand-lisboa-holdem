@@ -25,7 +25,6 @@ var _last_second := -1
 var _prompt := ""
 var _bet_chips_layer: Control
 var _seats_layer: Control
-var _danger_vignette: _DangerVignette
 var _seat_pods: Array[SeatPodView] = []
 var _bet_stacks: Array[Control] = []
 
@@ -169,12 +168,6 @@ func get_pot_screen_pos() -> Vector2:
 	return Vector2(215, 360)
 
 
-func get_board_card_screen_pos(card_idx: int) -> Vector2:
-	if card_idx >= 0 and card_idx < _board_slots.size():
-		return _board_slots[card_idx].get_global_rect().get_center()
-	return _center_root.get_global_rect().position if _center_root else Vector2(215, 430)
-
-
 func get_dealer_hand_screen_pos() -> Vector2:
 	var rect := _dealer_tap_zone.get_global_rect()
 	return rect.position + rect.size * Vector2(.5,.92)
@@ -185,17 +178,12 @@ func _process(_delta: float) -> void:
 		return
 	var now_ms := int(Time.get_unix_time_from_system() * 1000.0)
 	_update_clock(now_ms)
-	# Last-5s danger red vignette when it's Hero's turn + dealer playful hurry gesture
-	var danger := 0.0
 	if GameState.is_my_turn() and GameState.snapshot.get("turnDeadline") != null:
 		var deadline := int(GameState.snapshot["turnDeadline"])
 		var rem_s := float(deadline - now_ms) / 1000.0
-		if rem_s > 0.0 and rem_s <= 5.5:
-			danger = clampf((5.5 - rem_s) / 5.5, 0.15, 1.0)
-			if rem_s <= 5.0 and _hurry_acted_deadline != deadline:
-				_hurry_acted_deadline = deadline
-				AudioManager.play_voice(Characters.DEALER_ID, "hurry", 0.7, false)
-	_danger_vignette.set_intensity(danger)
+		if rem_s>0 and rem_s<=5 and _hurry_acted_deadline!=deadline:
+			_hurry_acted_deadline = deadline
+			AudioManager.play_voice(Characters.DEALER_ID, "hurry", 0.7, false)
 
 
 func _build_ui() -> void:
@@ -258,13 +246,6 @@ func _build_ui() -> void:
 	_time_bar.add_theme_stylebox_override("background",UiTheme.make_panel(Color("#ffffff35"),Color.TRANSPARENT,3,0,0,0))
 	_time_bar.add_theme_stylebox_override("fill",_time_fill)
 	_stage_area.add_child(_time_bar)
-
-	# 3. Danger vignette overlay (strictly MOUSE_FILTER_IGNORE)
-	_danger_vignette = _DangerVignette.new()
-	_danger_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_danger_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_danger_vignette.z_index = 35
-	add_child(_danger_vignette)
 
 	# 4. Minimal Floating Top HUD (left & right corners only — leaves top-center open for Chief Dealer!)
 	_hud_pad = MarginContainer.new()
@@ -391,7 +372,6 @@ func _build_table_center() -> void:
 		_board_slots.append(slot)
 
 		var card := PlayingCardView.new(Vector2(40,62))
-		card.cinema = true
 		card.visible = false
 		slot.add_child(card)
 		_board_cards.append(card)
@@ -520,8 +500,9 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 			var hi := is_sd and best_ids.has(cid)
 			var dim := is_sd and not best_ids.is_empty() and not hi
 			_board_cards[i].visible = true
-			_board_cards[i].set_card(comm[i], hi, dim, true, _four_color)
+			_board_cards[i].set_card(comm[i], hi, dim, true, _four_color, .085*i if street=="flop" else 0.0)
 		else:
+			if _board_cards[i].visible: _board_cards[i].set_card(null)
 			_board_cards[i].visible = false
 
 	# Waiting UI
@@ -812,35 +793,6 @@ func _do_switch_character(fid: int) -> void:
 		toast_requested.emit(str(res.get("error","角色切换失败")),true)
 
 
-## Pulsing crimson edge warning during last 5s of Hero's turn
-class _DangerVignette extends Control:
-	var _intensity: float = 0.0
-	var _t: float = 0.0
-
-	func set_intensity(v: float) -> void:
-		if absf(v - _intensity) > 0.01:
-			_intensity = v
-			visible = v > 0.01
-			queue_redraw()
-
-	func _process(delta: float) -> void:
-		if _intensity > 0.01:
-			_t += delta
-			queue_redraw()
-
-	func _draw() -> void:
-		if _intensity <= 0.01:
-			return
-		var pulse := 0.55 + 0.45 * sin(_t * 10.0)
-		var a := _intensity * pulse * 0.42
-		var col := Color(0.95, 0.08, 0.16, a)
-		var b := 18.0
-		draw_rect(Rect2(0, 0, size.x, b), col)
-		draw_rect(Rect2(0, size.y - b, size.x, b), col)
-		draw_rect(Rect2(0, b, b, size.y - b * 2.0), col)
-		draw_rect(Rect2(size.x - b, b, b, size.y - b * 2.0), col)
-
-
 func _tiebreaker_diff_tag(win_ev: Variant, lose_ev: Variant) -> String:
 	if not (win_ev is Dictionary) or not (lose_ev is Dictionary):
 		return ""
@@ -953,7 +905,9 @@ func _update_clock(now: int) -> void:
 	var remaining := maxi(0,_deadline-now)
 	var seconds := ceili(remaining/1000.0)
 	_time_bar.value = clampf(float(remaining)/_duration,0,1)
-	_time_fill.bg_color = Color("#ff5746") if seconds<=5 and not _next_hand_at_ms else Color("#ffb44d")
+	var urgent := seconds<=5 and GameState.is_my_turn()
+	_time_fill.bg_color = Color("#ff8366") if urgent else Style.GOLD
+	_seconds.add_theme_color_override("font_color",_time_fill.bg_color if urgent else Style.IVORY)
 	_seconds.show()
 	_seconds.text = "%ds" % seconds
 	if seconds != _last_second and seconds in range(1,6) and GameState.is_my_turn():
