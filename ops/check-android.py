@@ -126,3 +126,14 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
             resource("voices/" + clip)
     print(f"APK validated: {len(cast)} actors, {len(videos)} videos including {3*len(cast)} portraits, "
           f"{len(dealer)} dealer actions and room loop, {sum(len(a['art']) for a in cast.values())} images, {6*len(cast)} sounds, {len(banks)} voice banks")
+
+    # Report actual APK download cost, including the effect of ZIP compression.
+    sizes = {}
+    for entry in apk.infolist():
+        category = {".ogv": "video", ".so": "native", ".ctex": "textures",
+                    ".sample": "samples", ".fontdata": "fonts"}.get(
+                        Path(entry.filename).suffix, "other")
+        sizes[category] = sizes.get(category, 0) + entry.compress_size
+    print(f"APK {Path(sys.argv[1]).stat().st_size / 1048576:.1f} MiB including ZIP overhead")
+    for category, size in sorted(sizes.items(), key=lambda item: -item[1]):
+        print(f"  {category}: {size / 1048576:.1f} MiB")
