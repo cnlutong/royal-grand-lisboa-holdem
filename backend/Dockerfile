@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 COPY --from=builder /app/target/release/poker-server /usr/local/bin/poker-server
 
+ENV BIND_ADDR=0.0.0.0
 ENV PORT=3000
 ENV LAN_BEACON=0
 ENV RUST_LOG=info

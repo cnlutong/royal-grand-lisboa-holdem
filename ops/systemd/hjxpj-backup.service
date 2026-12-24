@@ -1,0 +1,12 @@
+[Unit]
+Description=HJXPJ validated SQLite snapshot
+After=hjxpj-game.service
+
+[Service]
+Type=oneshot
+User=hjgame
+Group=hjsnapshot
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ExecStart=/usr/bin/python3 /opt/hjxpj/bin/backup.py /var/lib/hjxpj/players.sqlite3 /var/backups/hjxpj --keep 28 --group-read

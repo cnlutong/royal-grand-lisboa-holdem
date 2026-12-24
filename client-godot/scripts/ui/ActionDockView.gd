@@ -1,18 +1,15 @@
 class_name ActionDockView
 extends Control
 
-## Portrait-first one-handed thumb ActionDock (430x932 responsive mobile grid):
-## - Crisp NotoSansSC-Bold buttons with comfortable touch height
-## - Quick raise presets (最小 / ½池 / ¾池 / 底池 / 全下 + precision slider toggle)
-## - 3 oversized skewed fighting buttons (弃牌 / 过牌·跟注 / 下注·加注·ALL IN)
-## - Off-turn pre-actions (过/弃 · 自动过牌 · 跟任何) + Context CTAs (补充筹码 / 亮牌)
+## Only one auxiliary row is visible above the action row.
+const DockButton := preload("res://scripts/ui/TableButton.gd")
+const Style := preload("res://scripts/ui/Lounge.gd")
 
 signal action_submitted(payload: Dictionary)
-signal show_cards_requested
-signal buy_chips_requested
 
 enum PreAction { NONE, CHECK_FOLD, AUTO_CHECK, CALL_ANY }
 
+var _options := HBoxContainer.new()
 var _pre: PreAction = PreAction.NONE
 var _busy: bool = false
 var _raise_to: int = 0
@@ -35,20 +32,18 @@ var _top_row: HBoxContainer
 var _info_lbl: Label
 var _turn_row: HBoxContainer
 var _pre_row: HBoxContainer
-var _context_wrap: CenterContainer
-var _context_btn: SkewButton
 
-var _fold_btn: SkewButton
-var _call_btn: SkewButton
-var _raise_btn: SkewButton
+var _fold_btn: DockButton
+var _call_btn: DockButton
+var _raise_btn: DockButton
 
-var _pre_cf: SkewButton
-var _pre_check: SkewButton
-var _pre_call: SkewButton
+var _pre_cf: DockButton
+var _pre_check: DockButton
+var _pre_call: DockButton
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(0, 124)
+	custom_minimum_size = Vector2(0, 100)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
 
@@ -61,12 +56,12 @@ func _build_ui() -> void:
 	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(outer)
 
-	# Precision raise slider pop-up drawer
+	# Precision controls replace presets in place.
 	_slider_panel = PanelContainer.new()
 	_slider_panel.visible = false
 	_slider_panel.add_theme_stylebox_override(
 		"panel",
-		UiTheme.make_panel(Color("#19090df8"), UiTheme.GOLD, 12, 2, 10, 7)
+		StyleBoxEmpty.new()
 	)
 	outer.add_child(_slider_panel)
 
@@ -74,12 +69,10 @@ func _build_ui() -> void:
 	sh.add_theme_constant_override("separation", 6)
 	_slider_panel.add_child(sh)
 
-	var minus_b := Button.new()
-	minus_b.focus_mode = Control.FOCUS_NONE
-	minus_b.text = "-"
-	minus_b.custom_minimum_size = Vector2(36, 36)
-	UiTheme.style_button(minus_b, Color("#2c131d"), UiTheme.INK, UiTheme.BONE, 8, 17)
-	minus_b.pressed.connect(func(): _set_raise_to(_raise_to - _bb))
+	var minus_b := DockButton.new("−")
+	minus_b.custom_minimum_size = Vector2(42,45)
+	minus_b.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	minus_b.pressed.connect(func(): _set_raise_to(_raise_to - int(_slider.step)))
 	sh.add_child(minus_b)
 
 	_slider = HSlider.new()
@@ -91,19 +84,25 @@ func _build_ui() -> void:
 	)
 	sh.add_child(_slider)
 
-	var plus_b := Button.new()
-	plus_b.focus_mode = Control.FOCUS_NONE
-	plus_b.text = "+"
-	plus_b.custom_minimum_size = Vector2(36, 36)
-	UiTheme.style_button(plus_b, Color("#2c131d"), UiTheme.INK, UiTheme.BONE, 8, 17)
-	plus_b.pressed.connect(func(): _set_raise_to(_raise_to + _bb))
-	sh.add_child(plus_b)
+	var plus_b := DockButton.new("+")
+	plus_b.custom_minimum_size = Vector2(42,45)
+	plus_b.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	plus_b.pressed.connect(func(): _set_raise_to(_raise_to + int(_slider.step)))
+
 
 	_slider_val_lbl = Label.new()
 	_slider_val_lbl.custom_minimum_size = Vector2(64, 0)
 	_slider_val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	UiTheme.style_manga_label(_slider_val_lbl, UiTheme.font_num(), 18, UiTheme.GOLD, 3, Vector2(1, 2))
+	_slider_val_lbl.add_theme_font_override("font",UiTheme.font_ui())
+	_slider_val_lbl.add_theme_font_size_override("font_size",15)
+	_slider_val_lbl.add_theme_color_override("font_color",Style.GOLD)
 	sh.add_child(_slider_val_lbl)
+	sh.add_child(plus_b)
+	var back := DockButton.new("返回","dark",13)
+	back.custom_minimum_size = Vector2(46,45)
+	back.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	back.pressed.connect(close_slider)
+	sh.add_child(back)
 
 	# Top preset / info row
 	_top_row = HBoxContainer.new()
@@ -115,66 +114,62 @@ func _build_ui() -> void:
 	_info_lbl = Label.new()
 	_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_info_lbl.add_theme_font_override("font", UiTheme.font_ui())
-	_info_lbl.add_theme_font_size_override("font_size", 12)
-	_info_lbl.add_theme_color_override("font_color", Color("#f8eee2ee"))
+	_info_lbl.add_theme_font_size_override("font_size", 14)
+	_info_lbl.add_theme_color_override("font_color", Style.GOLD)
 	_info_lbl.add_theme_color_override("font_outline_color", Color("#080306ee"))
 	_info_lbl.add_theme_constant_override("outline_size", 4)
 	_info_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_info_lbl.custom_minimum_size.y = 45
+	_info_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	outer.add_child(_info_lbl)
 
-	# Main 3 skewed action buttons (my turn — sleek compact floating height!)
+	# Main three action buttons (my turn — sleek compact floating height!)
 	_turn_row = HBoxContainer.new()
 	_turn_row.add_theme_constant_override("separation", 7)
 	_turn_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	outer.add_child(_turn_row)
 
-	_fold_btn = SkewButton.new("弃牌", "ash", "", 17)
+	_fold_btn = DockButton.new("弃牌", "dark", 17)
 	_fold_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fold_btn.custom_minimum_size = Vector2(0, 52)
+	_fold_btn.custom_minimum_size = Vector2(0, 49)
 	_fold_btn.pressed.connect(func(): _submit({"type": "fold"}))
 	_turn_row.add_child(_fold_btn)
 
-	_call_btn = SkewButton.new("过牌", "jade", "", 17)
+	_call_btn = DockButton.new("过牌", "call", 17)
 	_call_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_call_btn.custom_minimum_size = Vector2(0, 52)
+	_call_btn.custom_minimum_size = Vector2(0, 49)
 	_call_btn.pressed.connect(_on_call_pressed)
 	_turn_row.add_child(_call_btn)
 
-	_raise_btn = SkewButton.new("加注", "gold", "", 17)
+	_raise_btn = DockButton.new("加注", "raise", 17)
 	_raise_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_raise_btn.custom_minimum_size = Vector2(0, 52)
+	_raise_btn.custom_minimum_size = Vector2(0, 49)
 	_raise_btn.pressed.connect(_on_raise_pressed)
 	_turn_row.add_child(_raise_btn)
 
-	# Off-turn 3 skewed pre-action buttons
+	# Off-turn three pre-action buttons
 	_pre_row = HBoxContainer.new()
 	_pre_row.add_theme_constant_override("separation", 7)
 	_pre_row.visible = false
 	_pre_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	outer.add_child(_pre_row)
 
-	_pre_cf = _make_pre_btn("过/弃", PreAction.CHECK_FOLD)
+	_pre_cf = _make_pre_btn("过 / 弃", PreAction.CHECK_FOLD)
 	_pre_check = _make_pre_btn("自动过牌", PreAction.AUTO_CHECK)
 	_pre_call = _make_pre_btn("跟任何", PreAction.CALL_ANY)
 	_pre_row.add_child(_pre_cf)
 	_pre_row.add_child(_pre_check)
 	_pre_row.add_child(_pre_call)
 
-	# Context single hero CTA button (Show Cards / Rebuy)
-	_context_wrap = CenterContainer.new()
-	_context_wrap.visible = false
-	_context_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	outer.add_child(_context_wrap)
-
-	_context_btn = SkewButton.new("亮牌", "crimson", "", 19)
-	_context_btn.custom_minimum_size = Vector2(200, 56)
-	_context_wrap.add_child(_context_btn)
+	_options.hide()
+	_options.add_theme_constant_override("separation",7)
+	outer.add_child(_options)
 
 
-func _make_pre_btn(title: String, mode: PreAction) -> SkewButton:
-	var b := SkewButton.new(title, "ghost", "", 14)
+func _make_pre_btn(title: String, mode: PreAction) -> DockButton:
+	var b := DockButton.new(title, "dark", 14)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 44)
+	b.custom_minimum_size = Vector2(0, 49)
 	b.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_pre = PreAction.NONE if _pre == mode else mode
@@ -184,21 +179,23 @@ func _make_pre_btn(title: String, mode: PreAction) -> SkewButton:
 
 
 func _refresh_pre_ui() -> void:
+	if _pre_row.visible:
+		_info_lbl.text = "预操作　·　" + ("可提前选择" if _pre == PreAction.NONE else "已选，再点取消")
 	_apply_pre(_pre_cf, _pre == PreAction.CHECK_FOLD)
 	_apply_pre(_pre_check, _pre == PreAction.AUTO_CHECK)
 	_apply_pre(_pre_call, _pre == PreAction.CALL_ANY)
 
 
-func _apply_pre(b: SkewButton, active: bool) -> void:
-	b.checked_mark = active
-	b.set_tone("crimson" if active else "ghost")
+func _apply_pre(b: DockButton, active: bool) -> void:
+	b.text = ("✓ " if active else "") + b.accessibility_name
+	b.set_tone("selected" if active else "dark")
 
 
 func set_busy(busy: bool) -> void:
 	_busy = busy
 	_fold_btn.disabled = busy
 	_call_btn.disabled = busy
-	_raise_btn.disabled = busy
+	_raise_btn.disabled = busy or not _can_raise
 	_fold_btn.queue_redraw()
 	_call_btn.queue_redraw()
 	_raise_btn.queue_redraw()
@@ -210,6 +207,7 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	if hand_no != _last_hand or street != _last_street:
 		_pre = PreAction.NONE
 		_slider_open = false
+		_raise_to = 0
 		_last_hand = hand_no
 		_last_street = street
 
@@ -219,30 +217,23 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	_info_lbl.visible = false
 	_turn_row.visible = false
 	_pre_row.visible = false
-	_context_wrap.visible = false
+	_options.hide()
+	for b in _options.get_children():
+		_options.remove_child(b)
+		b.queue_free()
 
 	if me.is_empty():
-		_info_lbl.visible = true
-		_info_lbl.text = "观战中 · 点击牌桌金色 + 号空位入座"
+		_pre = PreAction.NONE
 		return
-
 	var status := str(me.get("status", ""))
-	if status == "busted" and street != "showdown":
-		_context_wrap.visible = true
-		_context_btn.set_content("+ 补充筹码", "", "gold")
-		_rebind_context(func(): buy_chips_requested.emit())
-		return
-
-	if bool(me.get("canShowCards", false)):
-		_context_wrap.visible = true
-		_context_btn.set_content("亮出底牌", "", "crimson")
-		_rebind_context(func(): show_cards_requested.emit())
-		return
-
 	var cfg: Dictionary = snap.get("config", {})
 	_bb = maxi(1, int(cfg.get("bigBlind", 20)))
 	var sb := maxi(1, int(cfg.get("smallBlind", 10)))
-	_highest = int(snap.get("currentHighestBet", 0))
+	var highest := int(snap.get("currentHighestBet", 0))
+	if _highest != highest:
+		_raise_to = 0
+		_slider_open = false
+	_highest = highest
 	var my_bet := int(me.get("betThisStreet", 0))
 	var my_chips := int(me.get("chips", 0))
 	_to_call = maxi(0, _highest - my_bet)
@@ -264,22 +255,12 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	if not my_turn:
 		_was_my_turn = false
 		if not in_hand:
-			_info_lbl.visible = true
-			if status == "folded":
-				_info_lbl.text = "已弃牌 · 等待本局结束"
-			elif status == "allin":
-				_info_lbl.text = "ALL IN · 等待亮牌"
-			elif status == "waiting_next_hand" and street != "waiting":
-				_info_lbl.text = "下一手自动入局"
-			else:
-				_info_lbl.visible = false
+			_pre = PreAction.NONE
 			return
-		_info_lbl.visible = total_pot > 0
-		if _info_lbl.visible:
-			_info_lbl.text = ("需跟 %s  ·  " % UiTheme.format_chips(call_amt) if _to_call > 0 else "") + "底池 %s" % UiTheme.format_chips(total_pot)
+		_info_lbl.visible = true
 		_pre_row.visible = true
 		_pre_check.visible = (_to_call == 0)
-		_pre_call.set_content(("跟 %s" % UiTheme.format_chips(call_amt)) if _to_call > 0 else "跟任何")
+		_pre_call.set_content(("跟 %s" % Style.amount(call_amt)) if _to_call > 0 else "跟任何")
 		_refresh_pre_ui()
 		return
 
@@ -299,7 +280,7 @@ func update_from_snapshot(snap: Dictionary) -> void:
 				_submit({"type": "check" if _to_call == 0 else ("allin" if call_is_allin else "call")})
 				return
 
-	# My turn UI (smooth spring slide-up when Hero's turn begins!)
+	# Fade in once per turn.
 	_turn_row.visible = true
 	if not _was_my_turn:
 		_was_my_turn = true
@@ -310,53 +291,52 @@ func update_from_snapshot(snap: Dictionary) -> void:
 		_raise_to = _min_raise_to
 
 	if _to_call == 0:
-		_call_btn.set_content("过牌", "", "jade")
+		_call_btn.set_content("过牌", "", "call")
 	elif call_is_allin:
-		_call_btn.set_content("全下", UiTheme.format_chips(call_amt), "jade")
+		_call_btn.set_content("全下", Style.amount(call_amt), "call")
 	else:
-		_call_btn.set_content("跟注", UiTheme.format_chips(call_amt), "jade")
+		_call_btn.set_content("跟注", Style.amount(call_amt), "call")
 
-	_raise_btn.disabled = (not _can_raise) and (raise_locked or my_chips <= _to_call)
+	_raise_btn.disabled = _busy or not _can_raise
 
 	if _can_raise:
-		_top_row.visible = true
+		_top_row.visible = not _slider_open
+		_slider.set_block_signals(true)
 		_slider.min_value = _min_raise_to
 		_slider.max_value = _max_total
 		_slider.step = sb
 		_slider.value = _raise_to
+		_slider.set_block_signals(false)
 		_slider_panel.visible = _slider_open
 		_rebuild_presets(total_pot, sb)
 	else:
 		_info_lbl.visible = true
-		_info_lbl.text = "底池 %s" % UiTheme.format_chips(total_pot)
+		_info_lbl.text = "底池 %s" % Style.amount(total_pot)
 
 	_refresh_raise_ui()
-
-
-func _rebind_context(cb: Callable) -> void:
-	for conn in _context_btn.pressed.get_connections():
-		_context_btn.pressed.disconnect(conn["callable"])
-	_context_btn.pressed.connect(cb)
 
 
 func _set_raise_to(val: int) -> void:
 	_raise_to = clampi(val, _min_raise_to, _max_total)
-	_slider.value = _raise_to
+	_slider.set_value_no_signal(_raise_to)
 	_refresh_raise_ui()
 
 
 func _refresh_raise_ui() -> void:
-	_slider_val_lbl.text = UiTheme.format_chips(_raise_to)
+	_slider_val_lbl.text = Style.amount(_raise_to)
 	var allin_raise := _raise_to >= _max_total
-	if not _can_raise or allin_raise:
-		_raise_btn.set_content("ALL IN", UiTheme.format_chips(_max_total) if _max_total > 0 else "", "crimson")
+	if not _can_raise:
+		_raise_btn.set_content("不可加注")
+	elif allin_raise:
+		_raise_btn.set_content("全下", Style.amount(_max_total) if _max_total > 0 else "", "raise")
 	else:
-		var lbl := "下注" if _highest == 0 else "加注"
-		_raise_btn.set_content(lbl, UiTheme.format_chips(_raise_to), "gold")
+		var lbl := "下注" if _highest == 0 else "加注至"
+		_raise_btn.set_content(lbl, Style.amount(_raise_to), "raise")
 
 
 func _rebuild_presets(total_pot: int, step_v: int) -> void:
 	for c in _top_row.get_children():
+		_top_row.remove_child(c)
 		c.queue_free()
 
 	var pot_base := maxi(total_pot + _to_call, _bb * 2)
@@ -365,29 +345,24 @@ func _rebuild_presets(total_pot: int, step_v: int) -> void:
 
 	var raw_list: Array[Dictionary] = [
 		{"label": "最小", "v": _min_raise_to},
-		{"label": "½池", "v": clamp_step.call(float(_highest) + float(pot_base) * 0.5)},
+		{"label": "半池", "v": clamp_step.call(float(_highest) + float(pot_base) * 0.5)},
 		{"label": "¾池", "v": clamp_step.call(float(_highest) + float(pot_base) * 0.75)},
 		{"label": "底池", "v": clamp_step.call(float(_highest) + float(pot_base))},
 		{"label": "全下", "v": _max_total},
 	]
 	var list: Array[Dictionary] = []
 	for i in range(raw_list.size()):
+		if i == 0 and _min_raise_to == _max_total:
+			continue
 		if i == 0 or i == raw_list.size() - 1 or (int(raw_list[i]["v"]) != int(raw_list[i - 1]["v"]) and int(raw_list[i]["v"]) < _max_total):
 			list.append(raw_list[i])
 
 	for p in list:
 		var pv := int(p["v"])
 		var on := (_raise_to == pv)
-		var is_all := pv >= _max_total
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(46, 42)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.text = "%s\n%s" % [str(p["label"]), UiTheme.format_short(pv)]
-		if on:
-			UiTheme.style_button(b, UiTheme.MAGENTA if is_all else UiTheme.GOLD, UiTheme.INK, Color.WHITE if is_all else UiTheme.INK, 8, 11)
-		else:
-			UiTheme.style_button(b, Color("#0a0508cc"), Color("#ffffff28"), UiTheme.BONE, 8, 11)
+		var caption := "%s\n%s" % [str(p.label), Style.amount(pv)]
+		var b := DockButton.new(caption,"selected" if on else "dark",12 if pv >= 100000 else 13)
+		b.custom_minimum_size = Vector2(0,45)
 		b.pressed.connect(func():
 			AudioManager.play_sfx("chip")
 			_set_raise_to(pv)
@@ -395,25 +370,25 @@ func _rebuild_presets(total_pot: int, step_v: int) -> void:
 		)
 		_top_row.add_child(b)
 
-	var sl_btn := Button.new()
-	sl_btn.focus_mode = Control.FOCUS_NONE
-	sl_btn.custom_minimum_size = Vector2(40, 42)
-	sl_btn.text = "调"
-	UiTheme.style_button(
-		sl_btn,
-		UiTheme.CRIMSON if _slider_open else Color("#0a0508cc"),
-		UiTheme.INK if _slider_open else Color("#ffffff28"),
-		Color.WHITE,
-		8,
-		13
-	)
+	var sl_btn := DockButton.new("调","dark",13)
+	sl_btn.custom_minimum_size = Vector2(40,45)
+	sl_btn.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	sl_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
-		_slider_open = not _slider_open
-		_slider_panel.visible = _slider_open
-		_rebuild_presets(total_pot, step_v)
-	)
+		_slider_open = true
+		_top_row.hide()
+		_slider_panel.show())
 	_top_row.add_child(sl_btn)
+
+
+func close_slider() -> bool:
+	if not _slider_panel.is_visible_in_tree():
+		return false
+	_slider_open = false
+	_slider_panel.hide()
+	_top_row.show()
+	_rebuild_presets(int(GameState.snapshot.get("totalPot",0)),int(_slider.step))
+	return true
 
 
 func _on_call_pressed() -> void:
@@ -428,15 +403,35 @@ func _on_call_pressed() -> void:
 
 
 func _on_raise_pressed() -> void:
-	if not _can_raise or _raise_to >= _max_total:
+	if not _can_raise:
+		return
+	if _raise_to >= _max_total:
 		_submit({"type": "allin"})
 	else:
 		_submit({"type": "raise", "raiseTo": _raise_to})
 
 
 func _submit(payload: Dictionary) -> void:
-	if _busy:
+	if _busy or not GameState.is_my_turn():
 		return
 	_slider_open = false
 	_slider_panel.visible = false
+	_top_row.visible = _turn_row.visible and _can_raise
 	action_submitted.emit(payload)
+
+
+func message(text: String) -> void:
+	_info_lbl.text = text
+	_info_lbl.visible = true
+	_pre_row.hide()
+	_top_row.hide()
+	_turn_row.hide()
+	_slider_panel.hide()
+	_options.show()
+
+
+func option(title: String, cb: Callable, tone := "dark") -> Button:
+	var b := DockButton.new(title,tone,16)
+	b.pressed.connect(cb)
+	_options.add_child(b)
+	return b

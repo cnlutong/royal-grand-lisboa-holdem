@@ -18,9 +18,11 @@ cargo run --release --bin poker-server
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
+| `PLAYER_DB` | `players.sqlite3` | SQLite 玩家数据库路径，相对路径以启动目录为准 |
+| `BIND_ADDR` | `127.0.0.1` | 默认只接收本机连接，局域网调试可显式绑定内网 IP |
 | `PORT` | `3000` | HTTP / WebSocket 监听端口 |
-| `LAN_BEACON` | `1` | 是否开启局域网 UDP 广播（端口 `41234`）；也可用命令行 `--lan-beacon` 开启 |
-| `SERVER_NAME` | `皇家新葡京德普 · 局域网牌桌` | 广播给客户端显示的服务器名称 |
+| `LAN_BEACON` | `1` | 仅在非回环地址上开启局域网 UDP 广播（端口 `41234`）；也可用命令行 `--lan-beacon` 开启 |
+| `SERVER_NAME` | `皇家新葡京德扑 · 局域网牌桌` | 广播给客户端显示的服务器名称 |
 | `RUST_LOG` | `info` | 日志级别（`tracing-subscriber` EnvFilter） |
 
 ## HTTP 接口
@@ -51,12 +53,26 @@ cargo run --release --bin poker-server
 
 | 类别 | `type` |
 | --- | --- |
+| 账号 | `auth:register`、`auth:login`、`auth:me`、`auth:profile`、`auth:resume`、`auth:logout` |
 | 房间 | `room:create`、`room:join`、`room:reconnect`、`room:leave`、`room:start` |
 | 座位与筹码 | `room:sit`、`room:stand`、`room:buyChips`、`room:setCharacter` |
 | 机器人 | `room:addBot`、`room:configureBot`、`room:removeBot` |
 | 牌局 | `game:action`、`room:showCards` |
 
 字段定义以 [`protocol.rs`](../backend/crates/poker-server/src/protocol.rs) 和 [`ws.rs`](../backend/crates/poker-server/src/ws.rs) 为准。
+
+## 玩家账号
+
+1. 在登录页确认服务器地址。`auth:register` 接收 `email`、`password`、`confirmPassword`。邮箱去除首尾空白后转为小写，不发送验证码。密码长度为 6 至 128 个字符，使用 Argon2id 加盐哈希存储。
+2. 注册成功后用 `email` 和 `password` 调用 `auth:login`。登录后才可操作房间。客户端按服务器地址在应用私有目录保存登录令牌，不保存密码。启动和重连时先调用 `auth:resume` 换取新令牌，再按需恢复牌桌。SQLite 仅保存令牌摘要，每次成功恢复后旧令牌作废，新令牌有效期 90 天。服务重启保留登录，在线退出撤销当前会话，重置密码撤销该账号全部会话。离线退出仅清除本机记录。备份脚本移除会话表，恢复备份后需要重新登录。
+3. 点击首页头像查看资料或退出登录。`auth:me` 返回账号 ID、邮箱、昵称、头像、角色、累计参与手数和全局筹码。`auth:profile` 仅更新 `playerName`、`avatarId`、`characterId`。每次发到手牌计一手，旁观和重连不计。新账号初始全局筹码为 10,000 枚，可用余额扣除已占用的真人桌筹码。
+
+4. 注册成功或重置密码后，客户端一次性展示 `recoveryCode`。玩家自行保存。登录页可通过 `auth:reset` 提交邮箱、恢复码、新密码及确认密码。重置会更换恢复码并撤销此前的登录凭据。邮箱无需验证，遗失恢复码且忘记密码时无法自助恢复。
+5. 加桌前调用 `room:quote` 查看 `practice` 和 `initialChips`。创建时带机器人即为练习桌，练习筹码不改变全局余额。真人桌禁止添加机器人，入座和补充筹码时检查余额，旁观与重新连接不重复扣款。参与本手时需等结算后离座或离桌。
+
+`players.chips` 持久化总额，`stacks` 临时表按房间和玩家保留在桌金额。真人桌每手结算检查合计不变后，在一个事务中同步总额与桌上余额。离座、离桌或离线超时清理后解除占用。异常重启会撤销未完成的一手，余额按最近完成的结算恢复。每个玩家库只允许一个游戏服务进程运营。
+
+同一数据库中的个人 ID 跨房间、跨重启保持一致，牌桌仍使用房间内的 playerId。客户端默认连接 `wss://game.hjxpj.win/ws`。部署见[公测运维](beta.md)。局域网明文连接仅用于调试。
 
 ## 测试
 
@@ -70,7 +86,7 @@ cargo test            # poker-core/tests/core_tests.rs + poker-server/tests/e2e_
 ```bash
 cd backend
 docker build -t poker-server .
-docker run -p 3000:3000 poker-server
+docker run -p 127.0.0.1:13001:3000 -v poker-data:/data -e PLAYER_DB=/data/players.sqlite3 poker-server
 ```
 
 > [!NOTE]
@@ -79,3 +95,20 @@ docker run -p 3000:3000 poker-server
 ## 构建缓存
 
 `backend/target/` 是编译产物（已加入 `.gitignore`），体积较大时可执行 `cargo clean` 清理。
+
+## 行动与演出时间
+
+服务端确认操作后立即广播筹码、座位和动作。此时 `presentingSeat` 指向刚行动的座位，`actingSeat`、`turnDeadline` 和 `turnDurationMs` 为空。客户端可以播放演出和显示预选操作。不要把这个阶段判为全下自动发牌。服务端定时器到期后才会交给下一位玩家、换街或结算。下一位玩家仍有完整的 `turnSeconds`。
+
+| 实际动作 | 演出时间 |
+| --- | --- |
+| 过牌、弃牌、普通下注或加注 | 1.45 秒 |
+| 跟注 | 1.8 秒 |
+| 加注至至少 15 个大盲 | 2.1 秒 |
+| 全下，包括跟注耗尽筹码 | 2.2 秒 |
+
+同一轮中机器人从原思考时间扣除 1.4 秒，至少保留 0.35 秒。每轮首位机器人留出至少 2.2 秒给发牌镜头。测试可用 `PokerRoomOptions.pace_actions = false` 跳过演出等待。
+
+## 下一手发牌时间
+
+`room:create` 的 `config.nextHandSeconds` 指定每手结算后等待的秒数。未指定时为 5 秒，服务端将整数限制在 3 至 15 秒。正常摊牌和其他玩家弃牌两种结算均使用房间配置。房间快照返回实际配置，所有客户端根据同一个 `nextHandAt` 毫秒时间戳倒计时。行动时限仍由 `turnSeconds` 决定。

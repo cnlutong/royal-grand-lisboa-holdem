@@ -8,6 +8,7 @@ extends PanelContainer
 
 static var _back_tex: Texture2D
 
+var cinema := false
 var card_data: Dictionary = {}
 var face_up: bool = false
 var highlighted: bool = false
@@ -150,6 +151,9 @@ func _suit_color(suit: String) -> Color:
 func _refresh_visual() -> void:
 	_face_box.visible = face_up
 	_back_box.visible = not face_up
+	if cinema:
+		_cinema_card()
+		return
 	var w := maxf(24.0, custom_minimum_size.x)
 
 	if face_up:
@@ -209,3 +213,34 @@ class _CardSheenOverlay extends Control:
 			Vector2(0, size.y * 0.62),
 		])
 		draw_colored_polygon(poly, Color(1.0, 0.98, 0.90, 0.14))
+
+func _cinema_card() -> void:
+	_back_box.hide()
+	modulate = Color(.60,.60,.60) if dimmed else Color.WHITE
+	var w := custom_minimum_size.x
+	if not face_up:
+		add_theme_stylebox_override("panel",UiTheme.make_panel(Color("#852729"),Color("#e9dfc9"),2,1,0,0))
+		return
+	var sb := UiTheme.make_panel(Color("#faf8f1"), Color("#ffcd75") if highlighted else Color.TRANSPARENT, int(w*.09),2 if highlighted else 0,0,0)
+	sb.shadow_size = 4 if w>30 else 1
+	sb.shadow_color = Color("#00000066")
+	sb.shadow_offset = Vector2(0,2)
+	add_theme_stylebox_override("panel",sb)
+	var suit := str(card_data.suit)
+	_rank_top.text = Characters.rank_label(int(card_data.rank))
+	_suit_top.text = Characters.suit_symbol(suit)
+	_big_corner.text = _suit_top.text
+	var color := _suit_color(suit) if four_color else (Color("#b81f1c") if suit in ["hearts","diamonds"] else Color("#100f0e"))
+	for label in [_rank_top,_suit_top,_big_corner]:
+		label.add_theme_font_override("font",UiTheme.font_ui())
+		label.add_theme_color_override("font_color",color)
+	_rank_top.add_theme_font_size_override("font_size",roundi(w*(.43 if _rank_top.text=="10" else .53)))
+	_suit_top.add_theme_font_size_override("font_size",roundi(w*.31))
+	_big_corner.add_theme_font_size_override("font_size",roundi(w*.51))
+	var corner := _rank_top.get_parent() as VBoxContainer
+	corner.add_theme_constant_override("separation",-roundi(w*.21))
+	corner.position = Vector2(w*.09,-w*.086)
+	corner.reset_size()
+	_big_corner.offset_bottom = w*.04
+	_big_corner.offset_right = -w*(.18 if rotation_degrees < 0 else .075)
+	_big_corner.reset_size()

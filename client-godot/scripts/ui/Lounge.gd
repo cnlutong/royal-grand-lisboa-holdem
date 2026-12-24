@@ -1,0 +1,184 @@
+## Shared front-of-house artwork, typography and controls.
+extends RefCounted
+
+const GOLD := Color("#f5ce90")
+const IVORY := Color("#f8f2e7")
+const MUTED := Color("#b6beba")
+const WINE := Color("#180c13")
+const ICONS := {
+	"log": '<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h8M8 17h5"/>',
+	"erase": '<path d="M9 4H22V20H9L2 12Z M11 9l6 6m0-6-6 6"/>',
+	"back": '<path d="M15 5l-7 7 7 7"/>',
+	"mail": '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>',
+	"key": '<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>',
+	"eye": '<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+	"hidden": '<path d="M3 3l18 18M5 6q-2 2-3 6 5 8 13 6M9 5q8-2 13 7l-3 4M9 9q-2 8 6 6"/>',
+	"server": '<path d="M2 8Q12-1 22 8M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1"/>',
+	"gear": '<path d="m9 2-.6 2.6-2 .9-2.5-.8L1.7 9l2 1.8v2.5l-2 1.8 2.2 4.2 2.5-.8 2 .9L9 22h6l.6-2.6 2-.9 2.5.8 2.2-4.2-2-1.8v-2.5l2-1.8-2.2-4.3-2.5.8-2-.9L15 2Z"/><circle cx="12" cy="12" r="3.5"/>',
+	"coin": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 8 3 4-3 4-3-4Z" fill="white"/>',
+	"add": '<path d="M4 12h16M12 4v16"/>',
+	"enter": '<path d="M11 3h7q3 0 3 3v12q0 3-3 3h-7M2 12h13m-5-5 5 5-5 5"/>',
+	"hall": '<path d="M2 10 12 2l10 8M5 8v13h14V8M10 21v-7h4v7"/>',
+	"fighters": '<path d="M12 2Q8 6 4 10C-1 16 6 21 11 16L9 22H15L13 16C18 21 25 16 20 10Z"/>',
+	"cup": '<path d="M4 20v-8h4v8zm6 0V4h4v16zm6 0V8h4v12z"/>',
+	"me": '<circle cx="12" cy="7" r="4.3"/><path d="M3 21a9 8 0 0 1 18 0Z"/>',
+	"swap": '<path d="M9 5l7 7-7 7"/>',
+	"play": '<path d="M6 3 21 12 6 21Z" fill="white"/>',
+	"sound": '<path d="M2 9v6h4l6 5V4L6 9ZM16 8q4 4 0 8m3-11q6 7 0 14"/>',
+	"book": '<path d="M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1ZM12 5v15"/>',
+	"cards": '<rect x="8" y="4" width="13" height="17" rx="2"/><path d="M6 3 2 4l3 15m9-10 2.5 3.5L14 16l-2.5-3.5Z"/>',
+}
+static var _icons := {}
+
+
+static func icon(key: String) -> Texture2D:
+	if not _icons.has(key):
+		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % ICONS[key]
+		var img := Image.new()
+		img.load_svg_from_string(svg, 3.0)
+		_icons[key] = ImageTexture.create_from_image(img)
+	return _icons[key]
+
+
+static func label(text: String, px: int, color := IVORY, font: Font = null) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", font if font else UiTheme.font_ui())
+	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+static func button(text: String, symbol: String, cb: Callable, px := 16, color := GOLD) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(44, 44)
+	b.add_theme_font_override("font", UiTheme.font_ui())
+	b.add_theme_font_size_override("font_size", px)
+	b.add_theme_constant_override("h_separation", 9)
+	b.add_theme_constant_override("icon_max_width", 21)
+	if symbol != "":
+		b.icon = icon(symbol)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if text.is_empty() else HORIZONTAL_ALIGNMENT_LEFT
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		var tint := color
+		match state:
+			"hover": tint = color.lightened(0.2)
+			"pressed": tint = color.darkened(0.3)
+			"disabled": tint.a = 0.45
+		b.add_theme_color_override("font_" + ("" if state == "normal" else state + "_") + "color", tint)
+		b.add_theme_color_override("icon_" + state + "_color", tint)
+	b.pressed.connect(func(): AudioManager.play_sfx("click"))
+	if cb.is_valid():
+		b.pressed.connect(cb)
+	return b
+
+
+static func action(text: String, cb: Callable, primary := false, symbol := "") -> Button:
+	var b := button("", "", cb)
+	b.accessibility_name = text
+	b.custom_minimum_size.y = 54
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var plate := Plate.new()
+	plate.primary = primary
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	b.add_child(plate)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.add_theme_constant_override("separation", 10)
+	plate.add_child(row)
+	if symbol != "":
+		var glyph := TextureRect.new()
+		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		glyph.custom_minimum_size.x = 20
+		glyph.texture = icon(symbol)
+		glyph.modulate = IVORY
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(glyph)
+	var caption := label(text, 17, IVORY)
+	caption.name = "Caption"
+	row.add_child(caption)
+	b.set_meta("caption", caption)
+	b.button_down.connect(func(): plate.modulate = Color(0.83,0.8,0.77))
+	b.button_up.connect(func(): plate.modulate = Color.WHITE)
+	return b
+
+
+const EDGE := 22
+const LINE := Color("#ffffff20")
+const SURFACE := Color("#18231f")
+const SELECTED := Color("#362f22")
+
+class Plate extends Control:
+	var primary := false
+
+	func _draw() -> void:
+		var box := UiTheme.make_panel(Color("#bc2c1b") if primary else SURFACE, Color("#ffffff30"),7,1,0,0)
+		draw_style_box(box,Rect2(Vector2.ZERO,size))
+		if primary:
+			draw_polygon([Vector2(2,4),Vector2(size.x-3,4),size-Vector2(3,4),Vector2(2,size.y-4)],
+				[Color("#ed532f55"),Color("#e24a2d22"),Color("#740c0644"),Color("#870a0322")])
+
+static func input(field: LineEdit) -> void:
+	field.add_theme_font_override("font", UiTheme.font_ui())
+	field.add_theme_font_size_override("font_size", 16)
+	field.add_theme_color_override("font_color", IVORY)
+	for state in ["normal","focus"]:
+		field.add_theme_stylebox_override(state,UiTheme.make_panel(Color("#131e1b"),GOLD if state == "focus" else LINE,6,1,12,8))
+
+static func navigation(page: VBoxContainer, active: int, callbacks: Array) -> void:
+	var divider := ColorRect.new()
+	divider.color = LINE
+	divider.custom_minimum_size.y = 1
+	page.add_child(divider)
+	var bar := HBoxContainer.new()
+	page.add_child(bar)
+	for i in range(4):
+		var b := button(["大厅","角色","战绩","我的"][i],["hall","fighters","cup","me"][i],callbacks[i],13,GOLD if active == i else MUTED)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 55
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_constant_override("icon_max_width",23)
+		b.add_theme_constant_override("v_separation",4)
+		bar.add_child(b)
+
+static func options(parent: Container, title: String, names: Array, selected: int, changed: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",5)
+	parent.add_child(row)
+	if title:
+		var caption := label(title,15)
+		caption.custom_minimum_size.x = 72
+		row.add_child(caption)
+	var group := ButtonGroup.new()
+	for i in names.size():
+		var b := button(str(names[i]),"",changed.bind(i),15,IVORY)
+		b.custom_minimum_size = Vector2(0,41)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = i == selected
+		for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+			var on: bool = state.contains("pressed")
+			b.add_theme_stylebox_override(state,UiTheme.make_panel(SELECTED if on else SURFACE,Color("#c5a26b") if on else LINE,5,1,0,0))
+			if on:
+				b.add_theme_color_override("font_"+state+"_color",GOLD)
+		row.add_child(b)
+	return row
+
+
+static func amount(value: int) -> String:
+	var s := str(absi(value))
+	var pos := s.length()-3
+	while pos > 0:
+		s = s.insert(pos, ",")
+		pos -= 3
+	return s

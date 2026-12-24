@@ -1,0 +1,226 @@
+extends RefCounted
+
+const Style := preload("res://scripts/ui/Lounge.gd")
+const Page := preload("res://scripts/ui/CinemaPage.gd")
+
+static func _watch_status(label: Label) -> void:
+	# A manual disconnect or endpoint switch need not emit a socket-closed signal.
+	# Scope the observer to this page so replacing it cannot leave listeners behind.
+	var refresh := func():
+		var online := NetworkClient.is_ws_connected()
+		var status := "● 已连接" if online else "● 未连接"
+		if label.text != status:
+			label.text = status
+			label.add_theme_color_override("font_color",Style.GOLD if online else Style.MUTED)
+	var timer := Timer.new()
+	timer.wait_time = .2
+	timer.timeout.connect(refresh)
+	label.add_child(timer)
+	timer.start()
+	refresh.call()
+
+
+static func settings(sheet: BottomSheet, open_server: Callable, exit_game: Callable) -> void:
+	var page := sheet.open_page("大厅设置",3)
+	var back := settings.bind(sheet,open_server,exit_game)
+	page.menu_spacing()
+	page.section("游戏")
+	var sound := Style.button("游戏声音","",Callable(),16,Style.IVORY)
+	sound.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	sound.custom_minimum_size.y = 62
+	page.body.add_child(sound)
+	var toggle := Control.new()
+	toggle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toggle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	toggle.offset_left = -50
+	toggle.offset_top = -14
+	toggle.offset_bottom = 14
+	sound.add_child(toggle)
+	toggle.draw.connect(func():
+		var track := Color("#42504a") if AppSettings.muted else Color("#dcb273")
+		toggle.draw_style_box(UiTheme.make_panel(track,Color.TRANSPARENT,14,0,0,0),Rect2(0,0,48,28))
+		toggle.draw_circle(Vector2(14 if AppSettings.muted else 34,14),11,Color.WHITE,true,-1,true))
+	sound.pressed.connect(func():
+		AudioManager.set_muted(not AppSettings.muted)
+		toggle.queue_redraw())
+	page.divider()
+	page.line("角色演出","已开启" if AppSettings.high_fx_quality else "已关闭",Style.MUTED,func():
+		CinemaCast.toggle_motion()
+		back.call())
+	page.line("牌桌风格",TableThemes.get_current().name,Style.MUTED,themes.bind(sheet,back))
+	page.line("牌型规则","",Style.MUTED,rules.bind(sheet,back))
+	page.section("连接")
+	_watch_status(page.line(_server_title(),"",Style.GOLD,open_server))
+	page.footer.add_child(Style.action("退出游戏", exit_game))
+
+
+static func _server_title() -> String:
+	return "公测服务器" if AppSettings.server_url == AppSettings.PUBLIC_SERVER else "调试服务器"
+
+
+static func _connect(sheet: BottomSheet, url: String, custom: bool) -> void:
+	if url.strip_edges().is_empty():
+		return
+	AppSettings.server_selected = custom
+	NetworkClient.connect_to(url.strip_edges())
+	sheet.close_sheet(true)
+
+
+static func server(sheet: BottomSheet, return_to: Callable) -> void:
+	var page := sheet.open_page(_server_title(),3,return_to)
+	page.menu_spacing()
+	page.section("当前连接")
+	var address := AppSettings.server_url.trim_prefix("ws://").trim_prefix("wss://").trim_suffix("/ws")
+	page.line("服务器地址",address)
+	_watch_status(page.line("连接状态"))
+	page.footer.add_child(Style.action("返回",page.back.pressed.emit))
+	if not OS.is_debug_build():
+		return
+	page.scroll.follow_focus = true
+	var more := Style.button("调试连接与局域网","swap",Callable(),15,Style.MUTED)
+	more.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	more.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	more.custom_minimum_size.y = 60
+	page.body.add_child(more)
+	var tools := VBoxContainer.new()
+	tools.add_theme_constant_override("separation",10)
+	page.body.add_child(tools)
+	tools.hide()
+	more.pressed.connect(func(): tools.visible = not tools.visible)
+	tools.add_child(Style.action("连接公测服务器",_connect.bind(sheet,AppSettings.PUBLIC_SERVER,false)))
+	var edit := LineEdit.new()
+	Style.input(edit)
+	edit.text = AppSettings.server_url
+	edit.placeholder_text = "ws://192.168.x.x:3000/ws"
+	edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL
+	tools.add_child(edit)
+	var connect_btn := Style.action("连接服务器",func(): _connect(sheet,edit.text,true),true)
+	tools.add_child(connect_btn)
+	edit.text_changed.connect(func(value: String): connect_btn.disabled = value.strip_edges().is_empty())
+	edit.text_submitted.connect(func(value: String): _connect(sheet,value,true))
+	var lan := VBoxContainer.new()
+	tools.add_child(lan)
+	var refresh := func():
+		for child in lan.get_children():
+			child.queue_free()
+		if not NetworkClient.discovered_lan_servers.is_empty():
+			lan.add_child(Style.label("同一 Wi-Fi 下的局域网牌桌",14,Style.GOLD))
+		for item in NetworkClient.discovered_lan_servers.values():
+			lan.add_child(Style.button("%s (%s)" % [item.name,item.ip],"",_connect.bind(sheet,str(item.url),true),14))
+	refresh.call()
+	var discovered := refresh.unbind(1)
+	NetworkClient.lan_server_discovered.connect(discovered)
+	lan.tree_exiting.connect(func(): NetworkClient.lan_server_discovered.disconnect(discovered))
+
+
+class TablePreview extends Control:
+	var palette: Dictionary
+
+	func _init(data: Dictionary) -> void:
+		palette = data
+		custom_minimum_size = Vector2(154,80)
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		draw_set_transform(size*.5,0,Vector2(1,.51))
+		draw_circle(Vector2.ZERO,76,palette.rail_outer,true,-1,true)
+		draw_arc(Vector2.ZERO,73,0,TAU,92,Color("#99775a"),4.0,true)
+		draw_arc(Vector2.ZERO,71,0,TAU,92,Color(palette.trim_gold,.48),1.6,true)
+		draw_circle(Vector2.ZERO,71,palette.rail_inner,true,-1,true)
+		for i in 28:
+			var tone: Color = palette.felt_edge.lerp(palette.felt_center,i/28.0)
+			draw_circle(Vector2.ZERO,68-i,tone,true,-1,true)
+		draw_arc(Vector2.ZERO,54,0,TAU,92,Color(palette.trim_gold,.48),1.3,true)
+
+
+static func themes(sheet: BottomSheet, back: Callable) -> void:
+	var page := sheet.open_page("牌桌风格",0,back)
+	var group := ButtonGroup.new()
+	for id in TableThemes.ORDER:
+		var data := TableThemes.get_theme(id)
+		var b := Style.button("","",Callable())
+		b.custom_minimum_size.y = 98
+		b.toggle_mode = true
+		b.button_group = group
+		b.set_meta("theme_id",id)
+		b.accessibility_name = data.name
+		b.tooltip_text = data.tag+" · "+data.desc
+		for state in ["normal","hover","pressed","hover_pressed"]:
+			var border := Style.GOLD if state.contains("pressed") else Style.LINE
+			b.add_theme_stylebox_override(state,UiTheme.make_panel(Color("#0c1512"),border,8,1,0,0))
+		page.body.add_child(b)
+		var row := HBoxContainer.new()
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 12
+		row.offset_right = -14
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(row)
+		row.add_child(TablePreview.new(data))
+		var title := Style.label(data.name,16)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(title)
+		var mark := Style.label("○",20,Style.MUTED)
+		row.add_child(mark)
+		b.toggled.connect(func(on: bool):
+			mark.text = "✓" if on else "○"
+			mark.add_theme_color_override("font_color",Style.GOLD if on else Style.MUTED))
+		b.button_pressed = id == AppSettings.table_theme
+	page.footer.add_child(Style.action("保存风格",func():
+		AppSettings.set_table_theme(group.get_pressed_button().get_meta("theme_id"))
+		back.call()
+	,true))
+
+
+const HANDS := [
+	["皇家同花顺","A K Q J 10","♠♠♠♠♠","同花色的 A、K、Q、J、10"],
+	["同花顺","9 8 7 6 5","♥♥♥♥♥","连续五张同花色"],
+	["四条","Q Q Q Q 7","♠♥♣♦♠","四张同点数加一张单牌"],
+	["葫芦","J J J 8 8","♠♥♣♦♠","三条加一对"],
+	["同花","K J 8 6 2","♦♦♦♦♦","五张相同花色"],
+	["顺子","8 7 6 5 4","♠♥♣♦♠","连续五张，花色不限"],
+	["三条","9 9 9 6 2","♠♥♣♦♠","三张同点数"],
+	["两对","K K 5 5 2","♠♥♣♦♠","两组不同对子"],
+	["一对","A A 8 6 2","♠♥♣♦♠","两张同点数"],
+	["高牌","A J 8 6 2","♠♥♣♦♠","无以上组合，按点数从大到小比较"],
+]
+
+static func rules(sheet: BottomSheet, back: Callable) -> void:
+	var page := sheet.open_page("牌型规则",-1,back)
+	page.menu_spacing()
+	var hint := Style.label("从强到弱",14,Style.MUTED)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	hint.offset_left = -120
+	hint.offset_bottom = 44
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	page.header.add_child(hint)
+	var strengths := ["最强","极强","极强","强牌","中强","中强","中等","中等","基础","基础"]
+	for i_hand in HANDS.size():
+		var hand: Array = HANDS[i_hand]
+		var item := Style.button("","",Callable())
+		item.accessibility_name = hand[0]+" "+hand[3]
+		item.custom_minimum_size.y = 75
+		page.body.add_child(item)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		item.add_child(row)
+		var title := Style.label(hand[0],16)
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(title)
+		var ranks: PackedStringArray = hand[1].split(" ")
+		for i in 5:
+			var suit: String = hand[2][i]
+			var color := Color("#b62419") if suit in ["♥","♦"] else Color("#131615")
+			var card := Style.label(ranks[i]+suit,15,color)
+			card.custom_minimum_size = Vector2(39,49)
+			card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			card.add_theme_stylebox_override("normal",UiTheme.make_panel(Color("#efece2"),Color.TRANSPARENT,4,0,0,0))
+			row.add_child(card)
+		var description := Style.label(strengths[i_hand]+"　·　"+hand[3],14,Style.GOLD)
+		description.custom_minimum_size.y = 34
+		description.hide()
+		page.body.add_child(description)
+		item.pressed.connect(func(): description.visible = not description.visible)
+		page.divider()

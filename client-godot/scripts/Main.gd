@@ -3,26 +3,23 @@ extends Control
 ## Root scene orchestrator:
 ## - True edge-to-edge fullscreen Macau backgrounds with per-view safe-area inset propagation
 ## - Dedicated CanvasLayer stack:
-##   layer 0  : LobbyView / TableView (with screen shake)
+##   layer 0  : LobbyView / TableView
 ##   layer 40 : Shared global BottomSheet (always above seats, never overlapped!)
-##   layer 45 : TableFx3D (3D gold coins, spinning chips, fluttering bills, cards, shockwaves, shatter!)
-##   layer 55 : HeroCutInStage (full-screen 3D Character Cut-Ins + Spirit Stand + 6 signature abilities!)
-##   layer 60 : MangaOverlay (per-seat SFX, speedlines, impact frames, stamps, rolling +Amount, freeze!)
+##   layer 35 : TableFx3D (chips, cards and reveals)
 ##   layer 80 : Floating Toast notification banner
 
+var _last_back_ms := -300
 var _stage_root: Control
+var _auth := preload("res://scripts/ui/AuthView.gd").new()
 var _home: HomeView
 var _lobby: LobbyView
 var _table: TableView
 var _sheet: BottomSheet
 var _table_fx: TableFx3D
-var _cutin: HeroCutInStage
-var _manga: MangaOverlay
 var _director: FxDirector
 var _toast_panel: PanelContainer
 var _toast_lbl: Label
 var _toast_tween: Tween
-var _shake_tween: Tween
 
 
 func _ready() -> void:
@@ -34,7 +31,58 @@ func _ready() -> void:
 	_build_tree()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
-	_show_home()
+	_show_auth()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		_request_back()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_request_back()
+
+
+func _request_back() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_back_ms < 250:
+		return
+	_last_back_ms = now
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit and DisplayServer.virtual_keyboard_get_height() > 0:
+		focus.release_focus()
+		DisplayServer.virtual_keyboard_hide()
+		return
+	if _sheet.visible:
+		_sheet.go_back()
+		return
+	if _table.visible:
+		_table.go_back()
+		return
+	if _lobby.visible:
+		_lobby.go_back()
+		return
+	if CinemaCast.mode in ["gallery", "theme"]:
+		CinemaCast.dismiss_preview()
+		AudioManager.stop_all_voices()
+		return
+	if _auth.visible and _auth.go_back():
+		return
+	if _home.visible and _home._joining:
+		return
+	_confirm_exit()
+
+
+func _confirm_exit() -> void:
+	var hint := "退出后会保留登录状态。" if not NetworkClient.account.is_empty() else "确定要离开游戏吗？"
+	_sheet.confirm("退出游戏？", hint, "退出游戏", _quit_game, "继续游戏")
+
+
+func _quit_game() -> void:
+	if _sheet.visible and not _sheet.closing and (_home.visible or _auth.visible):
+		get_tree().quit()
 
 
 func _setup_theme() -> void:
@@ -51,7 +99,7 @@ func _build_tree() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
-	# Full-bleed stage root (receives screen shake without clipping safe-area backgrounds)
+	# Full-bleed stage root
 	_stage_root = Control.new()
 	_stage_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stage_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -64,13 +112,24 @@ func _build_tree() -> void:
 	_sheet = BottomSheet.new()
 	sheet_layer.add_child(_sheet)
 
+	_auth.signed_in.connect(_show_home)
+	NetworkClient.login_restored.connect(_show_home)
+	_auth.server_requested.connect(func(): _lobby.open_server_config_sheet())
+	NetworkClient.signed_out.connect(_show_auth)
+	NetworkClient.room_restore_failed.connect(func(reason: String):
+		_show_home()
+		show_toast(reason, true)
+	)
+	_stage_root.add_child(_auth)
+
 	_home = HomeView.new()
 	_home.bind_sheet(_sheet)
+	_home.exit_requested.connect(_confirm_exit)
 	_home.entered_room.connect(_show_table)
 	_home.open_characters_requested.connect(_show_lobby)
 	_home.open_create_room_requested.connect(func(): _lobby.open_create_room_sheet())
 	_home.open_join_room_requested.connect(func(): _lobby.open_join_room_sheet())
-	_home.open_server_config_requested.connect(func(): _lobby.open_server_config_sheet())
+	_home.open_server_config_requested.connect(func(): _lobby.open_server_config_sheet(_home._open_settings))
 	_home.toast_requested.connect(show_toast)
 	_stage_root.add_child(_home)
 
@@ -78,6 +137,13 @@ func _build_tree() -> void:
 	_lobby.bind_sheet(_sheet)
 	_lobby.entered_room.connect(_show_table)
 	_lobby.back_to_home_requested.connect(_show_home)
+	_lobby.section_requested.connect(func(index: int):
+		_show_home(false)
+		if index == 2:
+			_home._open_records()
+		else:
+			_home._open_account()
+	)
 	_lobby.toast_requested.connect(show_toast)
 	_lobby.preview_cutin_requested.connect(_on_preview_cutin)
 	_lobby.visible = false
@@ -90,32 +156,16 @@ func _build_tree() -> void:
 	_table.visible = false
 	_stage_root.add_child(_table)
 
-	# Layer 45: Fullscreen 3D Table FX (coins, chips, bills, cards, shockwaves, aura, shatter)
+	# Layer 35: Fullscreen 3D Table FX (chips, cards, reveals)
 	var tfx_layer := CanvasLayer.new()
-	tfx_layer.layer = 45
+	tfx_layer.layer = 35
 	add_child(tfx_layer)
 	_table_fx = TableFx3D.new()
 	tfx_layer.add_child(_table_fx)
 
-	# Layer 55: Fullscreen 3D Character Cut-In Stage (Hero + Spirit + 6 signature 3D abilities)
-	var cutin_layer := CanvasLayer.new()
-	cutin_layer.layer = 55
-	add_child(cutin_layer)
-	_cutin = HeroCutInStage.new()
-	_cutin.shake_requested.connect(_do_screen_shake)
-	cutin_layer.add_child(_cutin)
-
-	# Layer 60: 2D Manga Overlay (speedlines, SFX, stamps, rolling +Amount, defeat freeze)
-	var manga_layer := CanvasLayer.new()
-	manga_layer.layer = 60
-	add_child(manga_layer)
-	_manga = MangaOverlay.new()
-	_manga.shake_requested.connect(_do_screen_shake)
-	manga_layer.add_child(_manga)
-
 	_director = FxDirector.new()
 	add_child(_director)
-	_director.bind(_manga, _table_fx, _cutin, _table)
+	_director.bind(_table_fx, _table)
 
 	# Layer 80: Floating Toast banner
 	var toast_layer := CanvasLayer.new()
@@ -142,16 +192,6 @@ func _build_tree() -> void:
 	_toast_panel.add_child(_toast_lbl)
 
 
-func _do_screen_shake(strength: float) -> void:
-	if _shake_tween and _shake_tween.is_valid():
-		_shake_tween.kill()
-	_shake_tween = create_tween()
-	for _i in range(6):
-		var off := Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
-		_shake_tween.tween_property(_stage_root, "position", off, 0.032)
-	_shake_tween.tween_property(_stage_root, "position", Vector2.ZERO, 0.05)
-
-
 func _apply_safe_area() -> void:
 	var screen_size := Vector2(DisplayServer.window_get_size())
 	var vp_size := get_viewport_rect().size
@@ -172,6 +212,7 @@ func _apply_safe_area() -> void:
 		right_pad = maxi(0, int(ceil(right_inset * sx)))
 		bottom_pad = maxi(0, int(ceil(bottom_inset * sy)))
 
+	_auth.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
 	_home.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
 	_lobby.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
 	_table.apply_safe_insets(top_pad, bottom_pad, left_pad, right_pad)
@@ -181,16 +222,33 @@ func _apply_safe_area() -> void:
 	_toast_panel.offset_bottom = float(top_pad + 54)
 
 
-func _show_home() -> void:
+func _show_auth() -> void:
+	CinemaCast.cancel()
+	_sheet.close_sheet(true)
+	_home.hide()
+	_lobby.hide()
+	_table.hide()
+	_auth.show()
+
+
+func _show_home(play_intro := true) -> void:
+	CinemaCast.cancel()
+	if NetworkClient.account.is_empty():
+		_show_auth()
+		return
+	_auth.hide()
+	_lobby.sync_name()
 	AudioManager.stop_all_voices()
 	_sheet.close_sheet(true)
+	var introduce := play_intro and not _table.visible and not _home.visible
 	_home.visible = true
 	_lobby.visible = false
 	_table.visible = false
-	_home.on_entered_home()
+	_home.on_entered_home(introduce)
 
 
 func _show_lobby() -> void:
+	CinemaCast.cancel()
 	AudioManager.stop_all_voices()
 	_sheet.close_sheet(true)
 	_home.visible = false
@@ -200,30 +258,23 @@ func _show_lobby() -> void:
 
 
 func _show_table() -> void:
+	CinemaCast.cancel()
 	AudioManager.stop_all_voices()
 	_sheet.close_sheet(true)
 	_home.visible = false
 	_lobby.visible = false
 	_table.visible = true
 	_table.on_entered_table()
+	var cid := int(GameState.get_my_seat().get("characterId", -1))
+	if CinemaCast.has_actor(cid):
+		_director.play_action(GameState.get_my_seat(),"T01")
+	if cid>=0: AudioManager.play_voice(cid, "sit", 1.0, false)
 
 
 func _on_preview_cutin(char_id: int) -> void:
-	var fighter := Characters.get_fighter(char_id)
-	var moves: Array = fighter.get("moves", ["ALL IN!!"])
-	var move_name := str(moves[mini(2, moves.size() - 1)])
-	_cutin.clear_all()
-	_cutin.enqueue_cutin({
-		"character_id": char_id,
-		"kind": "allin",
-		"tier": 3,
-		"player_name": str(fighter.get("name", "龙哥")),
-		"move_name": move_name,
-		"caption": "「%s」" % str(fighter.get("allin_line", "ALL IN")),
-		"amount": 0,
-		"voice_char": char_id,
-		"voice_cue": "allin",
-	})
+	if CinemaCast.has_actor(char_id):
+		_lobby._action_badge_lbl.text = "全押"
+		_lobby._stage.clip("C03")
 
 
 func show_toast(msg: String, is_error: bool = false) -> void:

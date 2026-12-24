@@ -1,0 +1,276 @@
+extends Node
+## One decoder, no queue. This node never controls turn timers or game state.
+signal preview_ended(host: Control)
+
+const Rotation = preload("res://scripts/fx/CastRotation.gd")
+var cast: Dictionary = {}
+var portraits: Dictionary = {}
+var rotation
+var preview_bags
+var hand := 0
+var active := ""
+var actor := -1
+var target: Control
+var mode := ""
+var movie := VideoStreamPlayer.new()
+var score := AudioStreamPlayer.new()
+var score_gain := -11.0
+# OGV files are silent. Only gallery previews fill gaps in the authored mix.
+const GALLERY_AUDIO := {
+	"D01":"M01", "D02":"M01", "D03":"M02", "D04":"M01", "D05":"M04",
+	"T02":"M01", "T04":"M01", "T13":"M04", "T15":"M05", "T16":"M01",
+	"C05":"M04", "C06":"M04", "C08":"M05", "C09":"M05",
+}
+var accent := AudioStreamPlayer.new()
+var elapsed := 0.0
+var duration := 0.0
+var spec: Dictionary
+var voiced := false
+var blend := 0.0
+var releasing := false
+var embedded := false
+
+func _ready() -> void:
+	var pools := {}
+	var path := "res://assets/voices/cast.json"
+	if FileAccess.file_exists(path):
+		var raw = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if raw is Dictionary:
+			cast = raw
+	var intro_path := "res://assets/voices/portraits.json"
+	if FileAccess.file_exists(intro_path):
+		var intro_data = JSON.parse_string(FileAccess.get_file_as_string(intro_path))
+		if intro_data is Dictionary: portraits = intro_data
+	for key in cast:
+		pools[key] = cast[key].pools
+	preview_bags = Rotation.new(pools)
+	var table_pools := pools.duplicate(true)
+	for key in cast:
+		if cast[key].slug == "zheng-haonan":
+			# The original all-in takes pull back from an extreme close-up.
+			# Keep them in the gallery and use steady takes at the table.
+			table_pools[key].C03.erase("C03")
+			table_pools[key].C03.erase("C03E")
+			table_pools[key].T11 = ["C03C"]
+	rotation = Rotation.new(table_pools)
+	movie.expand = true
+	movie.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	movie.volume_db = -80
+	add_child(movie)
+	movie.hide()
+	for sound in [score,accent]:
+		sound.bus = "SFX"
+		add_child(sound)
+	set_process(false)
+
+func has_actor(id: int) -> bool:
+	return cast.has(str(id))
+
+func asset(id: int, key: String) -> String:
+	return "res://assets/cast/%s/%s" % [cast[str(id)].slug,key]
+
+func picture(id: int, key: String) -> Texture2D:
+	if not has_actor(id): return null
+	var path := asset(id,key)+".png"
+	return load(path) if ResourceLoader.exists(path) else null
+
+func preview(id: int, event: String, host: Control) -> bool:
+	var pool: Array = cast[str(id)].pools[event]
+	var take: String = preview_bags.pick(str(id)+event,pool)
+	return start(id,take,host,"gallery")
+
+func dismiss_preview() -> void:
+	if mode == "gallery" and embedded and blend > 0:
+		releasing = true
+	else:
+		cancel()
+
+func cancel(finished := false) -> void:
+	if active.is_empty(): return
+	if not finished and voiced and AudioManager.is_char_speaking(actor) and AudioManager._current_voice_cue == "sync":
+		AudioManager.stop_all_voices()
+	score.stop()
+	accent.stop()
+	score.stream = null
+	accent.stream = null
+	movie.stop()
+	blend = 0.0
+	releasing = false
+	embedded = false
+	movie.hide()
+	movie.stream = null
+	if movie.get_parent()!=self and movie.is_inside_tree(): movie.reparent(self,false)
+	if is_instance_valid(target):
+		target.queue_redraw()
+		if mode == "gallery": preview_ended.emit(target)
+		if mode in ["action","film"]: target._closeup.clear()
+	active = ""
+	actor = -1
+	mode = ""
+	target = null
+	set_process(false)
+
+# The video and the recording are already mastered. Budget for both at 1x.
+func _shot_seconds(id: int, clip: Dictionary) -> float:
+	var seconds := float(clip.seconds)
+	if clip.voice=="" or AppSettings.muted or not AppSettings.voice_enabled:
+		return seconds
+	for lines in cast[str(id)].voices.values():
+		for line in lines:
+			if line.id==clip.voice:
+				return maxf(seconds,float(clip.delay)+float(line.d)+.05)
+	return seconds
+
+func start(id: int, take: String, host: Control, context: String) -> bool:
+	if not is_instance_valid(host) or not host.is_visible_in_tree() or not has_actor(id): return false
+	if context in ["action","film"] and not host.has_method("cast_portrait"): return false
+	var next: Dictionary = cast[str(id)].movies.get(take,{})
+	if context=="gallery" and take.begins_with("P"):
+		next = portraits.get(cast[str(id)].slug,{}).get(take,{})
+	if next.is_empty() or not ResourceLoader.exists(next.path): return false
+	var stream := load(next.path) as VideoStream
+	if not stream: return false
+	cancel()
+	target = host
+	actor = id
+	active = take
+	mode = context
+	spec = next
+	duration = _shot_seconds(id,next)
+	# Play the motion at native speed, then hold the pose through the line.
+	if context=="action" and take in ["T05","T06","T07","T08","T09","T10"]:
+		duration = maxf(duration,1.55 if take=="T06" else 1.28)
+	elapsed = 0
+	voiced = false
+	if context!="action":
+		AudioManager.stop_all_voices()
+	movie.stream = stream
+	embedded = context=="gallery" and host.has_method("present_frame")
+	if not embedded and context=="gallery" and movie.get_parent()!=host: movie.reparent(host,false)
+	if mode=="gallery" and not embedded: host.move_child(movie,0)
+	_layout()
+	movie.show()
+	movie.play()
+	if not movie.is_playing():
+		cancel()
+		return false
+	var track: String = spec.music
+	var fill := mode == "gallery" and track.is_empty()
+	if fill:
+		track = GALLERY_AUDIO.get(take.left(3), "M06")
+	if not AppSettings.muted and not track.is_empty() and mode != "action":
+		var path := "res://assets/videos/cutin/zheng_c03.wav" if track=="B2" else asset(id,track)+".wav"
+		if ResourceLoader.exists(path):
+			score.stream = load(path)
+			score_gain = 0.0 if track=="B2" else (-15.0 if take.begins_with("P") else -11.0)
+			if fill:
+				score_gain = -15.0 if spec.voice!="" or take in ["D01","D03"] else -8.0
+			score.volume_db = score_gain
+			score.play()
+	set_process(true)
+	return true
+
+func _layout() -> void:
+	if mode in ["action","film"] or embedded:
+		# The artwork or dealer area renders the shared decoder texture.
+		movie.position = Vector2(-8192,-8192)
+		movie.size = Vector2.ONE
+		return
+	var ratio := 16.0/9 if active.begins_with("C") else (9.0/16 if active.begins_with("D") and not active.begins_with("D04") else 1.0)
+	var w := minf(target.size.x,target.size.y*ratio)
+	movie.size = Vector2(w,w/ratio)
+	movie.position = (target.size-movie.size)*.5
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(target) or not target.is_visible_in_tree() or (mode=="film" and GameState.is_my_turn()):
+		cancel()
+		return
+	if mode=="theme":
+		if not score.playing or AppSettings.muted: cancel()
+		return
+	elapsed += delta
+	# Keep the last decoded frame during the tail, never pause the motion.
+	var holding := not movie.is_playing() and duration > float(spec.seconds)
+	if elapsed>=duration or (not holding and not movie.is_playing()):
+		cancel(mode in ["action","film"])
+		return
+	_layout()
+	if mode in ["action","film"]:
+		# Keep the photo visible while the decoder prepares its first frame.
+		var texture := movie.get_video_texture()
+		if texture and texture.get_width() > 0 and (holding or movie.stream_position > 0):
+			var ramp := minf(.19 if mode=="film" else .11,duration*.22)
+			var remaining := duration - maxf(elapsed,movie.stream_position)
+			blend = minf(blend+delta/ramp,clampf(remaining/ramp,0,1))
+			target._closeup.present(texture,smoothstep(0,1,blend))
+	if embedded:
+		var frame := movie.get_video_texture()
+		if frame and frame.get_width() > 0 and (holding or movie.stream_position > 0.0):
+			# Wait for decoded frames. Fit fades inside even the shortest clips.
+			var fade := .10 if active.begins_with("P") else minf(.28,duration*.22)
+			var remaining := duration - maxf(elapsed,movie.stream_position)
+			blend = maxf(0,blend - delta/.18) if releasing else minf(blend+delta/fade,clampf(remaining/fade,0,1))
+			target.present_frame(frame,smoothstep(0,1,blend))
+		if releasing:
+			if score.playing:
+				score.volume_db = score_gain + linear_to_db(maxf(.001,blend))
+			if blend <= 0.0: cancel()
+			return
+	if mode=="action":
+		if not voiced and spec.voice!="" and elapsed>=float(spec.delay):
+			voiced = true
+			AudioManager.daily_sync(actor,spec.voice)
+		return
+	if not voiced and elapsed>=float(spec.delay):
+		voiced = true
+		if not releasing and spec.voice!="": AudioManager.sync_line(actor,spec.voice,spec.music=="B2")
+	if not AppSettings.muted and active in ["C03","C03B"] and spec.music!="B2" and elapsed>=.8 and elapsed-delta<.8:
+		accent.stream = load(asset(actor,"M06")+".wav")
+		accent.volume_db = -7
+		accent.play()
+	if score.playing and duration-elapsed<.25:
+		score.volume_db = linear_to_db(maxf(.001,(duration-elapsed)*4)) + score_gain
+
+func theme(id: int, host: Control) -> void:
+	cancel()
+	if AppSettings.muted: return
+	var path := asset(id,"M01")+".wav"
+	if not ResourceLoader.exists(path): return
+	actor = id
+	target = host
+	active = "M01"
+	mode = "theme"
+	score.stream = load(path)
+	score.volume_db = -9
+	score.play()
+	set_process(true)
+
+func table_action(id: int, event: String, host: Control, seat_data: Dictionary) -> bool:
+	return _table_shot(id, event, host, seat_data, "action")
+
+func film(id: int, event: String, host: Control, seat_data: Dictionary = {}) -> bool:
+	if GameState.is_my_turn(): return false
+	return _table_shot(id, event, host, seat_data, "film")
+
+func _table_shot(id: int, event: String, host: Control, seat_data: Dictionary, kind: String) -> bool:
+	if not has_actor(id) or not is_instance_valid(host) or not host.is_visible_in_tree(): return false
+	if not host.has_method("cast_portrait") or mode=="film" or not AppSettings.high_fx_quality: return false
+	# Only start a result that fits before the authoritative next deal.
+	var deadline = GameState.snapshot.get("nextHandAt")
+	var eligible := []
+	if deadline != null and GameState.snapshot.get("street")=="showdown":
+		var budget := float(deadline)/1000.0-Time.get_unix_time_from_system()-.20
+		for key in rotation.pools.get(str(id),{}).get(event,[]):
+			var clip: Dictionary = cast[str(id)].movies[key]
+			if _shot_seconds(id,clip)<=budget:
+				eligible.append(key)
+		if eligible.is_empty(): return false
+	var take: String = rotation.choose(str(id),event,hand,Time.get_ticks_msec(),false,eligible)
+	if take=="still" or not start(id,take,host,kind): return false
+	host._closeup.begin(id,event,seat_data,host.cast_portrait(seat_data),take)
+	return true
+
+func toggle_motion() -> void:
+	AppSettings.high_fx_quality = not AppSettings.high_fx_quality
+	if not AppSettings.high_fx_quality: cancel()
+	AppSettings.save_settings()

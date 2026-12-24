@@ -21,9 +21,8 @@ use crate::types::{
 };
 
 const DEFAULT_RUNOUT_STEP_MS: u64 = 2200;
-const DEFAULT_NEXT_HAND_DELAY_MS: u64 = 15000;
 const MAX_ACTION_LOG: usize = 30;
-const CHARACTER_COUNT: u8 = 8;
+pub const CHARACTER_COUNT: u8 = BOT_NAMES.len() as u8;
 const AVATAR_COUNT: u8 = 12;
 
 pub fn system_time_ms() -> u64 {
@@ -67,8 +66,11 @@ pub struct AddPlayerParams {
 
 #[derive(Debug, Clone, Copy)]
 pub struct PokerRoomOptions {
+    /// Broadcast the completed action before advancing the turn or street.
+    pub pace_actions: bool,
     pub runout_step_ms: u64,
-    pub next_hand_delay_ms: u64,
+    /// Optional millisecond override for accelerated simulations.
+    pub next_hand_delay_ms: Option<u64>,
     /// Optional fixed bot thinking delay (ms) for deterministic / fast tests
     pub fixed_bot_think_ms: Option<u64>,
 }
@@ -76,8 +78,9 @@ pub struct PokerRoomOptions {
 impl Default for PokerRoomOptions {
     fn default() -> Self {
         Self {
+            pace_actions: true,
             runout_step_ms: DEFAULT_RUNOUT_STEP_MS,
-            next_hand_delay_ms: DEFAULT_NEXT_HAND_DELAY_MS,
+            next_hand_delay_ms: None,
             fixed_bot_think_ms: None,
         }
     }
@@ -126,7 +129,7 @@ fn sanitize_config(raw: RoomConfig) -> RoomConfig {
     let small_blind = if raw.small_blind == 0 {
         10
     } else {
-        raw.small_blind.clamp(1, initial_chips)
+        raw.small_blind.clamp(1, initial_chips / 2)
     };
     let big_blind_raw = if raw.big_blind == 0 {
         small_blind * 2
@@ -144,10 +147,13 @@ fn sanitize_config(raw: RoomConfig) -> RoomConfig {
         big_blind,
         ante,
         turn_seconds,
+        next_hand_seconds: raw.next_hand_seconds.clamp(3, 15),
     }
 }
 
+#[derive(Clone)]
 pub struct PokerRoom {
+    pub practice: bool,
     pub room_code: String,
     pub config: RoomConfig,
     pub host_id: String,
@@ -181,6 +187,7 @@ pub struct PokerRoom {
 
     turn_timer: Option<TurnTimerState>,
     bot_timer: Option<BotTimerState>,
+    pending_action: Option<(u64, usize)>, // due time and last acting seat
     runout_timer_ms: Option<u64>,
     next_hand_timer_ms: Option<u64>,
 
@@ -193,6 +200,7 @@ impl PokerRoom {
         let cfg = sanitize_config(config);
         let seats = vec![None; cfg.max_players];
         Self {
+            practice: true,
             room_code,
             config: cfg,
             host_id: String::new(),
@@ -224,6 +232,7 @@ impl PokerRoom {
             log_seq: 0,
             turn_timer: None,
             bot_timer: None,
+            pending_action: None,
             runout_timer_ms: None,
             next_hand_timer_ms: None,
             options,
@@ -267,6 +276,7 @@ impl PokerRoom {
         [
             self.turn_timer.map(|t| t.deadline_ms),
             self.bot_timer.map(|t| t.fire_at_ms),
+            self.pending_action.map(|(due, _)| due),
             self.runout_timer_ms,
             self.next_hand_timer_ms,
         ]
@@ -278,6 +288,14 @@ impl PokerRoom {
     /// Advance all timers due at or before `now_ms`. Returns true if state changed and should be broadcast.
     pub fn tick(&mut self, now_ms: u64) -> bool {
         let mut changed = false;
+
+        if let Some((due, seat)) = self.pending_action {
+            if now_ms >= due {
+                self.pending_action = None;
+                self.advance_after_action(seat, now_ms);
+                changed = true;
+            }
+        }
 
         // 1. Runout step
         if let Some(due) = self.runout_timer_ms {
@@ -292,7 +310,8 @@ impl PokerRoom {
         if let Some(due) = self.next_hand_timer_ms {
             if now_ms >= due {
                 self.next_hand_timer_ms = None;
-                if !self.has_connected_human() {
+                if !self.has_connected_human() || (self.get_eligible_seat_indices().len() < 2
+                    && self.players_by_id.values().any(|p| !p.connected && p.seat_index.is_some() && p.chips > 0)) {
                     self.paused_for_no_humans = true;
                     self.next_hand_at = None;
                 } else {
@@ -369,6 +388,7 @@ impl PokerRoom {
     fn clear_timers(&mut self) {
         self.turn_timer = None;
         self.bot_timer = None;
+        self.pending_action = None;
         self.runout_timer_ms = None;
         self.next_hand_timer_ms = None;
         self.turn_deadline = None;
@@ -486,7 +506,7 @@ impl PokerRoom {
         let cloned = player.clone();
         if self.paused_for_no_humans {
             self.paused_for_no_humans = false;
-            self.schedule_next_hand(3000, now_ms);
+            self.schedule_next_hand(now_ms);
         }
         Some(cloned)
     }
@@ -562,19 +582,23 @@ impl PokerRoom {
             .values()
             .map(|p| p.name.as_str())
             .collect();
-        let free: Vec<&str> = BOT_NAMES
-            .iter()
-            .copied()
-            .filter(|n| !taken.contains(n))
-            .collect();
-        let name = if !free.is_empty() {
-            free[self.rng.gen_range(0..free.len())].to_string()
-        } else {
-            format!("机器人{}", self.rng.gen_range(100..1000))
-        };
-
         let avatar_id = self.rng.gen_range(0..AVATAR_COUNT);
-        let character_id = self.rng.gen_range(0..CHARACTER_COUNT) as i64;
+        // Fill distinct roles first. Larger tables may reuse a role.
+        let available: Vec<u8> = (0..CHARACTER_COUNT)
+            .filter(|id| !self.players_by_id.values().any(|p| p.character_id == *id))
+            .collect();
+        let character_id = if available.is_empty() {
+            self.rng.gen_range(0..CHARACTER_COUNT)
+        } else {
+            available[self.rng.gen_range(0..available.len())]
+        } as i64;
+        let role = BOT_NAMES[character_id as usize];
+        let mut name = role.to_owned();
+        let mut suffix = 2;
+        while taken.contains(name.as_str()) {
+            name = format!("{role}·{suffix}");
+            suffix += 1;
+        }
         let bot_style = create_bot_style(
             clean_bot_level(level),
             clean_bot_style(style),
@@ -887,8 +911,12 @@ impl PokerRoom {
         if !matches!(self.street, Street::Waiting | Street::Showdown) {
             return ActionResult::err("牌局正在进行中");
         }
+        // A host restart must not skip the public result window.
+        if self.street == Street::Showdown && self.next_hand_at.is_some_and(|due| now_ms < due) {
+            return ActionResult::err("本手结算中，请等待下一手");
+        }
         if !self.start_next_hand(now_ms) {
-            return ActionResult::err("至少需要 2 名持有筹码的入座玩家才能开局");
+            return ActionResult::err("至少需要 2 名在线且持有筹码的入座玩家才能开局");
         }
         ActionResult::ok()
     }
@@ -989,7 +1017,7 @@ impl PokerRoom {
             self.sb_seat = None;
             self.bb_seat = None;
             self.add_log(
-                "持有筹码的入座玩家不足 2 人，等待玩家入座或购买筹码",
+                "在线且持有筹码的入座玩家不足 2 人，等待重连、入座或补充筹码",
                 ActionLogTone::Normal,
                 now_ms,
             );
@@ -1334,11 +1362,30 @@ impl PokerRoom {
             }
         }
 
-        self.advance_after_action(acting_seat, now_ms);
+        if self.options.pace_actions {
+            // Use the effective action (a call can put the player all-in).
+            // Leave room for the longest table line and a short fade.
+            let action = self.players_by_id[player_id].last_action.as_ref().unwrap();
+            let hold_ms = match action.action_type {
+                LastActionType::Allin => 2200,
+                LastActionType::Raise if action.amount.unwrap_or(0) >= 15 * self.config.big_blind => 2100,
+                LastActionType::Call => 1800,
+                _ => 1450,
+            };
+            self.clear_turn_timer();
+            self.acting_seat = None;
+            self.pending_action = Some((now_ms + hold_ms, acting_seat));
+        } else {
+            self.advance_after_action(acting_seat, now_ms);
+        }
         ActionResult::ok()
     }
 
     fn check_post_removal_progress(&mut self, now_ms: u64) {
+        // The pending advance re-evaluates contenders and seats at expiry.
+        if self.pending_action.is_some() {
+            return;
+        }
         if self.get_contender_ids().len() <= 1 {
             self.resolve_by_fold(now_ms);
             return;
@@ -1565,8 +1612,7 @@ impl PokerRoom {
             self.showdown_results = Some(Vec::new());
         }
 
-        let delay = ((self.options.next_hand_delay_ms as f64) * 0.55).round() as u64;
-        self.schedule_next_hand(delay, now_ms);
+        self.schedule_next_hand(now_ms);
     }
 
     fn resolve_showdown(&mut self, now_ms: u64) {
@@ -1686,10 +1732,11 @@ impl PokerRoom {
         }
 
         self.showdown_results = Some(results);
-        self.schedule_next_hand(self.options.next_hand_delay_ms, now_ms);
+        self.schedule_next_hand(now_ms);
     }
 
-    fn schedule_next_hand(&mut self, delay_ms: u64, now_ms: u64) {
+    fn schedule_next_hand(&mut self, now_ms: u64) {
+        let delay_ms = self.options.next_hand_delay_ms.unwrap_or(self.config.next_hand_seconds * 1000);
         let fire_at = now_ms + delay_ms;
         self.next_hand_at = Some(fire_at);
         self.next_hand_timer_ms = Some(fire_at);
@@ -1740,6 +1787,15 @@ impl PokerRoom {
                         }
                         if self.rng.gen::<f64>() < 0.06 {
                             ms += 2000.0 + self.rng.gen::<f64>() * 2500.0;
+                        }
+                        // Most thinking overlaps the preceding performance.
+                        // Leave the opening dealer shot time to finish.
+                        if self.options.pace_actions {
+                            if self.acted_player_ids.is_empty() {
+                                ms = ms.max(2200.0);
+                            } else {
+                                ms = (ms - 1400.0).max(350.0);
+                            }
                         }
                         ms.round() as u64
                     }
@@ -1844,7 +1900,7 @@ impl PokerRoom {
             .filter_map(|(idx, slot)| {
                 let pid = slot.as_ref()?;
                 let p = self.players_by_id.get(pid)?;
-                (p.chips > 0).then_some(idx)
+                (p.chips > 0 && (p.connected || p.bot.is_some())).then_some(idx)
             })
             .collect()
     }
@@ -2075,6 +2131,7 @@ impl PokerRoom {
         };
 
         RoomSnapshot {
+            practice: self.practice,
             room_code: self.room_code.clone(),
             hand_number: self.hand_number,
             street: self.street,
@@ -2083,6 +2140,7 @@ impl PokerRoom {
             dealer_seat: self.dealer_seat,
             sb_seat: self.sb_seat,
             bb_seat: self.bb_seat,
+            presenting_seat: self.pending_action.map(|(_, seat)| seat),
             acting_seat: self.acting_seat,
             turn_deadline: self.turn_deadline,
             turn_duration_ms: self.turn_duration_ms,

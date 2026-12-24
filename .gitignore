@@ -24,3 +24,31 @@ client-godot/assets/voices/*/*.wav
 client-godot/assets/voices/*/*.ogg
 client-godot/assets/voices/*/*.import
 client-godot/assets/voices/manifest.json
+
+# Player accounts
+players.sqlite3*
+players-*.sqlite3*
+connector.token
+*.jks
+*.keystore
+*.p12
+
+/docs/private/
+
+# Godot generated Android template
+client-godot/android/
+
+# Local MiMo voice production credentials
+/docs/characters/cinema-v1/mimo.local.env
+
+# Reviewed Mandarin recordings for the cinema client
+!client-godot/assets/voices/zheng/*.wav
+!client-godot/assets/voices/zheng/*.wav.import
+!client-godot/assets/voices/shan-ya/*.wav
+!client-godot/assets/voices/shan-ya/*.wav.import
+!client-godot/assets/voices/chen-yao/*.wav
+!client-godot/assets/voices/chen-yao/*.wav.import
+!client-godot/assets/voices/da-run-fa/*.wav
+!client-godot/assets/voices/da-run-fa/*.wav.import
+!client-godot/assets/voices/li-guorong/*.wav
+!client-godot/assets/voices/li-guorong/*.wav.import

@@ -1,0 +1,74 @@
+{
+  "deal_a": {
+    "event": "deal",
+    "variant": 0,
+    "seconds": 1.833333,
+    "delay": 0.16666666666666666
+  },
+  "deal_b": {
+    "event": "deal",
+    "variant": 2,
+    "seconds": 2.125,
+    "delay": 0.2916666666666667
+  },
+  "flop_a": {
+    "event": "flop",
+    "variant": 0,
+    "seconds": 1.875,
+    "delay": 0.3333333333333333
+  },
+  "flop_b": {
+    "event": "flop",
+    "variant": 2,
+    "seconds": 2.166667,
+    "delay": 0.375
+  },
+  "turn_a": {
+    "event": "turn",
+    "variant": 0,
+    "seconds": 1.791667,
+    "delay": 0.2916666666666667
+  },
+  "turn_b": {
+    "event": "turn",
+    "variant": 2,
+    "seconds": 1.875,
+    "delay": 0.4166666666666667
+  },
+  "river_a": {
+    "event": "river",
+    "variant": 0,
+    "seconds": 2.0,
+    "delay": 0.25
+  },
+  "river_b": {
+    "event": "river",
+    "variant": 1,
+    "seconds": 2.25,
+    "delay": 0.16666666666666666
+  },
+  "win_a": {
+    "event": "win",
+    "variant": 1,
+    "seconds": 1.916667,
+    "delay": 0.3333333333333333
+  },
+  "split_a": {
+    "event": "split",
+    "variant": 0,
+    "seconds": 2.25,
+    "delay": 0.16666666666666666
+  },
+  "wink_a": {
+    "event": "wink",
+    "variant": 0,
+    "seconds": 2.166667,
+    "delay": 0.375
+  },
+  "wink_b": {
+    "event": "wink",
+    "variant": 3,
+    "seconds": 2.25,
+    "delay": 0.3333333333333333
+  }
+}

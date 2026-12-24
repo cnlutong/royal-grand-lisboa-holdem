@@ -25,25 +25,30 @@ async fn main() {
             .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
             .unwrap_or(true);
 
-    let state = AppState::new(port, PokerRoomOptions::default());
+    let path = std::env::var("PLAYER_DB").unwrap_or_else(|_| "players.sqlite3".into());
+    let host: std::net::IpAddr = std::env::var("BIND_ADDR")
+        .unwrap_or_else(|_| "127.0.0.1".into())
+        .parse()
+        .expect("BIND_ADDR 必须为 IP 地址");
+    let state = AppState::with_database(port, PokerRoomOptions::default(), &path);
     spawn_room_cleanup(state.clone());
 
-    if enable_lan_beacon {
+    if enable_lan_beacon && !host.is_loopback() {
         let name = std::env::var("SERVER_NAME")
-            .unwrap_or_else(|_| "皇家新葡京德普 · 局域网牌桌".to_string());
+            .unwrap_or_else(|_| "皇家新葡京德扑 · 局域网牌桌".to_string());
         spawn_lan_beacon(port, name);
     }
 
     let app = build_router(state);
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
+    let addr = SocketAddr::new(host, port);
     let listener = TcpListener::bind(addr)
         .await
         .expect("Failed to bind TCP listener");
 
     tracing::info!("======================================================");
-    tracing::info!("  ♠ ♥  皇家新葡京德普 Rust 权威服务端已启动  ♦ ♣");
-    tracing::info!("  WebSocket: ws://0.0.0.0:{port}/ws");
-    tracing::info!("  Health:    http://0.0.0.0:{port}/api/health");
+    tracing::info!("  ♠ ♥  皇家新葡京德扑 Rust 权威服务端已启动  ♦ ♣");
+    tracing::info!("  WebSocket: ws://{addr}/ws");
+    tracing::info!("  Health:    http://{addr}/api/health");
     tracing::info!("======================================================");
 
     axum::serve(listener, app).await.expect("Server error");

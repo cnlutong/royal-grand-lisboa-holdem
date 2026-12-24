@@ -1,0 +1,71 @@
+# 皇家新葡京德扑公测运维
+
+## 入口与边界
+
+客户端通过 `wss://game.hjxpj.win/ws` 连接。根域和 www 已指向 [Astro 官网](../website/README.md)，源站端口为 13002。独立的 Cloudflare Tunnel `hjxpj-game-beta` 只将 `game.hjxpj.win` 的 `^/(ws|api/health)$` 转到 `http://127.0.0.1:13001`，其他路径返回 404。源站关闭局域网广播，不需要路由器端口映射。服务端协议版本为 2。
+
+## 公测源站
+
+Ubuntu 26.04 LTS 容器 `xpj` 位于 `10.0.0.70`。本机管理员连接信息单独存放在 `docs/private/beta-server.md`，该目录由 Git 忽略。发布文档时排除整个 private 目录。
+
+| 组件 | 路径 | 运行身份 |
+| --- | --- | --- |
+| Rust 服务 | `/opt/hjxpj/bin/poker-server` | hjgame |
+| SQLite 玩家库 | `/var/lib/hjxpj/players.sqlite3` | hjgame |
+| 备份 | `/var/backups/hjxpj/` | hjgame |
+| 隧道 | `/opt/hjxpj/bin/cloudflared` | hjtunnel |
+| 隧道凭据 | `/etc/hjxpj/connector.token` | root 所有，hjtunnel 组只读 |
+| 构建目录 | `/var/cache/hjxpj-build/` | hjbuild |
+
+游戏和隧道由 systemd 管理，异常退出自动重启。服务定义见 [ops/systemd](../ops/systemd/)。容器的宿主机启动策略由虚拟化平台管理。
+
+原 Mac 试运行数据保留在 `~/Library/Application Support/hjxpj/pilot`。切换时不导入自动测试账号。不要同时运行连接不同玩家库的两个隧道连接器。旧 3000 和 3001 服务不接入公测隧道。
+
+## 日常检查
+
+在公测服务器执行以下命令。备份任务每次执行完即退出，定时器应保持 active。
+
+```sh
+systemctl is-active hjxpj-game hjxpj-tunnel hjxpj-backup.timer
+systemctl list-timers hjxpj-backup.timer
+journalctl -u hjxpj-game -u hjxpj-tunnel -u hjxpj-backup -n 40 --no-pager
+curl -fsS http://127.0.0.1:13001/api/health
+curl -fsS http://127.0.0.1:13001/api/server-info
+df -h /var
+```
+
+## 备份与恢复
+
+每天 UTC 00、06、12、18 点生成 SQLite 在线快照，校验后保留最近 28 份，手动快照也计入。另有 Mac 异机副本。当前用户登录后，`win.hjxpj.snapshot` 每 6 小时用专用 SSH 账号 hjsnapshot 拉取最新快照。该账号的密钥限于执行 `ops/latest.py`。本机用 `ops/mirror.py` 校验后写入 `~/Library/Application Support/hjxpj/backups/`，每天保留一份，最多 28 天。Mac 关机、休眠或退出账号期间，异机拉取会暂停。通过 `launchctl print gui/$(id -u)/win.hjxpj.snapshot` 查看结果。
+
+```sh
+systemctl start hjxpj-backup.service
+systemctl show hjxpj-backup.service -p Result
+ls -lt /var/backups/hjxpj
+```
+
+恢复前确认无人对局。停止 hjxpj-tunnel、hjxpj-backup.timer、hjxpj-backup.service 和 hjxpj-game。保留原数据目录及二进制，创建属于 hjgame 的新数据目录，权限 0700。复制选定快照为 players.sqlite3，设属主 hjgame、权限 0600。用 sqlite3 检查 PRAGMA integrity_check 和玩家数量。先启动游戏服务，在本机核对资料、手数和余额，再恢复备份定时器与隧道。失败时停服并切回原目录和二进制。恢复只包含持久化账号数据，登录会话与进行中的牌桌需重建。
+
+## 回归测试
+
+从仓库根目录运行，Node 测试依赖工作区安装的 npm 依赖。
+
+```sh
+(cd backend && cargo build --release --locked && cargo test --release --locked -- --include-ignored)
+node ops/restart-test.mjs
+node ops/check.mjs
+npm test
+```
+
+并发用例使用独立内存数据库，24 桌共 48 个模拟玩家，每桌 12 手。重启测试只终止它自己创建的临时进程。发布前还应在正式签名的 Android 和 iOS 真机验证蜂窝网络、Wi-Fi 切换、后台恢复及重新登录，并根据预期人数做持续负载测试。
+
+
+## 发布包
+
+Android 1.1.0 Beta 1 使用 versionCode 16。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.1.apk` 和校验文件。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
+
+在指定测试设备上使用 `adb -s <设备序列号> install -r client-godot/build/android/DP-1.1.0-beta.1.apk` 保留数据升级。若签名不匹配，先查证原证书，避免卸载丢失数据。
+
+Android 使用 arm64-v8a Release 构建，包名为 `com.royalgrandlisboa.holdem`。签名材料和使用说明位于本机私密目录，切勿将该目录打入安装包。后续更新沿用同一签名，每次提高版本号。iOS 导出 Xcode 工程后执行 `python3 ops/ios-plist.py <Info.plist路径>` 清理未使用的空权限声明，再通过 Xcode 构建。免签构建只用于编译检查。
+
+在服务器的隔离测试库中延长并发测试可使用 `HJXPJ_SOAK_HANDS=1200 cargo test --release --locked --test e2e_ws -- --ignored`。手数须为正偶数以便验证轮流弃牌后各玩家的全局余额。

@@ -1,0 +1,94 @@
+"""Verify the mobile release archive, including Godot's imported resources."""
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1] / "client-godot"
+with zipfile.ZipFile(sys.argv[1]) as apk:
+    files = set(apk.namelist())
+    if apk.testzip():
+        raise ValueError("APK CRC failure")
+    for path in files:
+        if re.search(r"^assets/(build/|tests/|assets/(?:models|animations|shaders)/|assets/voices/([0-7]/|zheng\.json)|assets/videos/cutin/hero_0_ult)|\.(p12|pem|pass|keystore|jks)$", path):
+            raise ValueError(f"Unexpected {path}")
+
+    def resource(path):
+        name = "assets/assets/" + path
+        if name in files:
+            return
+        meta = apk.read(name + ".import").decode()
+        targets = re.findall(r'path(?:\.\w+)?="res://([^"]+)"', meta)
+        if not any("assets/" + t in files for t in targets):
+            raise ValueError(f"Missing imported data for {path}")
+
+    def manifest(name):
+        data = apk.read("assets/assets/voices/" + name)
+        if data != (root / "assets/voices" / name).read_bytes():
+            raise ValueError(f"Stale {name}")
+        return json.loads(data)
+
+    cast = manifest("cast.json")
+    portraits = manifest("portraits.json")
+    dealer = manifest("dealer-motion.json")
+    videos = set()
+
+    def video(path):
+        if path in videos or not path.startswith("res://assets/") or ".." in path:
+            raise ValueError(f"Unexpected video reference {path}")
+        videos.add(path)
+        relative = path.removeprefix("res://")
+        if apk.read("assets/" + relative) != (root / relative).read_bytes():
+            raise ValueError(f"Stale video {path}")
+
+    if set(portraits) != {actor["slug"] for actor in cast.values()}:
+        raise ValueError("Portrait roster differs from cast")
+    banks = manifest("manifest.json")["chars"]
+    if set(cast) != set("01234") or set(banks) != {"99"}:
+        raise ValueError("Unexpected cast or fallback voice IDs")
+    for key, actor in cast.items():
+        banks[key] = actor["voices"]
+        base = "cast/" + actor["slug"] + "/"
+        counts = [len(actor[k]) for k in ("movies", "art", "sounds")]
+        if counts != [66, 17, 6]:
+            raise ValueError(f"Incomplete {base}")
+        for movie in actor["movies"].values():
+            video(movie["path"])
+        slots = portraits[actor["slug"]]
+        if set(slots) != {"P01", "P01B", "P02"}:
+            raise ValueError(f"Incomplete portraits for {base}")
+        voices = {clip["id"] for group in banks[key].values() for clip in group}
+        for slot, spec in slots.items():
+            if (spec["path"] != f"res://assets/{base}{slot}-intro.ogv"
+                    or slot not in actor["art"] or spec["voice"] not in voices
+                    or spec["music"] not in actor["sounds"]
+                    or not 0 <= spec["delay"] < spec["seconds"]):
+                raise ValueError(f"Invalid portrait {base}{slot}")
+            video(spec["path"])
+        for field, ext in (("art", ".png"), ("sounds", ".wav")):
+            for item in actor[field]:
+                resource(base + item + ext)
+    expected = {event + "_" + suffix: event
+                for event in ("deal", "flop", "turn", "river", "wink", "win", "split")
+                for suffix in ("a" if event in ("win", "split") else "ab")}
+    if {key: spec["event"] for key, spec in dealer.items()} != expected:
+        raise ValueError("Unexpected dealer actions")
+    video("res://assets/cast/dealer/room.ogv")
+    for key, spec in dealer.items():
+        if (not 0 <= spec["variant"] < len(banks["99"][spec["event"]])
+                or not 0 <= spec["delay"] < spec["seconds"]):
+            raise ValueError(f"Invalid dealer cue {key}")
+        video(f"res://assets/cast/dealer/{key}.ogv")
+    if {f for f in files if f.startswith("assets/assets/") and f.endswith(".ogv")} != {
+            path.replace("res://", "assets/") for path in videos}:
+        raise ValueError("Unreferenced cast video")
+    resource("videos/cutin/zheng_c03.wav")
+    for key, bank in banks.items():
+        clips = {clip["f"] for group in bank.values() for clip in group}
+        if not clips or (key in cast and len(clips) != 120):
+            raise ValueError(f"Incomplete voices for {key}")
+        for clip in clips:
+            resource("voices/" + clip)
+    print(f"APK validated: 5 actors, {len(videos)} videos including 15 portraits, "
+          f"{len(dealer)} dealer actions and room loop, 85 images, 30 sounds, 6 voice banks")

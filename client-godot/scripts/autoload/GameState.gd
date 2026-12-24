@@ -29,6 +29,7 @@ var _logged_my_cards_hand: int = -1
 
 func _ready() -> void:
 	NetworkClient.room_state_received.connect(apply_snapshot)
+	showdown_settled.connect(_remember_result)
 
 
 func set_session(code: String, player_id: String, reconnect_token: String, initial_snap: Dictionary) -> void:
@@ -60,6 +61,26 @@ func clear_room() -> void:
 
 func apply_snapshot(next_snap: Dictionary) -> void:
 	_prev_snapshot = snapshot
+	# Older servers may still send retired IDs on reconnect.
+	var occupied := {}
+	var legacy_bots := []
+	for seat in next_snap.get("seats", []):
+		if not seat is Dictionary: continue
+		var raw := int(seat.get("characterId", 0))
+		seat.characterId = Characters.active_id(raw)
+		if seat.get("isBot",false) and raw != seat.characterId:
+			legacy_bots.append(seat)
+		else:
+			occupied[seat.characterId] = true
+	for bot in legacy_bots:
+		var first := int(bot.get("seatIndex",0)) % Characters.FIGHTERS.size()
+		bot.characterId = first
+		for offset in Characters.FIGHTERS.size():
+			var id := (first + offset) % Characters.FIGHTERS.size()
+			if not occupied.has(id):
+				bot.characterId = id
+				occupied[id] = true
+				break
 	snapshot = next_snap
 	if next_snap.has("roomCode"):
 		var next_code := str(next_snap["roomCode"])
@@ -200,12 +221,18 @@ func _emit_diffs(prev: Dictionary, curr: Dictionary) -> void:
 			continue
 		var pid := str(s.get("id", ""))
 		var la: Variant = s.get("lastAction", null)
+		if la == null:
+			# The server clears active seats on a new street. The next check
+			# can have the same handId, type and amount as the previous one.
+			_prev_action_sigs.erase(pid)
 		if la is Dictionary:
 			var act_type := str(la.get("type", ""))
 			var amt := int(la.get("amount", 0))
 			var hid := int(la.get("handId", 0))
 			var sig := "%d|%s|%d" % [hid, act_type, amt]
-			if str(_prev_action_sigs.get(pid, "")) != sig:
+			# Two calls on the same street can have identical amounts.
+			var just_acted: bool = curr.get("presentingSeat") != null and curr.presentingSeat == s.get("seatIndex") and prev.get("actingSeat") == curr.presentingSeat
+			if just_acted or str(_prev_action_sigs.get(pid, "")) != sig:
 				_prev_action_sigs[pid] = sig
 				if act_type in ["fold", "check", "call", "bet", "raise", "allin"]:
 					if not entry.is_empty():
@@ -302,3 +329,39 @@ func is_my_turn() -> bool:
 	var my_idx: Variant = snapshot.get("mySeatIndex", null)
 	var acting: Variant = snapshot.get("actingSeat", null)
 	return my_idx != null and acting != null and int(acting) == int(my_idx)
+
+
+# Room history is cleared on leave. Keep the last ten observed settlements per account.
+const RESULTS_PATH := "user://recent_results.cfg"
+
+
+func recent_results() -> Array:
+	var cfg := ConfigFile.new()
+	if cfg.load(RESULTS_PATH) != OK:
+		return []
+	return cfg.get_value(AppSettings.session_owner, "hands", [])
+
+
+func _remember_result(results: Array, current: Dictionary) -> void:
+	var seat := get_my_seat()
+	if seat.is_empty() or not (seat.get("cards") is Array) or seat["cards"].is_empty():
+		return
+	var hand := int(current["handNumber"])
+	var id := str(seat["id"])
+	var cfg := ConfigFile.new()
+	cfg.load(RESULTS_PATH)
+	var owner := AppSettings.session_owner
+	var history: Array = cfg.get_value(owner, "hands", [])
+	for previous in history:
+		if previous["player"] == id and previous["hand"] == hand:
+			return
+	var net := -int(seat.get("totalBetThisHand", 0))
+	for pot in results:
+		for winner in pot["winners"]:
+			if winner["playerId"] == id:
+				net += int(winner["amount"])
+	history.push_front({"player": id, "room": room_code, "hand": hand, "net": net})
+	if history.size() > 10:
+		history.pop_back()
+	cfg.set_value(owner, "hands", history)
+	cfg.save(RESULTS_PATH)

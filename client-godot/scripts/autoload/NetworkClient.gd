@@ -6,6 +6,10 @@ extends Node
 ## - Mobile pause/resume auto-reconnect with saved reconnectToken
 ## - Optional LAN UDP discovery (listens on port 41234 for self-hosted Rust servers)
 
+signal signed_out
+signal restoring_login(active: bool)
+signal login_restored
+signal room_restore_failed(reason: String)
 signal connected_to_server
 signal disconnected_from_server(reason: String)
 signal room_state_received(snapshot: Dictionary)
@@ -16,6 +20,8 @@ const PONG_TIMEOUT_SEC := 12.0
 const REQUEST_TIMEOUT_SEC := 8.0
 const LAN_BEACON_PORT := 41234
 
+var account: Dictionary = {}
+var _token := ""
 var _ws := WebSocketPeer.new()
 var _state := WebSocketPeer.STATE_CLOSED
 var _url: String = ""
@@ -35,7 +41,8 @@ var discovered_lan_servers: Dictionary = {} # url -> { name, url, last_seen_ms }
 
 func _ready() -> void:
 	set_process(true)
-	start_lan_discovery()
+	if OS.is_debug_build():
+		start_lan_discovery()
 
 
 func _notification(what: int) -> void:
@@ -51,9 +58,16 @@ func is_ws_connected() -> bool:
 
 
 func connect_to(url: String) -> void:
-	_url = url.strip_edges()
-	if _url.is_empty():
+	if url.strip_edges().is_empty() or (not OS.is_debug_build() and url != AppSettings.PUBLIC_SERVER):
 		return
+	_fail_all_pending("正在切换服务器")
+	if _url != url.strip_edges() and not account.is_empty():
+		_clear_account(false)
+	_url = url.strip_edges()
+	if account.is_empty():
+		var path := _login_path()
+		_token = FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
+		restoring_login.emit(not _token.is_empty())
 	AppSettings.server_url = _url
 	AppSettings.save_settings()
 
@@ -73,6 +87,9 @@ func disconnect_from_server() -> void:
 
 
 func _open_socket() -> void:
+	_reconnecting = false
+	if _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		_ws.close()
 	_ws = WebSocketPeer.new()
 	_ws.inbound_buffer_size = 512 * 1024
 	_ws.outbound_buffer_size = 256 * 1024
@@ -101,14 +118,16 @@ func _process(delta: float) -> void:
 	_ws.poll()
 	var cur_state := _ws.get_ready_state()
 
+	if cur_state == WebSocketPeer.STATE_CONNECTING and Time.get_ticks_msec() - _last_rx_ms > 12000:
+		_ws = WebSocketPeer.new()
+		cur_state = WebSocketPeer.STATE_CLOSED
 	if cur_state == WebSocketPeer.STATE_OPEN:
 		if _state != WebSocketPeer.STATE_OPEN:
 			_state = WebSocketPeer.STATE_OPEN
 			_last_rx_ms = Time.get_ticks_msec()
 			_ping_timer = 0.0
 			_reconnect_delay = 1.0
-			connected_to_server.emit()
-			_try_auto_rejoin_if_needed()
+			_restore_account()
 
 		while _ws.get_available_packet_count() > 0:
 			var pkt := _ws.get_packet()
@@ -147,25 +166,134 @@ func _schedule_reconnect(_reason: String) -> void:
 	_reconnect_delay = minf(_reconnect_delay * 1.6, 8.0)
 
 
+func _login_path() -> String:
+	return ProjectSettings.globalize_path("user://login-" + _url.sha256_text())
+
+
+func _save_login() -> void:
+	var path := _login_path()
+	var temp := path + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if file:
+		if OS.has_feature("macos") or OS.has_feature("linux"):
+			FileAccess.set_unix_permissions(temp, 384) # 0600
+		file.store_string(_token)
+		file.close()
+		if FileAccess.get_file_as_string(temp) == _token and DirAccess.rename_absolute(temp, path) == OK:
+			return
+		DirAccess.remove_absolute(temp)
+	push_warning("无法保存登录状态")
+
+
+func set_account(data: Dictionary) -> void:
+	if data.has("token"):
+		_token = str(data.token)
+		_save_login()
+	elif account.is_empty() or account.accountId != data.accountId:
+		return
+	account = data.duplicate()
+	account.erase("token")
+	var owner := AppSettings.server_url + "|" + str(account["accountId"])
+	if owner != AppSettings.session_owner:
+		AppSettings.clear_session()
+	AppSettings.session_owner = owner
+	AppSettings.player_name = str(account["playerName"])
+	AppSettings.avatar_id = int(account["avatarId"])
+	AppSettings.character_id = Characters.active_id(int(account["characterId"]))
+	account["characterId"] = AppSettings.character_id
+	AppSettings.save_settings()
+
+
+func _clear_account(forget := true) -> void:
+	if forget:
+		for path in [_login_path(), _login_path() + ".tmp"]:
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(path)
+	restoring_login.emit(false)
+	account.clear()
+	_token = ""
+	GameState.clear_room()
+	signed_out.emit()
+
+
+func logout() -> Dictionary:
+	var socket := _ws
+	_clear_account()
+	var result := await request("auth:logout")
+	if socket == _ws and not result.get("ok", false):
+		_fail_all_pending("已退出本机")
+		_open_socket()
+		return {"ok": false, "error": "已退出本机，服务器未确认注销"}
+	return result
+
+
+func cancel_login_restore() -> void:
+	if account.is_empty() and not _token.is_empty():
+		_clear_account()
+		_fail_all_pending("已取消自动登录")
+		_open_socket()
+
+
+func save_profile() -> Dictionary:
+	var result := await request("auth:profile", {
+		"playerName": AppSettings.player_name,
+		"avatarId": AppSettings.avatar_id,
+		"characterId": AppSettings.character_id,
+	})
+	if result.get("ok", false):
+		set_account(result["data"])
+	return result
+
+
+func _restore_account() -> void:
+	if not _token.is_empty():
+		var socket := _ws
+		var token := _token
+		var res := await request("auth:resume", {"token": token})
+		if socket != _ws or token != _token:
+			return
+		if res.get("ok", false):
+			var cold_start := account.is_empty()
+			set_account(res["data"])
+			if cold_start:
+				restoring_login.emit(false)
+				login_restored.emit()
+			else:
+				await _try_auto_rejoin_if_needed()
+		elif res.get("error", "") == "请重新登录":
+			_clear_account()
+		else:
+			if is_ws_connected():
+				_ws.close()
+			return
+	connected_to_server.emit()
+
+
 func _try_auto_rejoin_if_needed() -> void:
 	if GameState.room_code.is_empty():
 		return
 	if AppSettings.last_room_code != GameState.room_code or AppSettings.last_reconnect_token.is_empty():
 		return
 	# Silently restore room session after drop
-	_rejoin_async()
+	await _rejoin_async()
 
 
 func _rejoin_async() -> void:
+	var code := GameState.room_code
 	var res := await request("room:reconnect", {
 		"roomCode": AppSettings.last_room_code,
 		"reconnectToken": AppSettings.last_reconnect_token,
 	})
+	if not is_ws_connected() or GameState.room_code != code:
+		return
 	if bool(res.get("ok", false)):
-		var data: Dictionary = res.get("data", {})
-		var snap: Dictionary = data.get("snapshot", {})
-		if not snap.is_empty():
-			room_state_received.emit(snap)
+		var data: Dictionary = res["data"]
+		GameState.set_session(code, str(data["playerId"]), str(data["reconnectToken"]), data["snapshot"])
+	elif res.get("error", "") == "请求超时":
+		_ws.close()
+	else:
+		GameState.clear_room()
+		room_restore_failed.emit(str(res.get("error", "原牌桌已关闭")))
 
 
 func _send_raw(dict: Dictionary) -> Error:

@@ -276,6 +276,12 @@ pub struct RoomConfig {
     pub big_blind: i64,
     pub ante: i64,
     pub turn_seconds: u64,
+    #[serde(default = "default_next_hand_seconds")]
+    pub next_hand_seconds: u64,
+}
+
+fn default_next_hand_seconds() -> u64 {
+    5
 }
 
 impl Default for RoomConfig {
@@ -287,6 +293,7 @@ impl Default for RoomConfig {
             big_blind: 20,
             ante: 0,
             turn_seconds: 30,
+            next_hand_seconds: default_next_hand_seconds(),
         }
     }
 }
@@ -380,6 +387,8 @@ pub struct SpectatorView {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RoomSnapshot {
+    #[serde(default)]
+    pub practice: bool,
     pub room_code: String,
     pub hand_number: u64,
     pub street: Street,
@@ -388,6 +397,8 @@ pub struct RoomSnapshot {
     pub dealer_seat: Option<usize>,
     pub sb_seat: Option<usize>,
     pub bb_seat: Option<usize>,
+    #[serde(default)]
+    pub presenting_seat: Option<usize>,
     pub acting_seat: Option<usize>,
     pub turn_deadline: Option<u64>,
     pub turn_duration_ms: Option<u64>,

@@ -1,0 +1,173 @@
+extends RefCounted
+
+const Style := preload("res://scripts/ui/Lounge.gd")
+const Page := preload("res://scripts/ui/CinemaPage.gd")
+
+static func create(page: Page, lobby: Control) -> void:
+	var body := page.body
+	var hint := Style.label("",14,Style.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.footer.add_child(hint)
+	var submit := Style.action("创建房间",Callable(),true)
+	submit.pressed.connect(func():
+		page.back.disabled = true
+		page.scroll.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+		submit.disabled = true
+		submit.get_meta("caption").text = "正在创建…"
+		await lobby._submit_create_room()
+		if is_instance_valid(page):
+			page.scroll.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+			page.back.disabled = false
+			submit.disabled = false
+			submit.get_meta("caption").text = "创建房间")
+	page.footer.add_child(submit)
+	body.add_child(Style.label("牌桌规则",14,Style.GOLD))
+	var refresh := func():
+		hint.text = "练习桌 · 不影响全局筹码" if lobby._cfg_bots else "真人桌 · 入座买入 %s 枚，离座返还余额" % Style.amount(lobby._cfg_chips)
+	Style.options(body,"初始筹码",["1K","2K","5K","10K"],lobby.CHIPS_OPTS.find(lobby._cfg_chips),func(i):
+		lobby._cfg_chips = lobby.CHIPS_OPTS[i]
+		refresh.call())
+	Style.options(body,"盲注",lobby.BLIND_OPTS.map(func(v): return "%d/%d"%[v.sb,v.bb]),lobby._cfg_blind_idx,func(i): lobby._cfg_blind_idx = i)
+	Style.options(body,"前注",["无","5","10","20"],lobby.ANTE_OPTS.find(lobby._cfg_ante),func(i): lobby._cfg_ante = lobby.ANTE_OPTS[i])
+	var seats := Style.options(body,"最大人数",["2人","6人","8人","9人"],lobby.SEAT_OPTS.find(lobby._cfg_seats),func(i): lobby._cfg_seats = lobby.SEAT_OPTS[i])
+	page.gap(1)
+	body.add_child(Style.label("机器人设置",14,Style.GOLD))
+	var bots := Style.options(body,"数量",["无","1","2","3","5","8"],lobby.BOT_OPTS.find(lobby._cfg_bots),func(i):
+		lobby._cfg_bots = lobby.BOT_OPTS[i]
+		refresh.call())
+	var limit := func():
+		for i in lobby.BOT_OPTS.size():
+			var b := bots.get_child(i+1) as Button
+			b.disabled = lobby.BOT_OPTS[i] >= lobby._cfg_seats
+		if lobby._cfg_bots >= lobby._cfg_seats:
+			for i in range(lobby.BOT_OPTS.size()-1,-1,-1):
+				if lobby.BOT_OPTS[i] < lobby._cfg_seats:
+					lobby._cfg_bots = lobby.BOT_OPTS[i]
+					bots.get_child(i+1).button_pressed = true
+					break
+		refresh.call()
+	for i in lobby.SEAT_OPTS.size():
+		seats.get_child(i+1).pressed.connect(limit)
+	limit.call()
+	for data in [Characters.BOT_LEVELS,Characters.BOT_STYLES]:
+		var level: bool = data == Characters.BOT_LEVELS
+		if not level:
+			body.add_child(Style.label("风格",15))
+		var ids: Array = data.map(func(v): return v.id)
+		Style.options(body,"水平" if level else "",data.map(func(v): return v.label),ids.find(lobby._cfg_bot_level if level else lobby._cfg_bot_style),func(i):
+			if level:
+				lobby._cfg_bot_level = ids[i]
+			else:
+				lobby._cfg_bot_style = ids[i])
+	var advanced := Style.button("高级设置","swap",Callable(),15,Style.IVORY)
+	advanced.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	advanced.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	body.add_child(advanced)
+	var timer := Style.options(body,"思考时间",["不限","20秒","30秒","45秒","60秒"],lobby.TIMER_OPTS.find(lobby._cfg_timer),func(i): lobby._cfg_timer = lobby.TIMER_OPTS[i])
+	var intervals: Array = lobby.INTERVAL_OPTS
+	var interval := Style.options(body, "局间间隔", intervals.map(func(seconds): return "%d秒" % seconds),
+		intervals.find(lobby._cfg_interval), func(i): lobby._cfg_interval = intervals[i])
+	timer.hide()
+	interval.hide()
+	advanced.pressed.connect(func():
+		timer.visible = not timer.visible
+		interval.visible = timer.visible
+		if timer.visible:
+			await page.get_tree().process_frame
+			if is_instance_valid(page) and page.visible:
+				page.scroll.ensure_control_visible(interval))
+
+static func join(page: Page, lobby: Control) -> void:
+	var body := page.body
+	page.note("输入房主分享的 6 位房间号")
+	var digits := HBoxContainer.new()
+	digits.add_theme_constant_override("separation",10)
+	body.add_child(digits)
+	for i in 6:
+		var digit := Style.label("",32)
+		digit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		digit.custom_minimum_size.y = 68
+		digit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var line := StyleBoxFlat.new()
+		line.bg_color = Color.TRANSPARENT
+		line.border_width_bottom = 2
+		line.border_color = Style.GOLD
+		digit.add_theme_stylebox_override("normal",line)
+		digits.add_child(digit)
+	page.gap(16)
+	var mode := page.note("",Style.GOLD,16)
+	var detail := page.note("")
+	page.gap(14)
+	var state := {"code":"","revision":0,"busy":false}
+	var enter := Style.action("加入房间",Callable(),true)
+	enter.disabled = true
+	enter.modulate.a = .5
+	body.add_child(enter)
+	page.gap(10)
+	var keys := GridContainer.new()
+	keys.columns = 3
+	keys.add_theme_constant_override("h_separation",8)
+	keys.add_theme_constant_override("v_separation",8)
+	body.add_child(keys)
+	var update := func(code: String):
+		if state.busy or code.length()>6:
+			return
+		state.code = code
+		state.revision += 1
+		var revision: int = state.revision
+		for i in 6:
+			digits.get_child(i).text = code[i] if i < code.length() else ""
+		enter.disabled = true
+		enter.modulate.a = .5
+		mode.text = ""
+		detail.text = ""
+		if code.length() != 6:
+			return
+		mode.text = "正在读取牌桌…"
+		var result := await NetworkClient.request("room:quote",{"roomCode":code})
+		if not is_instance_valid(page) or not page.visible or revision != state.revision:
+			return
+		if not result.get("ok",false):
+			mode.text = str(result.get("error","读取牌桌失败"))
+			detail.text = "请核对房号，删除末位后可重新输入"
+			return
+		var data: Dictionary = result.data
+		mode.text = "练习桌" if data.practice else "真人桌　·　入座买入 %s 枚" % Style.amount(int(data.initialChips))
+		detail.text = "不影响全局筹码" if data.practice else "离座时剩余筹码返还至账号"
+		if code == AppSettings.last_room_code and not AppSettings.last_reconnect_token.is_empty():
+			mode.text = "返回原桌"
+			detail.text = "不重复买入"
+		enter.disabled = false
+		enter.modulate.a = 1
+	for key in ["1","2","3","4","5","6","7","8","9","","0","删除"]:
+		if key == "":
+			keys.add_child(Control.new())
+			continue
+		var b := Style.action("" if key == "删除" else key,func():
+			update.call(state.code.left(-1) if key == "删除" else state.code+key)
+		,false,"erase" if key == "删除" else "")
+		b.accessibility_name = key
+		b.custom_minimum_size.y = 58
+		b.get_meta("caption").add_theme_font_size_override("font_size",23)
+		keys.add_child(b)
+	enter.pressed.connect(func():
+		state.busy = true
+		page.back.disabled = true
+		enter.disabled = true
+		enter.get_meta("caption").text = "正在加入…"
+		await lobby._submit_join_room(state.code)
+		if is_instance_valid(page):
+			state.busy = false
+			page.back.disabled = false
+			enter.disabled = false
+			enter.get_meta("caption").text = "加入房间")
+	page.key_input.connect(func(event: InputEventKey):
+		if event.keycode == KEY_BACKSPACE:
+			update.call(state.code.left(-1))
+		elif event.is_command_or_control_pressed() and event.keycode == KEY_V:
+			var code := DisplayServer.clipboard_get().strip_edges()
+			if code.length() == 6 and code.is_valid_int() and code[0] not in ["+","-"]:
+				update.call(code)
+		elif event.unicode >= 48 and event.unicode <= 57:
+			update.call(state.code+char(event.unicode)))

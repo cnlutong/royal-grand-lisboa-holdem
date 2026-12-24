@@ -18,6 +18,7 @@ fn base_config() -> RoomConfig {
         big_blind: 20,
         ante: 0,
         turn_seconds: 0,
+        ..RoomConfig::default()
     }
 }
 
@@ -258,8 +259,9 @@ fn room_heads_up_fold_and_privacy() {
         "123456".into(),
         base_config(),
         PokerRoomOptions {
+            pace_actions: false,
             runout_step_ms: 10,
-            next_hand_delay_ms: 60_000,
+            next_hand_delay_ms: None,
             fixed_bot_think_ms: Some(0),
         },
     )
@@ -297,7 +299,7 @@ fn room_heads_up_fold_and_privacy() {
     assert_eq!(snap1.sb_seat, Some(0));
     assert_eq!(snap1.bb_seat, Some(1));
     assert_eq!(snap1.acting_seat, Some(0));
-    assert_eq!(snap1.seats[0].as_ref().unwrap().character_id, 7);
+    assert_eq!(snap1.seats[0].as_ref().unwrap().character_id, 0);
     assert_eq!(snap1.seats[1].as_ref().unwrap().character_id, 0);
     assert_eq!(snap1.seats[0].as_ref().unwrap().cards.as_ref().unwrap().len(), 2);
     assert!(snap1.seats[1].as_ref().unwrap().cards.is_none());
@@ -330,11 +332,28 @@ fn room_heads_up_fold_and_privacy() {
     assert_eq!(end_snap.seats[0].as_ref().unwrap().chips, 1020);
     assert_eq!(end_snap.seats[1].as_ref().unwrap().chips, 980);
     assert!(end_snap.seats[0].as_ref().unwrap().can_show_cards);
+    assert_eq!(end_snap.next_hand_at, Some(6200));
+    assert!(!room.tick(6199));
+    assert!(room.tick(6200));
+    assert_eq!(room.hand_number, 2);
+}
+
+#[test]
+fn next_hand_interval_is_compatible_and_bounded() {
+    let mut legacy = serde_json::to_value(base_config()).unwrap();
+    legacy.as_object_mut().unwrap().remove("nextHandSeconds");
+    let config: RoomConfig = serde_json::from_value(legacy).unwrap();
+    assert_eq!(config.next_hand_seconds, 5);
+    for (input, expected) in [(0, 3), (3, 3), (5, 5), (8, 8), (10, 10), (15, 15), (u64::MAX, 15)] {
+        let cfg = RoomConfig { next_hand_seconds: input, ..config };
+        let room = PokerRoom::new("654321".into(), cfg, PokerRoomOptions::default());
+        assert_eq!(room.config.next_hand_seconds, expected);
+    }
 }
 
 #[test]
 fn room_mid_game_join_and_rebuy() {
-    let mut room = PokerRoom::new("654321".into(), base_config(), PokerRoomOptions::default())
+    let mut room = PokerRoom::new("654321".into(), base_config(), unpaced_options())
         .with_seed(2);
     let p1 = room.add_player(
         AddPlayerParams {
@@ -409,7 +428,8 @@ fn room_mid_game_join_and_rebuy() {
 
 #[test]
 fn room_short_allin_lockout_and_multi_pot_showdown() {
-    let mut room = PokerRoom::new("999999".into(), base_config(), PokerRoomOptions::default())
+    let cfg = RoomConfig { next_hand_seconds: 8, ..base_config() };
+    let mut room = PokerRoom::new("999999".into(), cfg, unpaced_options())
         .with_seed(3);
     let p1 = room.add_player(
         AddPlayerParams {
@@ -581,6 +601,7 @@ fn room_short_allin_lockout_and_multi_pot_showdown() {
     );
     assert_eq!(room.street, Street::Showdown);
     assert_eq!(room.showdown_results.as_ref().unwrap().len(), 2);
+    assert_eq!(room.next_hand_at, Some(9000));
     let sum = room.get_player(&p1.id).unwrap().chips
         + room.get_player(&p2.id).unwrap().chips
         + room.get_player(&p3.id).unwrap().chips;
@@ -593,8 +614,9 @@ fn room_plays_50_hands_against_4_bots_with_strict_chip_conservation() {
         "222222".into(),
         base_config(),
         PokerRoomOptions {
+            pace_actions: true,
             runout_step_ms: 10,
-            next_hand_delay_ms: 20,
+            next_hand_delay_ms: Some(20),
             fixed_bot_think_ms: Some(5),
         },
     )
@@ -615,6 +637,9 @@ fn room_plays_50_hands_against_4_bots_with_strict_chip_conservation() {
     for _ in 0..4 {
         assert!(room.add_bot(&host.id, None, None, None, 0).is_ok());
     }
+    let roles: HashSet<_> = room.get_snapshot_for(&host.id).seats.into_iter()
+        .flatten().map(|seat| seat.character_id).collect();
+    assert_eq!(roles, HashSet::from([0, 1, 2, 3, 4]));
     assert!(room.start_game(&host.id, 0).ok);
 
     let mut now = 0u64;
@@ -677,7 +702,7 @@ fn room_plays_50_hands_against_4_bots_with_strict_chip_conservation() {
 fn room_turn_timeout_and_host_migration() {
     let mut cfg = base_config();
     cfg.turn_seconds = 10;
-    let mut room = PokerRoom::new("333333".into(), cfg, PokerRoomOptions::default()).with_seed(9);
+    let mut room = PokerRoom::new("333333".into(), cfg, unpaced_options()).with_seed(9);
     let p1 = room.add_player(
         AddPlayerParams {
             name: "Host".into(),
@@ -722,4 +747,89 @@ fn room_turn_timeout_and_host_migration() {
     assert!(names.contains(&bot_id));
     assert!(room.leave_room(&p1.id, 11_200).ok);
     assert_eq!(room.host_id, p2.id);
+}
+
+#[test]
+fn disconnected_player_skips_new_hands_and_blinds_until_reconnected() {
+    let mut room = PokerRoom::new("654321".into(), base_config(), PokerRoomOptions::default());
+    let players: Vec<_> = (0..3)
+        .map(|i| room.add_player(AddPlayerParams {
+            name: format!("P{i}"),
+            avatar_id: 0,
+            character_id: None,
+            seat_index: Some(i),
+            buy_in_amount: None,
+            is_host: i == 0,
+            bot: None,
+        }, 0))
+        .collect();
+    let away = &players[1];
+    room.set_player_disconnected(&away.id);
+    assert!(room.start_game(&players[0].id, 1000).ok);
+    let unchanged = room.get_player(&away.id).unwrap();
+    assert!(unchanged.cards.is_empty());
+    assert_eq!(unchanged.chips, 1000);
+    room.reconnect_player(&away.reconnect_token, 1100).unwrap();
+    assert!(room.get_player(&away.id).unwrap().cards.is_empty());
+    assert!(room.start_next_hand(2000));
+    assert_eq!(room.get_player(&away.id).unwrap().cards.len(), 2);
+}
+
+fn unpaced_options() -> PokerRoomOptions {
+    PokerRoomOptions {
+        pace_actions: false,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn action_presentation_precedes_turn_street_and_settlement() {
+    let cfg = RoomConfig {
+        turn_seconds: 10,
+        next_hand_seconds: 3,
+        ..base_config()
+    };
+    let mut room = PokerRoom::new("654321".into(), cfg, PokerRoomOptions::default());
+    let ids: Vec<_> = (0..2)
+        .map(|i| {
+            room.add_player(
+                AddPlayerParams {
+                    name: format!("P{i}"),
+                    avatar_id: i,
+                    character_id: None,
+                    seat_index: None,
+                    buy_in_amount: None,
+                    is_host: i == 0,
+                    bot: None,
+                },
+                0,
+            ).id
+        })
+        .collect();
+    assert!(room.start_game(&ids[0], 0).ok);
+    let play = |action_type| PlayerActionPayload { action_type, raise_to: None };
+    assert!(room.handle_action(&ids[0], play(PlayerActionType::Call), 500).ok);
+    let snap = room.get_snapshot_for(&ids[1]);
+    assert_eq!(snap.presenting_seat, Some(0));
+    assert_eq!((snap.acting_seat, snap.turn_deadline), (None, None));
+    assert!(!room.handle_action(&ids[1], play(PlayerActionType::Check), 600).ok);
+    assert!(!room.tick(2299));
+    assert!(room.tick(2300));
+    assert_eq!(room.turn_deadline, Some(12300));
+    assert!(room.handle_action(&ids[1], play(PlayerActionType::Check), 2400).ok);
+    assert_eq!(room.street, Street::Preflop);
+    assert!(room.tick(3850));
+    assert_eq!(room.street, Street::Flop);
+    assert!(room.handle_action(&ids[1], play(PlayerActionType::Allin), 4000).ok);
+    assert!(!room.tick(6199));
+    assert!(room.tick(6200));
+    assert!(room.handle_action(&ids[0], play(PlayerActionType::Fold), 6500).ok);
+    assert!(room.next_hand_at.is_none());
+    assert!(room.tick(7950));
+    assert_eq!(room.street, Street::Showdown);
+    assert_eq!(room.next_hand_at, Some(10950));
+    assert!(!room.start_game(&ids[0], 8000).ok);
+    assert!(!room.tick(10949));
+    assert!(room.tick(10950));
+    assert_eq!(room.hand_number, 2);
 }

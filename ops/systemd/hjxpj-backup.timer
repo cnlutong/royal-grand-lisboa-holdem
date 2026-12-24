@@ -1,0 +1,10 @@
+[Unit]
+Description=HJXPJ six-hour backup
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:00:00 UTC
+Persistent=true
+Unit=hjxpj-backup.service
+
+[Install]
+WantedBy=timers.target

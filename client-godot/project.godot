@@ -10,20 +10,23 @@ config_version=5
 
 [application]
 
-config/name="皇家新葡京德普"
-config/description="Royal Grand Lisboa Hold'em — 澳门赌场 × 漫画风 德州扑克手游"
+config/quit_on_go_back=false
+
+config/version="1.1.0 Beta 1"
+
+config/name="皇家新葡京德扑"
+config/description="Royal Grand Lisboa Hold'em — 五人角色阵容 · 电影风 德州扑克手游"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
-config/icon="res://icon.svg"
-boot_splash/image="res://assets/art/splash_bg.png"
 boot_splash/bg_color=Color(0.04, 0.015, 0.02, 1)
-boot_splash/fullsize=true
-boot_splash/use_filter=true
+boot_splash/image="res://assets/cinema/macau.png"
+config/icon="res://icon.svg"
 
 [autoload]
 
 Characters="*res://scripts/autoload/Characters.gd"
 AppSettings="*res://scripts/autoload/AppSettings.gd"
+CinemaCast="*res://scripts/autoload/CinemaCast.gd"
 AudioManager="*res://scripts/autoload/AudioManager.gd"
 NetworkClient="*res://scripts/autoload/NetworkClient.gd"
 GameState="*res://scripts/autoload/GameState.gd"
@@ -32,11 +35,8 @@ GameState="*res://scripts/autoload/GameState.gd"
 
 window/size/viewport_width=430
 window/size/viewport_height=932
-window/size/resizable=true
-window/dpi/allow_hidpi=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/stretch/scale_mode="fractional"
 window/handheld/orientation=1
 
 [input_devices]

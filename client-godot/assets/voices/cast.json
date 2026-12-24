@@ -1,0 +1,7232 @@
+{
+ "0": {
+  "slug": "zheng-haonan",
+  "voices": {
+   "select": [
+    {
+     "f": "zheng/V01.wav",
+     "d": 1.04,
+     "t": "我叫郑浩南。",
+     "id": "V01"
+    },
+    {
+     "f": "zheng/V02.wav",
+     "d": 1.57,
+     "t": "有我在，别慌。",
+     "id": "V02"
+    },
+    {
+     "f": "zheng/V03.wav",
+     "d": 0.61,
+     "t": "跟我走。",
+     "id": "V03"
+    },
+    {
+     "f": "zheng/V61.wav",
+     "d": 1.67,
+     "t": "我陪你走这一趟。",
+     "id": "V61"
+    },
+    {
+     "f": "zheng/V62.wav",
+     "d": 0.96,
+     "t": "信我就行。",
+     "id": "V62"
+    },
+    {
+     "f": "zheng/V114.wav",
+     "d": 1.26,
+     "t": "走，我带路。",
+     "id": "V114"
+    }
+   ],
+   "sit": [
+    {
+     "f": "zheng/V04.wav",
+     "d": 1.54,
+     "t": "人齐了，开局。",
+     "id": "V04"
+    },
+    {
+     "f": "zheng/V05.wav",
+     "d": 1.37,
+     "t": "老地方，坐吧。",
+     "id": "V05"
+    },
+    {
+     "f": "zheng/V06.wav",
+     "d": 1.34,
+     "t": "各位，久等了。",
+     "id": "V06"
+    },
+    {
+     "f": "zheng/V63.wav",
+     "d": 1.33,
+     "t": "今晚，照老规矩。",
+     "id": "V63"
+    },
+    {
+     "f": "zheng/V64.wav",
+     "d": 1.3,
+     "t": "等谁呢？开吧。",
+     "id": "V64"
+    },
+    {
+     "f": "zheng/V113.wav",
+     "d": 1.96,
+     "t": "今晚谁坐我旁边？",
+     "id": "V113"
+    }
+   ],
+   "think": [
+    {
+     "f": "zheng/V07.wav",
+     "d": 0.82,
+     "t": "我想想。",
+     "id": "V07"
+    },
+    {
+     "f": "zheng/V08.wav",
+     "d": 0.63,
+     "t": "等一下。",
+     "id": "V08"
+    },
+    {
+     "f": "zheng/V09.wav",
+     "d": 0.99,
+     "t": "让我看看。",
+     "id": "V09"
+    },
+    {
+     "f": "zheng/V65.wav",
+     "d": 0.82,
+     "t": "先别急。",
+     "id": "V65"
+    },
+    {
+     "f": "zheng/V66.wav",
+     "d": 0.72,
+     "t": "等等我。",
+     "id": "V66"
+    },
+    {
+     "f": "zheng/V67.wav",
+     "d": 0.53,
+     "t": "不急。",
+     "id": "V67"
+    },
+    {
+     "f": "zheng/V115.wav",
+     "d": 0.99,
+     "t": "给点时间。",
+     "id": "V115"
+    }
+   ],
+   "check": [
+    {
+     "f": "zheng/V10.wav",
+     "d": 0.79,
+     "t": "过牌。",
+     "id": "V10"
+    },
+    {
+     "f": "zheng/V11.wav",
+     "d": 0.6,
+     "t": "我过。",
+     "id": "V11"
+    },
+    {
+     "f": "zheng/V12.wav",
+     "d": 0.46,
+     "t": "过。",
+     "id": "V12"
+    },
+    {
+     "f": "zheng/V13.wav",
+     "d": 0.72,
+     "t": "我先过。",
+     "id": "V13"
+    },
+    {
+     "f": "zheng/V68.wav",
+     "d": 0.84,
+     "t": "让你先。",
+     "id": "V68"
+    },
+    {
+     "f": "zheng/V69.wav",
+     "d": 0.63,
+     "t": "我过了。",
+     "id": "V69"
+    },
+    {
+     "f": "zheng/V70.wav",
+     "d": 0.73,
+     "t": "你先说。",
+     "id": "V70"
+    }
+   ],
+   "call": [
+    {
+     "f": "zheng/V14.wav",
+     "d": 0.66,
+     "t": "跟注。",
+     "id": "V14"
+    },
+    {
+     "f": "zheng/V15.wav",
+     "d": 0.72,
+     "t": "我跟。",
+     "id": "V15"
+    },
+    {
+     "f": "zheng/V16.wav",
+     "d": 0.72,
+     "t": "跟你。",
+     "id": "V16"
+    },
+    {
+     "f": "zheng/V17.wav",
+     "d": 0.57,
+     "t": "跟上。",
+     "id": "V17"
+    },
+    {
+     "f": "zheng/V71.wav",
+     "d": 0.71,
+     "t": "这手跟。",
+     "id": "V71"
+    },
+    {
+     "f": "zheng/V72.wav",
+     "d": 0.88,
+     "t": "跟你这手。",
+     "id": "V72"
+    },
+    {
+     "f": "zheng/V73.wav",
+     "d": 0.81,
+     "t": "陪你。",
+     "id": "V73"
+    }
+   ],
+   "bet": [
+    {
+     "f": "zheng/V18.wav",
+     "d": 0.56,
+     "t": "我来。",
+     "id": "V18"
+    },
+    {
+     "f": "zheng/V19.wav",
+     "d": 0.72,
+     "t": "下注。",
+     "id": "V19"
+    },
+    {
+     "f": "zheng/V20.wav",
+     "d": 0.98,
+     "t": "先下点。",
+     "id": "V20"
+    },
+    {
+     "f": "zheng/V21.wav",
+     "d": 0.87,
+     "t": "我先下。",
+     "id": "V21"
+    },
+    {
+     "f": "zheng/V74.wav",
+     "d": 0.85,
+     "t": "我先下注。",
+     "id": "V74"
+    },
+    {
+     "f": "zheng/V75.wav",
+     "d": 0.98,
+     "t": "先来点。",
+     "id": "V75"
+    },
+    {
+     "f": "zheng/V76.wav",
+     "d": 0.65,
+     "t": "就这些。",
+     "id": "V76"
+    }
+   ],
+   "raise": [
+    {
+     "f": "zheng/V22.wav",
+     "d": 0.63,
+     "t": "加点。",
+     "id": "V22"
+    },
+    {
+     "f": "zheng/V23.wav",
+     "d": 0.59,
+     "t": "加注。",
+     "id": "V23"
+    },
+    {
+     "f": "zheng/V24.wav",
+     "d": 0.66,
+     "t": "加一点。",
+     "id": "V24"
+    },
+    {
+     "f": "zheng/V25.wav",
+     "d": 0.87,
+     "t": "我加注。",
+     "id": "V25"
+    },
+    {
+     "f": "zheng/V26.wav",
+     "d": 0.64,
+     "t": "加一手。",
+     "id": "V26"
+    },
+    {
+     "f": "zheng/V77.wav",
+     "d": 0.81,
+     "t": "往上加。",
+     "id": "V77"
+    },
+    {
+     "f": "zheng/V78.wav",
+     "d": 0.65,
+     "t": "加到这。",
+     "id": "V78"
+    },
+    {
+     "f": "zheng/V79.wav",
+     "d": 0.69,
+     "t": "我加点。",
+     "id": "V79"
+    }
+   ],
+   "reraise": [
+    {
+     "f": "zheng/V27.wav",
+     "d": 0.69,
+     "t": "再加。",
+     "id": "V27"
+    },
+    {
+     "f": "zheng/V28.wav",
+     "d": 0.77,
+     "t": "继续加。",
+     "id": "V28"
+    },
+    {
+     "f": "zheng/V29.wav",
+     "d": 0.81,
+     "t": "我再加。",
+     "id": "V29"
+    },
+    {
+     "f": "zheng/V80.wav",
+     "d": 0.79,
+     "t": "再抬一手。",
+     "id": "V80"
+    },
+    {
+     "f": "zheng/V81.wav",
+     "d": 0.83,
+     "t": "还得加。",
+     "id": "V81"
+    }
+   ],
+   "fold": [
+    {
+     "f": "zheng/V30.wav",
+     "d": 0.72,
+     "t": "不跟。",
+     "id": "V30"
+    },
+    {
+     "f": "zheng/V31.wav",
+     "d": 0.7,
+     "t": "弃牌。",
+     "id": "V31"
+    },
+    {
+     "f": "zheng/V32.wav",
+     "d": 0.76,
+     "t": "我弃。",
+     "id": "V32"
+    },
+    {
+     "f": "zheng/V33.wav",
+     "d": 0.83,
+     "t": "这把不跟。",
+     "id": "V33"
+    },
+    {
+     "f": "zheng/V82.wav",
+     "d": 0.78,
+     "t": "这手算了。",
+     "id": "V82"
+    },
+    {
+     "f": "zheng/V83.wav",
+     "d": 1.05,
+     "t": "让给你。",
+     "id": "V83"
+    },
+    {
+     "f": "zheng/V84.wav",
+     "d": 1.06,
+     "t": "我放弃。",
+     "id": "V84"
+    }
+   ],
+   "allin": [
+    {
+     "f": "zheng/V34.wav",
+     "d": 0.78,
+     "t": "全押！",
+     "id": "V34"
+    },
+    {
+     "f": "zheng/V35.wav",
+     "d": 1.93,
+     "t": "要分高下？我全押！",
+     "id": "V35"
+    },
+    {
+     "f": "zheng/V36.wav",
+     "d": 3.16,
+     "t": "我答应过他，今天不退。全押！",
+     "id": "V36"
+    },
+    {
+     "f": "zheng/V37.wav",
+     "d": 2.12,
+     "t": "桌上这些，我全押了！",
+     "id": "V37"
+    },
+    {
+     "f": "zheng/V38.wav",
+     "d": 3.47,
+     "t": "我说过，奉陪到底。全押！",
+     "id": "V38"
+    },
+    {
+     "f": "zheng/V85.wav",
+     "d": 1.26,
+     "t": "全部押上！",
+     "id": "V85"
+    },
+    {
+     "f": "zheng/V86.wav",
+     "d": 1.2,
+     "t": "一个不留！",
+     "id": "V86"
+    },
+    {
+     "f": "zheng/V87.wav",
+     "d": 2.24,
+     "t": "这手，我押到底！",
+     "id": "V87"
+    },
+    {
+     "f": "zheng/V88.wav",
+     "d": 2.35,
+     "t": "兄弟，看好了。全押！",
+     "id": "V88"
+    },
+    {
+     "f": "zheng/V89.wav",
+     "d": 2.76,
+     "t": "说到做到，全押！",
+     "id": "V89"
+    },
+    {
+     "f": "zheng/V117.wav",
+     "d": 2.04,
+     "t": "这次，换我来扛！",
+     "id": "V117"
+    }
+   ],
+   "reveal": [
+    {
+     "f": "zheng/V39.wav",
+     "d": 0.71,
+     "t": "亮牌。",
+     "id": "V39"
+    },
+    {
+     "f": "zheng/V40.wav",
+     "d": 0.78,
+     "t": "开吧。",
+     "id": "V40"
+    },
+    {
+     "f": "zheng/V41.wav",
+     "d": 0.91,
+     "t": "一起亮。",
+     "id": "V41"
+    },
+    {
+     "f": "zheng/V90.wav",
+     "d": 0.82,
+     "t": "摊开吧。",
+     "id": "V90"
+    },
+    {
+     "f": "zheng/V91.wav",
+     "d": 0.7,
+     "t": "看清楚。",
+     "id": "V91"
+    },
+    {
+     "f": "zheng/V92.wav",
+     "d": 0.86,
+     "t": "这就是了。",
+     "id": "V92"
+    },
+    {
+     "f": "zheng/V116.wav",
+     "d": 0.71,
+     "t": "看牌吧。",
+     "id": "V116"
+    }
+   ],
+   "win1": [
+    {
+     "f": "zheng/V42.wav",
+     "d": 0.73,
+     "t": "承让。",
+     "id": "V42"
+    },
+    {
+     "f": "zheng/V43.wav",
+     "d": 1.114,
+     "t": "收下了。",
+     "id": "V43"
+    },
+    {
+     "f": "zheng/V44.wav",
+     "d": 0.81,
+     "t": "运气好。",
+     "id": "V44"
+    },
+    {
+     "f": "zheng/V93.wav",
+     "d": 1.065,
+     "t": "刚刚好。",
+     "id": "V93"
+    },
+    {
+     "f": "zheng/V94.wav",
+     "d": 0.75,
+     "t": "谢了。",
+     "id": "V94"
+    },
+    {
+     "f": "zheng/V95.wav",
+     "d": 0.63,
+     "t": "险胜。",
+     "id": "V95"
+    }
+   ],
+   "win2": [
+    {
+     "f": "zheng/V45.wav",
+     "d": 2.08,
+     "t": "好久没赢得这么痛快了！",
+     "id": "V45"
+    },
+    {
+     "f": "zheng/V46.wav",
+     "d": 3.48,
+     "t": "这手好牌，差点让你吓跑了。",
+     "id": "V46"
+    },
+    {
+     "f": "zheng/V47.wav",
+     "d": 2.37,
+     "t": "好险，差点就输了！",
+     "id": "V47"
+    },
+    {
+     "f": "zheng/V48.wav",
+     "d": 1.0,
+     "t": "这把赢得值！",
+     "id": "V48"
+    },
+    {
+     "f": "zheng/V96.wav",
+     "d": 3.66,
+     "t": "漂亮！这口气，总算出了！",
+     "id": "V96"
+    },
+    {
+     "f": "zheng/V97.wav",
+     "d": 2.33,
+     "t": "守到最后，值了！",
+     "id": "V97"
+    },
+    {
+     "f": "zheng/V98.wav",
+     "d": 2.1,
+     "t": "这一下，咱们翻过来了！",
+     "id": "V98"
+    },
+    {
+     "f": "zheng/V99.wav",
+     "d": 1.71,
+     "t": "好对手！再来！",
+     "id": "V99"
+    },
+    {
+     "f": "zheng/V118.wav",
+     "d": 2.11,
+     "t": "这一把，大家都有份！",
+     "id": "V118"
+    }
+   ],
+   "win3": [
+    {
+     "f": "zheng/V49.wav",
+     "d": 2.32,
+     "t": "兄弟们，今晚我请客！",
+     "id": "V49"
+    },
+    {
+     "f": "zheng/V50.wav",
+     "d": 2.13,
+     "t": "听见了吗？咱们赢了！",
+     "id": "V50"
+    },
+    {
+     "f": "zheng/V51.wav",
+     "d": 4.19,
+     "t": "这杯，敬陪我走到今天的兄弟！",
+     "id": "V51"
+    },
+    {
+     "f": "zheng/V100.wav",
+     "d": 2.1,
+     "t": "兄弟们，回去报个好消息！",
+     "id": "V100"
+    },
+    {
+     "f": "zheng/V101.wav",
+     "d": 2.09,
+     "t": "你看，咱们撑过来了！",
+     "id": "V101"
+    },
+    {
+     "f": "zheng/V102.wav",
+     "d": 3.54,
+     "t": "这一局，赢给没到场的兄弟！",
+     "id": "V102"
+    },
+    {
+     "f": "zheng/V120.wav",
+     "d": 2.87,
+     "t": "走，回家！把好消息带回去！",
+     "id": "V120"
+    }
+   ],
+   "lose": [
+    {
+     "f": "zheng/V52.wav",
+     "d": 0.69,
+     "t": "好牌。",
+     "id": "V52"
+    },
+    {
+     "f": "zheng/V53.wav",
+     "d": 0.74,
+     "t": "你赢了。",
+     "id": "V53"
+    },
+    {
+     "f": "zheng/V54.wav",
+     "d": 0.64,
+     "t": "算我的。",
+     "id": "V54"
+    },
+    {
+     "f": "zheng/V103.wav",
+     "d": 0.97,
+     "t": "我认。",
+     "id": "V103"
+    },
+    {
+     "f": "zheng/V104.wav",
+     "d": 0.91,
+     "t": "有一手。",
+     "id": "V104"
+    },
+    {
+     "f": "zheng/V105.wav",
+     "d": 0.83,
+     "t": "你收吧。",
+     "id": "V105"
+    }
+   ],
+   "biglose": [
+    {
+     "f": "zheng/V55.wav",
+     "d": 3.06,
+     "t": "你藏得够深啊。这把，我认。",
+     "id": "V55"
+    },
+    {
+     "f": "zheng/V56.wav",
+     "d": 3.57,
+     "t": "就差这一张！可惜了。",
+     "id": "V56"
+    },
+    {
+     "f": "zheng/V57.wav",
+     "d": 2.53,
+     "t": "是我看走了眼，怪不得别人。",
+     "id": "V57"
+    },
+    {
+     "f": "zheng/V106.wav",
+     "d": 2.23,
+     "t": "这一步，我走早了。",
+     "id": "V106"
+    },
+    {
+     "f": "zheng/V107.wav",
+     "d": 2.87,
+     "t": "是我急了。输了我认。",
+     "id": "V107"
+    },
+    {
+     "f": "zheng/V108.wav",
+     "d": 1.96,
+     "t": "兄弟，这把怪我。",
+     "id": "V108"
+    },
+    {
+     "f": "zheng/V109.wav",
+     "d": 2.12,
+     "t": "收下吧，我输得起。",
+     "id": "V109"
+    },
+    {
+     "f": "zheng/V119.wav",
+     "d": 1.79,
+     "t": "赢得漂亮，我服。",
+     "id": "V119"
+    }
+   ],
+   "bust": [
+    {
+     "f": "zheng/V58.wav",
+     "d": 1.97,
+     "t": "筹码没了，规矩还在。",
+     "id": "V58"
+    },
+    {
+     "f": "zheng/V59.wav",
+     "d": 1.77,
+     "t": "我先走了，改天再会。",
+     "id": "V59"
+    },
+    {
+     "f": "zheng/V60.wav",
+     "d": 2.59,
+     "t": "走吧，兄弟。回家了。",
+     "id": "V60"
+    },
+    {
+     "f": "zheng/V110.wav",
+     "d": 1.92,
+     "t": "今晚就到这儿，我送你们。",
+     "id": "V110"
+    },
+    {
+     "f": "zheng/V111.wav",
+     "d": 2.23,
+     "t": "输光了，也得走正门。",
+     "id": "V111"
+    },
+    {
+     "f": "zheng/V112.wav",
+     "d": 1.75,
+     "t": "老地方见，我等你。",
+     "id": "V112"
+    }
+   ]
+  },
+  "movies": {
+   "D01": {
+    "seconds": 8.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D01.ogv"
+   },
+   "D02": {
+    "seconds": 6.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D02.ogv"
+   },
+   "D03": {
+    "seconds": 2.9,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D03.ogv"
+   },
+   "D04": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D04.ogv"
+   },
+   "D04B": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D04B.ogv"
+   },
+   "D04C": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D04C.ogv"
+   },
+   "D04D": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D04D.ogv"
+   },
+   "D04E": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D04E.ogv"
+   },
+   "D05": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/D05.ogv"
+   },
+   "T01": {
+    "seconds": 1.5,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T01.ogv"
+   },
+   "T02": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T02.ogv"
+   },
+   "T03": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T03.ogv"
+   },
+   "T04": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T04.ogv"
+   },
+   "T04B": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T04B.ogv"
+   },
+   "T04C": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T04C.ogv"
+   },
+   "T05": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T05.ogv"
+   },
+   "T05B": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T05B.ogv"
+   },
+   "T05C": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T05C.ogv"
+   },
+   "T05D": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T05D.ogv"
+   },
+   "T06": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T06.ogv"
+   },
+   "T06B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T06B.ogv"
+   },
+   "T06C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T06C.ogv"
+   },
+   "T06D": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T06D.ogv"
+   },
+   "T07": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T07.ogv"
+   },
+   "T08": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T08.ogv"
+   },
+   "T08B": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T08B.ogv"
+   },
+   "T08C": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T08C.ogv"
+   },
+   "T09": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T09.ogv"
+   },
+   "T10": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T10.ogv"
+   },
+   "T10B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T10B.ogv"
+   },
+   "T10C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T10C.ogv"
+   },
+   "T11": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T11.ogv"
+   },
+   "T12": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T12.ogv"
+   },
+   "T13": {
+    "seconds": 1.4,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T13.ogv"
+   },
+   "T14": {
+    "seconds": 1.2666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T14.ogv"
+   },
+   "T15": {
+    "seconds": 1.4666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T15.ogv"
+   },
+   "T16": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/T16.ogv"
+   },
+   "C01": {
+    "seconds": 3.8,
+    "voice": "V05",
+    "music": "M02",
+    "delay": 1.94,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C01.ogv"
+   },
+   "C02": {
+    "seconds": 1.9,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C02.ogv"
+   },
+   "C03": {
+    "seconds": 2,
+    "voice": "V34",
+    "music": "B2",
+    "delay": 0.43333333333333335,
+    "tempo": 1,
+    "path": "res://assets/videos/cutin/hero_0_allin.ogv"
+   },
+   "C03B": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.6,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C03B.ogv"
+   },
+   "C03C": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C03C.ogv"
+   },
+   "C03D": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C03D.ogv"
+   },
+   "C03E": {
+    "seconds": 2.0,
+    "voice": "",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C03E.ogv"
+   },
+   "C03F": {
+    "seconds": 2.0,
+    "voice": "V85",
+    "music": "M03",
+    "delay": 0.18,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C03F.ogv"
+   },
+   "C04": {
+    "seconds": 2.7,
+    "voice": "V41",
+    "music": "M03",
+    "delay": 1.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C04.ogv"
+   },
+   "C05": {
+    "seconds": 1.5,
+    "voice": "V42",
+    "music": "",
+    "delay": 0.65,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C05.ogv"
+   },
+   "C05B": {
+    "seconds": 1.3,
+    "voice": "V43",
+    "music": "",
+    "delay": 0.09,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C05B.ogv"
+   },
+   "C05C": {
+    "seconds": 1.3,
+    "voice": "V44",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C05C.ogv"
+   },
+   "C05D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C05D.ogv"
+   },
+   "C06": {
+    "seconds": 3.8,
+    "voice": "V45",
+    "music": "M04",
+    "delay": 0.28,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C06.ogv"
+   },
+   "C06B": {
+    "seconds": 3.3,
+    "voice": "V48",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C06B.ogv"
+   },
+   "C06C": {
+    "seconds": 3.8,
+    "voice": "V46",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C06C.ogv"
+   },
+   "C06D": {
+    "seconds": 3.8,
+    "voice": "V47",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C06D.ogv"
+   },
+   "C06E": {
+    "seconds": 2.4,
+    "voice": "",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C06E.ogv"
+   },
+   "C07": {
+    "seconds": 5.9,
+    "voice": "V49",
+    "music": "M04",
+    "delay": 2.73,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C07.ogv"
+   },
+   "C08": {
+    "seconds": 1.4666666666666666,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.28,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C08.ogv"
+   },
+   "C08B": {
+    "seconds": 1.3,
+    "voice": "V53",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C08B.ogv"
+   },
+   "C08C": {
+    "seconds": 1.3,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C08C.ogv"
+   },
+   "C08D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C08D.ogv"
+   },
+   "C09": {
+    "seconds": 3.0,
+    "voice": "V57",
+    "music": "M05",
+    "delay": 0.215,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C09.ogv"
+   },
+   "C09B": {
+    "seconds": 3.0,
+    "voice": "V56",
+    "music": "M05",
+    "delay": 0.0,
+    "tempo": 1.2,
+    "path": "res://assets/cast/zheng-haonan/C09B.ogv"
+   },
+   "C09C": {
+    "seconds": 2.2,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C09C.ogv"
+   },
+   "C09D": {
+    "seconds": 3.0,
+    "voice": "V55",
+    "music": "M05",
+    "delay": 0.0,
+    "tempo": 1.0285714285714285,
+    "path": "res://assets/cast/zheng-haonan/C09D.ogv"
+   },
+   "C09E": {
+    "seconds": 2.3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C09E.ogv"
+   },
+   "C10": {
+    "seconds": 4.933333333333334,
+    "voice": "V59",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/zheng-haonan/C10.ogv"
+   }
+  },
+  "pools": {
+   "D01": [
+    "D01"
+   ],
+   "D02": [
+    "D02"
+   ],
+   "D03": [
+    "D03"
+   ],
+   "D04": [
+    "D04",
+    "D04B",
+    "D04C",
+    "D04D",
+    "D04E"
+   ],
+   "D05": [
+    "D05"
+   ],
+   "T01": [
+    "T01"
+   ],
+   "T02": [
+    "T02"
+   ],
+   "T03": [
+    "T03"
+   ],
+   "T04": [
+    "T04",
+    "T04B",
+    "T04C"
+   ],
+   "T05": [
+    "T05",
+    "T05B",
+    "T05C",
+    "T05D"
+   ],
+   "T06": [
+    "T06",
+    "T06B",
+    "T06C",
+    "T06D"
+   ],
+   "T07": [
+    "T07"
+   ],
+   "T08": [
+    "T08",
+    "T08B",
+    "T08C"
+   ],
+   "T09": [
+    "T09"
+   ],
+   "T10": [
+    "T10",
+    "T10B",
+    "T10C"
+   ],
+   "T11": [
+    "T11"
+   ],
+   "T12": [
+    "T12"
+   ],
+   "T13": [
+    "T13"
+   ],
+   "T14": [
+    "T14"
+   ],
+   "T15": [
+    "T15"
+   ],
+   "T16": [
+    "T16"
+   ],
+   "C01": [
+    "C01"
+   ],
+   "C02": [
+    "C02"
+   ],
+   "C03": [
+    "C03",
+    "C03B",
+    "C03C",
+    "C03D",
+    "C03E",
+    "C03F"
+   ],
+   "C04": [
+    "C04"
+   ],
+   "C05": [
+    "C05",
+    "C05B",
+    "C05C",
+    "C05D"
+   ],
+   "C06": [
+    "C06",
+    "C06B",
+    "C06C",
+    "C06D",
+    "C06E"
+   ],
+   "C07": [
+    "C07"
+   ],
+   "C08": [
+    "C08",
+    "C08B",
+    "C08C",
+    "C08D"
+   ],
+   "C09": [
+    "C09",
+    "C09B",
+    "C09C",
+    "C09D",
+    "C09E"
+   ],
+   "C10": [
+    "C10"
+   ]
+  },
+  "art": {
+   "S01": "正面特写",
+   "S02": "朝画左 45°",
+   "S03": "朝画右 45°",
+   "S04": "侧脸 90°",
+   "S05": "正面全身",
+   "S06": "侧面全身",
+   "S07": "背面全身",
+   "S08": "服装与配饰",
+   "P01": "大厅主视觉",
+   "P01B": "大厅主视觉",
+   "P02": "角色馆",
+   "P03": "角色详情",
+   "P04": "牌桌标准",
+   "P05": "圆形头像",
+   "P06": "胜利结算",
+   "P07": "失利结算",
+   "P08": "电影海报"
+  },
+  "sounds": {
+   "M01": "主题音乐",
+   "M02": "人物选中",
+   "M03": "全下配乐",
+   "M04": "胜利音乐",
+   "M05": "失败音乐",
+   "M06": "标志动作音效"
+  }
+ },
+ "1": {
+  "slug": "shan-ya",
+  "voices": {
+   "select": [
+    {
+     "f": "shan-ya/V01.wav",
+     "d": 1.84,
+     "t": "山鸭，报到！",
+     "id": "V01"
+    },
+    {
+     "f": "shan-ya/V02.wav",
+     "d": 1.44,
+     "t": "南哥，我来！",
+     "id": "V02"
+    },
+    {
+     "f": "shan-ya/V03.wav",
+     "d": 1.2,
+     "t": "算我一个！",
+     "id": "V03"
+    },
+    {
+     "f": "shan-ya/V61.wav",
+     "d": 1.79,
+     "t": "南哥在，我就上。",
+     "id": "V61"
+    },
+    {
+     "f": "shan-ya/V62.wav",
+     "d": 1.46,
+     "t": "兄弟，走着！",
+     "id": "V62"
+    },
+    {
+     "f": "shan-ya/V114.wav",
+     "d": 1.43,
+     "t": "有事我顶着！",
+     "id": "V114"
+    }
+   ],
+   "sit": [
+    {
+     "f": "shan-ya/V04.wav",
+     "d": 1.12,
+     "t": "给我留座了吧？",
+     "id": "V04"
+    },
+    {
+     "f": "shan-ya/V05.wav",
+     "d": 1.05,
+     "t": "来了，开吧！",
+     "id": "V05"
+    },
+    {
+     "f": "shan-ya/V06.wav",
+     "d": 2.02,
+     "t": "今晚我打头阵。",
+     "id": "V06"
+    },
+    {
+     "f": "shan-ya/V63.wav",
+     "d": 0.98,
+     "t": "给我留个座！",
+     "id": "V63"
+    },
+    {
+     "f": "shan-ya/V64.wav",
+     "d": 1.6,
+     "t": "刚好赶上！",
+     "id": "V64"
+    },
+    {
+     "f": "shan-ya/V113.wav",
+     "d": 1.68,
+     "t": "哎，给我留椅子了没？",
+     "id": "V113"
+    }
+   ],
+   "think": [
+    {
+     "f": "shan-ya/V07.wav",
+     "d": 1.098,
+     "t": "让我瞧瞧。",
+     "id": "V07"
+    },
+    {
+     "f": "shan-ya/V08.wav",
+     "d": 0.67,
+     "t": "慢点。",
+     "id": "V08"
+    },
+    {
+     "f": "shan-ya/V09.wav",
+     "d": 0.63,
+     "t": "等会儿。",
+     "id": "V09"
+    },
+    {
+     "f": "shan-ya/V65.wav",
+     "d": 0.79,
+     "t": "缓一缓。",
+     "id": "V65"
+    },
+    {
+     "f": "shan-ya/V66.wav",
+     "d": 1.02,
+     "t": "我算算。",
+     "id": "V66"
+    },
+    {
+     "f": "shan-ya/V67.wav",
+     "d": 0.94,
+     "t": "我看一眼。",
+     "id": "V67"
+    },
+    {
+     "f": "shan-ya/V115.wav",
+     "d": 0.78,
+     "t": "别催啊。",
+     "id": "V115"
+    }
+   ],
+   "check": [
+    {
+     "f": "shan-ya/V10.wav",
+     "d": 0.43,
+     "t": "过。",
+     "id": "V10"
+    },
+    {
+     "f": "shan-ya/V11.wav",
+     "d": 0.53,
+     "t": "过了。",
+     "id": "V11"
+    },
+    {
+     "f": "shan-ya/V12.wav",
+     "d": 0.77,
+     "t": "我过。",
+     "id": "V12"
+    },
+    {
+     "f": "shan-ya/V13.wav",
+     "d": 0.73,
+     "t": "你先。",
+     "id": "V13"
+    },
+    {
+     "f": "shan-ya/V68.wav",
+     "d": 0.72,
+     "t": "你来吧。",
+     "id": "V68"
+    },
+    {
+     "f": "shan-ya/V69.wav",
+     "d": 0.95,
+     "t": "过牌吧。",
+     "id": "V69"
+    },
+    {
+     "f": "shan-ya/V70.wav",
+     "d": 1.276,
+     "t": "这轮我过。",
+     "id": "V70"
+    }
+   ],
+   "call": [
+    {
+     "f": "shan-ya/V14.wav",
+     "d": 0.82,
+     "t": "跟。",
+     "id": "V14"
+    },
+    {
+     "f": "shan-ya/V15.wav",
+     "d": 0.78,
+     "t": "跟上。",
+     "id": "V15"
+    },
+    {
+     "f": "shan-ya/V16.wav",
+     "d": 0.77,
+     "t": "我跟。",
+     "id": "V16"
+    },
+    {
+     "f": "shan-ya/V17.wav",
+     "d": 0.74,
+     "t": "算我。",
+     "id": "V17"
+    },
+    {
+     "f": "shan-ya/V71.wav",
+     "d": 0.66,
+     "t": "我跟了。",
+     "id": "V71"
+    },
+    {
+     "f": "shan-ya/V72.wav",
+     "d": 0.66,
+     "t": "跟你走。",
+     "id": "V72"
+    },
+    {
+     "f": "shan-ya/V73.wav",
+     "d": 0.81,
+     "t": "跟定了。",
+     "id": "V73"
+    }
+   ],
+   "bet": [
+    {
+     "f": "shan-ya/V18.wav",
+     "d": 0.51,
+     "t": "我来。",
+     "id": "V18"
+    },
+    {
+     "f": "shan-ya/V19.wav",
+     "d": 0.91,
+     "t": "下了。",
+     "id": "V19"
+    },
+    {
+     "f": "shan-ya/V20.wav",
+     "d": 0.7,
+     "t": "先来点。",
+     "id": "V20"
+    },
+    {
+     "f": "shan-ya/V21.wav",
+     "d": 0.94,
+     "t": "我先。",
+     "id": "V21"
+    },
+    {
+     "f": "shan-ya/V74.wav",
+     "d": 1.057,
+     "t": "来一手。",
+     "id": "V74"
+    },
+    {
+     "f": "shan-ya/V75.wav",
+     "d": 0.62,
+     "t": "开了啊。",
+     "id": "V75"
+    },
+    {
+     "f": "shan-ya/V76.wav",
+     "d": 0.63,
+     "t": "走一个。",
+     "id": "V76"
+    }
+   ],
+   "raise": [
+    {
+     "f": "shan-ya/V22.wav",
+     "d": 0.73,
+     "t": "加。",
+     "id": "V22"
+    },
+    {
+     "f": "shan-ya/V23.wav",
+     "d": 0.56,
+     "t": "加注。",
+     "id": "V23"
+    },
+    {
+     "f": "shan-ya/V24.wav",
+     "d": 0.92,
+     "t": "加点。",
+     "id": "V24"
+    },
+    {
+     "f": "shan-ya/V25.wav",
+     "d": 1.05,
+     "t": "往上加。",
+     "id": "V25"
+    },
+    {
+     "f": "shan-ya/V26.wav",
+     "d": 0.91,
+     "t": "我加。",
+     "id": "V26"
+    },
+    {
+     "f": "shan-ya/V77.wav",
+     "d": 0.64,
+     "t": "加一把。",
+     "id": "V77"
+    },
+    {
+     "f": "shan-ya/V78.wav",
+     "d": 0.66,
+     "t": "加大点。",
+     "id": "V78"
+    },
+    {
+     "f": "shan-ya/V79.wav",
+     "d": 0.67,
+     "t": "加上去。",
+     "id": "V79"
+    }
+   ],
+   "reraise": [
+    {
+     "f": "shan-ya/V27.wav",
+     "d": 0.53,
+     "t": "再加。",
+     "id": "V27"
+    },
+    {
+     "f": "shan-ya/V28.wav",
+     "d": 0.58,
+     "t": "再来点。",
+     "id": "V28"
+    },
+    {
+     "f": "shan-ya/V29.wav",
+     "d": 1.01,
+     "t": "再抬一手。",
+     "id": "V29"
+    },
+    {
+     "f": "shan-ya/V80.wav",
+     "d": 0.91,
+     "t": "我再加。",
+     "id": "V80"
+    },
+    {
+     "f": "shan-ya/V81.wav",
+     "d": 0.75,
+     "t": "接着加。",
+     "id": "V81"
+    }
+   ],
+   "fold": [
+    {
+     "f": "shan-ya/V30.wav",
+     "d": 0.66,
+     "t": "不跟。",
+     "id": "V30"
+    },
+    {
+     "f": "shan-ya/V31.wav",
+     "d": 0.56,
+     "t": "我扔。",
+     "id": "V31"
+    },
+    {
+     "f": "shan-ya/V32.wav",
+     "d": 0.59,
+     "t": "弃了。",
+     "id": "V32"
+    },
+    {
+     "f": "shan-ya/V33.wav",
+     "d": 0.78,
+     "t": "这手算了。",
+     "id": "V33"
+    },
+    {
+     "f": "shan-ya/V82.wav",
+     "d": 0.8,
+     "t": "这手我弃。",
+     "id": "V82"
+    },
+    {
+     "f": "shan-ya/V83.wav",
+     "d": 0.71,
+     "t": "这把撤了。",
+     "id": "V83"
+    },
+    {
+     "f": "shan-ya/V84.wav",
+     "d": 0.72,
+     "t": "不陪了。",
+     "id": "V84"
+    }
+   ],
+   "allin": [
+    {
+     "f": "shan-ya/V34.wav",
+     "d": 1.95,
+     "t": "全押！",
+     "id": "V34"
+    },
+    {
+     "f": "shan-ya/V35.wav",
+     "d": 2.16,
+     "t": "跟紧了，全押！",
+     "id": "V35"
+    },
+    {
+     "f": "shan-ya/V36.wav",
+     "d": 2.8,
+     "t": "南哥，这回换我顶上。全押！",
+     "id": "V36"
+    },
+    {
+     "f": "shan-ya/V37.wav",
+     "d": 1.62,
+     "t": "还等什么？全押！",
+     "id": "V37"
+    },
+    {
+     "f": "shan-ya/V38.wav",
+     "d": 3.08,
+     "t": "我兄弟在这儿，我怕什么？全押！",
+     "id": "V38"
+    },
+    {
+     "f": "shan-ya/V85.wav",
+     "d": 1.73,
+     "t": "我全推了！",
+     "id": "V85"
+    },
+    {
+     "f": "shan-ya/V86.wav",
+     "d": 0.7,
+     "t": "都给我上！",
+     "id": "V86"
+    },
+    {
+     "f": "shan-ya/V87.wav",
+     "d": 2.16,
+     "t": "跟我到底，敢吗！",
+     "id": "V87"
+    },
+    {
+     "f": "shan-ya/V88.wav",
+     "d": 2.25,
+     "t": "来啊！我可没说要退！",
+     "id": "V88"
+    },
+    {
+     "f": "shan-ya/V89.wav",
+     "d": 2.09,
+     "t": "这次换我扛，全押！",
+     "id": "V89"
+    },
+    {
+     "f": "shan-ya/V117.wav",
+     "d": 2.23,
+     "t": "谁都别劝我，全押！",
+     "id": "V117"
+    }
+   ],
+   "reveal": [
+    {
+     "f": "shan-ya/V39.wav",
+     "d": 0.76,
+     "t": "开。",
+     "id": "V39"
+    },
+    {
+     "f": "shan-ya/V40.wav",
+     "d": 0.58,
+     "t": "亮吧。",
+     "id": "V40"
+    },
+    {
+     "f": "shan-ya/V41.wav",
+     "d": 0.66,
+     "t": "一起开！",
+     "id": "V41"
+    },
+    {
+     "f": "shan-ya/V90.wav",
+     "d": 0.7,
+     "t": "亮出来！",
+     "id": "V90"
+    },
+    {
+     "f": "shan-ya/V91.wav",
+     "d": 0.9,
+     "t": "给你瞧瞧。",
+     "id": "V91"
+    },
+    {
+     "f": "shan-ya/V92.wav",
+     "d": 1.053,
+     "t": "看好了！",
+     "id": "V92"
+    },
+    {
+     "f": "shan-ya/V116.wav",
+     "d": 0.97,
+     "t": "开给你看。",
+     "id": "V116"
+    }
+   ],
+   "win1": [
+    {
+     "f": "shan-ya/V42.wav",
+     "d": 0.62,
+     "t": "谢啦！",
+     "id": "V42"
+    },
+    {
+     "f": "shan-ya/V43.wav",
+     "d": 0.95,
+     "t": "收了啊。",
+     "id": "V43"
+    },
+    {
+     "f": "shan-ya/V44.wav",
+     "d": 0.77,
+     "t": "险胜。",
+     "id": "V44"
+    },
+    {
+     "f": "shan-ya/V93.wav",
+     "d": 0.64,
+     "t": "到手了！",
+     "id": "V93"
+    },
+    {
+     "f": "shan-ya/V94.wav",
+     "d": 0.52,
+     "t": "拿下！",
+     "id": "V94"
+    },
+    {
+     "f": "shan-ya/V95.wav",
+     "d": 0.96,
+     "t": "差点啊！",
+     "id": "V95"
+    }
+   ],
+   "win2": [
+    {
+     "f": "shan-ya/V45.wav",
+     "d": 1.95,
+     "t": "哈！这把真过瘾！",
+     "id": "V45"
+    },
+    {
+     "f": "shan-ya/V46.wav",
+     "d": 2.02,
+     "t": "瞧见没？我可没眨眼！",
+     "id": "V46"
+    },
+    {
+     "f": "shan-ya/V47.wav",
+     "d": 1.56,
+     "t": "差一点就让你逮着了！",
+     "id": "V47"
+    },
+    {
+     "f": "shan-ya/V48.wav",
+     "d": 1.9,
+     "t": "我就知道你没那张！",
+     "id": "V48"
+    },
+    {
+     "f": "shan-ya/V96.wav",
+     "d": 2.43,
+     "t": "看见没！我就知道能赢！",
+     "id": "V96"
+    },
+    {
+     "f": "shan-ya/V97.wav",
+     "d": 2.16,
+     "t": "兄弟！你看这最后一张！",
+     "id": "V97"
+    },
+    {
+     "f": "shan-ya/V98.wav",
+     "d": 2.39,
+     "t": "哈！轮到我收了！",
+     "id": "V98"
+    },
+    {
+     "f": "shan-ya/V99.wav",
+     "d": 1.89,
+     "t": "这才叫过瘾！",
+     "id": "V99"
+    },
+    {
+     "f": "shan-ya/V118.wav",
+     "d": 1.91,
+     "t": "我就说还能翻过来！",
+     "id": "V118"
+    }
+   ],
+   "win3": [
+    {
+     "f": "shan-ya/V49.wav",
+     "d": 1.81,
+     "t": "南哥！我扛住了！",
+     "id": "V49"
+    },
+    {
+     "f": "shan-ya/V50.wav",
+     "d": 2.43,
+     "t": "后门那帮兄弟，都进来！",
+     "id": "V50"
+    },
+    {
+     "f": "shan-ya/V51.wav",
+     "d": 2.92,
+     "t": "这回咱堂堂正正走大门！",
+     "id": "V51"
+    },
+    {
+     "f": "shan-ya/V100.wav",
+     "d": 2.87,
+     "t": "南哥！这回我没给你丢脸！",
+     "id": "V100"
+    },
+    {
+     "f": "shan-ya/V101.wav",
+     "d": 2.56,
+     "t": "都起来！今晚谁也别早走！",
+     "id": "V101"
+    },
+    {
+     "f": "shan-ya/V102.wav",
+     "d": 1.71,
+     "t": "谁说我只能站在后头！",
+     "id": "V102"
+    },
+    {
+     "f": "shan-ya/V120.wav",
+     "d": 2.9,
+     "t": "今晚，总算轮到我做东！",
+     "id": "V120"
+    }
+   ],
+   "lose": [
+    {
+     "f": "shan-ya/V52.wav",
+     "d": 0.85,
+     "t": "漂亮。",
+     "id": "V52"
+    },
+    {
+     "f": "shan-ya/V53.wav",
+     "d": 0.74,
+     "t": "服了。",
+     "id": "V53"
+    },
+    {
+     "f": "shan-ya/V54.wav",
+     "d": 0.64,
+     "t": "算你的。",
+     "id": "V54"
+    },
+    {
+     "f": "shan-ya/V103.wav",
+     "d": 0.65,
+     "t": "够狠。",
+     "id": "V103"
+    },
+    {
+     "f": "shan-ya/V104.wav",
+     "d": 0.86,
+     "t": "你行啊。",
+     "id": "V104"
+    },
+    {
+     "f": "shan-ya/V105.wav",
+     "d": 0.73,
+     "t": "差一点！",
+     "id": "V105"
+    }
+   ],
+   "biglose": [
+    {
+     "f": "shan-ya/V55.wav",
+     "d": 2.09,
+     "t": "早知道，就该听你的。",
+     "id": "V55"
+    },
+    {
+     "f": "shan-ya/V56.wav",
+     "d": 1.38,
+     "t": "就差一步啊！",
+     "id": "V56"
+    },
+    {
+     "f": "shan-ya/V57.wav",
+     "d": 1.78,
+     "t": "这把我栽了，认。",
+     "id": "V57"
+    },
+    {
+     "f": "shan-ya/V106.wav",
+     "d": 2.45,
+     "t": "明明就差那么一点！",
+     "id": "V106"
+    },
+    {
+     "f": "shan-ya/V107.wav",
+     "d": 3.41,
+     "t": "早知道就多等一秒！",
+     "id": "V107"
+    },
+    {
+     "f": "shan-ya/V108.wav",
+     "d": 1.41,
+     "t": "别拉我，我没事。",
+     "id": "V108"
+    },
+    {
+     "f": "shan-ya/V109.wav",
+     "d": 1.66,
+     "t": "行！下次我可记住了！",
+     "id": "V109"
+    },
+    {
+     "f": "shan-ya/V119.wav",
+     "d": 1.83,
+     "t": "可恶，手慢了一步！",
+     "id": "V119"
+    }
+   ],
+   "bust": [
+    {
+     "f": "shan-ya/V58.wav",
+     "d": 1.48,
+     "t": "空了？真快。",
+     "id": "V58"
+    },
+    {
+     "f": "shan-ya/V59.wav",
+     "d": 1.88,
+     "t": "南哥，你先走，我垫后。",
+     "id": "V59"
+    },
+    {
+     "f": "shan-ya/V60.wav",
+     "d": 1.88,
+     "t": "别等我了，我走后门。",
+     "id": "V60"
+    },
+    {
+     "f": "shan-ya/V110.wav",
+     "d": 1.69,
+     "t": "没了？一枚都没了？",
+     "id": "V110"
+    },
+    {
+     "f": "shan-ya/V111.wav",
+     "d": 1.92,
+     "t": "南哥，我先去门口等你。",
+     "id": "V111"
+    },
+    {
+     "f": "shan-ya/V112.wav",
+     "d": 1.59,
+     "t": "行了，明天再说。",
+     "id": "V112"
+    }
+   ]
+  },
+  "movies": {
+   "D01": {
+    "seconds": 8.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D01.ogv"
+   },
+   "D02": {
+    "seconds": 6.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D02.ogv"
+   },
+   "D03": {
+    "seconds": 2.9,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D03.ogv"
+   },
+   "D04": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D04.ogv"
+   },
+   "D04B": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D04B.ogv"
+   },
+   "D04C": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D04C.ogv"
+   },
+   "D04D": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D04D.ogv"
+   },
+   "D04E": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D04E.ogv"
+   },
+   "D05": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/D05.ogv"
+   },
+   "T01": {
+    "seconds": 1.5,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T01.ogv"
+   },
+   "T02": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T02.ogv"
+   },
+   "T03": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T03.ogv"
+   },
+   "T04": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T04.ogv"
+   },
+   "T04B": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T04B.ogv"
+   },
+   "T04C": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T04C.ogv"
+   },
+   "T05": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T05.ogv"
+   },
+   "T05B": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T05B.ogv"
+   },
+   "T05C": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T05C.ogv"
+   },
+   "T05D": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T05D.ogv"
+   },
+   "T06": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T06.ogv"
+   },
+   "T06B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T06B.ogv"
+   },
+   "T06C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T06C.ogv"
+   },
+   "T06D": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T06D.ogv"
+   },
+   "T07": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T07.ogv"
+   },
+   "T08": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T08.ogv"
+   },
+   "T08B": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T08B.ogv"
+   },
+   "T08C": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T08C.ogv"
+   },
+   "T09": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T09.ogv"
+   },
+   "T10": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T10.ogv"
+   },
+   "T10B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T10B.ogv"
+   },
+   "T10C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T10C.ogv"
+   },
+   "T11": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T11.ogv"
+   },
+   "T12": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T12.ogv"
+   },
+   "T13": {
+    "seconds": 1.4,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T13.ogv"
+   },
+   "T14": {
+    "seconds": 1.2666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T14.ogv"
+   },
+   "T15": {
+    "seconds": 1.4666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T15.ogv"
+   },
+   "T16": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/T16.ogv"
+   },
+   "C01": {
+    "seconds": 3.8,
+    "voice": "V05",
+    "music": "M02",
+    "delay": 2.32,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C01.ogv"
+   },
+   "C02": {
+    "seconds": 1.9,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C02.ogv"
+   },
+   "C03": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C03.ogv"
+   },
+   "C03B": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C03B.ogv"
+   },
+   "C03C": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C03C.ogv"
+   },
+   "C03D": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C03D.ogv"
+   },
+   "C03E": {
+    "seconds": 2.0,
+    "voice": "",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C03E.ogv"
+   },
+   "C03F": {
+    "seconds": 2.0,
+    "voice": "V85",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C03F.ogv"
+   },
+   "C04": {
+    "seconds": 2.7,
+    "voice": "V41",
+    "music": "M03",
+    "delay": 1.52,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C04.ogv"
+   },
+   "C05": {
+    "seconds": 1.5,
+    "voice": "V42",
+    "music": "",
+    "delay": 0.18,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C05.ogv"
+   },
+   "C05B": {
+    "seconds": 1.3,
+    "voice": "V43",
+    "music": "",
+    "delay": 0.09,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C05B.ogv"
+   },
+   "C05C": {
+    "seconds": 1.3,
+    "voice": "V44",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C05C.ogv"
+   },
+   "C05D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C05D.ogv"
+   },
+   "C06": {
+    "seconds": 3.8,
+    "voice": "V45",
+    "music": "M04",
+    "delay": 0.18,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C06.ogv"
+   },
+   "C06B": {
+    "seconds": 3.3,
+    "voice": "V48",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C06B.ogv"
+   },
+   "C06C": {
+    "seconds": 3.8,
+    "voice": "V46",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C06C.ogv"
+   },
+   "C06D": {
+    "seconds": 3.8,
+    "voice": "V47",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C06D.ogv"
+   },
+   "C06E": {
+    "seconds": 2.4,
+    "voice": "",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C06E.ogv"
+   },
+   "C07": {
+    "seconds": 5.9,
+    "voice": "V49",
+    "music": "M04",
+    "delay": 1.56,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C07.ogv"
+   },
+   "C08": {
+    "seconds": 1.4666666666666666,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.155,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C08.ogv"
+   },
+   "C08B": {
+    "seconds": 1.3,
+    "voice": "V53",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C08B.ogv"
+   },
+   "C08C": {
+    "seconds": 1.3,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C08C.ogv"
+   },
+   "C08D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C08D.ogv"
+   },
+   "C09": {
+    "seconds": 3.0,
+    "voice": "V57",
+    "music": "M05",
+    "delay": 0.58,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C09.ogv"
+   },
+   "C09B": {
+    "seconds": 3.0,
+    "voice": "V56",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C09B.ogv"
+   },
+   "C09C": {
+    "seconds": 2.2,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C09C.ogv"
+   },
+   "C09D": {
+    "seconds": 3.0,
+    "voice": "V55",
+    "music": "M05",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C09D.ogv"
+   },
+   "C09E": {
+    "seconds": 2.3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C09E.ogv"
+   },
+   "C10": {
+    "seconds": 4.933333333333334,
+    "voice": "V59",
+    "music": "M05",
+    "delay": 1.89,
+    "tempo": 1,
+    "path": "res://assets/cast/shan-ya/C10.ogv"
+   }
+  },
+  "pools": {
+   "D01": [
+    "D01"
+   ],
+   "D02": [
+    "D02"
+   ],
+   "D03": [
+    "D03"
+   ],
+   "D04": [
+    "D04",
+    "D04B",
+    "D04C",
+    "D04D",
+    "D04E"
+   ],
+   "D05": [
+    "D05"
+   ],
+   "T01": [
+    "T01"
+   ],
+   "T02": [
+    "T02"
+   ],
+   "T03": [
+    "T03"
+   ],
+   "T04": [
+    "T04",
+    "T04B",
+    "T04C"
+   ],
+   "T05": [
+    "T05",
+    "T05B",
+    "T05C",
+    "T05D"
+   ],
+   "T06": [
+    "T06",
+    "T06B",
+    "T06C",
+    "T06D"
+   ],
+   "T07": [
+    "T07"
+   ],
+   "T08": [
+    "T08",
+    "T08B",
+    "T08C"
+   ],
+   "T09": [
+    "T09"
+   ],
+   "T10": [
+    "T10",
+    "T10B",
+    "T10C"
+   ],
+   "T11": [
+    "T11"
+   ],
+   "T12": [
+    "T12"
+   ],
+   "T13": [
+    "T13"
+   ],
+   "T14": [
+    "T14"
+   ],
+   "T15": [
+    "T15"
+   ],
+   "T16": [
+    "T16"
+   ],
+   "C01": [
+    "C01"
+   ],
+   "C02": [
+    "C02"
+   ],
+   "C03": [
+    "C03",
+    "C03B",
+    "C03C",
+    "C03D",
+    "C03E",
+    "C03F"
+   ],
+   "C04": [
+    "C04"
+   ],
+   "C05": [
+    "C05",
+    "C05B",
+    "C05C",
+    "C05D"
+   ],
+   "C06": [
+    "C06",
+    "C06B",
+    "C06C",
+    "C06D",
+    "C06E"
+   ],
+   "C07": [
+    "C07"
+   ],
+   "C08": [
+    "C08",
+    "C08B",
+    "C08C",
+    "C08D"
+   ],
+   "C09": [
+    "C09",
+    "C09B",
+    "C09C",
+    "C09D",
+    "C09E"
+   ],
+   "C10": [
+    "C10"
+   ]
+  },
+  "art": {
+   "S01": "正面特写",
+   "S02": "朝画左 45°",
+   "S03": "朝画右 45°",
+   "S04": "侧脸 90°",
+   "S05": "正面全身",
+   "S06": "侧面全身",
+   "S07": "背面全身",
+   "S08": "服装与配饰",
+   "P01": "大厅主视觉",
+   "P01B": "大厅主视觉",
+   "P02": "角色馆",
+   "P03": "角色详情",
+   "P04": "牌桌标准",
+   "P05": "圆形头像",
+   "P06": "胜利结算",
+   "P07": "失利结算",
+   "P08": "电影海报"
+  },
+  "sounds": {
+   "M01": "主题音乐",
+   "M02": "人物选中",
+   "M03": "全下配乐",
+   "M04": "胜利音乐",
+   "M05": "失败音乐",
+   "M06": "标志动作音效"
+  }
+ },
+ "2": {
+  "slug": "chen-yao",
+  "voices": {
+   "select": [
+    {
+     "f": "chen-yao/V01.wav",
+     "d": 1.58,
+     "t": "陈瑶，幸会。",
+     "id": "V01"
+    },
+    {
+     "f": "chen-yao/V02.wav",
+     "d": 1.2,
+     "t": "您来得正好。",
+     "id": "V02"
+    },
+    {
+     "f": "chen-yao/V03.wav",
+     "d": 1.95,
+     "t": "今晚，我来做主。",
+     "id": "V03"
+    },
+    {
+     "f": "chen-yao/V61.wav",
+     "d": 1.76,
+     "t": "你眼光不错。",
+     "id": "V61"
+    },
+    {
+     "f": "chen-yao/V62.wav",
+     "d": 1.19,
+     "t": "轮到我了？",
+     "id": "V62"
+    },
+    {
+     "f": "chen-yao/V114.wav",
+     "d": 2.4,
+     "t": "你倒是很会选。",
+     "id": "V114"
+    }
+   ],
+   "sit": [
+    {
+     "f": "chen-yao/V04.wav",
+     "d": 1.02,
+     "t": "请入席。",
+     "id": "V04"
+    },
+    {
+     "f": "chen-yao/V05.wav",
+     "d": 1.78,
+     "t": "给您留了座。",
+     "id": "V05"
+    },
+    {
+     "f": "chen-yao/V06.wav",
+     "d": 1.09,
+     "t": "灯可以暗了。",
+     "id": "V06"
+    },
+    {
+     "f": "chen-yao/V63.wav",
+     "d": 2.01,
+     "t": "今晚倒是热闹。",
+     "id": "V63"
+    },
+    {
+     "f": "chen-yao/V64.wav",
+     "d": 1.54,
+     "t": "人都到了吧？",
+     "id": "V64"
+    },
+    {
+     "f": "chen-yao/V113.wav",
+     "d": 2.46,
+     "t": "这张椅子，我喜欢。",
+     "id": "V113"
+    }
+   ],
+   "think": [
+    {
+     "f": "chen-yao/V07.wav",
+     "d": 0.65,
+     "t": "稍等。",
+     "id": "V07"
+    },
+    {
+     "f": "chen-yao/V08.wav",
+     "d": 0.95,
+     "t": "容我想想。",
+     "id": "V08"
+    },
+    {
+     "f": "chen-yao/V09.wav",
+     "d": 1.02,
+     "t": "先别急。",
+     "id": "V09"
+    },
+    {
+     "f": "chen-yao/V65.wav",
+     "d": 1.236,
+     "t": "给我一秒。",
+     "id": "V65"
+    },
+    {
+     "f": "chen-yao/V66.wav",
+     "d": 1.194,
+     "t": "让我想想。",
+     "id": "V66"
+    },
+    {
+     "f": "chen-yao/V67.wav",
+     "d": 0.67,
+     "t": "先等等。",
+     "id": "V67"
+    },
+    {
+     "f": "chen-yao/V115.wav",
+     "d": 1.01,
+     "t": "一下就好。",
+     "id": "V115"
+    }
+   ],
+   "check": [
+    {
+     "f": "chen-yao/V10.wav",
+     "d": 0.62,
+     "t": "过。",
+     "id": "V10"
+    },
+    {
+     "f": "chen-yao/V11.wav",
+     "d": 0.68,
+     "t": "我过。",
+     "id": "V11"
+    },
+    {
+     "f": "chen-yao/V12.wav",
+     "d": 0.68,
+     "t": "过牌。",
+     "id": "V12"
+    },
+    {
+     "f": "chen-yao/V13.wav",
+     "d": 0.84,
+     "t": "请先。",
+     "id": "V13"
+    },
+    {
+     "f": "chen-yao/V68.wav",
+     "d": 0.86,
+     "t": "先请吧。",
+     "id": "V68"
+    },
+    {
+     "f": "chen-yao/V69.wav",
+     "d": 0.76,
+     "t": "过了吧。",
+     "id": "V69"
+    },
+    {
+     "f": "chen-yao/V70.wav",
+     "d": 0.88,
+     "t": "请继续。",
+     "id": "V70"
+    }
+   ],
+   "call": [
+    {
+     "f": "chen-yao/V14.wav",
+     "d": 0.98,
+     "t": "跟。",
+     "id": "V14"
+    },
+    {
+     "f": "chen-yao/V15.wav",
+     "d": 0.98,
+     "t": "我跟。",
+     "id": "V15"
+    },
+    {
+     "f": "chen-yao/V16.wav",
+     "d": 0.8,
+     "t": "跟您。",
+     "id": "V16"
+    },
+    {
+     "f": "chen-yao/V17.wav",
+     "d": 0.55,
+     "t": "跟了。",
+     "id": "V17"
+    },
+    {
+     "f": "chen-yao/V71.wav",
+     "d": 1.66,
+     "t": "这次我跟。",
+     "id": "V71"
+    },
+    {
+     "f": "chen-yao/V72.wav",
+     "d": 0.74,
+     "t": "我也跟。",
+     "id": "V72"
+    },
+    {
+     "f": "chen-yao/V73.wav",
+     "d": 0.74,
+     "t": "就跟你。",
+     "id": "V73"
+    }
+   ],
+   "bet": [
+    {
+     "f": "chen-yao/V18.wav",
+     "d": 0.73,
+     "t": "下注。",
+     "id": "V18"
+    },
+    {
+     "f": "chen-yao/V19.wav",
+     "d": 0.74,
+     "t": "我先。",
+     "id": "V19"
+    },
+    {
+     "f": "chen-yao/V20.wav",
+     "d": 0.7,
+     "t": "我来吧。",
+     "id": "V20"
+    },
+    {
+     "f": "chen-yao/V21.wav",
+     "d": 0.88,
+     "t": "先下点。",
+     "id": "V21"
+    },
+    {
+     "f": "chen-yao/V74.wav",
+     "d": 1.03,
+     "t": "我先来吧。",
+     "id": "V74"
+    },
+    {
+     "f": "chen-yao/V75.wav",
+     "d": 0.9,
+     "t": "先投一点。",
+     "id": "V75"
+    },
+    {
+     "f": "chen-yao/V76.wav",
+     "d": 1.058,
+     "t": "这些吧。",
+     "id": "V76"
+    }
+   ],
+   "raise": [
+    {
+     "f": "chen-yao/V22.wav",
+     "d": 0.78,
+     "t": "加注。",
+     "id": "V22"
+    },
+    {
+     "f": "chen-yao/V23.wav",
+     "d": 1.171,
+     "t": "加一点。",
+     "id": "V23"
+    },
+    {
+     "f": "chen-yao/V24.wav",
+     "d": 1.0,
+     "t": "我加。",
+     "id": "V24"
+    },
+    {
+     "f": "chen-yao/V25.wav",
+     "d": 0.87,
+     "t": "加一手。",
+     "id": "V25"
+    },
+    {
+     "f": "chen-yao/V26.wav",
+     "d": 0.67,
+     "t": "添点。",
+     "id": "V26"
+    },
+    {
+     "f": "chen-yao/V77.wav",
+     "d": 1.04,
+     "t": "往上添。",
+     "id": "V77"
+    },
+    {
+     "f": "chen-yao/V78.wav",
+     "d": 0.9,
+     "t": "加到这里。",
+     "id": "V78"
+    },
+    {
+     "f": "chen-yao/V79.wav",
+     "d": 1.06,
+     "t": "加些筹码。",
+     "id": "V79"
+    }
+   ],
+   "reraise": [
+    {
+     "f": "chen-yao/V27.wav",
+     "d": 0.94,
+     "t": "再加。",
+     "id": "V27"
+    },
+    {
+     "f": "chen-yao/V28.wav",
+     "d": 0.8,
+     "t": "再添点。",
+     "id": "V28"
+    },
+    {
+     "f": "chen-yao/V29.wav",
+     "d": 1.06,
+     "t": "再加一次。",
+     "id": "V29"
+    },
+    {
+     "f": "chen-yao/V80.wav",
+     "d": 1.071,
+     "t": "再加一轮。",
+     "id": "V80"
+    },
+    {
+     "f": "chen-yao/V81.wav",
+     "d": 0.86,
+     "t": "继续往上。",
+     "id": "V81"
+    }
+   ],
+   "fold": [
+    {
+     "f": "chen-yao/V30.wav",
+     "d": 0.71,
+     "t": "弃牌。",
+     "id": "V30"
+    },
+    {
+     "f": "chen-yao/V31.wav",
+     "d": 0.56,
+     "t": "不跟。",
+     "id": "V31"
+    },
+    {
+     "f": "chen-yao/V32.wav",
+     "d": 0.8,
+     "t": "我弃。",
+     "id": "V32"
+    },
+    {
+     "f": "chen-yao/V33.wav",
+     "d": 0.73,
+     "t": "让您。",
+     "id": "V33"
+    },
+    {
+     "f": "chen-yao/V82.wav",
+     "d": 0.8,
+     "t": "先让了。",
+     "id": "V82"
+    },
+    {
+     "f": "chen-yao/V83.wav",
+     "d": 1.061,
+     "t": "我就不跟了。",
+     "id": "V83"
+    },
+    {
+     "f": "chen-yao/V84.wav",
+     "d": 0.96,
+     "t": "这手让你。",
+     "id": "V84"
+    }
+   ],
+   "allin": [
+    {
+     "f": "chen-yao/V34.wav",
+     "d": 1.04,
+     "t": "全押。",
+     "id": "V34"
+    },
+    {
+     "f": "chen-yao/V35.wav",
+     "d": 1.74,
+     "t": "就这一局，全押！",
+     "id": "V35"
+    },
+    {
+     "f": "chen-yao/V36.wav",
+     "d": 2.87,
+     "t": "等了这么久，该我了。全押！",
+     "id": "V36"
+    },
+    {
+     "f": "chen-yao/V37.wav",
+     "d": 2.01,
+     "t": "桌上这些，全押。",
+     "id": "V37"
+    },
+    {
+     "f": "chen-yao/V38.wav",
+     "d": 3.07,
+     "t": "这回，我替自己下注。全押！",
+     "id": "V38"
+    },
+    {
+     "f": "chen-yao/V85.wav",
+     "d": 1.88,
+     "t": "全押，奉陪。",
+     "id": "V85"
+    },
+    {
+     "f": "chen-yao/V86.wav",
+     "d": 1.23,
+     "t": "全部推过去。",
+     "id": "V86"
+    },
+    {
+     "f": "chen-yao/V87.wav",
+     "d": 2.27,
+     "t": "我的筹码，都在这里。",
+     "id": "V87"
+    },
+    {
+     "f": "chen-yao/V88.wav",
+     "d": 2.76,
+     "t": "到了这一步，就别回头了。",
+     "id": "V88"
+    },
+    {
+     "f": "chen-yao/V89.wav",
+     "d": 3.24,
+     "t": "答案就在桌上，全押。",
+     "id": "V89"
+    },
+    {
+     "f": "chen-yao/V117.wav",
+     "d": 1.9,
+     "t": "不必再试了。我全押。",
+     "id": "V117"
+    }
+   ],
+   "reveal": [
+    {
+     "f": "chen-yao/V39.wav",
+     "d": 0.9,
+     "t": "请亮牌。",
+     "id": "V39"
+    },
+    {
+     "f": "chen-yao/V40.wav",
+     "d": 0.67,
+     "t": "开吧。",
+     "id": "V40"
+    },
+    {
+     "f": "chen-yao/V41.wav",
+     "d": 0.72,
+     "t": "一起亮。",
+     "id": "V41"
+    },
+    {
+     "f": "chen-yao/V90.wav",
+     "d": 0.83,
+     "t": "请亮吧。",
+     "id": "V90"
+    },
+    {
+     "f": "chen-yao/V91.wav",
+     "d": 0.76,
+     "t": "看这里。",
+     "id": "V91"
+    },
+    {
+     "f": "chen-yao/V92.wav",
+     "d": 0.85,
+     "t": "就这两张。",
+     "id": "V92"
+    },
+    {
+     "f": "chen-yao/V116.wav",
+     "d": 0.83,
+     "t": "请看牌。",
+     "id": "V116"
+    }
+   ],
+   "win1": [
+    {
+     "f": "chen-yao/V42.wav",
+     "d": 0.64,
+     "t": "承让。",
+     "id": "V42"
+    },
+    {
+     "f": "chen-yao/V43.wav",
+     "d": 0.68,
+     "t": "多谢。",
+     "id": "V43"
+    },
+    {
+     "f": "chen-yao/V44.wav",
+     "d": 0.96,
+     "t": "侥幸。",
+     "id": "V44"
+    },
+    {
+     "f": "chen-yao/V93.wav",
+     "d": 0.75,
+     "t": "正好。",
+     "id": "V93"
+    },
+    {
+     "f": "chen-yao/V94.wav",
+     "d": 0.84,
+     "t": "我收下了。",
+     "id": "V94"
+    },
+    {
+     "f": "chen-yao/V95.wav",
+     "d": 0.89,
+     "t": "侥幸了。",
+     "id": "V95"
+    }
+   ],
+   "win2": [
+    {
+     "f": "chen-yao/V45.wav",
+     "d": 2.29,
+     "t": "好，终于等到了！",
+     "id": "V45"
+    },
+    {
+     "f": "chen-yao/V46.wav",
+     "d": 2.6,
+     "t": "您刚才那一笑，露了底。",
+     "id": "V46"
+    },
+    {
+     "f": "chen-yao/V47.wav",
+     "d": 2.63,
+     "t": "这局，我可等了一整晚。",
+     "id": "V47"
+    },
+    {
+     "f": "chen-yao/V48.wav",
+     "d": 2.77,
+     "t": "这杯酒，总算能喝了。",
+     "id": "V48"
+    },
+    {
+     "f": "chen-yao/V96.wav",
+     "d": 2.34,
+     "t": "刚才那一秒，我也捏了把汗。",
+     "id": "V96"
+    },
+    {
+     "f": "chen-yao/V97.wav",
+     "d": 2.4,
+     "t": "等的，就是你这一步。",
+     "id": "V97"
+    },
+    {
+     "f": "chen-yao/V98.wav",
+     "d": 4.21,
+     "t": "终于肯把这局让给我了？",
+     "id": "V98"
+    },
+    {
+     "f": "chen-yao/V99.wav",
+     "d": 2.03,
+     "t": "这一局，我记住了。",
+     "id": "V99"
+    },
+    {
+     "f": "chen-yao/V118.wav",
+     "d": 4.53,
+     "t": "这一次，我猜对了。",
+     "id": "V118"
+    }
+   ],
+   "win3": [
+    {
+     "f": "chen-yao/V49.wav",
+     "d": 2.71,
+     "t": "把灯打开，让大家都看看！",
+     "id": "V49"
+    },
+    {
+     "f": "chen-yao/V50.wav",
+     "d": 2.49,
+     "t": "今晚的第一支舞，我来领！",
+     "id": "V50"
+    },
+    {
+     "f": "chen-yao/V51.wav",
+     "d": 4.21,
+     "t": "请记住，赢这桌的人叫陈瑶。",
+     "id": "V51"
+    },
+    {
+     "f": "chen-yao/V100.wav",
+     "d": 2.62,
+     "t": "今晚，请记住我的名字。",
+     "id": "V100"
+    },
+    {
+     "f": "chen-yao/V101.wav",
+     "d": 2.67,
+     "t": "我等这一刻，已经很久了。",
+     "id": "V101"
+    },
+    {
+     "f": "chen-yao/V102.wav",
+     "d": 3.01,
+     "t": "这杯酒，敬每一个看好我的人。",
+     "id": "V102"
+    },
+    {
+     "f": "chen-yao/V120.wav",
+     "d": 2.81,
+     "t": "这场戏，终于轮到我谢幕。",
+     "id": "V120"
+    }
+   ],
+   "lose": [
+    {
+     "f": "chen-yao/V52.wav",
+     "d": 0.73,
+     "t": "好牌。",
+     "id": "V52"
+    },
+    {
+     "f": "chen-yao/V53.wav",
+     "d": 0.7,
+     "t": "佩服。",
+     "id": "V53"
+    },
+    {
+     "f": "chen-yao/V54.wav",
+     "d": 0.72,
+     "t": "您请。",
+     "id": "V54"
+    },
+    {
+     "f": "chen-yao/V103.wav",
+     "d": 1.724,
+     "t": "你技高一筹。",
+     "id": "V103"
+    },
+    {
+     "f": "chen-yao/V104.wav",
+     "d": 1.03,
+     "t": "真漂亮。",
+     "id": "V104"
+    },
+    {
+     "f": "chen-yao/V105.wav",
+     "d": 1.04,
+     "t": "我输了。",
+     "id": "V105"
+    }
+   ],
+   "biglose": [
+    {
+     "f": "chen-yao/V55.wav",
+     "d": 3.32,
+     "t": "原来，您一直在等我。",
+     "id": "V55"
+    },
+    {
+     "f": "chen-yao/V56.wav",
+     "d": 1.8,
+     "t": "我竟然没看出来。",
+     "id": "V56"
+    },
+    {
+     "f": "chen-yao/V57.wav",
+     "d": 1.92,
+     "t": "是我低估您了。",
+     "id": "V57"
+    },
+    {
+     "f": "chen-yao/V106.wav",
+     "d": 2.32,
+     "t": "那一眼，原来是装的。",
+     "id": "V106"
+    },
+    {
+     "f": "chen-yao/V107.wav",
+     "d": 2.42,
+     "t": "这一局，确实是你赢了。",
+     "id": "V107"
+    },
+    {
+     "f": "chen-yao/V108.wav",
+     "d": 1.74,
+     "t": "是我低估了你。",
+     "id": "V108"
+    },
+    {
+     "f": "chen-yao/V109.wav",
+     "d": 2.33,
+     "t": "你赢得很漂亮，真的。",
+     "id": "V109"
+    },
+    {
+     "f": "chen-yao/V119.wav",
+     "d": 4.11,
+     "t": "算得再准，也有意外。",
+     "id": "V119"
+    }
+   ],
+   "bust": [
+    {
+     "f": "chen-yao/V58.wav",
+     "d": 1.1,
+     "t": "都结清了。",
+     "id": "V58"
+    },
+    {
+     "f": "chen-yao/V59.wav",
+     "d": 1.36,
+     "t": "车到了，失陪。",
+     "id": "V59"
+    },
+    {
+     "f": "chen-yao/V60.wav",
+     "d": 2.38,
+     "t": "劳驾，把灯留到最后。",
+     "id": "V60"
+    },
+    {
+     "f": "chen-yao/V110.wav",
+     "d": 1.63,
+     "t": "到这里吧，把灯留着。",
+     "id": "V110"
+    },
+    {
+     "f": "chen-yao/V111.wav",
+     "d": 2.95,
+     "t": "失陪，我想出去透透气。",
+     "id": "V111"
+    },
+    {
+     "f": "chen-yao/V112.wav",
+     "d": 2.57,
+     "t": "下次见面，我会记得这局。",
+     "id": "V112"
+    }
+   ]
+  },
+  "movies": {
+   "D01": {
+    "seconds": 8.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D01.ogv"
+   },
+   "D02": {
+    "seconds": 6.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D02.ogv"
+   },
+   "D03": {
+    "seconds": 2.9,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D03.ogv"
+   },
+   "D04": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D04.ogv"
+   },
+   "D04B": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D04B.ogv"
+   },
+   "D04C": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D04C.ogv"
+   },
+   "D04D": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D04D.ogv"
+   },
+   "D04E": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D04E.ogv"
+   },
+   "D05": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/D05.ogv"
+   },
+   "T01": {
+    "seconds": 1.5,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T01.ogv"
+   },
+   "T02": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T02.ogv"
+   },
+   "T03": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T03.ogv"
+   },
+   "T04": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T04.ogv"
+   },
+   "T04B": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T04B.ogv"
+   },
+   "T04C": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T04C.ogv"
+   },
+   "T05": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T05.ogv"
+   },
+   "T05B": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T05B.ogv"
+   },
+   "T05C": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T05C.ogv"
+   },
+   "T05D": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T05D.ogv"
+   },
+   "T06": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T06.ogv"
+   },
+   "T06B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T06B.ogv"
+   },
+   "T06C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T06C.ogv"
+   },
+   "T06D": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T06D.ogv"
+   },
+   "T07": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T07.ogv"
+   },
+   "T08": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T08.ogv"
+   },
+   "T08B": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T08B.ogv"
+   },
+   "T08C": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T08C.ogv"
+   },
+   "T09": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T09.ogv"
+   },
+   "T10": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T10.ogv"
+   },
+   "T10B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T10B.ogv"
+   },
+   "T10C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T10C.ogv"
+   },
+   "T11": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T11.ogv"
+   },
+   "T12": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T12.ogv"
+   },
+   "T13": {
+    "seconds": 1.4,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T13.ogv"
+   },
+   "T14": {
+    "seconds": 1.2666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T14.ogv"
+   },
+   "T15": {
+    "seconds": 1.4666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T15.ogv"
+   },
+   "T16": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/T16.ogv"
+   },
+   "C01": {
+    "seconds": 3.8,
+    "voice": "V05",
+    "music": "M02",
+    "delay": 1.84,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C01.ogv"
+   },
+   "C02": {
+    "seconds": 1.9,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C02.ogv"
+   },
+   "C03": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.01,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C03.ogv"
+   },
+   "C03B": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.58,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C03B.ogv"
+   },
+   "C03C": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C03C.ogv"
+   },
+   "C03D": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C03D.ogv"
+   },
+   "C03E": {
+    "seconds": 2.0,
+    "voice": "",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C03E.ogv"
+   },
+   "C03F": {
+    "seconds": 2.0,
+    "voice": "V85",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C03F.ogv"
+   },
+   "C04": {
+    "seconds": 2.7,
+    "voice": "V41",
+    "music": "M03",
+    "delay": 0.56,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C04.ogv"
+   },
+   "C05": {
+    "seconds": 1.5,
+    "voice": "V42",
+    "music": "",
+    "delay": 0.08,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C05.ogv"
+   },
+   "C05B": {
+    "seconds": 1.3,
+    "voice": "V43",
+    "music": "",
+    "delay": 0.09,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C05B.ogv"
+   },
+   "C05C": {
+    "seconds": 1.3,
+    "voice": "V44",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C05C.ogv"
+   },
+   "C05D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C05D.ogv"
+   },
+   "C06": {
+    "seconds": 3.8,
+    "voice": "V45",
+    "music": "M04",
+    "delay": 0.08,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C06.ogv"
+   },
+   "C06B": {
+    "seconds": 3.3,
+    "voice": "V48",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C06B.ogv"
+   },
+   "C06C": {
+    "seconds": 3.8,
+    "voice": "V46",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C06C.ogv"
+   },
+   "C06D": {
+    "seconds": 3.8,
+    "voice": "V47",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C06D.ogv"
+   },
+   "C06E": {
+    "seconds": 2.4,
+    "voice": "",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C06E.ogv"
+   },
+   "C07": {
+    "seconds": 5.9,
+    "voice": "V49",
+    "music": "M04",
+    "delay": 2.53,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C07.ogv"
+   },
+   "C08": {
+    "seconds": 1.4666666666666666,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.35,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C08.ogv"
+   },
+   "C08B": {
+    "seconds": 1.3,
+    "voice": "V53",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C08B.ogv"
+   },
+   "C08C": {
+    "seconds": 1.3,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C08C.ogv"
+   },
+   "C08D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C08D.ogv"
+   },
+   "C09": {
+    "seconds": 3.0,
+    "voice": "V57",
+    "music": "M05",
+    "delay": 0.04,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C09.ogv"
+   },
+   "C09B": {
+    "seconds": 3.0,
+    "voice": "V56",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C09B.ogv"
+   },
+   "C09C": {
+    "seconds": 2.2,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C09C.ogv"
+   },
+   "C09D": {
+    "seconds": 3.0,
+    "voice": "V55",
+    "music": "M05",
+    "delay": 0.0,
+    "tempo": 1.1159663865546217,
+    "path": "res://assets/cast/chen-yao/C09D.ogv"
+   },
+   "C09E": {
+    "seconds": 2.3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C09E.ogv"
+   },
+   "C10": {
+    "seconds": 4.933333333333334,
+    "voice": "V59",
+    "music": "M05",
+    "delay": 1.77,
+    "tempo": 1,
+    "path": "res://assets/cast/chen-yao/C10.ogv"
+   }
+  },
+  "pools": {
+   "D01": [
+    "D01"
+   ],
+   "D02": [
+    "D02"
+   ],
+   "D03": [
+    "D03"
+   ],
+   "D04": [
+    "D04",
+    "D04B",
+    "D04C",
+    "D04D",
+    "D04E"
+   ],
+   "D05": [
+    "D05"
+   ],
+   "T01": [
+    "T01"
+   ],
+   "T02": [
+    "T02"
+   ],
+   "T03": [
+    "T03"
+   ],
+   "T04": [
+    "T04",
+    "T04B",
+    "T04C"
+   ],
+   "T05": [
+    "T05",
+    "T05B",
+    "T05C",
+    "T05D"
+   ],
+   "T06": [
+    "T06",
+    "T06B",
+    "T06C",
+    "T06D"
+   ],
+   "T07": [
+    "T07"
+   ],
+   "T08": [
+    "T08",
+    "T08B",
+    "T08C"
+   ],
+   "T09": [
+    "T09"
+   ],
+   "T10": [
+    "T10",
+    "T10B",
+    "T10C"
+   ],
+   "T11": [
+    "T11"
+   ],
+   "T12": [
+    "T12"
+   ],
+   "T13": [
+    "T13"
+   ],
+   "T14": [
+    "T14"
+   ],
+   "T15": [
+    "T15"
+   ],
+   "T16": [
+    "T16"
+   ],
+   "C01": [
+    "C01"
+   ],
+   "C02": [
+    "C02"
+   ],
+   "C03": [
+    "C03",
+    "C03B",
+    "C03C",
+    "C03D",
+    "C03E",
+    "C03F"
+   ],
+   "C04": [
+    "C04"
+   ],
+   "C05": [
+    "C05",
+    "C05B",
+    "C05C",
+    "C05D"
+   ],
+   "C06": [
+    "C06",
+    "C06B",
+    "C06C",
+    "C06D",
+    "C06E"
+   ],
+   "C07": [
+    "C07"
+   ],
+   "C08": [
+    "C08",
+    "C08B",
+    "C08C",
+    "C08D"
+   ],
+   "C09": [
+    "C09",
+    "C09B",
+    "C09C",
+    "C09D",
+    "C09E"
+   ],
+   "C10": [
+    "C10"
+   ]
+  },
+  "art": {
+   "S01": "正面特写",
+   "S02": "朝画左 45°",
+   "S03": "朝画右 45°",
+   "S04": "侧脸 90°",
+   "S05": "正面全身",
+   "S06": "侧面全身",
+   "S07": "背面全身",
+   "S08": "服装与配饰",
+   "P01": "大厅主视觉",
+   "P01B": "大厅主视觉",
+   "P02": "角色馆",
+   "P03": "角色详情",
+   "P04": "牌桌标准",
+   "P05": "圆形头像",
+   "P06": "胜利结算",
+   "P07": "失利结算",
+   "P08": "电影海报"
+  },
+  "sounds": {
+   "M01": "主题音乐",
+   "M02": "人物选中",
+   "M03": "全下配乐",
+   "M04": "胜利音乐",
+   "M05": "失败音乐",
+   "M06": "标志动作音效"
+  }
+ },
+ "3": {
+  "slug": "da-run-fa",
+  "voices": {
+   "select": [
+    {
+     "f": "da-run-fa/V01.wav",
+     "d": 1.64,
+     "t": "叫我大润发。",
+     "id": "V01"
+    },
+    {
+     "f": "da-run-fa/V02.wav",
+     "d": 1.61,
+     "t": "坐近点，好说话。",
+     "id": "V02"
+    },
+    {
+     "f": "da-run-fa/V03.wav",
+     "d": 1.43,
+     "t": "买卖好谈。",
+     "id": "V03"
+    },
+    {
+     "f": "da-run-fa/V61.wav",
+     "d": 2.18,
+     "t": "这一程，算我一份。",
+     "id": "V61"
+    },
+    {
+     "f": "da-run-fa/V62.wav",
+     "d": 2.66,
+     "t": "选我？有胆识。",
+     "id": "V62"
+    },
+    {
+     "f": "da-run-fa/V114.wav",
+     "d": 2.11,
+     "t": "来得正是时候。",
+     "id": "V114"
+    }
+   ],
+   "sit": [
+    {
+     "f": "da-run-fa/V04.wav",
+     "d": 1.22,
+     "t": "老位子还在啊。",
+     "id": "V04"
+    },
+    {
+     "f": "da-run-fa/V05.wav",
+     "d": 1.85,
+     "t": "借个座，老友。",
+     "id": "V05"
+    },
+    {
+     "f": "da-run-fa/V06.wav",
+     "d": 3.08,
+     "t": "人齐了？那就开席。",
+     "id": "V06"
+    },
+    {
+     "f": "da-run-fa/V63.wav",
+     "d": 1.6,
+     "t": "好久没回澳门了。",
+     "id": "V63"
+    },
+    {
+     "f": "da-run-fa/V64.wav",
+     "d": 1.82,
+     "t": "各位，好兴致啊。",
+     "id": "V64"
+    },
+    {
+     "f": "da-run-fa/V113.wav",
+     "d": 2.26,
+     "t": "老规矩，先敬各位。",
+     "id": "V113"
+    }
+   ],
+   "think": [
+    {
+     "f": "da-run-fa/V07.wav",
+     "d": 0.64,
+     "t": "等等。",
+     "id": "V07"
+    },
+    {
+     "f": "da-run-fa/V08.wav",
+     "d": 0.69,
+     "t": "我瞧瞧。",
+     "id": "V08"
+    },
+    {
+     "f": "da-run-fa/V09.wav",
+     "d": 0.61,
+     "t": "不忙。",
+     "id": "V09"
+    },
+    {
+     "f": "da-run-fa/V65.wav",
+     "d": 0.65,
+     "t": "慢着。",
+     "id": "V65"
+    },
+    {
+     "f": "da-run-fa/V66.wav",
+     "d": 0.65,
+     "t": "我看看。",
+     "id": "V66"
+    },
+    {
+     "f": "da-run-fa/V67.wav",
+     "d": 0.57,
+     "t": "别催。",
+     "id": "V67"
+    },
+    {
+     "f": "da-run-fa/V115.wav",
+     "d": 1.597,
+     "t": "让我算算。",
+     "id": "V115"
+    }
+   ],
+   "check": [
+    {
+     "f": "da-run-fa/V10.wav",
+     "d": 0.49,
+     "t": "过。",
+     "id": "V10"
+    },
+    {
+     "f": "da-run-fa/V11.wav",
+     "d": 0.79,
+     "t": "过牌。",
+     "id": "V11"
+    },
+    {
+     "f": "da-run-fa/V12.wav",
+     "d": 0.68,
+     "t": "我过。",
+     "id": "V12"
+    },
+    {
+     "f": "da-run-fa/V13.wav",
+     "d": 0.89,
+     "t": "您先。",
+     "id": "V13"
+    },
+    {
+     "f": "da-run-fa/V68.wav",
+     "d": 1.284,
+     "t": "客随主便。",
+     "id": "V68"
+    },
+    {
+     "f": "da-run-fa/V69.wav",
+     "d": 0.75,
+     "t": "过这手。",
+     "id": "V69"
+    },
+    {
+     "f": "da-run-fa/V70.wav",
+     "d": 0.71,
+     "t": "看您的。",
+     "id": "V70"
+    }
+   ],
+   "call": [
+    {
+     "f": "da-run-fa/V14.wav",
+     "d": 0.73,
+     "t": "跟。",
+     "id": "V14"
+    },
+    {
+     "f": "da-run-fa/V15.wav",
+     "d": 0.57,
+     "t": "跟了。",
+     "id": "V15"
+    },
+    {
+     "f": "da-run-fa/V16.wav",
+     "d": 0.91,
+     "t": "奉陪。",
+     "id": "V16"
+    },
+    {
+     "f": "da-run-fa/V17.wav",
+     "d": 0.83,
+     "t": "我跟。",
+     "id": "V17"
+    },
+    {
+     "f": "da-run-fa/V71.wav",
+     "d": 0.88,
+     "t": "跟您一手。",
+     "id": "V71"
+    },
+    {
+     "f": "da-run-fa/V72.wav",
+     "d": 0.8,
+     "t": "跟上了。",
+     "id": "V72"
+    },
+    {
+     "f": "da-run-fa/V73.wav",
+     "d": 1.05,
+     "t": "照跟。",
+     "id": "V73"
+    }
+   ],
+   "bet": [
+    {
+     "f": "da-run-fa/V18.wav",
+     "d": 0.65,
+     "t": "开个价。",
+     "id": "V18"
+    },
+    {
+     "f": "da-run-fa/V19.wav",
+     "d": 1.232,
+     "t": "我下。",
+     "id": "V19"
+    },
+    {
+     "f": "da-run-fa/V20.wav",
+     "d": 0.75,
+     "t": "来点。",
+     "id": "V20"
+    },
+    {
+     "f": "da-run-fa/V21.wav",
+     "d": 0.65,
+     "t": "我先。",
+     "id": "V21"
+    },
+    {
+     "f": "da-run-fa/V74.wav",
+     "d": 0.86,
+     "t": "我开个头。",
+     "id": "V74"
+    },
+    {
+     "f": "da-run-fa/V75.wav",
+     "d": 0.82,
+     "t": "下个小注。",
+     "id": "V75"
+    },
+    {
+     "f": "da-run-fa/V76.wav",
+     "d": 0.83,
+     "t": "先这样。",
+     "id": "V76"
+    }
+   ],
+   "raise": [
+    {
+     "f": "da-run-fa/V22.wav",
+     "d": 0.45,
+     "t": "加点。",
+     "id": "V22"
+    },
+    {
+     "f": "da-run-fa/V23.wav",
+     "d": 0.58,
+     "t": "加注。",
+     "id": "V23"
+    },
+    {
+     "f": "da-run-fa/V24.wav",
+     "d": 0.66,
+     "t": "添一手。",
+     "id": "V24"
+    },
+    {
+     "f": "da-run-fa/V25.wav",
+     "d": 0.85,
+     "t": "往上走。",
+     "id": "V25"
+    },
+    {
+     "f": "da-run-fa/V26.wav",
+     "d": 0.75,
+     "t": "我加。",
+     "id": "V26"
+    },
+    {
+     "f": "da-run-fa/V77.wav",
+     "d": 0.64,
+     "t": "抬一点。",
+     "id": "V77"
+    },
+    {
+     "f": "da-run-fa/V78.wav",
+     "d": 0.91,
+     "t": "添点彩。",
+     "id": "V78"
+    },
+    {
+     "f": "da-run-fa/V79.wav",
+     "d": 0.92,
+     "t": "加一档。",
+     "id": "V79"
+    }
+   ],
+   "reraise": [
+    {
+     "f": "da-run-fa/V27.wav",
+     "d": 0.76,
+     "t": "再加。",
+     "id": "V27"
+    },
+    {
+     "f": "da-run-fa/V28.wav",
+     "d": 0.7,
+     "t": "再添。",
+     "id": "V28"
+    },
+    {
+     "f": "da-run-fa/V29.wav",
+     "d": 1.076,
+     "t": "再加点。",
+     "id": "V29"
+    },
+    {
+     "f": "da-run-fa/V80.wav",
+     "d": 1.163,
+     "t": "再上一级。",
+     "id": "V80"
+    },
+    {
+     "f": "da-run-fa/V81.wav",
+     "d": 0.93,
+     "t": "再添一摞。",
+     "id": "V81"
+    }
+   ],
+   "fold": [
+    {
+     "f": "da-run-fa/V30.wav",
+     "d": 0.66,
+     "t": "不跟。",
+     "id": "V30"
+    },
+    {
+     "f": "da-run-fa/V31.wav",
+     "d": 1.06,
+     "t": "弃了。",
+     "id": "V31"
+    },
+    {
+     "f": "da-run-fa/V32.wav",
+     "d": 1.058,
+     "t": "我弃。",
+     "id": "V32"
+    },
+    {
+     "f": "da-run-fa/V33.wav",
+     "d": 0.61,
+     "t": "免了。",
+     "id": "V33"
+    },
+    {
+     "f": "da-run-fa/V82.wav",
+     "d": 1.063,
+     "t": "这局让您。",
+     "id": "V82"
+    },
+    {
+     "f": "da-run-fa/V83.wav",
+     "d": 0.9,
+     "t": "歇一手。",
+     "id": "V83"
+    },
+    {
+     "f": "da-run-fa/V84.wav",
+     "d": 1.066,
+     "t": "到此为止。",
+     "id": "V84"
+    }
+   ],
+   "allin": [
+    {
+     "f": "da-run-fa/V34.wav",
+     "d": 0.8,
+     "t": "全押！",
+     "id": "V34"
+    },
+    {
+     "f": "da-run-fa/V35.wav",
+     "d": 1.68,
+     "t": "一口价，全押！",
+     "id": "V35"
+    },
+    {
+     "f": "da-run-fa/V36.wav",
+     "d": 3.83,
+     "t": "走过四海，还是这桌痛快。全押！",
+     "id": "V36"
+    },
+    {
+     "f": "da-run-fa/V37.wav",
+     "d": 2.6,
+     "t": "我手里这些，全押！",
+     "id": "V37"
+    },
+    {
+     "f": "da-run-fa/V38.wav",
+     "d": 3.02,
+     "t": "老朋友，我信你一次。全押！",
+     "id": "V38"
+    },
+    {
+     "f": "da-run-fa/V85.wav",
+     "d": 1.32,
+     "t": "全部奉上！",
+     "id": "V85"
+    },
+    {
+     "f": "da-run-fa/V86.wav",
+     "d": 1.66,
+     "t": "这些，全押！",
+     "id": "V86"
+    },
+    {
+     "f": "da-run-fa/V87.wav",
+     "d": 2.74,
+     "t": "就这一把，定输赢！",
+     "id": "V87"
+    },
+    {
+     "f": "da-run-fa/V88.wav",
+     "d": 2.88,
+     "t": "远道而来，就为这一局！",
+     "id": "V88"
+    },
+    {
+     "f": "da-run-fa/V89.wav",
+     "d": 1.92,
+     "t": "这一桌，我全包了！",
+     "id": "V89"
+    },
+    {
+     "f": "da-run-fa/V117.wav",
+     "d": 1.29,
+     "t": "赌的就是这一刻！",
+     "id": "V117"
+    }
+   ],
+   "reveal": [
+    {
+     "f": "da-run-fa/V39.wav",
+     "d": 0.84,
+     "t": "开牌。",
+     "id": "V39"
+    },
+    {
+     "f": "da-run-fa/V40.wav",
+     "d": 0.68,
+     "t": "亮吧。",
+     "id": "V40"
+    },
+    {
+     "f": "da-run-fa/V41.wav",
+     "d": 0.87,
+     "t": "请开价。",
+     "id": "V41"
+    },
+    {
+     "f": "da-run-fa/V90.wav",
+     "d": 0.8,
+     "t": "揭晓吧。",
+     "id": "V90"
+    },
+    {
+     "f": "da-run-fa/V91.wav",
+     "d": 0.93,
+     "t": "您过目。",
+     "id": "V91"
+    },
+    {
+     "f": "da-run-fa/V92.wav",
+     "d": 0.62,
+     "t": "请过目。",
+     "id": "V92"
+    },
+    {
+     "f": "da-run-fa/V116.wav",
+     "d": 0.92,
+     "t": "见分晓。",
+     "id": "V116"
+    }
+   ],
+   "win1": [
+    {
+     "f": "da-run-fa/V42.wav",
+     "d": 0.78,
+     "t": "笑纳。",
+     "id": "V42"
+    },
+    {
+     "f": "da-run-fa/V43.wav",
+     "d": 0.64,
+     "t": "谢了。",
+     "id": "V43"
+    },
+    {
+     "f": "da-run-fa/V44.wav",
+     "d": 0.62,
+     "t": "小赚。",
+     "id": "V44"
+    },
+    {
+     "f": "da-run-fa/V93.wav",
+     "d": 1.02,
+     "t": "好彩头。",
+     "id": "V93"
+    },
+    {
+     "f": "da-run-fa/V94.wav",
+     "d": 0.84,
+     "t": "见笑了。",
+     "id": "V94"
+    },
+    {
+     "f": "da-run-fa/V95.wav",
+     "d": 0.69,
+     "t": "小意思。",
+     "id": "V95"
+    }
+   ],
+   "win2": [
+    {
+     "f": "da-run-fa/V45.wav",
+     "d": 2.03,
+     "t": "哈，这趟值了！",
+     "id": "V45"
+    },
+    {
+     "f": "da-run-fa/V46.wav",
+     "d": 2.88,
+     "t": "老友，这手可真够贵的！",
+     "id": "V46"
+    },
+    {
+     "f": "da-run-fa/V47.wav",
+     "d": 3.16,
+     "t": "漂亮！来，替我开瓶酒。",
+     "id": "V47"
+    },
+    {
+     "f": "da-run-fa/V48.wav",
+     "d": 1.82,
+     "t": "赚了个满堂彩！",
+     "id": "V48"
+    },
+    {
+     "f": "da-run-fa/V96.wav",
+     "d": 2.12,
+     "t": "痛快！这趟没白来！",
+     "id": "V96"
+    },
+    {
+     "f": "da-run-fa/V97.wav",
+     "d": 2.54,
+     "t": "谁说老朋友靠不住？",
+     "id": "V97"
+    },
+    {
+     "f": "da-run-fa/V98.wav",
+     "d": 2.14,
+     "t": "这一手，真够分量！",
+     "id": "V98"
+    },
+    {
+     "f": "da-run-fa/V99.wav",
+     "d": 1.89,
+     "t": "刚才差点就让你得手了！",
+     "id": "V99"
+    },
+    {
+     "f": "da-run-fa/V118.wav",
+     "d": 2.7,
+     "t": "好啊，老天还记得我！",
+     "id": "V118"
+    }
+   ],
+   "win3": [
+    {
+     "f": "da-run-fa/V49.wav",
+     "d": 3.8,
+     "t": "四海的朋友，这杯我敬你们！",
+     "id": "V49"
+    },
+    {
+     "f": "da-run-fa/V50.wav",
+     "d": 3.04,
+     "t": "今晚，最后一排也上好酒！",
+     "id": "V50"
+    },
+    {
+     "f": "da-run-fa/V51.wav",
+     "d": 4.87,
+     "t": "我等这声喝彩，等了二十年！",
+     "id": "V51"
+    },
+    {
+     "f": "da-run-fa/V100.wav",
+     "d": 3.01,
+     "t": "走遍四海，还是这桌最尽兴！",
+     "id": "V100"
+    },
+    {
+     "f": "da-run-fa/V101.wav",
+     "d": 2.54,
+     "t": "诸位，今晚这顿算我的！",
+     "id": "V101"
+    },
+    {
+     "f": "da-run-fa/V102.wav",
+     "d": 3.96,
+     "t": "好！这才是我想要的结局！",
+     "id": "V102"
+    },
+    {
+     "f": "da-run-fa/V120.wav",
+     "d": 1.98,
+     "t": "来，为这场好局干杯！",
+     "id": "V120"
+    }
+   ],
+   "lose": [
+    {
+     "f": "da-run-fa/V52.wav",
+     "d": 0.81,
+     "t": "漂亮。",
+     "id": "V52"
+    },
+    {
+     "f": "da-run-fa/V53.wav",
+     "d": 0.71,
+     "t": "高明。",
+     "id": "V53"
+    },
+    {
+     "f": "da-run-fa/V54.wav",
+     "d": 0.68,
+     "t": "您赢。",
+     "id": "V54"
+    },
+    {
+     "f": "da-run-fa/V103.wav",
+     "d": 0.94,
+     "t": "您请收。",
+     "id": "V103"
+    },
+    {
+     "f": "da-run-fa/V104.wav",
+     "d": 0.78,
+     "t": "有意思。",
+     "id": "V104"
+    },
+    {
+     "f": "da-run-fa/V105.wav",
+     "d": 0.79,
+     "t": "算你赢。",
+     "id": "V105"
+    }
+   ],
+   "biglose": [
+    {
+     "f": "da-run-fa/V55.wav",
+     "d": 3.0,
+     "t": "好手段，连我都信了。",
+     "id": "V55"
+    },
+    {
+     "f": "da-run-fa/V56.wav",
+     "d": 2.07,
+     "t": "这笔账，我算错了。",
+     "id": "V56"
+    },
+    {
+     "f": "da-run-fa/V57.wav",
+     "d": 2.34,
+     "t": "没想到啊，是你。",
+     "id": "V57"
+    },
+    {
+     "f": "da-run-fa/V106.wav",
+     "d": 3.17,
+     "t": "看来是我，开价太早了。",
+     "id": "V106"
+    },
+    {
+     "f": "da-run-fa/V107.wav",
+     "d": 2.75,
+     "t": "了不起。连我都信了。",
+     "id": "V107"
+    },
+    {
+     "f": "da-run-fa/V108.wav",
+     "d": 2.4,
+     "t": "是我把话说满了。",
+     "id": "V108"
+    },
+    {
+     "f": "da-run-fa/V109.wav",
+     "d": 3.14,
+     "t": "这么多年，还是会看走眼。",
+     "id": "V109"
+    },
+    {
+     "f": "da-run-fa/V119.wav",
+     "d": 2.0,
+     "t": "好一招，佩服！",
+     "id": "V119"
+    }
+   ],
+   "bust": [
+    {
+     "f": "da-run-fa/V58.wav",
+     "d": 2.26,
+     "t": "口袋空了，票还在。",
+     "id": "V58"
+    },
+    {
+     "f": "da-run-fa/V59.wav",
+     "d": 1.88,
+     "t": "去后排，给我留两个座。",
+     "id": "V59"
+    },
+    {
+     "f": "da-run-fa/V60.wav",
+     "d": 2.23,
+     "t": "散了吧，我还想再听一首。",
+     "id": "V60"
+    },
+    {
+     "f": "da-run-fa/V110.wav",
+     "d": 2.25,
+     "t": "身上只剩回程的票了。",
+     "id": "V110"
+    },
+    {
+     "f": "da-run-fa/V111.wav",
+     "d": 1.97,
+     "t": "诸位留步，后会有期。",
+     "id": "V111"
+    },
+    {
+     "f": "da-run-fa/V112.wav",
+     "d": 1.96,
+     "t": "衣服拿来，咱们走。",
+     "id": "V112"
+    }
+   ]
+  },
+  "movies": {
+   "D01": {
+    "seconds": 8.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D01.ogv"
+   },
+   "D02": {
+    "seconds": 6.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D02.ogv"
+   },
+   "D03": {
+    "seconds": 2.9,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D03.ogv"
+   },
+   "D04": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D04.ogv"
+   },
+   "D04B": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D04B.ogv"
+   },
+   "D04C": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D04C.ogv"
+   },
+   "D04D": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D04D.ogv"
+   },
+   "D04E": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D04E.ogv"
+   },
+   "D05": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/D05.ogv"
+   },
+   "T01": {
+    "seconds": 1.5,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T01.ogv"
+   },
+   "T02": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T02.ogv"
+   },
+   "T03": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T03.ogv"
+   },
+   "T04": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T04.ogv"
+   },
+   "T04B": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T04B.ogv"
+   },
+   "T04C": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T04C.ogv"
+   },
+   "T05": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T05.ogv"
+   },
+   "T05B": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T05B.ogv"
+   },
+   "T05C": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T05C.ogv"
+   },
+   "T05D": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T05D.ogv"
+   },
+   "T06": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T06.ogv"
+   },
+   "T06B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T06B.ogv"
+   },
+   "T06C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T06C.ogv"
+   },
+   "T06D": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T06D.ogv"
+   },
+   "T07": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T07.ogv"
+   },
+   "T08": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T08.ogv"
+   },
+   "T08B": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T08B.ogv"
+   },
+   "T08C": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T08C.ogv"
+   },
+   "T09": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T09.ogv"
+   },
+   "T10": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T10.ogv"
+   },
+   "T10B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T10B.ogv"
+   },
+   "T10C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T10C.ogv"
+   },
+   "T11": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T11.ogv"
+   },
+   "T12": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T12.ogv"
+   },
+   "T13": {
+    "seconds": 1.4,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T13.ogv"
+   },
+   "T14": {
+    "seconds": 1.2666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T14.ogv"
+   },
+   "T15": {
+    "seconds": 1.4666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T15.ogv"
+   },
+   "T16": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/T16.ogv"
+   },
+   "C01": {
+    "seconds": 3.8,
+    "voice": "V05",
+    "music": "M02",
+    "delay": 1.22,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C01.ogv"
+   },
+   "C02": {
+    "seconds": 1.9,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C02.ogv"
+   },
+   "C03": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.085,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C03.ogv"
+   },
+   "C03B": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.19,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C03B.ogv"
+   },
+   "C03C": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C03C.ogv"
+   },
+   "C03D": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C03D.ogv"
+   },
+   "C03E": {
+    "seconds": 2.0,
+    "voice": "",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C03E.ogv"
+   },
+   "C03F": {
+    "seconds": 2.0,
+    "voice": "V85",
+    "music": "M03",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C03F.ogv"
+   },
+   "C04": {
+    "seconds": 2.7,
+    "voice": "V41",
+    "music": "M03",
+    "delay": 1.25,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C04.ogv"
+   },
+   "C05": {
+    "seconds": 1.5,
+    "voice": "V42",
+    "music": "",
+    "delay": 0.18,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C05.ogv"
+   },
+   "C05B": {
+    "seconds": 1.3,
+    "voice": "V43",
+    "music": "",
+    "delay": 0.09,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C05B.ogv"
+   },
+   "C05C": {
+    "seconds": 1.3,
+    "voice": "V44",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C05C.ogv"
+   },
+   "C05D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C05D.ogv"
+   },
+   "C06": {
+    "seconds": 3.8,
+    "voice": "V45",
+    "music": "M04",
+    "delay": 0.62,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C06.ogv"
+   },
+   "C06B": {
+    "seconds": 3.3,
+    "voice": "V48",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C06B.ogv"
+   },
+   "C06C": {
+    "seconds": 3.8,
+    "voice": "V46",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C06C.ogv"
+   },
+   "C06D": {
+    "seconds": 3.8,
+    "voice": "V47",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C06D.ogv"
+   },
+   "C06E": {
+    "seconds": 2.4,
+    "voice": "",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C06E.ogv"
+   },
+   "C07": {
+    "seconds": 5.9,
+    "voice": "V49",
+    "music": "M04",
+    "delay": 0.38,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C07.ogv"
+   },
+   "C08": {
+    "seconds": 1.4666666666666666,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.32,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C08.ogv"
+   },
+   "C08B": {
+    "seconds": 1.3,
+    "voice": "V53",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C08B.ogv"
+   },
+   "C08C": {
+    "seconds": 1.3,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C08C.ogv"
+   },
+   "C08D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C08D.ogv"
+   },
+   "C09": {
+    "seconds": 3.0,
+    "voice": "V57",
+    "music": "M05",
+    "delay": 0.24,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C09.ogv"
+   },
+   "C09B": {
+    "seconds": 3.0,
+    "voice": "V56",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C09B.ogv"
+   },
+   "C09C": {
+    "seconds": 2.2,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C09C.ogv"
+   },
+   "C09D": {
+    "seconds": 3.0,
+    "voice": "V55",
+    "music": "M05",
+    "delay": 0.0,
+    "tempo": 1.0084033613445378,
+    "path": "res://assets/cast/da-run-fa/C09D.ogv"
+   },
+   "C09E": {
+    "seconds": 2.3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C09E.ogv"
+   },
+   "C10": {
+    "seconds": 4.933333333333334,
+    "voice": "V59",
+    "music": "M05",
+    "delay": 2.51,
+    "tempo": 1,
+    "path": "res://assets/cast/da-run-fa/C10.ogv"
+   }
+  },
+  "pools": {
+   "D01": [
+    "D01"
+   ],
+   "D02": [
+    "D02"
+   ],
+   "D03": [
+    "D03"
+   ],
+   "D04": [
+    "D04",
+    "D04B",
+    "D04C",
+    "D04D",
+    "D04E"
+   ],
+   "D05": [
+    "D05"
+   ],
+   "T01": [
+    "T01"
+   ],
+   "T02": [
+    "T02"
+   ],
+   "T03": [
+    "T03"
+   ],
+   "T04": [
+    "T04",
+    "T04B",
+    "T04C"
+   ],
+   "T05": [
+    "T05",
+    "T05B",
+    "T05C",
+    "T05D"
+   ],
+   "T06": [
+    "T06",
+    "T06B",
+    "T06C",
+    "T06D"
+   ],
+   "T07": [
+    "T07"
+   ],
+   "T08": [
+    "T08",
+    "T08B",
+    "T08C"
+   ],
+   "T09": [
+    "T09"
+   ],
+   "T10": [
+    "T10",
+    "T10B",
+    "T10C"
+   ],
+   "T11": [
+    "T11"
+   ],
+   "T12": [
+    "T12"
+   ],
+   "T13": [
+    "T13"
+   ],
+   "T14": [
+    "T14"
+   ],
+   "T15": [
+    "T15"
+   ],
+   "T16": [
+    "T16"
+   ],
+   "C01": [
+    "C01"
+   ],
+   "C02": [
+    "C02"
+   ],
+   "C03": [
+    "C03",
+    "C03B",
+    "C03C",
+    "C03D",
+    "C03E",
+    "C03F"
+   ],
+   "C04": [
+    "C04"
+   ],
+   "C05": [
+    "C05",
+    "C05B",
+    "C05C",
+    "C05D"
+   ],
+   "C06": [
+    "C06",
+    "C06B",
+    "C06C",
+    "C06D",
+    "C06E"
+   ],
+   "C07": [
+    "C07"
+   ],
+   "C08": [
+    "C08",
+    "C08B",
+    "C08C",
+    "C08D"
+   ],
+   "C09": [
+    "C09",
+    "C09B",
+    "C09C",
+    "C09D",
+    "C09E"
+   ],
+   "C10": [
+    "C10"
+   ]
+  },
+  "art": {
+   "S01": "正面特写",
+   "S02": "朝画左 45°",
+   "S03": "朝画右 45°",
+   "S04": "侧脸 90°",
+   "S05": "正面全身",
+   "S06": "侧面全身",
+   "S07": "背面全身",
+   "S08": "服装与配饰",
+   "P01": "大厅主视觉",
+   "P01B": "大厅主视觉",
+   "P02": "角色馆",
+   "P03": "角色详情",
+   "P04": "牌桌标准",
+   "P05": "圆形头像",
+   "P06": "胜利结算",
+   "P07": "失利结算",
+   "P08": "电影海报"
+  },
+  "sounds": {
+   "M01": "主题音乐",
+   "M02": "人物选中",
+   "M03": "全下配乐",
+   "M04": "胜利音乐",
+   "M05": "失败音乐",
+   "M06": "标志动作音效"
+  }
+ },
+ "4": {
+  "slug": "li-guorong",
+  "voices": {
+   "select": [
+    {
+     "f": "li-guorong/V01.wav",
+     "d": 1.2,
+     "t": "我是李国荣。",
+     "id": "V01"
+    },
+    {
+     "f": "li-guorong/V02.wav",
+     "d": 1.62,
+     "t": "今晚，陪我一会儿。",
+     "id": "V02"
+    },
+    {
+     "f": "li-guorong/V03.wav",
+     "d": 1.24,
+     "t": "听，开场了。",
+     "id": "V03"
+    },
+    {
+     "f": "li-guorong/V61.wav",
+     "d": 1.19,
+     "t": "替我留个座吧。",
+     "id": "V61"
+    },
+    {
+     "f": "li-guorong/V62.wav",
+     "d": 1.0,
+     "t": "那就一起吧。",
+     "id": "V62"
+    },
+    {
+     "f": "li-guorong/V114.wav",
+     "d": 1.73,
+     "t": "我们好像见过。",
+     "id": "V114"
+    }
+   ],
+   "sit": [
+    {
+     "f": "li-guorong/V04.wav",
+     "d": 1.33,
+     "t": "刚好赶上。",
+     "id": "V04"
+    },
+    {
+     "f": "li-guorong/V05.wav",
+     "d": 1.31,
+     "t": "各位，晚上好。",
+     "id": "V05"
+    },
+    {
+     "f": "li-guorong/V06.wav",
+     "d": 1.8,
+     "t": "掌声留到最后吧。",
+     "id": "V06"
+    },
+    {
+     "f": "li-guorong/V63.wav",
+     "d": 1.8,
+     "t": "今晚不用麦克风。",
+     "id": "V63"
+    },
+    {
+     "f": "li-guorong/V64.wav",
+     "d": 2.75,
+     "t": "台下见，倒是头一回。",
+     "id": "V64"
+    },
+    {
+     "f": "li-guorong/V113.wav",
+     "d": 1.86,
+     "t": "灯光刚好，开始吧。",
+     "id": "V113"
+    }
+   ],
+   "think": [
+    {
+     "f": "li-guorong/V07.wav",
+     "d": 0.8,
+     "t": "慢一点。",
+     "id": "V07"
+    },
+    {
+     "f": "li-guorong/V08.wav",
+     "d": 1.292,
+     "t": "让我想想。",
+     "id": "V08"
+    },
+    {
+     "f": "li-guorong/V09.wav",
+     "d": 0.63,
+     "t": "等一拍。",
+     "id": "V09"
+    },
+    {
+     "f": "li-guorong/V65.wav",
+     "d": 0.83,
+     "t": "借我一秒。",
+     "id": "V65"
+    },
+    {
+     "f": "li-guorong/V66.wav",
+     "d": 0.73,
+     "t": "再想想。",
+     "id": "V66"
+    },
+    {
+     "f": "li-guorong/V67.wav",
+     "d": 0.81,
+     "t": "想一下。",
+     "id": "V67"
+    },
+    {
+     "f": "li-guorong/V115.wav",
+     "d": 0.75,
+     "t": "先等一等。",
+     "id": "V115"
+    }
+   ],
+   "check": [
+    {
+     "f": "li-guorong/V10.wav",
+     "d": 0.54,
+     "t": "过牌。",
+     "id": "V10"
+    },
+    {
+     "f": "li-guorong/V11.wav",
+     "d": 0.75,
+     "t": "我过。",
+     "id": "V11"
+    },
+    {
+     "f": "li-guorong/V12.wav",
+     "d": 0.43,
+     "t": "过。",
+     "id": "V12"
+    },
+    {
+     "f": "li-guorong/V13.wav",
+     "d": 0.64,
+     "t": "你先。",
+     "id": "V13"
+    },
+    {
+     "f": "li-guorong/V68.wav",
+     "d": 0.75,
+     "t": "换你了。",
+     "id": "V68"
+    },
+    {
+     "f": "li-guorong/V69.wav",
+     "d": 1.03,
+     "t": "这一轮过。",
+     "id": "V69"
+    },
+    {
+     "f": "li-guorong/V70.wav",
+     "d": 0.91,
+     "t": "你先来。",
+     "id": "V70"
+    }
+   ],
+   "call": [
+    {
+     "f": "li-guorong/V14.wav",
+     "d": 0.68,
+     "t": "跟。",
+     "id": "V14"
+    },
+    {
+     "f": "li-guorong/V15.wav",
+     "d": 0.87,
+     "t": "我跟。",
+     "id": "V15"
+    },
+    {
+     "f": "li-guorong/V16.wav",
+     "d": 0.64,
+     "t": "陪你。",
+     "id": "V16"
+    },
+    {
+     "f": "li-guorong/V17.wav",
+     "d": 0.53,
+     "t": "跟上。",
+     "id": "V17"
+    },
+    {
+     "f": "li-guorong/V71.wav",
+     "d": 0.99,
+     "t": "跟你一手。",
+     "id": "V71"
+    },
+    {
+     "f": "li-guorong/V72.wav",
+     "d": 0.8,
+     "t": "这次跟。",
+     "id": "V72"
+    },
+    {
+     "f": "li-guorong/V73.wav",
+     "d": 0.71,
+     "t": "陪你走。",
+     "id": "V73"
+    }
+   ],
+   "bet": [
+    {
+     "f": "li-guorong/V18.wav",
+     "d": 0.94,
+     "t": "我先。",
+     "id": "V18"
+    },
+    {
+     "f": "li-guorong/V19.wav",
+     "d": 0.81,
+     "t": "下注。",
+     "id": "V19"
+    },
+    {
+     "f": "li-guorong/V20.wav",
+     "d": 0.49,
+     "t": "我来。",
+     "id": "V20"
+    },
+    {
+     "f": "li-guorong/V21.wav",
+     "d": 0.72,
+     "t": "下一点。",
+     "id": "V21"
+    },
+    {
+     "f": "li-guorong/V74.wav",
+     "d": 0.69,
+     "t": "我开场。",
+     "id": "V74"
+    },
+    {
+     "f": "li-guorong/V75.wav",
+     "d": 1.0,
+     "t": "轻一点。",
+     "id": "V75"
+    },
+    {
+     "f": "li-guorong/V76.wav",
+     "d": 0.99,
+     "t": "从这开始。",
+     "id": "V76"
+    }
+   ],
+   "raise": [
+    {
+     "f": "li-guorong/V22.wav",
+     "d": 1.05,
+     "t": "加点。",
+     "id": "V22"
+    },
+    {
+     "f": "li-guorong/V23.wav",
+     "d": 0.54,
+     "t": "加注。",
+     "id": "V23"
+    },
+    {
+     "f": "li-guorong/V24.wav",
+     "d": 0.73,
+     "t": "加一点。",
+     "id": "V24"
+    },
+    {
+     "f": "li-guorong/V25.wav",
+     "d": 0.68,
+     "t": "我加。",
+     "id": "V25"
+    },
+    {
+     "f": "li-guorong/V26.wav",
+     "d": 0.75,
+     "t": "加一手。",
+     "id": "V26"
+    },
+    {
+     "f": "li-guorong/V77.wav",
+     "d": 0.7,
+     "t": "加些吧。",
+     "id": "V77"
+    },
+    {
+     "f": "li-guorong/V78.wav",
+     "d": 0.83,
+     "t": "往上走。",
+     "id": "V78"
+    },
+    {
+     "f": "li-guorong/V79.wav",
+     "d": 0.67,
+     "t": "多加点。",
+     "id": "V79"
+    }
+   ],
+   "reraise": [
+    {
+     "f": "li-guorong/V27.wav",
+     "d": 0.97,
+     "t": "再加。",
+     "id": "V27"
+    },
+    {
+     "f": "li-guorong/V28.wav",
+     "d": 0.77,
+     "t": "再来点。",
+     "id": "V28"
+    },
+    {
+     "f": "li-guorong/V29.wav",
+     "d": 1.057,
+     "t": "再加一手。",
+     "id": "V29"
+    },
+    {
+     "f": "li-guorong/V80.wav",
+     "d": 0.74,
+     "t": "再往上。",
+     "id": "V80"
+    },
+    {
+     "f": "li-guorong/V81.wav",
+     "d": 0.87,
+     "t": "再补一手。",
+     "id": "V81"
+    }
+   ],
+   "fold": [
+    {
+     "f": "li-guorong/V30.wav",
+     "d": 1.01,
+     "t": "我弃。",
+     "id": "V30"
+    },
+    {
+     "f": "li-guorong/V31.wav",
+     "d": 0.78,
+     "t": "不跟。",
+     "id": "V31"
+    },
+    {
+     "f": "li-guorong/V32.wav",
+     "d": 0.95,
+     "t": "弃牌。",
+     "id": "V32"
+    },
+    {
+     "f": "li-guorong/V33.wav",
+     "d": 1.06,
+     "t": "这把让你。",
+     "id": "V33"
+    },
+    {
+     "f": "li-guorong/V82.wav",
+     "d": 1.231,
+     "t": "这手不跟。",
+     "id": "V82"
+    },
+    {
+     "f": "li-guorong/V83.wav",
+     "d": 0.8,
+     "t": "先放下。",
+     "id": "V83"
+    },
+    {
+     "f": "li-guorong/V84.wav",
+     "d": 0.98,
+     "t": "我先歇歇。",
+     "id": "V84"
+    }
+   ],
+   "allin": [
+    {
+     "f": "li-guorong/V34.wav",
+     "d": 0.88,
+     "t": "全押！",
+     "id": "V34"
+    },
+    {
+     "f": "li-guorong/V35.wav",
+     "d": 2.09,
+     "t": "最后一拍，全押！",
+     "id": "V35"
+    },
+    {
+     "f": "li-guorong/V36.wav",
+     "d": 3.25,
+     "t": "听见了吗？他们还在等。全押！",
+     "id": "V36"
+    },
+    {
+     "f": "li-guorong/V37.wav",
+     "d": 3.01,
+     "t": "这一回，全部押上！",
+     "id": "V37"
+    },
+    {
+     "f": "li-guorong/V38.wav",
+     "d": 3.96,
+     "t": "陪你唱到最后。全押！",
+     "id": "V38"
+    },
+    {
+     "f": "li-guorong/V85.wav",
+     "d": 1.23,
+     "t": "全押，来吧！",
+     "id": "V85"
+    },
+    {
+     "f": "li-guorong/V86.wav",
+     "d": 1.65,
+     "t": "这一手，全押！",
+     "id": "V86"
+    },
+    {
+     "f": "li-guorong/V87.wav",
+     "d": 2.17,
+     "t": "别眨眼，全押！",
+     "id": "V87"
+    },
+    {
+     "f": "li-guorong/V88.wav",
+     "d": 2.01,
+     "t": "到最后一个音，也不能退！",
+     "id": "V88"
+    },
+    {
+     "f": "li-guorong/V89.wav",
+     "d": 2.07,
+     "t": "最后一拍，全部押上！",
+     "id": "V89"
+    },
+    {
+     "f": "li-guorong/V117.wav",
+     "d": 2.1,
+     "t": "这一次，我不留余地。",
+     "id": "V117"
+    }
+   ],
+   "reveal": [
+    {
+     "f": "li-guorong/V39.wav",
+     "d": 0.62,
+     "t": "开吧。",
+     "id": "V39"
+    },
+    {
+     "f": "li-guorong/V40.wav",
+     "d": 0.76,
+     "t": "亮牌。",
+     "id": "V40"
+    },
+    {
+     "f": "li-guorong/V41.wav",
+     "d": 0.65,
+     "t": "一起吧。",
+     "id": "V41"
+    },
+    {
+     "f": "li-guorong/V90.wav",
+     "d": 1.056,
+     "t": "打开吧。",
+     "id": "V90"
+    },
+    {
+     "f": "li-guorong/V91.wav",
+     "d": 0.71,
+     "t": "看我的。",
+     "id": "V91"
+    },
+    {
+     "f": "li-guorong/V92.wav",
+     "d": 1.061,
+     "t": "到揭晓了。",
+     "id": "V92"
+    },
+    {
+     "f": "li-guorong/V116.wav",
+     "d": 0.9,
+     "t": "一起开吧。",
+     "id": "V116"
+    }
+   ],
+   "win1": [
+    {
+     "f": "li-guorong/V42.wav",
+     "d": 0.69,
+     "t": "谢谢。",
+     "id": "V42"
+    },
+    {
+     "f": "li-guorong/V43.wav",
+     "d": 0.6,
+     "t": "好险。",
+     "id": "V43"
+    },
+    {
+     "f": "li-guorong/V44.wav",
+     "d": 0.68,
+     "t": "多谢。",
+     "id": "V44"
+    },
+    {
+     "f": "li-guorong/V93.wav",
+     "d": 0.83,
+     "t": "真巧。",
+     "id": "V93"
+    },
+    {
+     "f": "li-guorong/V94.wav",
+     "d": 0.79,
+     "t": "承让了。",
+     "id": "V94"
+    },
+    {
+     "f": "li-guorong/V95.wav",
+     "d": 0.83,
+     "t": "运气不错。",
+     "id": "V95"
+    }
+   ],
+   "win2": [
+    {
+     "f": "li-guorong/V45.wav",
+     "d": 1.45,
+     "t": "好！再来一场！",
+     "id": "V45"
+    },
+    {
+     "f": "li-guorong/V46.wav",
+     "d": 2.6,
+     "t": "这一手，连我都吓了一跳！",
+     "id": "V46"
+    },
+    {
+     "f": "li-guorong/V47.wav",
+     "d": 3.94,
+     "t": "这掌声，我可收下了！",
+     "id": "V47"
+    },
+    {
+     "f": "li-guorong/V48.wav",
+     "d": 2.11,
+     "t": "好久没这么开心了！",
+     "id": "V48"
+    },
+    {
+     "f": "li-guorong/V96.wav",
+     "d": 2.48,
+     "t": "天哪，居然真的接住了！",
+     "id": "V96"
+    },
+    {
+     "f": "li-guorong/V97.wav",
+     "d": 2.17,
+     "t": "刚才心跳都快了一拍！",
+     "id": "V97"
+    },
+    {
+     "f": "li-guorong/V98.wav",
+     "d": 2.51,
+     "t": "我都忘了自己还会这么笑！",
+     "id": "V98"
+    },
+    {
+     "f": "li-guorong/V99.wav",
+     "d": 2.72,
+     "t": "太精彩了，差点忘了呼吸！",
+     "id": "V99"
+    },
+    {
+     "f": "li-guorong/V118.wav",
+     "d": 2.72,
+     "t": "听见了吗？掌声来了！",
+     "id": "V118"
+    }
+   ],
+   "win3": [
+    {
+     "f": "li-guorong/V49.wav",
+     "d": 2.29,
+     "t": "最后一排，我听见你们了！",
+     "id": "V49"
+    },
+    {
+     "f": "li-guorong/V50.wav",
+     "d": 2.15,
+     "t": "今晚，大家一起唱！",
+     "id": "V50"
+    },
+    {
+     "f": "li-guorong/V51.wav",
+     "d": 1.45,
+     "t": "再给我一首歌的时间，好吗？",
+     "id": "V51"
+    },
+    {
+     "f": "li-guorong/V100.wav",
+     "d": 3.76,
+     "t": "这一刻，我想听见你们的声音！",
+     "id": "V100"
+    },
+    {
+     "f": "li-guorong/V101.wav",
+     "d": 2.41,
+     "t": "最后一排的朋友，也看到了吗！",
+     "id": "V101"
+    },
+    {
+     "f": "li-guorong/V102.wav",
+     "d": 2.99,
+     "t": "这一局，送给一直等我的你！",
+     "id": "V102"
+    },
+    {
+     "f": "li-guorong/V120.wav",
+     "d": 1.89,
+     "t": "掌声也送给我的对手！",
+     "id": "V120"
+    }
+   ],
+   "lose": [
+    {
+     "f": "li-guorong/V52.wav",
+     "d": 0.67,
+     "t": "好牌。",
+     "id": "V52"
+    },
+    {
+     "f": "li-guorong/V53.wav",
+     "d": 0.8,
+     "t": "恭喜。",
+     "id": "V53"
+    },
+    {
+     "f": "li-guorong/V54.wav",
+     "d": 0.75,
+     "t": "你赢了。",
+     "id": "V54"
+    },
+    {
+     "f": "li-guorong/V103.wav",
+     "d": 1.272,
+     "t": "这局你赢了。",
+     "id": "V103"
+    },
+    {
+     "f": "li-guorong/V104.wav",
+     "d": 0.86,
+     "t": "真精彩。",
+     "id": "V104"
+    },
+    {
+     "f": "li-guorong/V105.wav",
+     "d": 0.62,
+     "t": "厉害。",
+     "id": "V105"
+    }
+   ],
+   "biglose": [
+    {
+     "f": "li-guorong/V55.wav",
+     "d": 3.27,
+     "t": "差一拍，就差这一拍。",
+     "id": "V55"
+    },
+    {
+     "f": "li-guorong/V56.wav",
+     "d": 2.31,
+     "t": "好可惜，我跟丢了。",
+     "id": "V56"
+    },
+    {
+     "f": "li-guorong/V57.wav",
+     "d": 2.18,
+     "t": "这一拍，是我错了。",
+     "id": "V57"
+    },
+    {
+     "f": "li-guorong/V106.wav",
+     "d": 2.94,
+     "t": "刚才那一下，我乱了节奏。",
+     "id": "V106"
+    },
+    {
+     "f": "li-guorong/V107.wav",
+     "d": 2.16,
+     "t": "别安慰我，让我静一静。",
+     "id": "V107"
+    },
+    {
+     "f": "li-guorong/V108.wav",
+     "d": 2.77,
+     "t": "差一点，就能唱到最后。",
+     "id": "V108"
+    },
+    {
+     "f": "li-guorong/V109.wav",
+     "d": 2.33,
+     "t": "我以为，还来得及。",
+     "id": "V109"
+    },
+    {
+     "f": "li-guorong/V119.wav",
+     "d": 2.09,
+     "t": "没关系，还有下一场。",
+     "id": "V119"
+    }
+   ],
+   "bust": [
+    {
+     "f": "li-guorong/V58.wav",
+     "d": 0.98,
+     "t": "曲终了。",
+     "id": "V58"
+    },
+    {
+     "f": "li-guorong/V59.wav",
+     "d": 2.07,
+     "t": "谢谢你，陪我到最后。",
+     "id": "V59"
+    },
+    {
+     "f": "li-guorong/V60.wav",
+     "d": 1.59,
+     "t": "别开灯，让我再听听。",
+     "id": "V60"
+    },
+    {
+     "f": "li-guorong/V110.wav",
+     "d": 1.76,
+     "t": "散场了，谢谢各位。",
+     "id": "V110"
+    },
+    {
+     "f": "li-guorong/V111.wav",
+     "d": 2.38,
+     "t": "我想走一走，吹吹风。",
+     "id": "V111"
+    },
+    {
+     "f": "li-guorong/V112.wav",
+     "d": 1.89,
+     "t": "今晚，就唱到这里。",
+     "id": "V112"
+    }
+   ]
+  },
+  "movies": {
+   "D01": {
+    "seconds": 8.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D01.ogv"
+   },
+   "D02": {
+    "seconds": 6.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D02.ogv"
+   },
+   "D03": {
+    "seconds": 2.9,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D03.ogv"
+   },
+   "D04": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D04.ogv"
+   },
+   "D04B": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D04B.ogv"
+   },
+   "D04C": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D04C.ogv"
+   },
+   "D04D": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D04D.ogv"
+   },
+   "D04E": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D04E.ogv"
+   },
+   "D05": {
+    "seconds": 5.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/D05.ogv"
+   },
+   "T01": {
+    "seconds": 1.5,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T01.ogv"
+   },
+   "T02": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T02.ogv"
+   },
+   "T03": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T03.ogv"
+   },
+   "T04": {
+    "seconds": 4.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T04.ogv"
+   },
+   "T04B": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T04B.ogv"
+   },
+   "T04C": {
+    "seconds": 3.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T04C.ogv"
+   },
+   "T05": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T05.ogv"
+   },
+   "T05B": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T05B.ogv"
+   },
+   "T05C": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T05C.ogv"
+   },
+   "T05D": {
+    "seconds": 0.6,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T05D.ogv"
+   },
+   "T06": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T06.ogv"
+   },
+   "T06B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T06B.ogv"
+   },
+   "T06C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T06C.ogv"
+   },
+   "T06D": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T06D.ogv"
+   },
+   "T07": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T07.ogv"
+   },
+   "T08": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T08.ogv"
+   },
+   "T08B": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T08B.ogv"
+   },
+   "T08C": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T08C.ogv"
+   },
+   "T09": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T09.ogv"
+   },
+   "T10": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T10.ogv"
+   },
+   "T10B": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T10B.ogv"
+   },
+   "T10C": {
+    "seconds": 0.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T10C.ogv"
+   },
+   "T11": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T11.ogv"
+   },
+   "T12": {
+    "seconds": 1.0,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T12.ogv"
+   },
+   "T13": {
+    "seconds": 1.4,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T13.ogv"
+   },
+   "T14": {
+    "seconds": 1.2666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T14.ogv"
+   },
+   "T15": {
+    "seconds": 1.4666666666666666,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T15.ogv"
+   },
+   "T16": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/T16.ogv"
+   },
+   "C01": {
+    "seconds": 3.8,
+    "voice": "V05",
+    "music": "M02",
+    "delay": 2.22,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C01.ogv"
+   },
+   "C02": {
+    "seconds": 1.9,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C02.ogv"
+   },
+   "C03": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.6,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C03.ogv"
+   },
+   "C03B": {
+    "seconds": 2.0,
+    "voice": "V34",
+    "music": "M03",
+    "delay": 0.47,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C03B.ogv"
+   },
+   "C03C": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C03C.ogv"
+   },
+   "C03D": {
+    "seconds": 1.8,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C03D.ogv"
+   },
+   "C03E": {
+    "seconds": 2.0,
+    "voice": "",
+    "music": "M03",
+    "delay": 0.0,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C03E.ogv"
+   },
+   "C03F": {
+    "seconds": 2.0,
+    "voice": "V85",
+    "music": "M03",
+    "delay": 0.08,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C03F.ogv"
+   },
+   "C04": {
+    "seconds": 2.7,
+    "voice": "V41",
+    "music": "M03",
+    "delay": 1.41,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C04.ogv"
+   },
+   "C05": {
+    "seconds": 1.5,
+    "voice": "V42",
+    "music": "",
+    "delay": 0.42,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C05.ogv"
+   },
+   "C05B": {
+    "seconds": 1.3,
+    "voice": "V43",
+    "music": "",
+    "delay": 0.09,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C05B.ogv"
+   },
+   "C05C": {
+    "seconds": 1.3,
+    "voice": "V44",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C05C.ogv"
+   },
+   "C05D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C05D.ogv"
+   },
+   "C06": {
+    "seconds": 3.8,
+    "voice": "V45",
+    "music": "M04",
+    "delay": 0.86,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C06.ogv"
+   },
+   "C06B": {
+    "seconds": 3.3,
+    "voice": "V48",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C06B.ogv"
+   },
+   "C06C": {
+    "seconds": 3.8,
+    "voice": "V46",
+    "music": "M04",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C06C.ogv"
+   },
+   "C06D": {
+    "seconds": 3.8,
+    "voice": "V47",
+    "music": "M04",
+    "delay": 0.0,
+    "tempo": 1.043708609271523,
+    "path": "res://assets/cast/li-guorong/C06D.ogv"
+   },
+   "C06E": {
+    "seconds": 2.4,
+    "voice": "",
+    "music": "M04",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C06E.ogv"
+   },
+   "C07": {
+    "seconds": 5.9,
+    "voice": "V49",
+    "music": "M04",
+    "delay": 0.11,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C07.ogv"
+   },
+   "C08": {
+    "seconds": 1.4666666666666666,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.565,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C08.ogv"
+   },
+   "C08B": {
+    "seconds": 1.3,
+    "voice": "V53",
+    "music": "",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C08B.ogv"
+   },
+   "C08C": {
+    "seconds": 1.3,
+    "voice": "V52",
+    "music": "",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C08C.ogv"
+   },
+   "C08D": {
+    "seconds": 1.2,
+    "voice": "",
+    "music": "M06",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C08D.ogv"
+   },
+   "C09": {
+    "seconds": 3.0,
+    "voice": "V57",
+    "music": "M05",
+    "delay": 0.35,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C09.ogv"
+   },
+   "C09B": {
+    "seconds": 3.0,
+    "voice": "V56",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C09B.ogv"
+   },
+   "C09C": {
+    "seconds": 2.2,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.2,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C09C.ogv"
+   },
+   "C09D": {
+    "seconds": 3.0,
+    "voice": "V55",
+    "music": "M05",
+    "delay": 0.0,
+    "tempo": 1.099159663865546,
+    "path": "res://assets/cast/li-guorong/C09D.ogv"
+   },
+   "C09E": {
+    "seconds": 2.3,
+    "voice": "",
+    "music": "M05",
+    "delay": 0.175,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C09E.ogv"
+   },
+   "C10": {
+    "seconds": 4.933333333333334,
+    "voice": "V59",
+    "music": "M05",
+    "delay": 0.14,
+    "tempo": 1,
+    "path": "res://assets/cast/li-guorong/C10.ogv"
+   }
+  },
+  "pools": {
+   "D01": [
+    "D01"
+   ],
+   "D02": [
+    "D02"
+   ],
+   "D03": [
+    "D03"
+   ],
+   "D04": [
+    "D04",
+    "D04B",
+    "D04C",
+    "D04D",
+    "D04E"
+   ],
+   "D05": [
+    "D05"
+   ],
+   "T01": [
+    "T01"
+   ],
+   "T02": [
+    "T02"
+   ],
+   "T03": [
+    "T03"
+   ],
+   "T04": [
+    "T04",
+    "T04B",
+    "T04C"
+   ],
+   "T05": [
+    "T05",
+    "T05B",
+    "T05C",
+    "T05D"
+   ],
+   "T06": [
+    "T06",
+    "T06B",
+    "T06C",
+    "T06D"
+   ],
+   "T07": [
+    "T07"
+   ],
+   "T08": [
+    "T08",
+    "T08B",
+    "T08C"
+   ],
+   "T09": [
+    "T09"
+   ],
+   "T10": [
+    "T10",
+    "T10B",
+    "T10C"
+   ],
+   "T11": [
+    "T11"
+   ],
+   "T12": [
+    "T12"
+   ],
+   "T13": [
+    "T13"
+   ],
+   "T14": [
+    "T14"
+   ],
+   "T15": [
+    "T15"
+   ],
+   "T16": [
+    "T16"
+   ],
+   "C01": [
+    "C01"
+   ],
+   "C02": [
+    "C02"
+   ],
+   "C03": [
+    "C03",
+    "C03B",
+    "C03C",
+    "C03D",
+    "C03E",
+    "C03F"
+   ],
+   "C04": [
+    "C04"
+   ],
+   "C05": [
+    "C05",
+    "C05B",
+    "C05C",
+    "C05D"
+   ],
+   "C06": [
+    "C06",
+    "C06B",
+    "C06C",
+    "C06D",
+    "C06E"
+   ],
+   "C07": [
+    "C07"
+   ],
+   "C08": [
+    "C08",
+    "C08B",
+    "C08C",
+    "C08D"
+   ],
+   "C09": [
+    "C09",
+    "C09B",
+    "C09C",
+    "C09D",
+    "C09E"
+   ],
+   "C10": [
+    "C10"
+   ]
+  },
+  "art": {
+   "S01": "正面特写",
+   "S02": "朝画左 45°",
+   "S03": "朝画右 45°",
+   "S04": "侧脸 90°",
+   "S05": "正面全身",
+   "S06": "侧面全身",
+   "S07": "背面全身",
+   "S08": "服装与配饰",
+   "P01": "大厅主视觉",
+   "P01B": "大厅主视觉",
+   "P02": "角色馆",
+   "P03": "角色详情",
+   "P04": "牌桌标准",
+   "P05": "圆形头像",
+   "P06": "胜利结算",
+   "P07": "失利结算",
+   "P08": "电影海报"
+  },
+  "sounds": {
+   "M01": "主题音乐",
+   "M02": "人物选中",
+   "M03": "全下配乐",
+   "M04": "胜利音乐",
+   "M05": "失败音乐",
+   "M06": "标志动作音效"
+  }
+ }
+}

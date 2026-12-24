@@ -26,6 +26,17 @@ impl TestClient {
         }
     }
 
+    async fn register_login(&mut self, email: &str) -> Value {
+        let data = json!({"email":email,"password":"secret123","confirmPassword":"secret123"});
+        assert_eq!(
+            self.request("auth:register", data.clone()).await["ok"],
+            true
+        );
+        let reply = self.request("auth:login", data).await;
+        assert_eq!(reply["ok"], true);
+        reply["data"].clone()
+    }
+
     async fn request(&mut self, msg_type: &str, payload: Value) -> Value {
         self.req_seq += 1;
         let req_id = self.req_seq;
@@ -113,13 +124,21 @@ impl TestClient {
 }
 
 async fn start_test_server() -> (String, std::sync::Arc<AppState>) {
+    test_server_with_pacing(false, None).await
+}
+
+async fn test_server_with_pacing(
+    pace_actions: bool,
+    next_hand_delay_ms: Option<u64>,
+) -> (String, std::sync::Arc<AppState>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
     let state = AppState::new(
         port,
         PokerRoomOptions {
+            pace_actions,
             runout_step_ms: 20,
-            next_hand_delay_ms: 5000,
+            next_hand_delay_ms,
             fixed_bot_think_ms: Some(15),
         },
     );
@@ -132,9 +151,10 @@ async fn start_test_server() -> (String, std::sync::Arc<AppState>) {
 
 #[tokio::test]
 async fn e2e_ws_ping_create_join_play_and_reconnect() {
-    let (ws_url, state) = start_test_server().await;
+    let (ws_url, state) = test_server_with_pacing(true, None).await;
 
     let mut host = TestClient::connect(&ws_url).await;
+    host.register_login("host@example.org").await;
     assert_eq!(host.ping(123456).await, 123456);
 
     // 1. Host creates room
@@ -151,7 +171,8 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
                     "smallBlind": 10,
                     "bigBlind": 20,
                     "ante": 0,
-                    "turnSeconds": 30
+                    "turnSeconds": 30,
+                    "nextHandSeconds": 10
                 },
                 "bots": 0
             }),
@@ -163,6 +184,7 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
 
     // 2. Guest joins room
     let mut guest = TestClient::connect(&ws_url).await;
+    let profile = guest.register_login("guest@example.org").await;
     let join_ack = guest
         .request(
             "room:join",
@@ -175,7 +197,14 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
         )
         .await;
     assert_eq!(join_ack["ok"], true);
-    let guest_token = join_ack["data"]["reconnectToken"].as_str().unwrap().to_string();
+    for reply in [&create_ack, &join_ack] {
+        assert_eq!(reply["data"]["snapshot"]["config"]["nextHandSeconds"], 10);
+        assert_eq!(reply["data"]["snapshot"]["config"]["turnSeconds"], 30);
+    }
+    let guest_token = join_ack["data"]["reconnectToken"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
     // 3. Host starts hand
     let start_ack = host.request("room:start", json!({})).await;
@@ -201,6 +230,22 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
         .await;
 
     let mut guest_reconnected = TestClient::connect(&ws_url).await;
+    let resumed = guest_reconnected
+        .request("auth:resume", json!({"token":profile["token"]}))
+        .await;
+    assert_eq!(resumed["data"]["handsPlayed"], 1);
+    assert_eq!(resumed["data"]["globalChips"], 9000);
+    let mut other = TestClient::connect(&ws_url).await;
+    other.register_login("other@example.org").await;
+    assert_eq!(
+        other
+            .request(
+                "room:reconnect",
+                json!({"roomCode":room_code,"reconnectToken":guest_token})
+            )
+            .await["ok"],
+        false
+    );
     let rec_ack = guest_reconnected
         .request(
             "room:reconnect",
@@ -214,15 +259,18 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
     assert_eq!(rec_ack["data"]["snapshot"]["street"], "preflop");
     assert!(rec_ack["data"]["snapshot"]["seats"][1]["cards"].is_array());
 
+    assert_eq!(host.request("room:leave", json!({})).await["ok"], false);
+    assert_eq!(host.request("room:stand", json!({})).await["ok"], false);
+    assert_eq!(host.request("room:addBot", json!({})).await["ok"], false);
     // 5. Play a raise -> fold showdown
     assert_eq!(
         host.request("game:action", json!({ "type": "raise", "raiseTo": 60 }))
             .await["ok"],
         true
     );
-    let _ = guest_reconnected
-        .wait_state(|s| s["actingSeat"] == 1)
-        .await;
+    let action = guest_reconnected.wait_state(|s| s["presentingSeat"] == 0).await;
+    assert!(action["actingSeat"].is_null() && action["turnDeadline"].is_null());
+    let _ = guest_reconnected.wait_state(|s| s["actingSeat"] == 1).await;
     assert_eq!(
         guest_reconnected
             .request("game:action", json!({ "type": "fold" }))
@@ -240,6 +288,14 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
         guest_reconnected.request("room:leave", json!({})).await["ok"],
         true
     );
+    assert_eq!(
+        host.request("auth:me", json!({})).await["data"]["globalChips"],
+        10020
+    );
+    assert_eq!(
+        guest_reconnected.request("auth:me", json!({})).await["data"]["globalChips"],
+        9980
+    );
     assert_eq!(state.room_count().await, 0);
 }
 
@@ -247,6 +303,7 @@ async fn e2e_ws_ping_create_join_play_and_reconnect() {
 async fn e2e_ws_solo_human_with_bots_plays_automatically() {
     let (ws_url, _state) = start_test_server().await;
     let mut host = TestClient::connect(&ws_url).await;
+    host.register_login("host@example.org").await;
 
     let create_ack = host
         .request(
@@ -278,10 +335,269 @@ async fn e2e_ws_solo_human_with_bots_plays_automatically() {
         .await;
     // Host folds -> Bots finish the hand by themselves automatically via Actor timers!
     assert_eq!(
-        host.request("game:action", json!({ "type": "fold" }))
-            .await["ok"],
+        host.request("game:action", json!({ "type": "fold" })).await["ok"],
         true
     );
     let settled = host.wait_state(|s| s["street"] == "showdown").await;
     assert!(settled["showdownResults"].is_array());
+}
+
+#[tokio::test]
+async fn account_lifecycle_and_isolation() {
+    let (url, _) = start_test_server().await;
+    let mut client = TestClient::connect(&url).await;
+    let mut fields =
+        json!({"email":"bad-address","password":"unique-pass","confirmPassword":"unique-pass"});
+    assert_eq!(
+        client.request("room:create", json!({})).await["error"],
+        "请先登录"
+    );
+    assert_eq!(
+        client.request("auth:register", fields.clone()).await["ok"],
+        false
+    );
+    fields["email"] = json!(" Alice@Example.org ");
+    fields["confirmPassword"] = json!("different");
+    assert_eq!(
+        client.request("auth:register", fields.clone()).await["ok"],
+        false
+    );
+    fields["confirmPassword"] = fields["password"].clone();
+    assert_eq!(
+        client.request("auth:register", fields.clone()).await["ok"],
+        true
+    );
+    fields["email"] = json!("alice@example.org");
+    assert_eq!(
+        client.request("auth:register", fields.clone()).await["ok"],
+        false
+    );
+    assert_eq!(
+        client
+            .request(
+                "auth:login",
+                json!({"email":fields["email"],"password":"incorrect"})
+            )
+            .await["ok"],
+        false
+    );
+    let logged_in = client.request("auth:login", fields.clone()).await;
+    let account = &logged_in["data"];
+    assert_eq!(account["email"], "alice@example.org");
+    assert!(!logged_in.to_string().contains("unique-pass"));
+    let profile = client
+        .request(
+            "auth:profile",
+            json!({
+                "playerName":"玩家甲","characterId":2,"avatarId":1,
+                "globalChips":99999,"handsPlayed":50
+            }),
+        )
+        .await;
+    assert_eq!(profile["data"]["globalChips"], 10000);
+    assert_eq!(profile["data"]["handsPlayed"], 0);
+    assert_eq!(client.request("auth:logout", json!({})).await["ok"], true);
+    assert_eq!(client.request("auth:me", json!({})).await["ok"], false);
+    assert_eq!(
+        client
+            .request("auth:resume", json!({"token":account["token"]}))
+            .await["ok"],
+        false
+    );
+    let second = client.register_login("bob@example.org").await;
+    assert_ne!(second["accountId"], account["accountId"]);
+    assert_ne!(second["playerName"], "玩家甲");
+    assert_eq!(second["globalChips"], 10000);
+    let mut another = TestClient::connect(&url).await;
+    let again = another.request("auth:login", fields).await;
+    assert_eq!(again["data"]["accountId"], account["accountId"]);
+    assert_eq!(again["data"]["playerName"], "玩家甲");
+    assert_eq!(again["data"]["avatarId"], 1);
+    assert_eq!(again["data"]["characterId"], 2);
+    assert_eq!(again["data"]["globalChips"], 10000);
+}
+
+/// Only runs against the in-process server with an isolated, in-memory database.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "local concurrency soak, run with cargo test --release --test e2e_ws -- --ignored"]
+async fn simultaneous_tables() {
+    const TABLES: usize = 24;
+    let hands: usize = std::env::var("HJXPJ_SOAK_HANDS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(12);
+    assert!(hands >= 2 && hands % 2 == 0);
+    let (url, state) = test_server_with_pacing(false, Some(500)).await;
+    let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(TABLES + 1));
+    let mut tasks = tokio::task::JoinSet::new();
+    for n in 0..TABLES {
+        let mut a = TestClient::connect(&url).await;
+        let mut b = TestClient::connect(&url).await;
+        a.register_login(&format!("host{n}@example.org")).await;
+        b.register_login(&format!("guest{n}@example.org")).await;
+        let room = a.request("room:create", json!({
+            "playerName":"A","avatarId":0,"config":{"maxPlayers":2,
+            "initialChips":1000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":30},"bots":0
+        })).await;
+        assert_eq!(room["ok"], true, "{room}");
+        let code = room["data"]["roomCode"].clone();
+        assert_eq!(
+            b.request(
+                "room:join",
+                json!({"roomCode":code,"playerName":"B","avatarId":1})
+            )
+            .await["ok"],
+            true
+        );
+        let gate = barrier.clone();
+        tasks.spawn(async move {
+            gate.wait().await;
+            // Start once and let the room advance after each result window.
+            assert_eq!(a.request("room:start", json!({})).await["ok"], true);
+            for hand in 1..=hands {
+                let before = a
+                    .wait_state(|s| s["handNumber"] == hand && s["street"] == "preflop")
+                    .await;
+                let actor = if before["actingSeat"] == 0 {
+                    &mut a
+                } else {
+                    &mut b
+                };
+                assert_eq!(
+                    actor.request("game:action", json!({"type":"fold"})).await["ok"],
+                    true
+                );
+                let after = b
+                    .wait_state(|s| s["handNumber"] == hand && s["street"] == "showdown")
+                    .await;
+                assert_eq!(after["roomCode"], code);
+                assert_eq!(
+                    after["seats"][0]["chips"].as_i64().unwrap()
+                        + after["seats"][1]["chips"].as_i64().unwrap(),
+                    2000
+                );
+            }
+            for c in [&mut a, &mut b] {
+                assert_eq!(c.request("room:leave", json!({})).await["ok"], true);
+                let mut profile = Value::Null;
+                for _ in 0..30 {
+                    profile = c.request("auth:me", json!({})).await;
+                    if profile["ok"] == true {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(20)).await;
+                }
+                assert_eq!(profile["data"]["handsPlayed"], hands);
+                assert_eq!(profile["data"]["globalChips"], 10000);
+            }
+        });
+    }
+    assert_eq!(state.room_count().await, TABLES);
+    barrier.wait().await;
+    while let Some(task) = tasks.join_next().await {
+        task.unwrap();
+    }
+    assert_eq!(state.room_count().await, 0);
+}
+
+#[tokio::test]
+async fn recovery_rotates_code_and_invalidates_sessions() {
+    let (url, _) = start_test_server().await;
+    let mut a = TestClient::connect(&url).await;
+    let data =
+        json!({"email":"recover@example.org","password":"testing1","confirmPassword":"testing1"});
+    let reg = a.request("auth:register", data.clone()).await;
+    let code = &reg["data"]["recoveryCode"];
+    assert_eq!(code.as_str().unwrap().len(), 22);
+    let account = a.request("auth:login", data.clone()).await;
+    let mut b = TestClient::connect(&url).await;
+    let mut reset = json!({"email":data["email"],"password":"testing2","confirmPassword":"testing2","recoveryCode":"wrong"});
+    assert_eq!(b.request("auth:reset", reset.clone()).await["ok"], false);
+    reset["recoveryCode"] = code.clone();
+    let result = b.request("auth:reset", reset.clone()).await;
+    assert_eq!(result["ok"], true);
+    assert_ne!(&result["data"]["recoveryCode"], code);
+    assert_eq!(b.request("auth:reset", reset.clone()).await["ok"], false);
+    assert_eq!(
+        b.request("auth:resume", json!({"token":account["data"]["token"]}))
+            .await["ok"],
+        false
+    );
+    assert_eq!(b.request("auth:login", data).await["ok"], false);
+    let next = b.request("auth:login", reset).await;
+    assert_eq!(next["data"]["accountId"], account["data"]["accountId"]);
+    assert_eq!(next["data"]["globalChips"], 10000);
+    assert!(next["data"].get("recoveryCode").is_none());
+}
+
+#[tokio::test]
+async fn buy_in_rebuy_stand_and_practice_are_isolated() {
+    let (url, state) = start_test_server().await;
+    let mut a = TestClient::connect(&url).await;
+    a.register_login("buy@example.org").await;
+    let mut create = json!({"playerName":"A","avatarId":0,"config":{"maxPlayers":3,"initialChips":11000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":30},"bots":0});
+    assert_eq!(a.request("room:create", create.clone()).await["ok"], false);
+    assert_eq!(state.room_count().await, 0);
+    create["config"]["initialChips"] = json!(2000);
+    let room = a.request("room:create", create.clone()).await;
+    assert_eq!(room["data"]["snapshot"]["practice"], false);
+    assert_eq!(
+        a.request("auth:me", json!({})).await["data"]["globalChips"],
+        8000
+    );
+    let mut other = TestClient::connect(&url).await;
+    let quote = json!({"roomCode":room["data"]["roomCode"]});
+    assert_eq!(
+        other
+            .request(
+                "auth:login",
+                json!({"email":"buy@example.org","password":"secret123"})
+            )
+            .await["data"]["globalChips"],
+        8000
+    );
+    assert_eq!(
+        other.request("room:quote", quote).await["data"]["initialChips"],
+        2000
+    );
+    assert_eq!(
+        a.request("room:buyChips", json!({"amount":8001})).await["ok"],
+        false
+    );
+    assert_eq!(
+        a.request("room:buyChips", json!({"amount":8000})).await["ok"],
+        true
+    );
+    assert_eq!(
+        other.request("room:create", create.clone()).await["ok"],
+        false
+    );
+    assert_eq!(a.request("room:stand", json!({})).await["ok"], true);
+    assert_eq!(
+        a.request("auth:me", json!({})).await["data"]["globalChips"],
+        10000
+    );
+    assert_eq!(
+        a.request("room:sit", json!({"seatIndex":1,"buyInAmount":500}))
+            .await["ok"],
+        true
+    );
+    assert_eq!(
+        a.request("auth:me", json!({})).await["data"]["globalChips"],
+        9500
+    );
+    assert_eq!(a.request("room:leave", json!({})).await["ok"], true);
+    create["bots"] = json!(1);
+    assert_eq!(
+        a.request("room:create", create).await["data"]["snapshot"]["practice"],
+        true
+    );
+    assert_eq!(
+        a.request("room:buyChips", json!({"amount":10000})).await["ok"],
+        true
+    );
+    assert_eq!(
+        a.request("auth:me", json!({})).await["data"]["globalChips"],
+        10000
+    );
 }

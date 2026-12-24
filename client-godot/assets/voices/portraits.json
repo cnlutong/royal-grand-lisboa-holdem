@@ -1,0 +1,132 @@
+{
+ "zheng-haonan": {
+  "P01": {
+   "seconds": 4,
+   "voice": "V02",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/zheng-haonan/P01-intro.ogv"
+  },
+  "P01B": {
+   "seconds": 4,
+   "voice": "V61",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/zheng-haonan/P01B-intro.ogv"
+  },
+  "P02": {
+   "seconds": 4,
+   "voice": "V03",
+   "delay": 2.07,
+   "music": "M02",
+   "tempo": 1,
+   "path": "res://assets/cast/zheng-haonan/P02-intro.ogv"
+  }
+ },
+ "shan-ya": {
+  "P01": {
+   "seconds": 4,
+   "voice": "V62",
+   "delay": 0.351,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/shan-ya/P01-intro.ogv"
+  },
+  "P01B": {
+   "seconds": 4,
+   "voice": "V114",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/shan-ya/P01B-intro.ogv"
+  },
+  "P02": {
+   "seconds": 4,
+   "voice": "V03",
+   "delay": 0.515,
+   "music": "M02",
+   "tempo": 1,
+   "path": "res://assets/cast/shan-ya/P02-intro.ogv"
+  }
+ },
+ "chen-yao": {
+  "P01": {
+   "seconds": 4,
+   "voice": "V02",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/chen-yao/P01-intro.ogv"
+  },
+  "P01B": {
+   "seconds": 4,
+   "voice": "V61",
+   "delay": 0.95,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/chen-yao/P01B-intro.ogv"
+  },
+  "P02": {
+   "seconds": 4,
+   "voice": "V01",
+   "delay": 0.35,
+   "music": "M02",
+   "tempo": 1,
+   "path": "res://assets/cast/chen-yao/P02-intro.ogv"
+  }
+ },
+ "da-run-fa": {
+  "P01": {
+   "seconds": 4,
+   "voice": "V114",
+   "delay": 0.35,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/da-run-fa/P01-intro.ogv"
+  },
+  "P01B": {
+   "seconds": 4,
+   "voice": "V02",
+   "delay": 1.74,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/da-run-fa/P01B-intro.ogv"
+  },
+  "P02": {
+   "seconds": 4,
+   "voice": "V03",
+   "delay": 1.775,
+   "music": "M02",
+   "tempo": 1,
+   "path": "res://assets/cast/da-run-fa/P02-intro.ogv"
+  }
+ },
+ "li-guorong": {
+  "P01": {
+   "seconds": 4,
+   "voice": "V62",
+   "delay": 0.354,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/li-guorong/P01-intro.ogv"
+  },
+  "P01B": {
+   "seconds": 4,
+   "voice": "V03",
+   "delay": 1.85,
+   "music": "M01",
+   "tempo": 1,
+   "path": "res://assets/cast/li-guorong/P01B-intro.ogv"
+  },
+  "P02": {
+   "seconds": 4,
+   "voice": "V01",
+   "delay": 0.38,
+   "music": "M02",
+   "tempo": 1,
+   "path": "res://assets/cast/li-guorong/P02-intro.ogv"
+  }
+ }
+}

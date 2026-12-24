@@ -56,6 +56,9 @@ const manifestPath = path.join(srcDir, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 fs.mkdirSync(dstDir, { recursive: true });
 
+// The five playable roles are installed from cast.json. Only dealer cues remain.
+manifest.chars = { '99': manifest.chars['99'] };
+
 let converted = 0;
 let skipped = 0;
 

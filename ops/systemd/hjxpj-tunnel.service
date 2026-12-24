@@ -1,0 +1,18 @@
+[Unit]
+Description=HJXPJ Cloudflare Tunnel
+Wants=network-online.target hjxpj-game.service
+After=network-online.target hjxpj-game.service
+
+[Service]
+User=hjtunnel
+Group=hjtunnel
+UMask=0077
+ExecStart=/opt/hjxpj/bin/cloudflared tunnel --no-autoupdate run --token-file /etc/hjxpj/connector.token
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+Restart=always
+RestartSec=5
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

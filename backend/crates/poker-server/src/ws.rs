@@ -1,4 +1,6 @@
 use std::sync::Arc;
+use std::time::Duration;
+use tokio::time::timeout;
 
 use axum::extract::ws::{Message, WebSocket};
 use futures_util::{SinkExt, StreamExt};
@@ -22,19 +24,51 @@ struct ConnContext {
 pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
     let conn_id = state.alloc_conn_id();
     let (mut ws_sender, mut ws_receiver) = socket.split();
-    let (out_tx, mut out_rx) = mpsc::unbounded_channel::<String>();
+    let (out_tx, mut out_rx) = mpsc::channel::<String>(32);
 
     let writer = tokio::spawn(async move {
         while let Some(text) = out_rx.recv().await {
-            if ws_sender.send(Message::Text(text.into())).await.is_err() {
+            if !matches!(
+                timeout(
+                    Duration::from_secs(8),
+                    ws_sender.send(Message::Text(text.into()))
+                )
+                .await,
+                Ok(Ok(()))
+            ) {
                 break;
             }
         }
     });
 
+    let mut login = None;
     let mut ctx: Option<ConnContext> = None;
 
-    while let Some(Ok(msg)) = ws_receiver.next().await {
+    let mut window = tokio::time::Instant::now();
+    let mut frames = 0;
+    let mut auth_attempts = std::collections::VecDeque::new();
+    loop {
+        let msg = tokio::select! {
+            _ = out_tx.closed() => break,
+            next = timeout(Duration::from_secs(45), ws_receiver.next()) => {
+                let Ok(Some(Ok(message))) = next else {break};
+                message
+            }
+        };
+        if login
+            .as_ref()
+            .is_some_and(|user| !state.accounts.valid(user))
+        {
+            break;
+        }
+        if window.elapsed() >= Duration::from_secs(1) {
+            window = tokio::time::Instant::now();
+            frames = 0;
+        }
+        frames += 1;
+        if frames > 60 || out_tx.capacity() == 0 {
+            break;
+        }
         match msg {
             Message::Text(text) => {
                 let parsed: Result<ClientEnvelope, _> = serde_json::from_str(&text);
@@ -44,12 +78,50 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
 
                 if env.msg_type == "ping" {
                     let ts = env.ts.unwrap_or(0);
-                    let _ = out_tx.send(PongEnvelope::encode(ts));
+                    let _ = out_tx.try_send(PongEnvelope::encode(ts));
                     continue;
                 }
 
                 let req_id = env.req_id;
+                if env.msg_type.starts_with("auth:") {
+                    let Some(id) = req_id else { continue };
+                    if matches!(
+                        env.msg_type.as_str(),
+                        "auth:login" | "auth:register" | "auth:reset"
+                    ) {
+                        let now = tokio::time::Instant::now();
+                        auth_attempts.retain(|t| now.duration_since(*t) < Duration::from_secs(60));
+                        if auth_attempts.len() >= 10 {
+                            let _ =
+                                out_tx.try_send(AckEnvelope::err(id, "操作过于频繁，请稍后再试"));
+                            continue;
+                        }
+                        auth_attempts.push_back(now);
+                    }
+                    let result = if ctx.is_some()
+                        && !matches!(env.msg_type.as_str(), "auth:me" | "auth:profile")
+                    {
+                        Err("请先离开房间")
+                    } else {
+                        state
+                            .accounts
+                            .request(&mut login, env.msg_type, env.payload)
+                            .await
+                    };
+                    let _ = out_tx.try_send(match result {
+                        Ok(data) => AckEnvelope::ok(id, Some(data)),
+                        Err(error) => AckEnvelope::err(id, error),
+                    });
+                    continue;
+                }
+                let Some(user) = &login else {
+                    if let Some(id) = req_id {
+                        let _ = out_tx.try_send(AckEnvelope::err(id, "请先登录"));
+                    }
+                    continue;
+                };
                 let reply_text = dispatch_envelope(
+                    user.id,
                     &state,
                     conn_id,
                     &out_tx,
@@ -61,7 +133,7 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                 .await;
 
                 if let Some(resp) = reply_text {
-                    let _ = out_tx.send(resp);
+                    let _ = out_tx.try_send(resp);
                 }
             }
             Message::Close(_) => break,
@@ -79,6 +151,7 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
     }
 
     drop(out_tx);
+    writer.abort();
     let _ = writer.await;
 }
 
@@ -95,14 +168,23 @@ fn reply_action(req_id: Option<u64>, res: ActionResult) -> Option<String> {
 }
 
 async fn dispatch_envelope(
+    account_id: i64,
     state: &Arc<AppState>,
     conn_id: u64,
-    out_tx: &mpsc::UnboundedSender<String>,
+    out_tx: &mpsc::Sender<String>,
     ctx: &mut Option<ConnContext>,
     msg_type: String,
     payload: serde_json::Value,
     req_id: Option<u64>,
 ) -> Option<String> {
+    if ctx.is_some()
+        && matches!(
+            msg_type.as_str(),
+            "room:create" | "room:join" | "room:reconnect"
+        )
+    {
+        return req_id.map(|id| AckEnvelope::err(id, "请先离开当前房间"));
+    }
     match msg_type.as_str() {
         "room:create" => {
             let parsed: Result<CreateRoomPayload, _> = serde_json::from_value(payload);
@@ -122,6 +204,7 @@ async fn dispatch_envelope(
             if let Err(e) = room.send(RoomCommand::InitHost {
                 payload,
                 session: BoundSession {
+                    account_id,
                     conn_id,
                     tx: out_tx.clone(),
                 },
@@ -138,11 +221,28 @@ async fn dispatch_envelope(
                     });
                     req_id.map(|id| AckEnvelope::ok(id, serde_json::to_value(data).ok()))
                 }
-                Ok(Err(e)) => req_id.map(|id| AckEnvelope::err(id, e)),
+                Ok(Err(e)) => {
+                    state.remove_room(&room.room_code).await;
+                    req_id.map(|id| AckEnvelope::err(id, e))
+                }
                 Err(_) => req_id.map(|id| AckEnvelope::err(id, "创建房间失败")),
             }
         }
 
+        "room:quote" => {
+            let code = payload["roomCode"].as_str().unwrap_or("");
+            let Some(room) = state.get_room(code).await else {
+                return req_id.map(|id| AckEnvelope::err(id, "房间号不存在或已关闭"));
+            };
+            let (tx, rx) = oneshot::channel();
+            let _ = room.send(RoomCommand::Quote { reply: tx });
+            match rx.await {
+                Ok((practice, amount)) => req_id.map(|id| {
+                    AckEnvelope::ok(id, Some(json!({"practice":practice,"initialChips":amount})))
+                }),
+                Err(_) => req_id.map(|id| AckEnvelope::err(id, "房间已关闭")),
+            }
+        }
         "room:join" => {
             let parsed: Result<JoinRoomPayload, _> = serde_json::from_value(payload);
             let payload = match parsed {
@@ -156,14 +256,25 @@ async fn dispatch_envelope(
             };
 
             let (tx, rx) = oneshot::channel();
-            if let Err(e) = room.send(RoomCommand::Join {
-                payload,
-                session: BoundSession {
-                    conn_id,
-                    tx: out_tx.clone(),
-                },
-                reply: tx,
-            }) {
+            let session = BoundSession {
+                account_id,
+                conn_id,
+                tx: out_tx.clone(),
+            };
+            let command = if let Some(reconnect_token) = payload.reconnect_token.clone() {
+                RoomCommand::Reconnect {
+                    reconnect_token,
+                    session,
+                    reply: tx,
+                }
+            } else {
+                RoomCommand::Join {
+                    payload,
+                    session,
+                    reply: tx,
+                }
+            };
+            if let Err(e) = room.send(command) {
                 return req_id.map(|id| AckEnvelope::err(id, e));
             }
 
@@ -196,6 +307,7 @@ async fn dispatch_envelope(
             if let Err(e) = room.send(RoomCommand::Reconnect {
                 reconnect_token: payload.reconnect_token,
                 session: BoundSession {
+                    account_id,
                     conn_id,
                     tx: out_tx.clone(),
                 },
@@ -218,13 +330,13 @@ async fn dispatch_envelope(
         }
 
         "room:leave" => {
-            let Some(bound) = ctx.take() else {
+            let Some(bound) = ctx.as_ref() else {
                 return reply_action(req_id, ActionResult::ok());
             };
             if let Some(room) = state.get_room(&bound.room_code).await {
                 let (tx, rx) = oneshot::channel();
                 let _ = room.send(RoomCommand::Leave {
-                    player_id: bound.player_id,
+                    player_id: bound.player_id.clone(),
                     conn_id,
                     reply: tx,
                 });
@@ -232,9 +344,13 @@ async fn dispatch_envelope(
                     if empty {
                         state.remove_room(&bound.room_code).await;
                     }
+                    if res.ok {
+                        *ctx = None;
+                    }
                     return reply_action(req_id, res);
                 }
             }
+            *ctx = None;
             reply_action(req_id, ActionResult::ok())
         }
 
@@ -259,7 +375,9 @@ async fn dispatch_envelope(
                         payload: p,
                         reply: tx,
                     },
-                    Err(e) => return reply_action(req_id, ActionResult::err(format!("参数错误: {e}"))),
+                    Err(e) => {
+                        return reply_action(req_id, ActionResult::err(format!("参数错误: {e}")))
+                    }
                 },
                 "room:stand" => RoomCommand::StandUp {
                     player_id,
@@ -271,7 +389,9 @@ async fn dispatch_envelope(
                         payload: p,
                         reply: tx,
                     },
-                    Err(e) => return reply_action(req_id, ActionResult::err(format!("参数错误: {e}"))),
+                    Err(e) => {
+                        return reply_action(req_id, ActionResult::err(format!("参数错误: {e}")))
+                    }
                 },
                 "room:setCharacter" => match serde_json::from_value::<SetCharacterPayload>(payload)
                 {
@@ -280,7 +400,9 @@ async fn dispatch_envelope(
                         payload: p,
                         reply: tx,
                     },
-                    Err(e) => return reply_action(req_id, ActionResult::err(format!("参数错误: {e}"))),
+                    Err(e) => {
+                        return reply_action(req_id, ActionResult::err(format!("参数错误: {e}")))
+                    }
                 },
                 "room:addBot" => {
                     let p = if payload.is_null() {
@@ -309,7 +431,9 @@ async fn dispatch_envelope(
                         payload: p,
                         reply: tx,
                     },
-                    Err(e) => return reply_action(req_id, ActionResult::err(format!("参数错误: {e}"))),
+                    Err(e) => {
+                        return reply_action(req_id, ActionResult::err(format!("参数错误: {e}")))
+                    }
                 },
                 "room:removeBot" => match serde_json::from_value::<RemoveBotPayload>(payload) {
                     Ok(p) => RoomCommand::RemoveBot {
@@ -317,7 +441,9 @@ async fn dispatch_envelope(
                         payload: p,
                         reply: tx,
                     },
-                    Err(e) => return reply_action(req_id, ActionResult::err(format!("参数错误: {e}"))),
+                    Err(e) => {
+                        return reply_action(req_id, ActionResult::err(format!("参数错误: {e}")))
+                    }
                 },
                 "room:showCards" => RoomCommand::ShowCards {
                     player_id,
@@ -329,12 +455,14 @@ async fn dispatch_envelope(
                         payload: p,
                         reply: tx,
                     },
-                    Err(e) => return reply_action(req_id, ActionResult::err(format!("参数错误: {e}"))),
+                    Err(e) => {
+                        return reply_action(req_id, ActionResult::err(format!("参数错误: {e}")))
+                    }
                 },
                 _ => return reply_action(req_id, ActionResult::err(format!("未知指令: {other}"))),
             };
 
-            if let Err(e) = room.send(cmd) {
+            if let Err(e) = room.from_connection(conn_id, cmd) {
                 return reply_action(req_id, ActionResult::err(e));
             }
             match rx.await {

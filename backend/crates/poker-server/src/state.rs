@@ -9,6 +9,7 @@ use tokio::sync::{oneshot, RwLock};
 use crate::room_actor::{spawn_room_actor, RoomCommand, RoomHandle};
 
 pub struct AppState {
+    pub(crate) accounts: Arc<crate::accounts::Accounts>,
     pub port: u16,
     pub room_options: PokerRoomOptions,
     rooms: RwLock<HashMap<String, RoomHandle>>,
@@ -17,7 +18,12 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(port: u16, room_options: PokerRoomOptions) -> Arc<Self> {
+        Self::with_database(port, room_options, ":memory:")
+    }
+
+    pub fn with_database(port: u16, room_options: PokerRoomOptions, path: &str) -> Arc<Self> {
         Arc::new(Self {
+            accounts: crate::accounts::Accounts::open(path).expect("无法打开玩家数据库"),
             port,
             room_options,
             rooms: RwLock::new(HashMap::new()),
@@ -31,8 +37,16 @@ impl AppState {
 
     pub async fn create_room(&self, config: RoomConfig) -> Result<RoomHandle, String> {
         let mut rooms = self.rooms.write().await;
+        if rooms.len() >= 512 {
+            return Err("牌桌已满，请稍后再试".into());
+        }
         let code = Self::generate_unique_code(&rooms)?;
-        let handle = spawn_room_actor(code.clone(), config, self.room_options);
+        let handle = spawn_room_actor(
+            code.clone(),
+            config,
+            self.room_options,
+            self.accounts.clone(),
+        );
         rooms.insert(code, handle.clone());
         Ok(handle)
     }
@@ -52,10 +66,7 @@ impl AppState {
     pub async fn cleanup_empty_rooms(&self) {
         let snapshot: Vec<(String, RoomHandle)> = {
             let rooms = self.rooms.read().await;
-            rooms
-                .iter()
-                .map(|(k, v)| (k.clone(), v.clone()))
-                .collect()
+            rooms.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
         };
 
         for (code, handle) in snapshot {
