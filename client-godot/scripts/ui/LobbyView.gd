@@ -378,7 +378,13 @@ func _save_changes() -> bool:
 	return true
 
 
-func _submit_create_room() -> void:
+func _submit_create_room(password := "") -> void:
+	# Older servers silently ignore unknown create fields.
+	if not password.is_empty():
+		var support := await NetworkClient.request("room:list")
+		if not support.get("ok",false) or not support.data.get("supportsPassword",false):
+			toast_requested.emit("无法确认服务器支持房间密码，未创建房间", true)
+			return
 	if not await _save_changes():
 		return
 	_selected_char = AppSettings.character_id
@@ -386,6 +392,7 @@ func _submit_create_room() -> void:
 	var b: Dictionary = BLIND_OPTS[_cfg_blind_idx]
 	var actual_bots := mini(_cfg_bots, _cfg_seats - 1)
 	var res := await NetworkClient.request("room:create", {
+		"password": password,
 		"playerName": _effective_name(),
 		"avatarId": _selected_avatar,
 		"characterId": _selected_char,
@@ -418,13 +425,14 @@ func _submit_create_room() -> void:
 		toast_requested.emit("当前服务器暂不支持自定义局间间隔", false)
 
 
-func _submit_join_room(code: String) -> void:
+func _submit_join_room(code: String, password := "") -> void:
 	if not await _save_changes():
 		return
 	_selected_char = AppSettings.character_id
 	_selected_avatar = AppSettings.avatar_id
 	var payload := {
 		"roomCode": code,
+		"password": password,
 		"playerName": _effective_name(),
 		"avatarId": _selected_avatar,
 		"characterId": _selected_char,

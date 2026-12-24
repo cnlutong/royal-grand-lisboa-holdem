@@ -388,6 +388,8 @@ pub struct SpectatorView {
 #[serde(rename_all = "camelCase")]
 pub struct RoomSnapshot {
     #[serde(default)]
+    pub state_version: u64,
+    #[serde(default)]
     pub practice: bool,
     pub room_code: String,
     pub hand_number: u64,
@@ -402,6 +404,8 @@ pub struct RoomSnapshot {
     #[serde(default)]
     pub presentation_duration_ms: Option<u64>,
     pub acting_seat: Option<usize>,
+    #[serde(default)]
+    pub turn_id: u64,
     pub turn_deadline: Option<u64>,
     pub turn_duration_ms: Option<u64>,
     pub community_cards: Vec<Card>,
@@ -432,6 +436,8 @@ pub struct PlayerActionPayload {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateRoomPayload {
+    #[serde(default, skip_serializing)]
+    pub password: Option<String>,
     pub player_name: String,
     #[serde(default)]
     pub avatar_id: u8,
@@ -450,6 +456,8 @@ pub struct CreateRoomPayload {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JoinRoomPayload {
+    #[serde(default, skip_serializing)]
+    pub password: Option<String>,
     pub room_code: String,
     pub player_name: String,
     #[serde(default)]

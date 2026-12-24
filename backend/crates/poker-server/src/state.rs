@@ -2,9 +2,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use poker_core::{PokerRoomOptions, RoomConfig};
+use poker_core::{JoinRoomData, PokerRoomOptions, ReconnectPayload, RoomConfig};
 use rand::Rng;
 use tokio::sync::{oneshot, RwLock};
+use tokio::time::{Duration, Instant};
 
 use crate::room_actor::{spawn_room_actor, RoomCommand, RoomHandle};
 
@@ -13,6 +14,8 @@ pub struct AppState {
     pub port: u16,
     pub room_options: PokerRoomOptions,
     rooms: RwLock<HashMap<String, RoomHandle>>,
+    // Keep only the latest unconfirmed entry per account. The actor rechecks ownership.
+    entries: RwLock<HashMap<i64, (String, Instant, ReconnectPayload)>>,
     next_conn_id: AtomicU64,
 }
 
@@ -27,6 +30,7 @@ impl AppState {
             port,
             room_options,
             rooms: RwLock::new(HashMap::new()),
+            entries: RwLock::new(HashMap::new()),
             next_conn_id: AtomicU64::new(1),
         })
     }
@@ -63,7 +67,36 @@ impl AppState {
         }
     }
 
+    pub async fn remember_entry(&self, account: i64, key: Option<&str>, data: &JoinRoomData) {
+        let Some(key) = key.filter(|s| s.len() == 64 && s.bytes().all(|c| c.is_ascii_hexdigit()))
+        else {
+            return;
+        };
+        let session = ReconnectPayload {
+            room_code: data.room_code.clone(),
+            reconnect_token: data.reconnect_token.clone(),
+        };
+        self.entries.write().await.insert(
+            account,
+            (
+                key.into(),
+                Instant::now() + Duration::from_secs(600),
+                session,
+            ),
+        );
+    }
+
+    pub async fn recover_entry(&self, account: i64, key: &str) -> Option<ReconnectPayload> {
+        let entries = self.entries.read().await;
+        let (expected, expiry, session) = entries.get(&account)?;
+        (key == expected && Instant::now() < *expiry).then(|| session.clone())
+    }
+
     pub async fn cleanup_empty_rooms(&self) {
+        self.entries
+            .write()
+            .await
+            .retain(|_, (_, expiry, _)| *expiry > Instant::now());
         let snapshot: Vec<(String, RoomHandle)> = {
             let rooms = self.rooms.read().await;
             rooms.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
@@ -79,6 +112,19 @@ impl AppState {
                 self.remove_room(&code).await;
             }
         }
+    }
+
+    pub async fn list_rooms(&self) -> Vec<crate::room_actor::RoomSummary> {
+        let mut rooms: Vec<_> = self
+            .rooms
+            .read()
+            .await
+            .values()
+            .filter(|handle| handle.summary.has_changed().is_ok())
+            .filter_map(|handle| handle.summary.borrow().clone())
+            .collect();
+        rooms.sort_unstable_by(|a, b| a.room_code.cmp(&b.room_code));
+        rooms
     }
 
     pub async fn room_count(&self) -> usize {

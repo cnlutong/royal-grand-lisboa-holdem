@@ -121,6 +121,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
 	GameState.snapshot_updated.connect(_on_snapshot_updated)
+	NetworkClient.disconnected_from_server.connect(func(_reason: String):
+		if visible and not GameState.room_code.is_empty():
+			_action_dock.suspend_actions()
+			_room_code_lbl.text = "重连中"
+	)
 	AppSettings.table_theme_changed.connect(_on_table_theme_changed)
 	resized.connect(_relayout)
 	_on_table_theme_changed(AppSettings.table_theme)
@@ -482,7 +487,7 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	var has_empty := false
 	for s in seats:
 		if s is Dictionary:
-			if int(s.get("chips", 0)) + int(s.get("pendingRebuy", 0)) > 0:
+			if s.get("connected",true) and (s.get("isBot",false) or int(s.get("chips", 0)) + int(s.get("pendingRebuy", 0)) > 0):
 				ready_cnt += 1
 		else:
 			has_empty = true
@@ -643,6 +648,8 @@ func _on_start_game() -> void:
 
 func _on_action_submitted(payload: Dictionary) -> void:
 	_action_dock.set_busy(true)
+	if GameState.snapshot.has("turnId"):
+		payload["turnId"] = int(GameState.snapshot.turnId)
 	var res := await NetworkClient.request("game:action", payload)
 	_action_dock.set_busy(false)
 	if not bool(res.get("ok", false)):

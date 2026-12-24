@@ -3,8 +3,22 @@ extends RefCounted
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Page := preload("res://scripts/ui/CinemaPage.gd")
 
+static func password_field(hint: String) -> LineEdit:
+	var field := LineEdit.new()
+	Style.input(field)
+	field.placeholder_text = hint
+	field.accessibility_name = hint
+	field.secret = true
+	field.max_length = 32
+	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
+	field.custom_minimum_size.y = 48
+	return field
+
 static func create(page: Page, lobby: Control) -> void:
 	var body := page.body
+	var password := password_field("房间密码（选填，最多 32 字）")
+	body.add_child(password)
+	page.note("所有人都能看到房间，设置密码后凭密码加入")
 	var hint := Style.label("",14,Style.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -15,7 +29,7 @@ static func create(page: Page, lobby: Control) -> void:
 		page.scroll.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 		submit.disabled = true
 		submit.get_meta("caption").text = "正在创建…"
-		await lobby._submit_create_room()
+		await lobby._submit_create_room(password.text.strip_edges())
 		if is_instance_valid(page):
 			page.scroll.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 			page.back.disabled = false
@@ -80,7 +94,10 @@ static func create(page: Page, lobby: Control) -> void:
 
 static func join(page: Page, lobby: Control) -> void:
 	var body := page.body
-	page.note("输入房主分享的 6 位房间号")
+	var directory := VBoxContainer.new()
+	body.add_child(directory)
+	page.divider()
+	page.note("选择上方牌桌，或输入 6 位房间号")
 	var digits := HBoxContainer.new()
 	digits.add_theme_constant_override("separation",10)
 	body.add_child(digits)
@@ -100,6 +117,9 @@ static func join(page: Page, lobby: Control) -> void:
 	var detail := page.note("")
 	page.gap(14)
 	var state := {"code":"","revision":0,"busy":false}
+	var password := password_field("请输入房间密码")
+	password.hide()
+	body.add_child(password)
 	var enter := Style.action("加入房间",Callable(),true)
 	enter.disabled = true
 	enter.modulate.a = .5
@@ -113,6 +133,8 @@ static func join(page: Page, lobby: Control) -> void:
 	var update := func(code: String):
 		if state.busy or code.length()>6:
 			return
+		password.clear()
+		password.hide()
 		state.code = code
 		state.revision += 1
 		var revision: int = state.revision
@@ -138,8 +160,12 @@ static func join(page: Page, lobby: Control) -> void:
 		if code == AppSettings.last_room_code and not AppSettings.last_reconnect_token.is_empty():
 			mode.text = "返回原桌"
 			detail.text = "不重复买入"
+		elif data.get("hasPassword",false):
+			password.show()
 		enter.disabled = false
 		enter.modulate.a = 1
+		page.scroll.ensure_control_visible.call_deferred(enter)
+	_directory(directory, update)
 	for key in ["1","2","3","4","5","6","7","8","9","","0","删除"]:
 		if key == "":
 			keys.add_child(Control.new())
@@ -156,13 +182,15 @@ static func join(page: Page, lobby: Control) -> void:
 		page.back.disabled = true
 		enter.disabled = true
 		enter.get_meta("caption").text = "正在加入…"
-		await lobby._submit_join_room(state.code)
+		await lobby._submit_join_room(state.code, password.text.strip_edges())
 		if is_instance_valid(page):
 			state.busy = false
 			page.back.disabled = false
 			enter.disabled = false
 			enter.get_meta("caption").text = "加入房间")
 	page.key_input.connect(func(event: InputEventKey):
+		if password.has_focus():
+			return
 		if event.keycode == KEY_BACKSPACE:
 			update.call(state.code.left(-1))
 		elif event.is_command_or_control_pressed() and event.keycode == KEY_V:
@@ -171,3 +199,61 @@ static func join(page: Page, lobby: Control) -> void:
 				update.call(code)
 		elif event.unicode >= 48 and event.unicode <= 57:
 			update.call(state.code+char(event.unicode)))
+
+static func _directory(panel: VBoxContainer, select: Callable) -> void:
+	const LIMIT := 4
+	var header := HBoxContainer.new()
+	panel.add_child(header)
+	var title := Style.label("当前房间",16,Style.GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var previous := Style.button("上页","",Callable(),14)
+	var next := Style.button("下页","",Callable(),14)
+	var refresh := Style.button("刷新","",Callable(),14)
+	for button in [previous,next,refresh]:
+		header.add_child(button)
+	var rows := VBoxContainer.new()
+	panel.add_child(rows)
+	var state := {"rooms":[],"offset":0}
+	var render := func(offset: int):
+		for child in rows.get_children():
+			rows.remove_child(child)
+			child.queue_free()
+		var rooms: Array = state.rooms
+		state.offset = offset
+		title.text = "当前房间 · %d" % rooms.size()
+		previous.visible = rooms.size() > LIMIT
+		next.visible = previous.visible
+		previous.disabled = offset == 0
+		next.disabled = offset + LIMIT >= rooms.size()
+		if rooms.is_empty():
+			rows.add_child(Style.label("暂无房间",14,Style.MUTED))
+		for i in range(offset,mini(offset+LIMIT,rooms.size())):
+			var room: Dictionary = rooms[i]
+			var kind := "真人"
+			if room.bots > 0:
+				kind = "混合" if room.occupied - room.bots > 1 else "人机"
+			elif room.practice:
+				kind = "练习"
+			var caption := "%s　%s　%d/%d 席" % [room.roomCode,kind,room.occupied,room.maxPlayers]
+			if room.hasPassword:
+				caption += "　加密"
+			var row := Style.button(caption,"",select.bind(room.roomCode),15,Style.IVORY)
+			row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			rows.add_child(row)
+	previous.pressed.connect(func(): render.call(state.offset-LIMIT))
+	next.pressed.connect(func(): render.call(state.offset+LIMIT))
+	var reload := func():
+		refresh.disabled = true
+		title.text = "读取房间中…"
+		var result := await NetworkClient.request("room:list")
+		if not is_instance_valid(panel):
+			return
+		refresh.disabled = false
+		if not result.get("ok",false):
+			title.text = "列表加载失败"
+			return
+		state.rooms = result.data.rooms
+		render.call(0)
+	refresh.pressed.connect(reload)
+	reload.call()

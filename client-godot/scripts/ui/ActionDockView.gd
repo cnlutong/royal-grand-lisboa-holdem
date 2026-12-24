@@ -189,6 +189,15 @@ func _apply_pre(b: DockButton, active: bool) -> void:
 	b.set_tone("selected" if active else "dark")
 
 
+func suspend_actions() -> void:
+	_pre = PreAction.NONE
+	_slider_open = false
+	for button in _options.get_children():
+		button.queue_free()
+	_options.hide()
+	message("连接中断，正在恢复牌局…")
+
+
 func set_busy(busy: bool) -> void:
 	_busy = busy
 	_fold_btn.disabled = busy

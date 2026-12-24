@@ -31,6 +31,7 @@ struct PresentedAction {
     due: u64,
 }
 const MAX_ACTION_LOG: usize = 30;
+const OFFLINE_TURN_MS: u64 = 30_000;
 pub const CHARACTER_COUNT: u8 = BOT_NAMES.len() as u8;
 const AVATAR_COUNT: u8 = 12;
 
@@ -172,6 +173,7 @@ pub struct PokerRoom {
     pub sb_seat: Option<usize>,
     pub bb_seat: Option<usize>,
     pub acting_seat: Option<usize>,
+    pub turn_id: u64,
     pub turn_deadline: Option<u64>,
     pub turn_duration_ms: Option<u64>,
     pub community_cards: Vec<Card>,
@@ -219,6 +221,7 @@ impl PokerRoom {
             sb_seat: None,
             bb_seat: None,
             acting_seat: None,
+            turn_id: 0,
             turn_deadline: None,
             turn_duration_ms: None,
             community_cards: Vec::new(),
@@ -256,6 +259,15 @@ impl PokerRoom {
 
     pub fn get_player(&self, player_id: &str) -> Option<&InternalPlayer> {
         self.players_by_id.get(player_id)
+    }
+
+    pub fn seat_counts(&self) -> (usize, usize) {
+        let occupied = self.seats.iter().flatten();
+        let bots = occupied
+            .clone()
+            .filter(|id| self.get_player(id).is_some_and(|p| p.bot.is_some()))
+            .count();
+        (occupied.count(), bots)
     }
 
     /// Humans in the room; bots alone don't keep a room alive.
@@ -319,8 +331,7 @@ impl PokerRoom {
         if let Some(due) = self.next_hand_timer_ms {
             if now_ms >= due {
                 self.next_hand_timer_ms = None;
-                if !self.has_connected_human() || (self.get_eligible_seat_indices().len() < 2
-                    && self.players_by_id.values().any(|p| !p.connected && p.seat_index.is_some() && p.chips > 0)) {
+                if !self.has_connected_human() || (!self.ready_for_next_hand() && self.waiting_for_reconnect()) {
                     self.paused_for_no_humans = true;
                     self.next_hand_at = None;
                 } else {
@@ -501,7 +512,30 @@ impl PokerRoom {
             );
         }
 
+        self.resume_if_ready(now_ms);
         player
+    }
+
+    fn resume_if_ready(&mut self, now_ms: u64) {
+        if self.paused_for_no_humans && self.has_connected_human()
+            && (self.ready_for_next_hand() || !self.waiting_for_reconnect())
+        {
+            self.paused_for_no_humans = false;
+            self.schedule_next_hand(now_ms);
+        }
+    }
+
+    fn waiting_for_reconnect(&self) -> bool {
+        self.players_by_id.values().any(|p| {
+            !p.connected && p.seat_index.is_some() && (p.chips > 0 || p.pending_rebuy > 0)
+        })
+    }
+
+    fn ready_for_next_hand(&self) -> bool {
+        self.players_by_id.values().filter(|p| {
+            p.seat_index.is_some() && p.connected &&
+                (p.chips > 0 || p.pending_rebuy > 0 || p.bot.is_some())
+        }).take(2).count() == 2
     }
 
     pub fn reconnect_player(
@@ -513,10 +547,10 @@ impl PokerRoom {
         let player = self.players_by_id.get_mut(&player_id)?;
         player.connected = true;
         let cloned = player.clone();
-        if self.paused_for_no_humans {
-            self.paused_for_no_humans = false;
-            self.schedule_next_hand(now_ms);
+        if self.config.turn_seconds == 0 && cloned.seat_index.is_some() && cloned.seat_index == self.acting_seat {
+            self.clear_turn_timer();
         }
+        self.resume_if_ready(now_ms);
         Some(cloned)
     }
 
@@ -686,11 +720,19 @@ impl PokerRoom {
     }
 
     pub fn set_player_disconnected(&mut self, player_id: &str) -> bool {
-        if let Some(p) = self.players_by_id.get_mut(player_id) {
-            p.connected = false;
-            return true;
+        self.disconnect_at(player_id, system_time_ms())
+    }
+
+    pub fn disconnect_at(&mut self, player_id: &str, now_ms: u64) -> bool {
+        let Some(p) = self.players_by_id.get_mut(player_id) else { return false };
+        if !p.connected { return false; }
+        p.connected = false;
+        if let Some(seat) = p.seat_index {
+            if self.acting_seat == Some(seat) && self.turn_timer.is_none() {
+                self.arm_turn_timer(seat, now_ms, OFFLINE_TURN_MS);
+            }
         }
-        false
+        true
     }
 
     pub fn leave_room(&mut self, player_id: &str, now_ms: u64) -> ActionResult {
@@ -761,6 +803,7 @@ impl PokerRoom {
         if self.street != Street::Waiting && self.street != Street::Showdown {
             self.check_post_removal_progress(now_ms);
         }
+        self.resume_if_ready(now_ms);
 
         ActionResult::ok()
     }
@@ -807,6 +850,7 @@ impl PokerRoom {
             ActionLogTone::Gold,
             now_ms,
         );
+        self.resume_if_ready(now_ms);
         ActionResult::ok()
     }
 
@@ -902,6 +946,7 @@ impl PokerRoom {
                 now_ms,
             );
         }
+        self.resume_if_ready(now_ms);
         ActionResult::ok()
     }
 
@@ -924,7 +969,7 @@ impl PokerRoom {
         if self.street == Street::Showdown && self.next_hand_at.is_some_and(|due| now_ms < due) {
             return ActionResult::err("本手结算中，请等待下一手");
         }
-        if !self.start_next_hand(now_ms) {
+        if !self.ready_for_next_hand() || !self.start_next_hand(now_ms) {
             return ActionResult::err("至少需要 2 名在线且持有筹码的入座玩家才能开局");
         }
         ActionResult::ok()
@@ -1756,23 +1801,26 @@ impl PokerRoom {
         self.next_hand_timer_ms = Some(fire_at);
     }
 
+    fn arm_turn_timer(&mut self, seat_index: usize, now_ms: u64, duration_ms: u64) {
+        let deadline = now_ms + duration_ms;
+        self.turn_duration_ms = Some(duration_ms);
+        self.turn_deadline = Some(deadline);
+        self.turn_timer = Some(TurnTimerState {
+            deadline_ms: deadline,
+            expected_hand: self.hand_number,
+            seat_index,
+        });
+    }
+
     fn set_acting_seat(&mut self, seat_index: usize, now_ms: u64) {
         self.clear_turn_timer();
         self.acting_seat = Some(seat_index);
 
+        self.turn_id += 1;
         if self.config.turn_seconds > 0 {
-            let duration_ms = self.config.turn_seconds * 1000;
-            let deadline = now_ms + duration_ms;
-            self.turn_duration_ms = Some(duration_ms);
-            self.turn_deadline = Some(deadline);
-            self.turn_timer = Some(TurnTimerState {
-                deadline_ms: deadline,
-                expected_hand: self.hand_number,
-                seat_index,
-            });
-        } else {
-            self.turn_deadline = None;
-            self.turn_duration_ms = None;
+            self.arm_turn_timer(seat_index, now_ms, self.config.turn_seconds * 1000);
+        } else if self.seats[seat_index].as_ref().is_some_and(|id| !self.players_by_id[id].connected) {
+            self.arm_turn_timer(seat_index, now_ms, OFFLINE_TURN_MS);
         }
 
         if let Some(pid) = self.seats[seat_index].clone() {
@@ -2145,6 +2193,7 @@ impl PokerRoom {
         };
 
         RoomSnapshot {
+            state_version: 0,
             practice: self.practice,
             room_code: self.room_code.clone(),
             hand_number: self.hand_number,
@@ -2157,6 +2206,7 @@ impl PokerRoom {
             presenting_seat: self.pending_action.map(|action| action.seat),
             presentation_duration_ms: self.pending_action.map(|action| action.duration_ms),
             acting_seat: self.acting_seat,
+            turn_id: self.turn_id,
             turn_deadline: self.turn_deadline,
             turn_duration_ms: self.turn_duration_ms,
             community_cards: self.community_cards.clone(),

@@ -53,8 +53,8 @@ cargo run --release --bin poker-server
 
 | 类别 | `type` |
 | --- | --- |
-| 账号 | `auth:register`、`auth:login`、`auth:me`、`auth:profile`、`auth:resume`、`auth:logout` |
-| 房间 | `room:create`、`room:join`、`room:reconnect`、`room:leave`、`room:start` |
+| 账号 | `auth:register`、`auth:login`、`auth:me`、`auth:profile`、`auth:prepareResume`、`auth:resume`、`auth:logout` |
+| 房间 | `room:list`、`room:quote`、`room:create`、`room:join`、`room:recoverEntry`、`room:current`、`room:reconnect`、`room:leave`、`room:start` |
 | 座位与筹码 | `room:sit`、`room:stand`、`room:buyChips`、`room:setCharacter` |
 | 机器人 | `room:addBot`、`room:configureBot`、`room:removeBot` |
 | 牌局 | `game:action`、`room:showCards` |
@@ -64,7 +64,7 @@ cargo run --release --bin poker-server
 ## 玩家账号
 
 1. 在登录页确认服务器地址。`auth:register` 接收 `email`、`password`、`confirmPassword`。邮箱去除首尾空白后转为小写，不发送验证码。密码长度为 6 至 128 个字符，使用 Argon2id 加盐哈希存储。
-2. 注册成功后用 `email` 和 `password` 调用 `auth:login`。登录后才可操作房间。客户端按服务器地址在应用私有目录保存登录令牌，不保存密码。启动和重连时先调用 `auth:resume` 换取新令牌，再按需恢复牌桌。SQLite 仅保存令牌摘要，每次成功恢复后旧令牌作废，新令牌有效期 90 天。服务重启保留登录，在线退出撤销当前会话，重置密码撤销该账号全部会话。离线退出仅清除本机记录。备份脚本移除会话表，恢复备份后需要重新登录。
+2. 注册成功后用 `email` 和 `password` 调用 `auth:login`。登录后才可操作房间。客户端按服务器地址在应用私有目录保存登录令牌，不保存密码。启动和重连时先调用 `auth:prepareResume` 暂存新令牌，再调用 `auth:resume` 完成轮换，再按需恢复牌桌。SQLite 仅保存令牌摘要，每次成功恢复后旧令牌作废，新令牌有效期 90 天。服务重启保留登录，在线退出撤销当前会话，重置密码撤销该账号全部会话。离线退出仅清除本机记录。备份脚本移除会话表，恢复备份后需要重新登录。
 3. 点击首页头像查看资料或退出登录。`auth:me` 返回账号 ID、邮箱、昵称、头像、角色、累计参与手数和全局筹码。`auth:profile` 仅更新 `playerName`、`avatarId`、`characterId`。每次发到手牌计一手，旁观和重连不计。新账号初始全局筹码为 10,000 枚，可用余额扣除已占用的真人桌筹码。
 
 4. 注册成功或重置密码后，客户端一次性展示 `recoveryCode`。玩家自行保存。登录页可通过 `auth:reset` 提交邮箱、恢复码、新密码及确认密码。重置会更换恢复码并撤销此前的登录凭据。邮箱无需验证，遗失恢复码且忘记密码时无法自助恢复。
@@ -74,12 +74,40 @@ cargo run --release --bin poker-server
 
 同一数据库中的个人 ID 跨房间、跨重启保持一致，牌桌仍使用房间内的 playerId。客户端默认连接 `wss://game.hjxpj.win/ws`。部署见[公测运维](beta.md)。局域网明文连接仅用于调试。
 
+## 断线与恢复
+
+- 牌桌快照包含递增的 `stateVersion`。入桌后，客户端每 5 秒在 `ping.payload.stateVersion` 中报告已应用版本。版本不同才补发该连接自身的牌桌快照。客户端忽略同版本或更早的推送。
+- 离桌请求超时后，客户端通过同一连接的 `room:current` 核对房号。返回空房号表示服务端已经完成离桌。若结果仍不明确，客户端重新连接并恢复权威状态，不重复执行操作。
+- 登录恢复分两步。只有同一连接提交原凭证才能激活预先下发的令牌。若提交回包丢失，客户端先试原令牌，确认已失效后再试暂存令牌。旧客户端仍可直接调用 `auth:resume`。
+- 建房和加入时附带随机的 `entryKey`。如果确认消息丢失，运行中的客户端在重新登录后用 `room:recoverEntry` 查询本次入桌结果。服务端仅保留每个账号最近一次成功入桌的记录，有效期 10 分钟，恢复前仍校验座位归属。客户端不重发建房、买入或下注请求。
+- 已入桌时用房号和重连凭证恢复。原连接收到 `room:replaced`，旧指令和旧连接的断开事件不影响接管后的座位。客户端在 `game:action` 中附带快照的 `turnId`，服务端拒绝已过期的行动。旧客户端不带该字段时仍按当前座位和时限校验。
+- 有限时的牌桌沿用原截止时间。不限时桌在掉线玩家需要行动时开始 30 秒倒计时，期间重连恢复不限时。超时后能过牌则过牌，否则弃牌。新手牌只给在线、有筹码的玩家发牌。每分钟清理一次离线满 10 分钟且已结束本手的席位。
+- 多人练习桌参与本手的玩家在结算后才能离桌。所有牌桌都须等本手结算后才能让本手玩家离座或移除参战机器人。单人练习仍可直接退出。
+
 ## 测试
 
 ```bash
 cd backend
 cargo test            # poker-core/tests/core_tests.rs + poker-server/tests/e2e_ws.rs
 ```
+
+并发回归在 `backend/` 下执行 `HJXPJ_SOAK_HANDS=48 cargo test --release --test e2e_ws simultaneous_tables -- --ignored`。测试同时运行 24 个双人桌，检查每手筹码守恒、累计手数、离桌余额和空房回收。
+
+Godot 导入项目后，在仓库根目录执行 `GODOT=/path/to/godot scripts/test-network-recovery.sh`。脚本使用独立的 Godot 用户目录和本机 39671 端口上的内存数据库。可追加 `network_recovery navigation table_layout table_motion` 一次运行四项测试。
+
+### 弱网和多人并发
+
+在仓库根目录运行以下命令。需要已导入的 Godot 工程、Node 和仓库的 `ws` 依赖。测试只访问本机，使用独立内存数据库。
+
+```bash
+GODOT=/path/to/godot scripts/test-network-recovery.sh weak_link
+(cd backend && cargo build --release --bin poker-server)
+TABLES=80 HANDS=4 node scripts/test-room-load.mjs
+```
+
+弱网代理使用 39672 端口。每个方向延迟 200 至 450 毫秒，约 10% 的消息额外等待 550 毫秒来模拟重传阻塞。代理还会主动丢弃指定的应用层消息、连续中断登录与回桌、阻断双向传输直至心跳超时。用长短两种行动时限分别验证手牌恢复和过期行动拒绝。此模拟不测量真实 IP 丢包率。
+
+并发测试使用 39673 端口，每桌 4 个模拟客户端，单双桌交替添加 1 个机器人。分批准备账号后，所有连接同时重建并查询列表，随后每桌每手中断一个连接。真人按顺序弃牌，机器人使用正常决策。脚本检查私有手牌、座位、筹码、手数和空房回收。耗时统计包含脚本主动注入的等待时间，不能用作生产环境的延迟指标。
 
 ## Docker
 
@@ -107,6 +135,12 @@ docker run -p 127.0.0.1:13001:3000 -v poker-data:/data -e PLAYER_DB=/data/player
 | 全下，包括跟注耗尽筹码 | 3 秒 |
 
 同一轮中机器人从原思考时间扣除 2 秒，至少保留 0.35 秒。每轮首位机器人留出至少 2.2 秒给发牌镜头。测试可用 `PokerRoomOptions.pace_actions = false` 跳过演出等待。
+
+## 房间列表与密码
+
+登录后发送 `room:list` 可获取同一服务器上的全部房间，包括满座、练习和加密房间。`data.rooms` 按房号排序，每项与 `room:quote` 的返回值一致，包含 `roomCode`、`occupied`、`maxPlayers`、`bots`、`practice`、`initialChips` 和 `hasPassword`。席位数包含机器人，不含旁观者。
+
+`data.supportsPassword` 为真时，客户端允许在 `room:create` 中传入可选的顶层 `password`。去除首尾空白后最多 32 个字符，留空即可免密加入。加密房间在 `room:join` 时先验证同名字段，再处理入座和买入。同一账号在同一桌 30 秒内输错 5 次后须等该时段结束。持有效凭证的原账号可直接重连。
 
 ## 下一手发牌时间
 

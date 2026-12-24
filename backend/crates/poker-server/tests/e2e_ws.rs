@@ -601,3 +601,274 @@ async fn buy_in_rebuy_stand_and_practice_are_isolated() {
         10000
     );
 }
+
+#[tokio::test]
+async fn public_directory_and_locked_rooms() {
+    let (url, _) = start_test_server().await;
+    let mut host = TestClient::connect(&url).await;
+    let mut guest = TestClient::connect(&url).await;
+    assert_eq!(guest.request("room:list", json!({})).await["ok"], false);
+    host.register_login("owner@example.org").await;
+    guest.register_login("visitor@example.org").await;
+    for bots in [0, 2] {
+        let created = host.request("room:create", json!({
+            "playerName":"Owner","bots":bots,"password":"桌友123"
+        })).await;
+        assert_eq!(created["ok"], true, "{created}");
+        let code = &created["data"]["roomCode"];
+        let list = guest.request("room:list", json!({})).await;
+        let row = &list["data"]["rooms"][0];
+        assert_eq!(row["roomCode"], *code);
+        assert_eq!(row["hasPassword"], true);
+        assert_eq!(row["bots"], bots);
+        assert_eq!(row["occupied"], bots + 1);
+        let quote = guest.request("room:quote", json!({"roomCode":code})).await;
+        assert_eq!(quote["data"], *row);
+        for response in [&created, &list, &quote] {
+            assert!(!response.to_string().contains("桌友123"));
+        }
+        let mut join = json!({"roomCode":code,"playerName":"Guest"});
+        for password in [Value::Null, json!("wrong")] {
+            join["password"] = password;
+            assert_eq!(guest.request("room:join", join.clone()).await["error"], "房间密码错误");
+        }
+        join["password"] = json!("桌友123");
+        assert_eq!(guest.request("room:join", join).await["ok"], true);
+        let mixed = guest.request("room:list", json!({})).await;
+        assert_eq!(mixed["data"]["rooms"][0]["occupied"], bots + 2);
+        for client in [&mut guest, &mut host] {
+            assert_eq!(client.request("room:leave", json!({})).await["ok"], true);
+        }
+        assert_eq!(guest.request("room:list", json!({})).await["data"]["rooms"], json!([]));
+    }
+}
+
+#[tokio::test]
+async fn mixed_table_rebinds_live_socket_without_rebuy_or_lost_bets() {
+    let (url, _) = start_test_server().await;
+    let mut host = TestClient::connect(&url).await;
+    let mut guest = TestClient::connect(&url).await;
+    host.register_login("mixhost@example.org").await;
+    guest.register_login("mixguest@example.org").await;
+    let created = host.request("room:create", json!({
+        "playerName":"Host","bots":1,"password":"mixed",
+        "config":{"maxPlayers":4,"initialChips":1000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":0}
+    })).await;
+    let code = &created["data"]["roomCode"];
+    let bot = &created["data"]["snapshot"]["seats"][2]["id"];
+    let joined = guest
+        .request(
+            "room:join",
+            json!({
+                "roomCode":code,"playerName":"Guest","password":"mixed"
+            }),
+        )
+        .await;
+    assert_eq!(joined["ok"], true, "{joined}");
+    assert_eq!(host.request("room:start", json!({})).await["ok"], true);
+    let start = host.wait_state(|s| s["street"] == "preflop").await;
+    assert_eq!(start["actingSeat"], 0);
+    assert_eq!(guest.request("room:stand", json!({})).await["ok"], false);
+    assert_eq!(guest.request("room:leave", json!({})).await["ok"], false);
+    assert_eq!(
+        host.request("room:removeBot", json!({"playerId":bot}))
+            .await["ok"],
+        false
+    );
+    let mut replacement = TestClient::connect(&url).await;
+    let login = replacement
+        .request(
+            "auth:login",
+            json!({
+                "email":"mixguest@example.org","password":"secret123"
+            }),
+        )
+        .await;
+    assert_eq!(login["ok"], true);
+    let restored = replacement
+        .request(
+            "room:reconnect",
+            json!({
+                "roomCode":code,"reconnectToken":joined["data"]["reconnectToken"]
+            }),
+        )
+        .await;
+    let snap = &restored["data"]["snapshot"];
+    assert_eq!(snap["seats"][1]["cards"].as_array().unwrap().len(), 2);
+    assert_eq!(snap["totalPot"], 30);
+    assert_eq!(guest.request("room:leave", json!({})).await["ok"], false);
+    assert_eq!(
+        guest.request("room:buyChips", json!({"amount":100})).await["ok"],
+        false
+    );
+    drop(guest);
+    assert_eq!(
+        host.request("game:action", json!({"type":"fold","turnId":0}))
+            .await["ok"],
+        false
+    );
+    assert_eq!(
+        host.request(
+            "game:action",
+            json!({"type":"fold","turnId":start["turnId"]})
+        )
+        .await["ok"],
+        true
+    );
+    let next = replacement.wait_state(|s| s["actingSeat"] == 1).await;
+    assert_eq!(next["seats"][1]["connected"], true);
+    assert_eq!(
+        replacement
+            .request(
+                "game:action",
+                json!({"type":"fold","turnId":next["turnId"]})
+            )
+            .await["ok"],
+        true
+    );
+    let end = host.wait_state(|s| s["street"] == "showdown").await;
+    assert_eq!(
+        end["seats"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|s| s["chips"].as_i64())
+            .sum::<i64>(),
+        3000
+    );
+    for client in [&mut host, &mut replacement] {
+        assert_eq!(client.request("room:leave", json!({})).await["ok"], true);
+        let profile = client.request("auth:me", json!({})).await;
+        assert_eq!(profile["data"]["globalChips"], 10000);
+        assert_eq!(profile["data"]["handsPlayed"], 1);
+    }
+}
+
+#[tokio::test]
+async fn reconnect_survives_lost_rotation_reply_and_still_revokes_old_token() {
+    let (url, _) = start_test_server().await;
+    let mut first = TestClient::connect(&url).await;
+    let account = first.register_login("rotation@example.org").await;
+    let old = json!({"token":account["token"]});
+    drop(first);
+    let mut interrupted = TestClient::connect(&url).await;
+    let unused = interrupted.request("auth:prepareResume", old.clone()).await;
+    drop(interrupted);
+    let mut retry = TestClient::connect(&url).await;
+    let next = retry.request("auth:prepareResume", old.clone()).await;
+    assert_ne!(unused["data"]["nextToken"], next["data"]["nextToken"]);
+    assert_eq!(retry.request("auth:resume", old.clone()).await["ok"], true);
+    drop(retry);
+    let mut recovered = TestClient::connect(&url).await;
+    assert_eq!(recovered.request("auth:resume", old).await["ok"], false);
+    assert_eq!(
+        recovered
+            .request("auth:resume", json!({"token":unused["data"]["nextToken"]}))
+            .await["ok"],
+        false
+    );
+    let result = recovered
+        .request("auth:resume", json!({"token":next["data"]["nextToken"]}))
+        .await;
+    assert_eq!(result["data"]["accountId"], account["accountId"]);
+}
+
+#[tokio::test]
+async fn lost_create_and_join_replies_recover_only_the_original_seats() {
+    let (url, state) = start_test_server().await;
+    let mut host = TestClient::connect(&url).await;
+    let mut guest = TestClient::connect(&url).await;
+    let a = host.register_login("entryhost@example.org").await;
+    let b = guest.register_login("entryguest@example.org").await;
+    let key = "a".repeat(64);
+    let room = host
+        .request(
+            "room:create",
+            json!({
+                "playerName":"Host", "entryKey":key,"password":"private"
+            }),
+        )
+        .await;
+    let code = &room["data"]["roomCode"];
+    assert_eq!(
+        guest
+            .request("room:recoverEntry", json!({"entryKey":key}))
+            .await["ok"],
+        false
+    );
+    let second_key = "b".repeat(64);
+    let joined = guest
+        .request(
+            "room:join",
+            json!({
+                "roomCode":code, "playerName":"Guest", "entryKey":second_key,"password":"private"
+            }),
+        )
+        .await;
+    drop(host);
+    drop(guest);
+    let mut clients = Vec::new();
+    for (profile, entry, original) in [(a, key, &room), (b, second_key, &joined)] {
+        let mut client = TestClient::connect(&url).await;
+        assert_eq!(
+            client
+                .request("auth:resume", json!({"token":profile["token"]}))
+                .await["ok"],
+            true
+        );
+        let recovered = client
+            .request("room:recoverEntry", json!({"entryKey":entry}))
+            .await;
+        assert_eq!(recovered["ok"], true, "{recovered}");
+        assert_eq!(recovered["data"]["playerId"], original["data"]["playerId"]);
+        let balance = client.request("auth:me", json!({})).await;
+        let buy_in = room["data"]["snapshot"]["config"]["initialChips"]
+            .as_i64()
+            .unwrap();
+        assert_eq!(balance["data"]["globalChips"], 10000 - buy_in);
+        clients.push(client);
+    }
+    assert_eq!(state.room_count().await, 1);
+    for mut c in clients {
+        assert_eq!(c.request("room:leave", json!({})).await["ok"], true);
+    }
+    assert_eq!(state.room_count().await, 0);
+}
+
+#[tokio::test]
+async fn heartbeat_repairs_only_missing_personalized_state_and_leave_is_observable() {
+    let (url, _) = start_test_server().await;
+    let mut player = TestClient::connect(&url).await;
+    player.register_login("sync@example.org").await;
+    let created = player.request("room:create", json!({
+        "playerName":"Owner","bots":1,"config":{
+            "maxPlayers":2,"initialChips":1000,"smallBlind":10,"bigBlind":20,
+            "ante":0,"turnSeconds":0
+        }
+    })).await;
+    let first = &created["data"]["snapshot"];
+    let room = player.request("room:current", json!({})).await;
+    assert_eq!(room["data"]["roomCode"], first["roomCode"]);
+    assert_eq!(player.request("room:start", json!({})).await["ok"], true);
+    let dealt = player.wait_state(|s| s["handNumber"] == 1).await;
+    assert!(dealt["stateVersion"].as_u64() > first["stateVersion"].as_u64());
+    player.last_state = None;
+    for version in [&first["stateVersion"], &dealt["stateVersion"]] {
+        player.ws.send(Message::Text(json!({
+            "type":"ping","ts":10,"payload":{"stateVersion":version}
+        }).to_string().into())).await.unwrap();
+        if version == &first["stateVersion"] {
+            let repaired = player.wait_state(|s| s["stateVersion"] == dealt["stateVersion"]).await;
+            assert_eq!(repaired, dealt);
+            assert!(repaired["seats"][1]["cards"].is_null());
+            player.last_state = None;
+        } else {
+            // Ordered WebSocket fence: a rejected action produces no broadcast.
+            assert_eq!(player.request("game:action", json!({"turnId":0,"type":"fold"})).await["ok"], false);
+            assert!(player.last_state.is_none());
+        }
+    }
+    assert_eq!(player.request("room:leave", json!({})).await["ok"], true);
+    let probe = player.request("room:current", json!({})).await;
+    assert_eq!(probe["data"], json!({"roomCode":null}));
+}

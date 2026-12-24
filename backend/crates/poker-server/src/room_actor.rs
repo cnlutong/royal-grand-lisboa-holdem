@@ -1,22 +1,59 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
+use blake2::{digest::Mac, Blake2sMac256};
 use poker_core::{
     system_time_ms, ActionResult, AddBotPayload, AddPlayerParams, BuyChipsPayload,
     ConfigureBotPayload, CreateRoomPayload, JoinRoomData, JoinRoomPayload, PlayerActionPayload,
     PokerRoom, PokerRoomOptions, RemoveBotPayload, SetCharacterPayload, SitDownPayload,
 };
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::accounts::wallet::TableFunds;
 use crate::protocol::StatePushEnvelope;
 use poker_core::Street;
+
+#[derive(Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoomSummary {
+    pub room_code: String,
+    practice: bool,
+    initial_chips: i64,
+    max_players: usize,
+    occupied: usize,
+    bots: usize,
+    has_password: bool,
+}
+
+// The random key and verifier live only for this table's lifetime.
+struct RoomPassword {
+    key: [u8; 32],
+    tag: [u8; 32],
+}
+impl RoomPassword {
+    fn new(password: &str) -> Self {
+        let key: [u8; 32] = rand::random();
+        let tag = Blake2sMac256::new((&key).into())
+            .chain_update(password)
+            .finalize()
+            .into_bytes()
+            .into();
+        Self { key, tag }
+    }
+    fn matches(&self, password: &str) -> bool {
+        Blake2sMac256::new((&self.key).into())
+            .chain_update(password)
+            .verify_slice(&self.tag)
+            .is_ok()
+    }
+}
 
 pub type ClientTx = mpsc::Sender<String>;
 
 #[derive(Clone)]
 pub struct RoomHandle {
     pub room_code: String,
+    pub summary: watch::Receiver<Option<RoomSummary>>,
     tx: mpsc::UnboundedSender<(Option<u64>, RoomCommand)>,
 }
 
@@ -41,8 +78,9 @@ pub struct BoundSession {
 }
 
 pub enum RoomCommand {
-    Quote {
-        reply: oneshot::Sender<(bool, i64)>,
+    Sync {
+        player_id: String,
+        version: u64,
     },
     InitHost {
         payload: CreateRoomPayload,
@@ -102,6 +140,7 @@ pub enum RoomCommand {
         reply: oneshot::Sender<ActionResult>,
     },
     GameAction {
+        turn_id: Option<u64>,
         player_id: String,
         payload: PlayerActionPayload,
         reply: oneshot::Sender<ActionResult>,
@@ -128,9 +167,12 @@ pub(crate) fn spawn_room_actor(
     accounts: std::sync::Arc<crate::accounts::Accounts>,
 ) -> RoomHandle {
     let (tx, mut rx) = mpsc::unbounded_channel();
+    let (publish, summary) = watch::channel(None);
     let code_clone = room_code.clone();
 
     tokio::spawn(async move {
+        let mut password: Option<RoomPassword> = None;
+        let mut failed_attempts = HashMap::<i64, (tokio::time::Instant, u8)>::new();
         let mut room = PokerRoom::new(code_clone, config, options);
         // Keep ownership while a mobile client is disconnected.
         let mut owners: HashMap<String, i64> = HashMap::new();
@@ -141,13 +183,52 @@ pub(crate) fn spawn_room_actor(
         let mut empty_since = tokio::time::Instant::now();
         let mut conns: HashMap<String, BoundSession> = HashMap::new();
 
-        let broadcast = |room: &PokerRoom, conns: &HashMap<String, BoundSession>| {
+        // One revision per public state change, shared by all personalized views.
+        let mut version = 1u64;
+        let snapshot = |room: &PokerRoom, viewer: &str, revision: u64| {
+            let mut view = room.get_snapshot_for(viewer);
+            view.state_version = revision;
+            view
+        };
+
+        let broadcast = |room: &PokerRoom,
+                         conns: &HashMap<String, BoundSession>,
+                         acknowledged: Option<u64>,
+                         revision: u64| {
             for (player_id, bound) in conns {
-                let snap = room.get_snapshot_for(player_id);
-                let _ = bound.tx.try_send(StatePushEnvelope::encode(snap));
+                // A successful entry ack already contains this viewer's full snapshot.
+                if acknowledged == Some(bound.conn_id) {
+                    continue;
+                }
+                if let Ok(slot) = bound.tx.try_reserve() {
+                    slot.send(StatePushEnvelope::encode(snapshot(
+                        room, player_id, revision,
+                    )));
+                }
             }
         };
 
+        let update_summary = |room: &PokerRoom, has_password: bool| {
+            let current = (room.get_human_count() > 0).then(|| {
+                let (occupied, bots) = room.seat_counts();
+                RoomSummary {
+                    room_code: room.room_code.clone(),
+                    practice: room.practice,
+                    initial_chips: room.config.initial_chips,
+                    max_players: room.config.max_players,
+                    occupied,
+                    bots,
+                    has_password,
+                }
+            });
+            publish.send_if_modified(|previous| {
+                if *previous == current {
+                    return false;
+                }
+                *previous = current;
+                true
+            });
+        };
         loop {
             let next_wake = room.next_wakeup_ms();
             let sleep_fut = async {
@@ -161,6 +242,7 @@ pub(crate) fn spawn_room_actor(
                 }
             };
 
+            let mut acknowledged = None;
             tokio::select! {
                 cmd = rx.recv() => {
                     let Some((source,cmd)) = cmd else { break };
@@ -174,10 +256,23 @@ pub(crate) fn spawn_room_actor(
                     let mut should_broadcast = false;
 
                     match cmd {
-                        RoomCommand::Quote { reply } => {
-                            let _=reply.send((room.practice,room.config.initial_chips));
+                        RoomCommand::Sync { player_id, version: seen } => {
+                            if seen != version {
+                                if let Some(bound) = conns.get(&player_id).filter(|b| Some(b.conn_id) == source) {
+                                    if let Ok(slot) = bound.tx.try_reserve() {
+                                        slot.send(StatePushEnvelope::encode(snapshot(&room, &player_id, version)));
+                                    }
+                                }
+                            }
+                            continue;
                         }
                         RoomCommand::InitHost { payload, session, reply } => {
+                            let secret = payload.password.as_deref().unwrap_or("").trim();
+                            if secret.chars().count() > 32 {
+                                let _ = reply.send(Err("房间密码最多 32 个字符".into()));
+                                continue;
+                            }
+                            password = (!secret.is_empty()).then(|| RoomPassword::new(secret));
                             room.practice=payload.bots.unwrap_or(0)>0;
                             if !room.practice {
                                 if room.config.turn_seconds==0 {room.config.turn_seconds=30;}
@@ -216,7 +311,8 @@ pub(crate) fn spawn_room_actor(
                             }
                             owners.insert(host.id.clone(),session.account_id);
                             conns.insert(host.id.clone(), session);
-                            let snap = room.get_snapshot_for(&host.id);
+                            update_summary(&room, password.is_some());
+                            let snap = snapshot(&room, &host.id, version);
                             let _ = reply.send(Ok(JoinRoomData {
                                 room_code: room.room_code.clone(),
                                 player_id: host.id,
@@ -226,6 +322,26 @@ pub(crate) fn spawn_room_actor(
                         }
 
                         RoomCommand::Join { payload, session, reply } => {
+                            if owners.is_empty() {
+                                let _ = reply.send(Err("房间已关闭".into()));
+                                continue;
+                            }
+                            if let Some(lock) = &password {
+                                failed_attempts.retain(|_, (start, _)| start.elapsed() < Duration::from_secs(30));
+                                let attempts = failed_attempts.entry(session.account_id)
+                                    .or_insert_with(|| (tokio::time::Instant::now(), 0));
+                                if attempts.1 >= 5 {
+                                    let _ = reply.send(Err("密码错误次数过多，请稍后再试".into()));
+                                    continue;
+                                }
+                                let secret = payload.password.as_deref().unwrap_or("").trim();
+                                if secret.len() > 128 || !lock.matches(secret) {
+                                    attempts.1 += 1;
+                                    let _ = reply.send(Err("房间密码错误".into()));
+                                    continue;
+                                }
+                                failed_attempts.remove(&session.account_id);
+                            }
                             if owners.len() >= 24 {
                                 let _ = reply.send(Err("房间人数已达上限".into()));
                                 continue;
@@ -257,8 +373,10 @@ pub(crate) fn spawn_room_actor(
                             }
                             room=candidate;
                             owners.insert(player.id.clone(), session.account_id);
+                            acknowledged = Some(session.conn_id);
                             conns.insert(player.id.clone(), session);
-                            let snap = room.get_snapshot_for(&player.id);
+                            update_summary(&room, password.is_some());
+                            let snap = snapshot(&room, &player.id, version + 1);
                             let _ = reply.send(Ok(JoinRoomData {
                                 room_code: room.room_code.clone(),
                                 player_id: player.id,
@@ -277,8 +395,11 @@ pub(crate) fn spawn_room_actor(
                             }
                             if let Some(existing) = room.reconnect_player(&reconnect_token, now) {
                                 offline.remove(&existing.id);
-                                conns.insert(existing.id.clone(), session);
-                                let snap = room.get_snapshot_for(&existing.id);
+                                acknowledged = Some(session.conn_id);
+                                if let Some(previous) = conns.insert(existing.id.clone(), session) {
+                                    let _ = previous.tx.try_send(r#"{"type":"room:replaced"}"#.into());
+                                }
+                                let snap = snapshot(&room, &existing.id, version + 1);
                                 let _ = reply.send(Ok(JoinRoomData {
                                     room_code: room.room_code.clone(),
                                     player_id: existing.id,
@@ -314,7 +435,7 @@ pub(crate) fn spawn_room_actor(
                         }
 
                         RoomCommand::StandUp { player_id, reply } => {
-                            if funds.is_some() && playing(&room,&player_id) {
+                            if playing(&room,&player_id) {
                                 let _=reply.send(ActionResult::err("本手结算后才可离座"));
                                 continue;
                             }
@@ -387,6 +508,10 @@ pub(crate) fn spawn_room_actor(
                         }
 
                         RoomCommand::RemoveBot { player_id, payload, reply } => {
+                            if playing(&room, &payload.player_id) {
+                                let _ = reply.send(ActionResult::err("本手结算后才可移除机器人"));
+                                continue;
+                            }
                             let res = room.remove_bot(&player_id, &payload.player_id, now);
                             should_broadcast = res.ok;
                             let _ = reply.send(res);
@@ -398,7 +523,11 @@ pub(crate) fn spawn_room_actor(
                             let _ = reply.send(res);
                         }
 
-                        RoomCommand::GameAction { player_id, payload, reply } => {
+                        RoomCommand::GameAction { player_id, payload, turn_id, reply } => {
+                            if turn_id.is_some_and(|id| id != room.turn_id) || room.turn_deadline.is_some_and(|due| now >= due) {
+                                let _ = reply.send(ActionResult::err("本次行动已过期，请查看最新牌局"));
+                                continue;
+                            }
                             let res = room.handle_action(&player_id, payload, now);
                             should_broadcast = res.ok;
                             let _ = reply.send(res);
@@ -409,11 +538,11 @@ pub(crate) fn spawn_room_actor(
                                 let _ = reply.send((ActionResult::err("连接已变更"),false));
                                 continue;
                             }
+                            if (funds.is_some() || owners.len() > 1) && playing(&room,&player_id) {
+                                let _=reply.send((ActionResult::err("本手结算后才可离桌"),false));
+                                continue;
+                            }
                             if let Some(wallet)=&funds {
-                                if playing(&room,&player_id) {
-                                    let _=reply.send((ActionResult::err("本手结算后才可离桌"),false));
-                                    continue;
-                                }
                                 if let Err(e)=wallet.release(owners[&player_id]){
                                     let _=reply.send((ActionResult::err(e),false));
                                     continue;
@@ -436,7 +565,7 @@ pub(crate) fn spawn_room_actor(
                                 offline.insert(player_id.clone(),tokio::time::Instant::now());
                                 conns.remove(&player_id);
                                 if conns.is_empty() { empty_since = tokio::time::Instant::now(); }
-                                if room.set_player_disconnected(&player_id) {
+                                if room.disconnect_at(&player_id, now) {
                                     should_broadcast = true;
                                 }
                             }
@@ -462,9 +591,13 @@ pub(crate) fn spawn_room_actor(
                     }
 
                     if !should_broadcast {continue;}
+                    if acknowledged.is_none() {
+                        update_summary(&room, password.is_some());
+                    }
                 }
                 _ = sleep_fut => {
                     let now = system_time_ms();
+                    // Timer events never add or remove seats.
                     if !room.tick(now) {continue;}
                 }
             }
@@ -496,11 +629,16 @@ pub(crate) fn spawn_room_actor(
                     .collect();
                 accounts.record_hand(players).await;
             }
-            broadcast(&room, &conns);
+            version += 1;
+            broadcast(&room, &conns, acknowledged, version);
         }
     });
 
-    RoomHandle { room_code, tx }
+    RoomHandle {
+        room_code,
+        tx,
+        summary,
+    }
 }
 
 fn playing(room: &PokerRoom, pid: &str) -> bool {

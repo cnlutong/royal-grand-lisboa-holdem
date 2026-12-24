@@ -116,6 +116,7 @@ func _build_tree() -> void:
 	NetworkClient.login_restored.connect(_show_home)
 	_auth.server_requested.connect(func(): _lobby.open_server_config_sheet())
 	NetworkClient.signed_out.connect(_show_auth)
+	NetworkClient.room_entry_recovered.connect(_show_table)
 	NetworkClient.room_restore_failed.connect(func(reason: String):
 		_show_home()
 		show_toast(reason, true)

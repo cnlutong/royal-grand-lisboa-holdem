@@ -69,6 +69,7 @@ impl Accounts {
         login: &mut Option<Login>,
         method: String,
         data: Value,
+        prepared: &mut Option<(String, String)>,
     ) -> Result<Value> {
         let store = self.clone();
         // Cheap profile and reconnect operations should not compete with password hashing.
@@ -85,14 +86,25 @@ impl Accounts {
         } else {
             None
         };
+        // Only this socket can commit the rotation it just prepared.
+        let prior = data["token"].as_str().map(session_key);
+        let rotation = prepared.take().and_then(|(old, next)| {
+            (method == "auth:resume" && prior.as_ref() == Some(&old)).then_some(next)
+        });
+        let preparing = method == "auth:prepareResume";
         let mut current = login.take();
         let (result, updated) = tokio::task::spawn_blocking(move || {
-            let result = store.handle(&mut current, &method, data);
+            let result = store.handle_with_rotation(&mut current, &method, data, rotation);
             (result, current)
         })
         .await
         .map_err(|_| UNAVAILABLE)?;
         drop(permit);
+        if preparing {
+            if let (Some(old), Ok(reply)) = (prior, &result) {
+                *prepared = reply["nextToken"].as_str().map(|next| (old, next.to_owned()));
+            }
+        }
         *login = updated;
         result
     }
@@ -112,7 +124,18 @@ impl Accounts {
         })
     }
 
+    #[cfg(test)]
     fn handle(&self, login: &mut Option<Login>, method: &str, data: Value) -> Result<Value> {
+        self.handle_with_rotation(login, method, data, None)
+    }
+
+    fn handle_with_rotation(
+        &self,
+        login: &mut Option<Login>,
+        method: &str,
+        data: Value,
+        rotation: Option<String>,
+    ) -> Result<Value> {
         if let Some(user) = login {
             match method {
                 "auth:logout" => {
@@ -150,7 +173,7 @@ impl Accounts {
         let mut verified = None;
         let mut previous = None;
         let id = match method {
-            "auth:resume" => {
+            "auth:resume" | "auth:prepareResume" => {
                 let key = data["token"].as_str().ok_or("请重新登录")?;
                 let digest = session_key(key);
                 let player = self
@@ -163,6 +186,9 @@ impl Accounts {
                     .optional()
                     .map_err(|_| UNAVAILABLE)?
                     .ok_or("请重新登录")?;
+                if method == "auth:prepareResume" {
+                    return Ok(json!({"nextToken": SaltString::generate(&mut OsRng).to_string()}));
+                }
                 previous = Some(digest);
                 player
             }
@@ -255,7 +281,7 @@ impl Accounts {
             _ => return Err("请先登录"),
         };
         let mut profile = self.profile(id)?;
-        let token = SaltString::generate(&mut OsRng).to_string();
+        let token = rotation.unwrap_or_else(|| SaltString::generate(&mut OsRng).to_string());
         let db = self.db()?;
         if let Some(hash) = verified {
             db.query_row(

@@ -42,6 +42,7 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
     });
 
     let mut login = None;
+    let mut prepared = None;
     let mut ctx: Option<ConnContext> = None;
 
     let mut window = tokio::time::Instant::now();
@@ -79,6 +80,25 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                 if env.msg_type == "ping" {
                     let ts = env.ts.unwrap_or(0);
                     let _ = out_tx.try_send(PongEnvelope::encode(ts));
+                    if let (Some(bound), Some(version)) =
+                        (&ctx, env.payload["stateVersion"].as_u64())
+                    {
+                        let Some(room) = state.get_room(&bound.room_code).await else {
+                            break;
+                        };
+                        if room
+                            .from_connection(
+                                conn_id,
+                                RoomCommand::Sync {
+                                    player_id: bound.player_id.clone(),
+                                    version,
+                                },
+                            )
+                            .is_err()
+                        {
+                            break;
+                        }
+                    }
                     continue;
                 }
 
@@ -105,7 +125,7 @@ pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                     } else {
                         state
                             .accounts
-                            .request(&mut login, env.msg_type, env.payload)
+                            .request(&mut login, env.msg_type, env.payload, &mut prepared)
                             .await
                     };
                     let _ = out_tx.try_send(match result {
@@ -180,11 +200,15 @@ async fn dispatch_envelope(
     if ctx.is_some()
         && matches!(
             msg_type.as_str(),
-            "room:create" | "room:join" | "room:reconnect"
+            "room:create" | "room:join" | "room:reconnect" | "room:recoverEntry"
         )
     {
         return req_id.map(|id| AckEnvelope::err(id, "请先离开当前房间"));
     }
+    let entry = payload
+        .get("entryKey")
+        .and_then(|v| v.as_str())
+        .map(str::to_owned);
     match msg_type.as_str() {
         "room:create" => {
             let parsed: Result<CreateRoomPayload, _> = serde_json::from_value(payload);
@@ -215,6 +239,9 @@ async fn dispatch_envelope(
 
             match rx.await {
                 Ok(Ok(data)) => {
+                    state
+                        .remember_entry(account_id, entry.as_deref(), &data)
+                        .await;
                     *ctx = Some(ConnContext {
                         room_code: data.room_code.clone(),
                         player_id: data.player_id.clone(),
@@ -229,19 +256,25 @@ async fn dispatch_envelope(
             }
         }
 
+        "room:current" => req_id.map(|id| {
+            let code = ctx.as_ref().map(|bound| &bound.room_code);
+            AckEnvelope::ok(id, Some(json!({"roomCode":code})))
+        }),
+        "room:list" => {
+            let rooms = state.list_rooms().await;
+            req_id
+                .map(|id| AckEnvelope::ok(id, Some(json!({"rooms":rooms,"supportsPassword":true}))))
+        }
         "room:quote" => {
             let code = payload["roomCode"].as_str().unwrap_or("");
-            let Some(room) = state.get_room(code).await else {
-                return req_id.map(|id| AckEnvelope::err(id, "房间号不存在或已关闭"));
-            };
-            let (tx, rx) = oneshot::channel();
-            let _ = room.send(RoomCommand::Quote { reply: tx });
-            match rx.await {
-                Ok((practice, amount)) => req_id.map(|id| {
-                    AckEnvelope::ok(id, Some(json!({"practice":practice,"initialChips":amount})))
-                }),
-                Err(_) => req_id.map(|id| AckEnvelope::err(id, "房间已关闭")),
-            }
+            let summary = state
+                .get_room(code)
+                .await
+                .and_then(|room| room.summary.borrow().clone());
+            req_id.map(|id| match summary {
+                Some(data) => AckEnvelope::ok(id, Some(json!(data))),
+                None => AckEnvelope::err(id, "房间号不存在或已关闭"),
+            })
         }
         "room:join" => {
             let parsed: Result<JoinRoomPayload, _> = serde_json::from_value(payload);
@@ -280,6 +313,9 @@ async fn dispatch_envelope(
 
             match rx.await {
                 Ok(Ok(data)) => {
+                    state
+                        .remember_entry(account_id, entry.as_deref(), &data)
+                        .await;
                     *ctx = Some(ConnContext {
                         room_code: data.room_code.clone(),
                         player_id: data.player_id.clone(),
@@ -291,12 +327,21 @@ async fn dispatch_envelope(
             }
         }
 
-        "room:reconnect" => {
-            let parsed: Result<ReconnectPayload, _> = serde_json::from_value(payload);
-            let payload = match parsed {
-                Ok(p) => p,
-                Err(e) => {
-                    return req_id.map(|id| AckEnvelope::err(id, format!("参数格式错误: {e}")))
+        "room:reconnect" | "room:recoverEntry" => {
+            let payload: ReconnectPayload = if msg_type == "room:recoverEntry" {
+                let Some(session) = state
+                    .recover_entry(account_id, entry.as_deref().unwrap_or(""))
+                    .await
+                else {
+                    return req_id.map(|id| AckEnvelope::err(id, "未找到入桌记录"));
+                };
+                session
+            } else {
+                match serde_json::from_value(payload) {
+                    Ok(p) => p,
+                    Err(e) => {
+                        return req_id.map(|id| AckEnvelope::err(id, format!("参数格式错误: {e}")))
+                    }
                 }
             };
             let Some(room) = state.get_room(&payload.room_code).await else {
@@ -364,6 +409,7 @@ async fn dispatch_envelope(
             let player_id = bound.player_id.clone();
             let (tx, rx) = oneshot::channel();
 
+            let turn_id = payload.get("turnId").and_then(|id| id.as_u64());
             let cmd = match other {
                 "room:start" => RoomCommand::StartGame {
                     player_id,
@@ -451,6 +497,7 @@ async fn dispatch_envelope(
                 },
                 "game:action" => match serde_json::from_value::<PlayerActionPayload>(payload) {
                     Ok(p) => RoomCommand::GameAction {
+                        turn_id,
                         player_id,
                         payload: p,
                         reply: tx,

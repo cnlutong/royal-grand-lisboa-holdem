@@ -848,3 +848,191 @@ fn action_presentation_precedes_turn_street_and_settlement() {
     assert!(room.tick(18000));
     assert_eq!(room.hand_number, 2);
 }
+
+fn network_player(room: &mut PokerRoom, seat: usize, now: u64) -> InternalPlayer {
+    room.add_player(
+        AddPlayerParams {
+            name: format!("P{seat}"),
+            avatar_id: 0,
+            character_id: None,
+            seat_index: Some(seat),
+            buy_in_amount: None,
+            is_host: seat == 0,
+            bot: None,
+        },
+        now,
+    )
+}
+
+#[test]
+fn untimed_disconnect_has_grace_then_folds_and_replacement_resumes() {
+    let mut room = PokerRoom::new("654321".into(), base_config(), unpaced_options());
+    let host = network_player(&mut room, 0, 0);
+    let guest = network_player(&mut room, 1, 0);
+    assert!(room.start_game(&host.id, 100).ok);
+    assert_eq!(room.acting_seat, Some(0));
+    assert!(room.disconnect_at(&host.id, 200));
+    assert_eq!(room.turn_deadline, Some(30200));
+    room.reconnect_player(&host.reconnect_token, 1000).unwrap();
+    assert_eq!(room.turn_deadline, None);
+    assert!(!room.tick(30200));
+    assert!(room.disconnect_at(&host.id, 31000));
+    assert!(room.tick(61000));
+    assert_eq!(room.street, Street::Showdown);
+    let due = room.next_hand_at.unwrap();
+    assert!(room.tick(due));
+    assert_eq!(room.next_hand_at, None);
+    let newcomer = network_player(&mut room, 2, due + 10);
+    assert!(room.tick(room.next_hand_at.unwrap()));
+    assert_eq!(room.hand_number, 2);
+    for id in [guest.id, newcomer.id] {
+        assert_eq!(room.get_player(&id).unwrap().cards.len(), 2);
+    }
+    assert!(room.get_player(&host.id).unwrap().cards.is_empty());
+}
+
+#[test]
+fn disconnect_before_turn_and_timed_reconnect_preserve_deadlines() {
+    for seconds in [0, 20] {
+        let cfg = RoomConfig {
+            turn_seconds: seconds,
+            ..base_config()
+        };
+        let mut room = PokerRoom::new("123456".into(), cfg, unpaced_options());
+        let host = network_player(&mut room, 0, 0);
+        let guest = network_player(&mut room, 1, 0);
+        assert!(room.start_game(&host.id, 0).ok);
+        room.disconnect_at(&guest.id, 50);
+        assert!(
+            room.handle_action(
+                &host.id,
+                PlayerActionPayload {
+                    action_type: PlayerActionType::Call,
+                    raise_to: None
+                },
+                100
+            )
+            .ok
+        );
+        assert_eq!(room.acting_seat, Some(1));
+        assert_eq!(
+            room.turn_deadline,
+            Some(if seconds == 0 { 30100 } else { 20100 })
+        );
+        room.reconnect_player(&guest.reconnect_token, 1000).unwrap();
+        assert_eq!(
+            room.turn_deadline,
+            if seconds == 0 { None } else { Some(20100) }
+        );
+    }
+}
+
+#[test]
+fn mixed_table_recovers_across_fifty_hands_with_bots_and_two_humans() {
+    let mut room = PokerRoom::new(
+        "744123".into(),
+        base_config(),
+        PokerRoomOptions {
+            pace_actions: true,
+            runout_step_ms: 10,
+            fixed_bot_think_ms: Some(5),
+            next_hand_delay_ms: Some(100),
+        },
+    )
+    .with_seed(65432);
+    let humans = [
+        network_player(&mut room, 0, 0),
+        network_player(&mut room, 1, 0),
+    ];
+    for _ in 0..3 {
+        room.add_bot(&humans[0].id, None, None, None, 0).unwrap();
+    }
+    assert!(room.start_game(&humans[0].id, 0).ok);
+    let mut now = 0;
+    let mut restored = 0;
+    let mut completed = 0;
+    for _ in 0..20_000 {
+        let s = room.get_snapshot_for(&humans[0].id);
+        let mut bought = 0;
+        let mut held = 0;
+        for player in s.seats.iter().flatten() {
+            bought += player.total_buy_in;
+            held += player.chips + player.pending_rebuy;
+            if s.street != Street::Showdown {
+                held += player.total_bet_this_hand;
+            }
+        }
+        assert_eq!(held, bought, "hand {}", s.hand_number);
+        if s.street == Street::Showdown {
+            completed += 1;
+            if completed == 50 {
+                break;
+            }
+            for human in &humans {
+                if room.get_player(&human.id).unwrap().chips == 0 {
+                    assert!(room.buy_chips(&human.id, 1000, now).ok);
+                }
+            }
+        }
+        if let Some(i @ 0..=1) = s.acting_seat {
+            let human = &humans[i];
+            let before = room.get_player(&human.id).unwrap().clone();
+            assert!(room.disconnect_at(&human.id, now));
+            now += 500;
+            let after = room.reconnect_player(&human.reconnect_token, now).unwrap();
+            restored += 1;
+            assert_eq!(before.cards, after.cards);
+            assert_eq!(before.chips, after.chips);
+            assert_eq!(room.turn_id, s.turn_id);
+            let action_type = if s.current_highest_bet > before.bet_this_street {
+                PlayerActionType::Call
+            } else {
+                PlayerActionType::Check
+            };
+            assert!(
+                room.handle_action(
+                    &human.id,
+                    PlayerActionPayload {
+                        action_type,
+                        raise_to: None
+                    },
+                    now
+                )
+                .ok
+            );
+        } else {
+            now = room.next_wakeup_ms().expect("mixed game stalled");
+            room.tick(now);
+        }
+    }
+    assert_eq!(completed, 50);
+    assert!(restored >= 50);
+}
+
+#[test]
+fn expired_seat_returns_paused_table_to_waiting() {
+    let mut room = PokerRoom::new("654321".into(), base_config(), unpaced_options());
+    let host = network_player(&mut room, 0, 0);
+    let guest = network_player(&mut room, 1, 0);
+    assert!(room.start_game(&host.id, 0).ok);
+    room.disconnect_at(&guest.id, 10);
+    assert!(
+        room.handle_action(
+            &host.id,
+            PlayerActionPayload {
+                action_type: PlayerActionType::Fold,
+                raise_to: None
+            },
+            20
+        )
+        .ok
+    );
+    let due = room.next_hand_at.unwrap();
+    assert!(room.tick(due));
+    assert_eq!(room.next_hand_at, None);
+    assert!(!room.start_game(&host.id, due + 1).ok);
+    assert_eq!(room.street, Street::Showdown);
+    assert!(room.leave_room(&guest.id, due + 600000).ok);
+    assert!(room.tick(room.next_hand_at.unwrap()));
+    assert_eq!(room.street, Street::Waiting);
+}

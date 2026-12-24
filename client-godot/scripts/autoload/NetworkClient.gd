@@ -9,6 +9,7 @@ extends Node
 signal signed_out
 signal restoring_login(active: bool)
 signal login_restored
+signal room_entry_recovered
 signal room_restore_failed(reason: String)
 signal connected_to_server
 signal disconnected_from_server(reason: String)
@@ -22,6 +23,10 @@ const LAN_BEACON_PORT := 41234
 
 var account: Dictionary = {}
 var _token := ""
+var _restoring := false
+var _pending_entry := ""
+var _enter_request := 0
+var _enter_snapshot: Dictionary = {}
 var _ws := WebSocketPeer.new()
 var _state := WebSocketPeer.STATE_CLOSED
 var _url: String = ""
@@ -87,6 +92,7 @@ func disconnect_from_server() -> void:
 
 
 func _open_socket() -> void:
+	_restoring = false
 	_reconnecting = false
 	if _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		_ws.close()
@@ -118,7 +124,7 @@ func _process(delta: float) -> void:
 	_ws.poll()
 	var cur_state := _ws.get_ready_state()
 
-	if cur_state == WebSocketPeer.STATE_CONNECTING and Time.get_ticks_msec() - _last_rx_ms > 12000:
+	if cur_state in [WebSocketPeer.STATE_CONNECTING,WebSocketPeer.STATE_CLOSING] and Time.get_ticks_msec() - _last_rx_ms > 12000:
 		_ws = WebSocketPeer.new()
 		cur_state = WebSocketPeer.STATE_CLOSED
 	if cur_state == WebSocketPeer.STATE_OPEN:
@@ -126,7 +132,6 @@ func _process(delta: float) -> void:
 			_state = WebSocketPeer.STATE_OPEN
 			_last_rx_ms = Time.get_ticks_msec()
 			_ping_timer = 0.0
-			_reconnect_delay = 1.0
 			_restore_account()
 
 		while _ws.get_available_packet_count() > 0:
@@ -137,7 +142,10 @@ func _process(delta: float) -> void:
 		_ping_timer += delta
 		if _ping_timer >= PING_INTERVAL_SEC:
 			_ping_timer = 0.0
-			_send_raw({"type": "ping", "ts": Time.get_ticks_msec()})
+			var ping := {"type":"ping", "ts":Time.get_ticks_msec()}
+			if not _restoring and not GameState.room_code.is_empty() and GameState.snapshot.has("stateVersion"):
+				ping["payload"] = {"stateVersion":int(GameState.snapshot.stateVersion)}
+			_send_raw(ping)
 
 		if Time.get_ticks_msec() - _last_rx_ms > int(PONG_TIMEOUT_SEC * 1000.0):
 			_ws.close()
@@ -170,25 +178,26 @@ func _login_path() -> String:
 	return ProjectSettings.globalize_path("user://login-" + _url.sha256_text())
 
 
-func _save_login() -> void:
-	var path := _login_path()
+func _write_login(path: String, value: String) -> bool:
 	var temp := path + ".tmp"
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file:
 		if OS.has_feature("macos") or OS.has_feature("linux"):
 			FileAccess.set_unix_permissions(temp, 384) # 0600
-		file.store_string(_token)
+		file.store_string(value)
 		file.close()
-		if FileAccess.get_file_as_string(temp) == _token and DirAccess.rename_absolute(temp, path) == OK:
-			return
+		if FileAccess.get_file_as_string(temp) == value and DirAccess.rename_absolute(temp, path) == OK:
+			return true
 		DirAccess.remove_absolute(temp)
 	push_warning("无法保存登录状态")
+	return false
 
 
 func set_account(data: Dictionary) -> void:
 	if data.has("token"):
 		_token = str(data.token)
-		_save_login()
+		if _write_login(_login_path(), _token) and FileAccess.file_exists(_login_path()+".pending"):
+			DirAccess.remove_absolute(_login_path()+".pending")
 	elif account.is_empty() or account.accountId != data.accountId:
 		return
 	account = data.duplicate()
@@ -205,8 +214,10 @@ func set_account(data: Dictionary) -> void:
 
 
 func _clear_account(forget := true) -> void:
+	_pending_entry = ""
+	_restoring = false
 	if forget:
-		for path in [_login_path(), _login_path() + ".tmp"]:
+		for path in [_login_path(), _login_path() + ".tmp", _login_path()+".pending", _login_path()+".pending.tmp"]:
 			if FileAccess.file_exists(path):
 				DirAccess.remove_absolute(path)
 	restoring_login.emit(false)
@@ -249,13 +260,15 @@ func _restore_account() -> void:
 	if not _token.is_empty():
 		var socket := _ws
 		var token := _token
-		var res := await request("auth:resume", {"token": token})
-		if socket != _ws or token != _token:
+		_restoring = true
+		var res := await _resume_login(socket, token)
+		if socket != _ws or _token.is_empty():
 			return
 		if res.get("ok", false):
 			var cold_start := account.is_empty()
 			set_account(res["data"])
 			if cold_start:
+				_restoring = false
 				restoring_login.emit(false)
 				login_restored.emit()
 			else:
@@ -266,10 +279,55 @@ func _restore_account() -> void:
 			if is_ws_connected():
 				_ws.close()
 			return
+	if not is_ws_connected():
+		return
+	_restoring = false
+	_reconnect_delay = 1.0
 	connected_to_server.emit()
 
 
+func _resume_login(socket: WebSocketPeer, token: String) -> Dictionary:
+	# Keep both possible credentials until the server confirms the rotation.
+	var path := _login_path()
+	var pending := path + ".pending"
+	var current := token
+	var prep := await request("auth:prepareResume", {"token":current})
+	if socket != _ws or token != _token:
+		return {}
+	if prep.get("error","") == "请重新登录" and FileAccess.file_exists(pending):
+		current = FileAccess.get_file_as_string(pending).strip_edges()
+		prep = await request("auth:prepareResume", {"token":current})
+		if socket != _ws or token != _token:
+			return {}
+		if prep.get("ok",false):
+			if not _write_login(path,current):
+				return {"ok":false,"error":"无法保存登录状态"}
+			_token = current
+	if prep.get("ok",false):
+		if not _write_login(pending,str(prep.data.nextToken)):
+			return {"ok":false,"error":"无法保存登录状态"}
+	elif prep.get("error","") != "请先登录":
+		return prep
+	return await request("auth:resume", {"token":current})
+
+
 func _try_auto_rejoin_if_needed() -> void:
+	if not _pending_entry.is_empty() and GameState.room_code.is_empty():
+		var socket := _ws
+		var recovery := await request("room:recoverEntry",{"entryKey":_pending_entry})
+		if socket != _ws or not is_ws_connected():
+			return
+		if recovery.get("ok",false):
+			var data: Dictionary = recovery.data
+			_pending_entry = ""
+			GameState.set_session(data.roomCode,data.playerId,data.reconnectToken,data.snapshot)
+			room_entry_recovered.emit()
+		elif recovery.get("error","") in ["请求超时","发送消息失败"]:
+			_ws.close()
+		else:
+			_pending_entry = ""
+			room_restore_failed.emit("未能恢复入桌，请重新选择房间")
+		return
 	if GameState.room_code.is_empty():
 		return
 	if AppSettings.last_room_code != GameState.room_code or AppSettings.last_reconnect_token.is_empty():
@@ -279,17 +337,18 @@ func _try_auto_rejoin_if_needed() -> void:
 
 
 func _rejoin_async() -> void:
+	var socket := _ws
 	var code := GameState.room_code
 	var res := await request("room:reconnect", {
 		"roomCode": AppSettings.last_room_code,
 		"reconnectToken": AppSettings.last_reconnect_token,
 	})
-	if not is_ws_connected() or GameState.room_code != code:
+	if socket != _ws or not is_ws_connected() or GameState.room_code != code:
 		return
 	if bool(res.get("ok", false)):
 		var data: Dictionary = res["data"]
 		GameState.set_session(code, str(data["playerId"]), str(data["reconnectToken"]), data["snapshot"])
-	elif res.get("error", "") == "请求超时":
+	elif res.get("error", "") not in ["房间不存在","房间号不存在或已关闭","重连凭证已失效","房间已关闭"]:
 		_ws.close()
 	else:
 		GameState.clear_room()
@@ -306,6 +365,16 @@ func request(msg_type: String, payload: Dictionary = {}) -> Dictionary:
 	if not is_ws_connected():
 		return {"ok": false, "error": "尚未连接到服务器"}
 
+	if _restoring and msg_type not in ["auth:prepareResume","auth:resume","room:reconnect","room:recoverEntry"]:
+		return {"ok":false,"error":"正在恢复连接，请稍候"}
+	var socket := _ws
+	var entering := msg_type in ["room:create","room:join","room:reconnect","room:recoverEntry"]
+	if entering and _enter_request != 0:
+		return {"ok":false,"error":"正在进入牌桌，请稍候"}
+	var new_entry := msg_type in ["room:create","room:join"]
+	if new_entry:
+		payload = payload.duplicate()
+		payload["entryKey"] = Crypto.new().generate_random_bytes(32).hex_encode()
 	_req_seq += 1
 	var req_id := _req_seq
 	var entry := {
@@ -324,9 +393,32 @@ func request(msg_type: String, payload: Dictionary = {}) -> Dictionary:
 		_pending.erase(req_id)
 		return {"ok": false, "error": "发送消息失败"}
 
+	if new_entry:
+		_pending_entry = payload.entryKey
+	if entering:
+		_enter_request = req_id
+		_enter_snapshot = {}
 	while not bool(entry["done"]):
 		await get_tree().process_frame
 
+	if new_entry and entry.result.has("reqId") and _pending_entry == payload.entryKey:
+		_pending_entry = ""
+	if entering and _enter_request == req_id:
+		_enter_request = 0
+		var result: Dictionary = entry.result
+		if result.get("ok",false):
+			var data: Dictionary = result.data
+			if _enter_snapshot.get("roomCode") == data.roomCode and _enter_snapshot.get("myPlayerId") == data.playerId:
+				data.snapshot = _enter_snapshot
+		_enter_snapshot = {}
+	if entry.result.get("error","") == "请求超时" and socket == _ws and is_ws_connected():
+		if msg_type == "room:leave":
+			# Check the binding instead of replaying an uncertain leave in the next hand.
+			var probe := await request("room:current")
+			if socket == _ws and probe.get("ok",false) and probe.data.get("roomCode") == null:
+				return {"ok":true}
+		if socket == _ws and msg_type in ["room:leave","room:buyChips","room:sit","room:stand","game:action","room:start"]:
+			_ws.close()
 	return entry["result"]
 
 
@@ -349,10 +441,21 @@ func _handle_text_message(txt: String) -> void:
 	var t := str(msg.get("type", ""))
 	if t == "pong":
 		return
+	if t == "room:replaced":
+		_pending_entry = ""
+		GameState.clear_room()
+		_ws.close()
+		room_restore_failed.emit("牌桌已在另一连接恢复")
+		return
 	if t == "room:state":
 		var snap: Variant = msg.get("payload", {})
 		if snap is Dictionary:
-			room_state_received.emit(snap)
+			if _enter_request != 0:
+				_enter_snapshot = snap
+			elif not GameState.room_code.is_empty() and snap.get("roomCode") == GameState.room_code and snap.get("myPlayerId") == GameState.my_player_id:
+				if snap.has("stateVersion") and int(snap.stateVersion) <= int(GameState.snapshot.get("stateVersion",-1)):
+					return
+				room_state_received.emit(snap)
 
 
 func _check_request_timeouts() -> void:
@@ -363,6 +466,8 @@ func _check_request_timeouts() -> void:
 		if now - int(entry["sent_at"]) > int(REQUEST_TIMEOUT_SEC * 1000.0):
 			expired.append(int(rid))
 	for rid in expired:
+		if rid == _enter_request:
+			_ws.close()
 		var entry: Dictionary = _pending[rid]
 		_pending.erase(rid)
 		entry["result"] = {"ok": false, "error": "请求超时"}
@@ -370,6 +475,8 @@ func _check_request_timeouts() -> void:
 
 
 func _fail_all_pending(reason: String) -> void:
+	_enter_request = 0
+	_enter_snapshot = {}
 	for rid in _pending.keys():
 		var entry: Dictionary = _pending[rid]
 		entry["result"] = {"ok": false, "error": reason}
