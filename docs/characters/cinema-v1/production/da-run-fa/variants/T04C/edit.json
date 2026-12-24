@@ -1,0 +1,13 @@
+{
+  "detail": null,
+  "source": "variants/T04C/master.mp4",
+  "source_in": 0,
+  "source_out": 2.55,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 90,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": true,
+  "preview": "clean.mp4"
+}

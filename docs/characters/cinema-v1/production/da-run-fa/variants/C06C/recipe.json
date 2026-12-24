@@ -1,0 +1,17 @@
+{
+  "id": "C06C",
+  "event": "大赢",
+  "actor": "da-run-fa",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V46",
+  "text": "老友，这手可真够贵的！",
+  "music": "M04",
+  "refs": [
+    "docs/characters/cinema-v1/portraits/04.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/da-run-fa/voice-mimo-full/V46.wav"
+}

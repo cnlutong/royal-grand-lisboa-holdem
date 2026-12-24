@@ -1,0 +1,13 @@
+{
+  "detail": null,
+  "source": "variants/C06E/master.mp4",
+  "source_in": 0,
+  "source_out": 4.458333,
+  "voice_ms": 175,
+  "voice_tempo": 1,
+  "frames": 72,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C06E.mp4"
+}

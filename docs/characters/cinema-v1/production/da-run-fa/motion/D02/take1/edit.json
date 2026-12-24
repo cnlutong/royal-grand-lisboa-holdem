@@ -1,0 +1,11 @@
+{
+  "source": "motion/D02/master.mp4",
+  "source_in": 0.0,
+  "source_out": 4.65,
+  "voice_ms": 0,
+  "voice_tempo": 1,
+  "frames": 180,
+  "fps": 30,
+  "loop_overlap": 0.3,
+  "preview": "clean.mp4"
+}

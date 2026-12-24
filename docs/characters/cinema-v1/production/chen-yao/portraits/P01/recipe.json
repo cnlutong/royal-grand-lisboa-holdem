@@ -1,0 +1,10 @@
+{
+  "actor": "chen-yao",
+  "art": "P01",
+  "voice": "V02",
+  "text": "您来得正好。",
+  "music": "M01",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

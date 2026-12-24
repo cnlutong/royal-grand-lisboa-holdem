@@ -1,0 +1,18 @@
+{
+  "id": "T05D",
+  "event": "过牌",
+  "actor": "chen-yao",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 0.6,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/standard/chen-yao/04.png",
+    "docs/characters/cinema-v1/production/chen-yao/frames/T05.png"
+  ],
+  "audio": null
+}

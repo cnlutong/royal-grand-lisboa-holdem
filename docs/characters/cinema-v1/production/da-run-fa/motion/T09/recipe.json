@@ -1,0 +1,16 @@
+{
+  "id": "T09",
+  "seconds": 3,
+  "length": 1,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/production/da-run-fa/frames/T09.png",
+    "docs/characters/cinema-v1/portraits/04.png"
+  ],
+  "audio": null,
+  "model": "ME-MiniMax-H3-768P"
+}

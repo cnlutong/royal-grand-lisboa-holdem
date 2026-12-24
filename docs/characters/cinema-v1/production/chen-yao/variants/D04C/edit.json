@@ -1,0 +1,13 @@
+{
+  "detail": null,
+  "source": "variants/D04C/master.mp4",
+  "source_in": 0,
+  "source_out": 4.458333,
+  "voice_ms": 175,
+  "voice_tempo": 1,
+  "frames": 120,
+  "fps": 30,
+  "loop_overlap": 0.3,
+  "reverse_return": false,
+  "preview": "clean.mp4"
+}

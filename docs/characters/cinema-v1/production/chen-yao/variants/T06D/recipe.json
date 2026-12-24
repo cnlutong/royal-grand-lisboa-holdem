@@ -1,0 +1,17 @@
+{
+  "id": "T06D",
+  "event": "跟注",
+  "actor": "chen-yao",
+  "model": "ME-MiniMax-H3-768P",
+  "seconds": 3,
+  "length": 0.8,
+  "ratio": "1:1",
+  "loop": false,
+  "voice": null,
+  "text": null,
+  "music": null,
+  "refs": [
+    "docs/characters/cinema-v1/portraits/03.png"
+  ],
+  "audio": null
+}

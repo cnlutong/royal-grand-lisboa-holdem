@@ -1,0 +1,10 @@
+{
+  "actor": "da-run-fa",
+  "art": "P02",
+  "voice": "V03",
+  "text": "买卖好谈。",
+  "music": "M02",
+  "delay": 0.35,
+  "seconds": 4,
+  "model": "ME-MiniMax-H3-768P"
+}

@@ -1,0 +1,12 @@
+{
+  "source": "variants/C05B/master.mp4",
+  "source_in": 0,
+  "source_out": 2.45,
+  "voice_ms": 90,
+  "voice_tempo": 1,
+  "frames": 39,
+  "fps": 30,
+  "loop_overlap": 0,
+  "reverse_return": false,
+  "preview": "C05B.mp4"
+}

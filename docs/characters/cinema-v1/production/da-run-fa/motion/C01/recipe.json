@@ -1,0 +1,15 @@
+{
+  "id": "C01",
+  "seconds": 4,
+  "length": 3.8,
+  "ratio": "16:9",
+  "loop": false,
+  "voice": "V05",
+  "text": "借个座，老友。",
+  "music": "M02",
+  "refs": [
+    "docs/characters/cinema-v1/portraits/04.png"
+  ],
+  "audio": "docs/characters/cinema-v1/production/da-run-fa/voice-mimo-full/V05.wav",
+  "model": "ME-MiniMax-H3-768P"
+}
