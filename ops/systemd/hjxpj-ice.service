@@ -1,0 +1,16 @@
+[Unit]
+Description=Renew LiveKit ICE mappings
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hjvoice
+RuntimeDirectory=hjxpj-ice
+RuntimeDirectoryPreserve=yes
+ExecStart=/opt/hjxpj/bin/livekit-ports.sh
+ExecStartPost=+/bin/sh -c "if test -f /run/hjxpj-ice/active.env && ! cmp -s /run/hjxpj-ice/active.env /run/hjxpj-ice/node.env; then systemctl --no-block try-restart hjxpj-livekit.service; fi"
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

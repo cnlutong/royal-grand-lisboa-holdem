@@ -95,3 +95,14 @@ python3 scripts/test-voice-reconnect.py
 - 自建时按 [部署指南](https://docs.livekit.io/transport/self-hosting/deployment/) 和 [端口说明](https://docs.livekit.io/transport/self-hosting/ports-firewall/) 核对可信证书、ICE 和 TURN。默认信令端口 7880 放在 TLS 代理后。核对媒体 UDP 50000–60000 或配置的 UDP 复用端口，以及 TCP 7881。只有游戏 WebSocket 或信令连通无法证明双向音频可用。在限制 UDP 的网络上验证 TURN/TLS 回退。
 - [LiveKit 默认重连流程](https://docs.livekit.io/intro/basics/connect/) 支持自动恢复。游戏会话与座位仍有效时，交给 SDK 执行信令恢复、ICE 重启或完整重连。收到重连事件时停止采集、取消待处理的授权，恢复后保持按键模式。插件重复发出 connected 时复用原有本地音轨，完整重连由 SDK 重新发布。离桌、频道更换、游戏连接断开或切后台仍走原有退出逻辑。需要在 Wi-Fi 和蜂窝网络间切换，实测恢复时长和首句是否丢失。
 - 客户端使用 [NodotProject 社区插件](https://github.com/NodotProject/godot-livekit#android-and-ios)。按 [Godot 音频输入说明](https://docs.godotengine.org/en/stable/classes/class_projectsettings.html#class-projectsettings-property-audio-driver-enable-input) 验收权限。系统禁止录音时可能只返回静音，不能用图标或播放状态证明对方能听见。
+
+## 公测服的自建语音
+
+公测服使用带仓库补丁的 LiveKit 1.14.1。先在 Linux amd64 上用 `scripts/build-livekit-server.sh` 构建，或在通过测试后将最后一步改为 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly -buildvcs=false -trimpath -o livekit-server ./cmd/server` 交叉编译。
+
+- 将二进制和 `ops/livekit-ports.sh` 安装到 `/opt/hjxpj/bin/`，文件名分别为 `livekit-server` 和 `livekit-ports.sh`。安装 Ubuntu 的 miniupnpc、iproute2 和 python3，创建无登录权限的系统用户 hjvoice。
+- 将 `ops/livekit.yaml` 安装到 `/etc/hjxpj-voice/livekit.yaml`。仅在服务器生成随机的 API Key 和 API Secret，写入同目录下的 keys.yaml，属主 hjvoice，权限 0600。游戏服务用同一组密钥，配置在 root 专用的 `/etc/hjxpj/livekit.env`，权限 0600。禁止将这两个文件复制到仓库或网站。
+- Cloudflare Tunnel 仅将语音域名的 `^/rtc(/v1)?(/validate)?$` 路由到 `http://127.0.0.1:7880`。游戏端使用 `LIVEKIT_URL=wss://voice.hjxpj.win`。管理接口不对外提供。信令经过隧道，媒体通过 ICE 直连，语音参与者能看到公网地址。
+- 将 ops/systemd 中的 hjxpj-ice.service、hjxpj-ice.timer 和 hjxpj-livekit.service 安装到 /etc/systemd/system。执行 `systemctl daemon-reload` 和 `systemctl enable --now hjxpj-ice.timer hjxpj-livekit.service`。默认网关必须支持 UPnP 并持有公网 IPv4。每五分钟续租 UDP 7882 和 TCP 7881，租期一小时。公网地址变化会重启 LiveKit，正在通话的用户需重新连接。未配置 TURN/TLS，限制直连的网络可能无法通话。
+- 用 `systemctl show -p Result hjxpj-ice.service` 检查续租结果，正常时该 oneshot 单元运行结束后是 inactive。用 `upnpc -l` 核对两条 HJXPJ LiveKit 规则。用隔离的游戏进程和内存数据库运行本页的语音测试，确认收到非静音音频，再在无活跃房间时重启游戏服务。
+- 停用时先移走游戏服务的 livekit.env 并重启游戏服务，然后执行 `systemctl disable --now hjxpj-ice.timer hjxpj-livekit.service`。映射会在租期结束后失效。若需立即清理，先确认规则的目标仍是本机，再执行 `upnpc -d 7882 UDP` 和 `upnpc -d 7881 TCP`。

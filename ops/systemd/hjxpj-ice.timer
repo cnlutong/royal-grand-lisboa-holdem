@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew one-hour LiveKit leases and check the WAN address
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=5min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

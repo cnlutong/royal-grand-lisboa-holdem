@@ -1,0 +1,23 @@
+[Unit]
+Description=HJXPJ LiveKit table voice
+After=network-online.target hjxpj-ice.service
+Wants=network-online.target hjxpj-ice.service
+
+[Service]
+User=hjvoice
+EnvironmentFile=/run/hjxpj-ice/node.env
+ReadWritePaths=/run/hjxpj-ice
+ExecStartPre=/bin/cp /run/hjxpj-ice/node.env /run/hjxpj-ice/active.env
+ExecStart=/opt/hjxpj/bin/livekit-server --config /etc/hjxpj-voice/livekit.yaml --node-ip ${LIVEKIT_NODE_IP}
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+LimitNOFILE=65536
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
