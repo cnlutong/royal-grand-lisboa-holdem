@@ -96,10 +96,16 @@ func _ready() -> void:
 	check(table._closeup.image.material.get_shader_parameter("framing")==framing.framing(CinemaCast.cast["1"].slug,"T07"),"normal action framing")
 	check(table._closeup.action.text=="下注" and table._closeup.seat_face==pod._portrait,"bet attribution")
 	check(is_equal_approx(table._closeup.image.material.get_shader_parameter("aspect"),1.0),"square ratio")
-	await get_tree().create_timer(.69).timeout
+	check(CinemaCast.duration==2.0,"ordinary bet gets two seconds")
+	await get_tree().create_timer(1.42).timeout
 	check(table._closeup.visible and not CinemaCast.movie.is_playing() and not CinemaCast.movie.paused,"short bet holds its final pose")
 	await get_tree().create_timer(.48).timeout
 	check(not table._closeup.visible and not CinemaCast.movie.paused,"pose releases before next turn")
+	GameState.snapshot.presentingSeat=0
+	GameState.snapshot.presentationDurationMs=3000
+	check(fx.play_action(me,"T08") and CinemaCast.duration==3.0,"large raise fallback uses server window")
+	GameState.snapshot.erase("presentationDurationMs")
+	GameState.snapshot.erase("presentingSeat")
 	for action in ["check","call","raise","fold"]:
 		fx._on_player_acted(me,action,10)
 		check(CinemaCast.mode=="action" and CinemaCast.target==table and not table._closeup.action.text.is_empty(),action)
@@ -114,7 +120,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(dealer.take.is_empty() and CinemaCast.mode=="action","next player takes over from dealer")
 	fx._on_allin(me,800)
-	check(CinemaCast.mode=="film" and CinemaCast.active.begins_with("C03"),"allin started")
+	check(CinemaCast.mode=="film" and CinemaCast.active.begins_with("C03") and CinemaCast.duration==3.0,"three second allin")
 	check(not dealer.perform("river") and CinemaCast.mode=="film","dealer cannot interrupt all-in")
 	check(CinemaCast.movie.get_parent()==CinemaCast and not table._closeup.visible,"no floating frame during decode")
 	await get_tree().create_timer(.45).timeout

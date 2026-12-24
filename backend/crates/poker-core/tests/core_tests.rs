@@ -813,23 +813,38 @@ fn action_presentation_precedes_turn_street_and_settlement() {
     assert_eq!(snap.presenting_seat, Some(0));
     assert_eq!((snap.acting_seat, snap.turn_deadline), (None, None));
     assert!(!room.handle_action(&ids[1], play(PlayerActionType::Check), 600).ok);
-    assert!(!room.tick(2299));
-    assert!(room.tick(2300));
-    assert_eq!(room.turn_deadline, Some(12300));
-    assert!(room.handle_action(&ids[1], play(PlayerActionType::Check), 2400).ok);
+    assert_eq!(snap.presentation_duration_ms, Some(2000));
+    assert!(!room.tick(2499));
+    assert!(room.tick(2500));
+    assert_eq!(room.turn_deadline, Some(12500));
+    assert_eq!(room.get_snapshot_for(&ids[1]).presentation_duration_ms, None);
+    assert!(room.handle_action(&ids[1], play(PlayerActionType::Check), 2600).ok);
+    assert!(!room.tick(4599));
     assert_eq!(room.street, Street::Preflop);
-    assert!(room.tick(3850));
+    assert!(room.tick(4600));
     assert_eq!(room.street, Street::Flop);
-    assert!(room.handle_action(&ids[1], play(PlayerActionType::Allin), 4000).ok);
-    assert!(!room.tick(6199));
-    assert!(room.tick(6200));
-    assert!(room.handle_action(&ids[0], play(PlayerActionType::Fold), 6500).ok);
+    let raise = |amount| PlayerActionPayload {
+        action_type: PlayerActionType::Raise,
+        raise_to: Some(amount),
+    };
+    assert!(room.handle_action(&ids[1], raise(100), 4700).ok);
+    assert!(!room.tick(6699));
+    assert!(room.tick(6700));
+    assert!(room.handle_action(&ids[0], raise(300), 6800).ok);
+    assert_eq!(room.get_snapshot_for(&ids[1]).presentation_duration_ms, Some(3000));
+    assert!(!room.tick(9799));
+    assert!(room.tick(9800));
+    assert!(room.handle_action(&ids[1], play(PlayerActionType::Allin), 9900).ok);
+    assert!(!room.tick(12899));
+    assert!(room.tick(12900));
+    assert!(room.handle_action(&ids[0], play(PlayerActionType::Fold), 13000).ok);
     assert!(room.next_hand_at.is_none());
-    assert!(room.tick(7950));
+    assert!(!room.tick(14999));
+    assert!(room.tick(15000));
     assert_eq!(room.street, Street::Showdown);
-    assert_eq!(room.next_hand_at, Some(10950));
-    assert!(!room.start_game(&ids[0], 8000).ok);
-    assert!(!room.tick(10949));
-    assert!(room.tick(10950));
+    assert_eq!(room.next_hand_at, Some(18000));
+    assert!(!room.start_game(&ids[0], 15100).ok);
+    assert!(!room.tick(17999));
+    assert!(room.tick(18000));
     assert_eq!(room.hand_number, 2);
 }

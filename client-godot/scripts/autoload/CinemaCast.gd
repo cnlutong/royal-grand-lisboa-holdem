@@ -137,9 +137,6 @@ func start(id: int, take: String, host: Control, context: String) -> bool:
 	mode = context
 	spec = next
 	duration = _shot_seconds(id,next)
-	# Play the motion at native speed, then hold the pose through the line.
-	if context=="action" and take in ["T05","T06","T07","T08","T09","T10"]:
-		duration = maxf(duration,1.55 if take=="T06" else 1.28)
 	elapsed = 0
 	voiced = false
 	if context!="action":
@@ -267,6 +264,13 @@ func _table_shot(id: int, event: String, host: Control, seat_data: Dictionary, k
 		if eligible.is_empty(): return false
 	var take: String = rotation.choose(str(id),event,hand,Time.get_ticks_msec(),false,eligible)
 	if take=="still" or not start(id,take,host,kind): return false
+	# Honor the server window even when a big action uses a fallback take.
+	if event in ["T05","T06","T07","T08","T09","T10","T11","C02","C03"]:
+		var window = GameState.snapshot.get("presentationDurationMs")
+		var seconds := 3.0 if event in ["C02","C03","T11"] else 2.0
+		if window != null and GameState.snapshot.get("presentingSeat")==seat_data.get("seatIndex"):
+			seconds = float(window)/1000.0
+		duration = maxf(duration,seconds)
 	host._closeup.begin(id,event,seat_data,host.cast_portrait(seat_data),take)
 	return true
 

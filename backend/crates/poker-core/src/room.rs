@@ -21,6 +21,15 @@ use crate::types::{
 };
 
 const DEFAULT_RUNOUT_STEP_MS: u64 = 2200;
+const ACTION_MS: u64 = 2000;
+const BIG_ACTION_MS: u64 = 3000;
+
+#[derive(Debug, Clone, Copy)]
+struct PresentedAction {
+    seat: usize,
+    duration_ms: u64,
+    due: u64,
+}
 const MAX_ACTION_LOG: usize = 30;
 pub const CHARACTER_COUNT: u8 = BOT_NAMES.len() as u8;
 const AVATAR_COUNT: u8 = 12;
@@ -187,7 +196,7 @@ pub struct PokerRoom {
 
     turn_timer: Option<TurnTimerState>,
     bot_timer: Option<BotTimerState>,
-    pending_action: Option<(u64, usize)>, // due time and last acting seat
+    pending_action: Option<PresentedAction>,
     runout_timer_ms: Option<u64>,
     next_hand_timer_ms: Option<u64>,
 
@@ -276,7 +285,7 @@ impl PokerRoom {
         [
             self.turn_timer.map(|t| t.deadline_ms),
             self.bot_timer.map(|t| t.fire_at_ms),
-            self.pending_action.map(|(due, _)| due),
+            self.pending_action.map(|action| action.due),
             self.runout_timer_ms,
             self.next_hand_timer_ms,
         ]
@@ -289,10 +298,10 @@ impl PokerRoom {
     pub fn tick(&mut self, now_ms: u64) -> bool {
         let mut changed = false;
 
-        if let Some((due, seat)) = self.pending_action {
-            if now_ms >= due {
+        if let Some(action) = self.pending_action {
+            if now_ms >= action.due {
                 self.pending_action = None;
-                self.advance_after_action(seat, now_ms);
+                self.advance_after_action(action.seat, now_ms);
                 changed = true;
             }
         }
@@ -1366,15 +1375,20 @@ impl PokerRoom {
             // Use the effective action (a call can put the player all-in).
             // Leave room for the longest table line and a short fade.
             let action = self.players_by_id[player_id].last_action.as_ref().unwrap();
-            let hold_ms = match action.action_type {
-                LastActionType::Allin => 2200,
-                LastActionType::Raise if action.amount.unwrap_or(0) >= 15 * self.config.big_blind => 2100,
-                LastActionType::Call => 1800,
-                _ => 1450,
+            let big_raise = action.action_type == LastActionType::Raise
+                && action.amount.unwrap_or(0) >= 15 * self.config.big_blind;
+            let duration_ms = if big_raise || action.action_type == LastActionType::Allin {
+                BIG_ACTION_MS
+            } else {
+                ACTION_MS
             };
             self.clear_turn_timer();
             self.acting_seat = None;
-            self.pending_action = Some((now_ms + hold_ms, acting_seat));
+            self.pending_action = Some(PresentedAction {
+                seat: acting_seat,
+                duration_ms,
+                due: now_ms + duration_ms,
+            });
         } else {
             self.advance_after_action(acting_seat, now_ms);
         }
@@ -1794,7 +1808,7 @@ impl PokerRoom {
                             if self.acted_player_ids.is_empty() {
                                 ms = ms.max(2200.0);
                             } else {
-                                ms = (ms - 1400.0).max(350.0);
+                                ms = (ms - ACTION_MS as f64).max(350.0);
                             }
                         }
                         ms.round() as u64
@@ -2140,7 +2154,8 @@ impl PokerRoom {
             dealer_seat: self.dealer_seat,
             sb_seat: self.sb_seat,
             bb_seat: self.bb_seat,
-            presenting_seat: self.pending_action.map(|(_, seat)| seat),
+            presenting_seat: self.pending_action.map(|action| action.seat),
+            presentation_duration_ms: self.pending_action.map(|action| action.duration_ms),
             acting_seat: self.acting_seat,
             turn_deadline: self.turn_deadline,
             turn_duration_ms: self.turn_duration_ms,

@@ -399,6 +399,8 @@ pub struct RoomSnapshot {
     pub bb_seat: Option<usize>,
     #[serde(default)]
     pub presenting_seat: Option<usize>,
+    #[serde(default)]
+    pub presentation_duration_ms: Option<u64>,
     pub acting_seat: Option<usize>,
     pub turn_deadline: Option<u64>,
     pub turn_duration_ms: Option<u64>,
