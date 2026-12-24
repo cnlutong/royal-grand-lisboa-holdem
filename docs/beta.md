@@ -62,13 +62,13 @@ npm test
 
 ## 发布包
 
-官网 Android 1.1.0 Beta 3 使用 versionCode 22。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.3.apk`、校验文件和 android.json。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
+官网 Android 1.1.0 Beta 3 使用 versionCode 22。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.3-arm64.apk`、校验文件和 android.json。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
 
 官网 APK 从版本码 22 起在登录前检查 https://hjxpj.win/android.json。未登录时先确认年龄。若本机保存了登录凭据，则先检查更新，再恢复登录。恢复成功直接进入首页，凭据失效或切换账号时再确认年龄。低于 minVersionCode 时必须安装新包，达到最低版本但低于最新版本时可稍后更新。检查失败须重试。版本码 21 仅支持可选提示，更早版本需手动更新。Google Play 和 iOS 不启用这一流程。
 
 后续发布时同步递增 Android 预设的 version/code 与 project.godot 的 config/apk_version_code，更新 version/name、config/version 和 ops/android-beta.sh 中的 APK 文件名。构建脚本核对包内版本，发布顺序见 website/README.md。
 
-在指定测试设备上使用 `adb -s <设备序列号> install -r client-godot/build/android/DP-1.1.0-beta.3.apk` 保留数据升级。若签名不匹配，先查证原证书，避免卸载丢失数据。
+在指定测试设备上使用 `adb -s <设备序列号> install -r client-godot/build/android/DP-1.1.0-beta.3-arm64.apk` 保留数据升级。若签名不匹配，先查证原证书，避免卸载丢失数据。
 
 Android 使用 arm64-v8a Release 构建，包名为 `com.royalgrandlisboa.holdem`。签名材料和使用说明位于本机私密目录，切勿将该目录打入安装包。后续更新沿用同一签名，每次提高版本号。iOS 导出 Xcode 工程后执行 `python3 ops/ios-plist.py <Info.plist路径>` 清理未使用的空权限声明，再通过 Xcode 构建。免签构建只用于编译检查。
 

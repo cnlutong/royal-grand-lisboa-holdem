@@ -16,7 +16,7 @@ fi
 node scripts/convert-voices-godot.mjs
 tmp=$(mktemp -d "$out/.export.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-apk=DP-1.1.0-beta.3.apk
+apk=DP-1.1.0-beta.3-arm64.apk
 code=$(sed -n 's/^config\/apk_version_code=//p' client-godot/project.godot)
 name=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' client-godot/project.godot)
 GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/docs/private/android-release.p12" \
