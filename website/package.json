@@ -1,0 +1,16 @@
+{
+  "name": "hjxpj-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/ma-shan-zheng": "5.3.2",
+    "@fontsource/noto-serif-sc": "5.3.2",
+    "astro": "7.5.3",
+    "qrcode": "1.5.4"
+  }
+}
