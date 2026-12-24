@@ -1,6 +1,7 @@
 ---
 import QRCode from "qrcode";
 import "../site.css";
+import Gallery from "../Gallery.astro";
 const url = Astro.site!.href;
 const invite = "https://www.hjxpj.win/";
 const qr = await QRCode.toDataURL(invite, {
@@ -17,26 +18,6 @@ const cast = [
   ["chen-yao", "陈瑶", "一世风华"],
   ["da-run-fa", "大润发", "纵横四海"],
   ["li-guorong", "李国荣", "香江明月"],
-];
-const features = [
-  [
-    "和好友坐上同一桌",
-    "在大厅创建房间，选择人数、盲注和初始筹码。把六位房间号发给好友，他们就能加入。",
-    "create",
-    "创建牌桌设置",
-  ],
-  [
-    "先和机器人练一手",
-    "点「快速开始」就能入座。练习桌使用独立筹码，试试不同的打法，不影响全局余额。",
-    "table",
-    "德州扑克牌桌",
-  ],
-  [
-    "选个角色上场",
-    "本页展示新版角色与牌桌预览。当前下载的 1.0.0 公测版可在形象馆选择角色、查看造型和试听台词。",
-    "characters",
-    "游戏角色馆",
-  ],
 ];
 const questions = [
   [
@@ -188,31 +169,7 @@ const questions = [
           </p>
         </div>
       </section>
-      <section id="intro">
-        <div class="intro wrap">
-        <div>
-          <h2>一串房间号<span class="comma">，</span><br class="wide" />好友就位</h2>
-          <div class="features">
-            {features.map(([heading, desc], i) => (
-              <details name="games" open={i === 0}>
-                <summary>
-                  {heading}
-                </summary>
-                <p>{desc}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-        <div class="showcase">
-          <div class="demo">
-            {features.map(([, , src, alt], i) => (
-              <img class="device" data-position={i} src={"/cinema/" + src + ".webp"}
-                alt={alt} loading="lazy" width="430" height="932" />
-            ))}
-          </div>
-        </div>
-        </div>
-      </section>
+      <Gallery />
       <section id="install" class="guide">
         <div class="wrap">
           <div class="share">
@@ -287,17 +244,6 @@ const questions = [
     <script>
       import { animateRain } from "../rain";
 
-      const panels =
-        document.querySelectorAll<HTMLDetailsElement>(".features details");
-      const screens = document.querySelectorAll<HTMLImageElement>(".demo img");
-      panels.forEach((panel, index) =>
-        panel.addEventListener("toggle", () => {
-          if (!panel.open) return;
-          screens.forEach((screen, i) => {
-            screen.dataset.position = String((i - index + screens.length) % screens.length);
-          });
-        }),
-      );
       const button =
         document.querySelector<HTMLButtonElement>(".share button")!;
       const link = document.querySelector<HTMLInputElement>(".share input")!;
