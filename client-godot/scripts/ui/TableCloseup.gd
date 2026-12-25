@@ -13,6 +13,7 @@ var image := TextureRect.new()
 var who := Style.label("",14,Style.IVORY)
 var action := Style.label("",34,Style.GOLD,UiTheme.font_brush())
 var seat_face: Control
+var reserve := ChipStackView.new()
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -23,6 +24,8 @@ func _init() -> void:
 	var lens := ShaderMaterial.new()
 	lens.shader = Lens
 	image.material = lens
+	add_child(reserve)
+	reserve.position = Vector2(260,157)
 	add_child(image)
 	for label in [who,action]:
 		label.clip_text = true
@@ -41,11 +44,18 @@ func fit_above(limit: float) -> void:
 
 func begin(id: int, event: String, seat: Dictionary, portrait: Control, take: String) -> void:
 	var slug: String = CinemaCast.cast[str(id)].slug
+	image.material.set_shader_parameter("table_strip", CinemaCast.table_mix)
 	image.material.set_shader_parameter("framing", Framing.framing(slug, take))
 	seat_face = portrait
 	var name_text := str(seat.get("name",Characters.get_fighter(id).name))
 	who.text = "你 · "+str(Characters.get_fighter(id).name) if seat.get("id","") == GameState.my_player_id and not GameState.my_player_id.is_empty() else name_text
 	action.text = ACTIONS.get(event,"")
+	reserve.hide()
+	if CinemaCast.table_mix and take=="C02":
+		# A large raise leaves a real bankroll, unlike an all-in.
+		reserve.set_stack(int(seat.get("chips",0)),11.0)
+	if CinemaCast.table_mix:
+		action.text = {"T07":"小注","C02":"大注","C07":"巨赢","T14":"惊讶","T16":"回神"}.get(take.left(3),action.text)
 
 func present(frame: Texture2D, weight: float) -> void:
 	if image.texture != frame:
@@ -53,8 +63,9 @@ func present(frame: Texture2D, weight: float) -> void:
 		image.material.set_shader_parameter("aspect", float(frame.get_width()) / maxf(1,frame.get_height()))
 	modulate.a = weight
 	var left := 21.0 - 8.0*(1.0-weight)
-	who.position = Vector2(left,92)
-	action.position = Vector2(left-2,113)
+	var top := 73.0 if CinemaCast.table_mix else 92.0
+	who.position = Vector2(left,top)
+	action.position = Vector2(left-2,top+21)
 	if is_instance_valid(seat_face): seat_face.emphasize(weight)
 	show()
 

@@ -92,9 +92,9 @@ func _on_snapshot(snap: Dictionary) -> void:
 		var me := _find_seat_by_id(snap, GameState.my_player_id)
 		var prev_me := _find_seat_by_id(_prev_snap, GameState.my_player_id)
 		if CinemaCast.has_actor(int(me.get("characterId",-1))) and me.get("hasShownCards", false) and not prev_me.get("hasShownCards", false):
-			AudioManager.play_sfx("reveal")
-			play_action(me,"T12")
-			AudioManager.bark(int(me.characterId), "reveal", 1.0, false)
+			if not play_action(me,"T12") or not CinemaCast.table_mix:
+				AudioManager.play_sfx("reveal")
+				AudioManager.bark(int(me.characterId), "reveal", 1.0, false)
 	_prev_snap = snap.duplicate(true)
 
 
@@ -106,12 +106,13 @@ func _on_hand_started(_hand_num: int) -> void:
 	_idle_at = Time.get_ticks_msec()+5000
 	var local_seat := GameState.get_my_seat()
 	_hand_gen += 1
-	if GameState.snapshot.get("street") == "preflop":
-		AudioManager.play_sfx("deal")
 	AudioManager.stop_all_voices()
-	if GameState.snapshot.get("street","preflop")=="preflop" and not _dealer_move("deal"):
-		if not local_seat.is_empty(): play_action(local_seat,"T02" if _hand_num%2 else "T03")
-		AudioManager.play_voice(Characters.DEALER_ID, "deal", 0.70, true)
+	if GameState.snapshot.get("street","preflop")=="preflop":
+		var dealing := _dealer_move("deal")
+		var waiting := not dealing and not local_seat.is_empty() and play_action(local_seat,"T02" if _hand_num%2 else "T03")
+		if not waiting or not CinemaCast.table_mix:
+			if GameState.snapshot.get("street") == "preflop": AudioManager.play_sfx("deal")
+			if not dealing: AudioManager.play_voice(Characters.DEALER_ID, "deal", 0.70, true)
 
 	# Deal two passes from the dealer to active seats.
 	var snap := GameState.snapshot
@@ -151,7 +152,11 @@ func _on_player_acted(seat_view: Dictionary, action_type: String, paid: int) -> 
 			if _raise_cue=="reraise": action="T09"
 			var blind := maxi(1,int(GameState.snapshot.get("config",{}).get("bigBlind",20)))
 			if amount>=15*blind and _film(seat_view,"C02"): action=""
-		if action!="": play_action(seat_view,action)
+		var started := action=="" or play_action(seat_view,action)
+		if started and CinemaCast.table_mix:
+			# The clip already includes both the line and physical chip sounds.
+			if table_fx and paid>0: table_fx.chips_fly(at, _pot_pos(), paid, 1)
+			return
 	var dealer_started := table_view != null and table_view._table_felt != null and table_view._table_felt.dealer.started==Engine.get_process_frames()
 	var can_interrupt := is_me and CinemaCast.mode != "film"
 	match action_type:
@@ -186,16 +191,16 @@ func _on_allin(seat_view: Dictionary, amount: int) -> void:
 	var s_idx := int(seat_view.get("seatIndex", 0))
 	var at := table_view.get_wager_origin(s_idx) if table_view else _seat_pos(s_idx)
 
-	AudioManager.play_wager("allin",amount)
 	Input.vibrate_handheld(65)
 
 	if table_fx: table_fx.chips_fly(at,_pot_pos(),amount,2)
 	if CinemaCast.has_actor(char_id):
-		if not _film(seat_view,"C03"):
-			play_action(seat_view,"T11")
-			if not GameState.is_my_turn() and CinemaCast.mode!="film":
-				AudioManager.short_allin(char_id)
-		return
+		var film := _film(seat_view,"C03")
+		var started := film or play_action(seat_view,"T11")
+		if started and CinemaCast.table_mix: return
+		if not film and not GameState.is_my_turn() and CinemaCast.mode!="film":
+			AudioManager.short_allin(char_id)
+	AudioManager.play_wager("allin",amount)
 
 func _find_seat_by_id(snap: Dictionary, pid: String) -> Dictionary:
 	for s in snap.get("seats", []):
@@ -243,10 +248,10 @@ func _on_showdown(results: Array, snap: Dictionary) -> void:
 	# Camera may follow another winner. Sound and signed amount stay local.
 	var bb := maxi(1, int(snap.get("config", {}).get("bigBlind", 20)))
 	var cue := settlement_cue(hero, results, bb) if not hero.is_empty() else ""
-	AudioManager.play_sfx(cue if cue else "payout")
 	if table_fx and cue:
 		table_fx.show_net(_pot_pos(), settlement_net(hero, results), cue in ["win3", "biglose", "bust"])
 	_cast_result(subject,results,snap)
+	if not CinemaCast.table_mix: AudioManager.play_sfx(cue if cue else "payout")
 	# A player performance takes priority. Avoid announcing a split across unequal side pots.
 	if CinemaCast.active.is_empty() and not AudioManager.is_voice_playing() and results.size()==1:
 		if winners.size()>1:
@@ -275,8 +280,8 @@ func _cast_result(subject: Dictionary, results: Array, snap: Dictionary) -> void
 	if event in ["C05","C08"]:
 		if not play_action(subject,event): AudioManager.bark(id,cue,.45,false)
 	elif not _film(subject,event):
-		play_action(subject,"T13" if cue.begins_with("win") else "T15")
-		AudioManager.bark(id,"win1" if cue.begins_with("win") else "lose",.65,false)
+		if not play_action(subject,"T13" if cue.begins_with("win") else "T15") or not CinemaCast.table_mix:
+			AudioManager.bark(id,"win1" if cue.begins_with("win") else "lose",.65,false)
 
 
 func _on_my_turn(snap: Dictionary) -> void:
@@ -300,6 +305,6 @@ func _on_my_turn(snap: Dictionary) -> void:
 		var turn := _turn_gen
 		get_tree().create_timer(3.0).timeout.connect(func():
 			if hand == _hand_gen and turn == _turn_gen and GameState.is_my_turn() and CinemaCast.mode != "film":
-				play_action(me,"T04")
-				AudioManager.bark(cid, "think", 0.6, false)
+				if not play_action(me,"T04") or not CinemaCast.table_mix:
+					AudioManager.bark(cid, "think", 0.6, false)
 		)

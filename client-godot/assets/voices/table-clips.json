@@ -1,0 +1,1740 @@
+{
+  "chen-yao": {
+    "C02": {
+      "path": "res://assets/cast/chen-yao/table/C02.ogv",
+      "seconds": 3.0
+    },
+    "C03": {
+      "path": "res://assets/cast/chen-yao/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "C03B": {
+      "path": "res://assets/cast/chen-yao/table/C03B.ogv",
+      "seconds": 3.0
+    },
+    "C03C": {
+      "path": "res://assets/cast/chen-yao/table/C03C.ogv",
+      "seconds": 3.0
+    },
+    "C03D": {
+      "path": "res://assets/cast/chen-yao/table/C03D.ogv",
+      "seconds": 3.0
+    },
+    "C03E": {
+      "path": "res://assets/cast/chen-yao/table/C03E.ogv",
+      "seconds": 3.0
+    },
+    "C03F": {
+      "path": "res://assets/cast/chen-yao/table/C03F.ogv",
+      "seconds": 3.0
+    },
+    "C05": {
+      "path": "res://assets/cast/chen-yao/table/C05.ogv",
+      "seconds": 2.0
+    },
+    "C05B": {
+      "path": "res://assets/cast/chen-yao/table/C05B.ogv",
+      "seconds": 2.7916666666666665
+    },
+    "C05C": {
+      "path": "res://assets/cast/chen-yao/table/C05C.ogv",
+      "seconds": 2.5
+    },
+    "C05D": {
+      "path": "res://assets/cast/chen-yao/table/C05D.ogv",
+      "seconds": 2.5
+    },
+    "C06": {
+      "path": "res://assets/cast/chen-yao/table/C06.ogv",
+      "seconds": 3.875
+    },
+    "C06B": {
+      "path": "res://assets/cast/chen-yao/table/C06B.ogv",
+      "seconds": 4.0
+    },
+    "C06C": {
+      "path": "res://assets/cast/chen-yao/table/C06C.ogv",
+      "seconds": 4.0
+    },
+    "C06D": {
+      "path": "res://assets/cast/chen-yao/table/C06D.ogv",
+      "seconds": 4.0
+    },
+    "C06E": {
+      "path": "res://assets/cast/chen-yao/table/C06E.ogv",
+      "seconds": 4.0
+    },
+    "C07": {
+      "path": "res://assets/cast/chen-yao/table/C07.ogv",
+      "seconds": 6.0
+    },
+    "C08": {
+      "path": "res://assets/cast/chen-yao/table/C08.ogv",
+      "seconds": 2.0
+    },
+    "C08B": {
+      "path": "res://assets/cast/chen-yao/table/C08B.ogv",
+      "seconds": 2.1666666666666665
+    },
+    "C08C": {
+      "path": "res://assets/cast/chen-yao/table/C08C.ogv",
+      "seconds": 2.5
+    },
+    "C08D": {
+      "path": "res://assets/cast/chen-yao/table/C08D.ogv",
+      "seconds": 2.5
+    },
+    "C09": {
+      "path": "res://assets/cast/chen-yao/table/C09.ogv",
+      "seconds": 3.0
+    },
+    "C09B": {
+      "path": "res://assets/cast/chen-yao/table/C09B.ogv",
+      "seconds": 4.0
+    },
+    "C09C": {
+      "path": "res://assets/cast/chen-yao/table/C09C.ogv",
+      "seconds": 4.0
+    },
+    "C09D": {
+      "path": "res://assets/cast/chen-yao/table/C09D.ogv",
+      "seconds": 4.0
+    },
+    "C09E": {
+      "path": "res://assets/cast/chen-yao/table/C09E.ogv",
+      "seconds": 4.0
+    },
+    "C10": {
+      "path": "res://assets/cast/chen-yao/table/C10.ogv",
+      "seconds": 5.166666666666667
+    },
+    "D04": {
+      "path": "res://assets/cast/chen-yao/table/D04.ogv",
+      "seconds": 4.0
+    },
+    "D04B": {
+      "path": "res://assets/cast/chen-yao/table/D04B.ogv",
+      "seconds": 4.0
+    },
+    "D04C": {
+      "path": "res://assets/cast/chen-yao/table/D04C.ogv",
+      "seconds": 4.0
+    },
+    "D04D": {
+      "path": "res://assets/cast/chen-yao/table/D04D.ogv",
+      "seconds": 4.0
+    },
+    "D04E": {
+      "path": "res://assets/cast/chen-yao/table/D04E.ogv",
+      "seconds": 4.0
+    },
+    "T01": {
+      "path": "res://assets/cast/chen-yao/table/T01.ogv",
+      "seconds": 2.2916666666666665
+    },
+    "T02": {
+      "path": "res://assets/cast/chen-yao/table/T02.ogv",
+      "seconds": 4.0
+    },
+    "T03": {
+      "path": "res://assets/cast/chen-yao/table/T03.ogv",
+      "seconds": 2.0
+    },
+    "T04": {
+      "path": "res://assets/cast/chen-yao/table/T04.ogv",
+      "seconds": 4.0
+    },
+    "T04B": {
+      "path": "res://assets/cast/chen-yao/table/T04B.ogv",
+      "seconds": 3.0
+    },
+    "T04C": {
+      "path": "res://assets/cast/chen-yao/table/T04C.ogv",
+      "seconds": 3.0
+    },
+    "T05": {
+      "path": "res://assets/cast/chen-yao/table/T05.ogv",
+      "seconds": 2.0
+    },
+    "T05B": {
+      "path": "res://assets/cast/chen-yao/table/T05B.ogv",
+      "seconds": 2.0
+    },
+    "T05C": {
+      "path": "res://assets/cast/chen-yao/table/T05C.ogv",
+      "seconds": 2.0
+    },
+    "T05D": {
+      "path": "res://assets/cast/chen-yao/table/T05D.ogv",
+      "seconds": 2.0
+    },
+    "T06": {
+      "path": "res://assets/cast/chen-yao/table/T06.ogv",
+      "seconds": 2.0
+    },
+    "T06B": {
+      "path": "res://assets/cast/chen-yao/table/T06B.ogv",
+      "seconds": 2.0
+    },
+    "T06C": {
+      "path": "res://assets/cast/chen-yao/table/T06C.ogv",
+      "seconds": 2.0
+    },
+    "T06D": {
+      "path": "res://assets/cast/chen-yao/table/T06D.ogv",
+      "seconds": 2.0
+    },
+    "T07": {
+      "path": "res://assets/cast/chen-yao/table/T07.ogv",
+      "seconds": 2.0
+    },
+    "T08": {
+      "path": "res://assets/cast/chen-yao/table/T08.ogv",
+      "seconds": 2.0
+    },
+    "T08B": {
+      "path": "res://assets/cast/chen-yao/table/T08B.ogv",
+      "seconds": 2.0
+    },
+    "T08C": {
+      "path": "res://assets/cast/chen-yao/table/T08C.ogv",
+      "seconds": 2.0
+    },
+    "T09": {
+      "path": "res://assets/cast/chen-yao/table/T09.ogv",
+      "seconds": 2.0
+    },
+    "T10": {
+      "path": "res://assets/cast/chen-yao/table/T10.ogv",
+      "seconds": 2.0
+    },
+    "T10B": {
+      "path": "res://assets/cast/chen-yao/table/T10B.ogv",
+      "seconds": 2.0
+    },
+    "T10C": {
+      "path": "res://assets/cast/chen-yao/table/T10C.ogv",
+      "seconds": 2.0
+    },
+    "T11": {
+      "path": "res://assets/cast/chen-yao/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "T12": {
+      "path": "res://assets/cast/chen-yao/table/T12.ogv",
+      "seconds": 2.0
+    },
+    "T13": {
+      "path": "res://assets/cast/chen-yao/table/T13.ogv",
+      "seconds": 2.3333333333333335
+    },
+    "T14": {
+      "path": "res://assets/cast/chen-yao/table/T14.ogv",
+      "seconds": 3.4166666666666665
+    },
+    "T15": {
+      "path": "res://assets/cast/chen-yao/table/T15.ogv",
+      "seconds": 2.7916666666666665
+    },
+    "T16": {
+      "path": "res://assets/cast/chen-yao/table/T16.ogv",
+      "seconds": 3.75
+    }
+  },
+  "da-run-fa": {
+    "C02": {
+      "path": "res://assets/cast/da-run-fa/table/C02.ogv",
+      "seconds": 3.0
+    },
+    "C03": {
+      "path": "res://assets/cast/da-run-fa/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "C03B": {
+      "path": "res://assets/cast/da-run-fa/table/C03B.ogv",
+      "seconds": 3.0
+    },
+    "C03C": {
+      "path": "res://assets/cast/da-run-fa/table/C03C.ogv",
+      "seconds": 3.0
+    },
+    "C03D": {
+      "path": "res://assets/cast/da-run-fa/table/C03D.ogv",
+      "seconds": 3.0
+    },
+    "C03E": {
+      "path": "res://assets/cast/da-run-fa/table/C03E.ogv",
+      "seconds": 3.0
+    },
+    "C03F": {
+      "path": "res://assets/cast/da-run-fa/table/C03F.ogv",
+      "seconds": 3.0
+    },
+    "C05": {
+      "path": "res://assets/cast/da-run-fa/table/C05.ogv",
+      "seconds": 2.0
+    },
+    "C05B": {
+      "path": "res://assets/cast/da-run-fa/table/C05B.ogv",
+      "seconds": 2.4583333333333335
+    },
+    "C05C": {
+      "path": "res://assets/cast/da-run-fa/table/C05C.ogv",
+      "seconds": 2.5
+    },
+    "C05D": {
+      "path": "res://assets/cast/da-run-fa/table/C05D.ogv",
+      "seconds": 2.5
+    },
+    "C06": {
+      "path": "res://assets/cast/da-run-fa/table/C06.ogv",
+      "seconds": 4.0
+    },
+    "C06B": {
+      "path": "res://assets/cast/da-run-fa/table/C06B.ogv",
+      "seconds": 4.0
+    },
+    "C06C": {
+      "path": "res://assets/cast/da-run-fa/table/C06C.ogv",
+      "seconds": 4.0
+    },
+    "C06D": {
+      "path": "res://assets/cast/da-run-fa/table/C06D.ogv",
+      "seconds": 4.0
+    },
+    "C06E": {
+      "path": "res://assets/cast/da-run-fa/table/C06E.ogv",
+      "seconds": 4.0
+    },
+    "C07": {
+      "path": "res://assets/cast/da-run-fa/table/C07.ogv",
+      "seconds": 6.0
+    },
+    "C08": {
+      "path": "res://assets/cast/da-run-fa/table/C08.ogv",
+      "seconds": 2.0
+    },
+    "C08B": {
+      "path": "res://assets/cast/da-run-fa/table/C08B.ogv",
+      "seconds": 2.1666666666666665
+    },
+    "C08C": {
+      "path": "res://assets/cast/da-run-fa/table/C08C.ogv",
+      "seconds": 2.5
+    },
+    "C08D": {
+      "path": "res://assets/cast/da-run-fa/table/C08D.ogv",
+      "seconds": 2.5
+    },
+    "C09": {
+      "path": "res://assets/cast/da-run-fa/table/C09.ogv",
+      "seconds": 3.75
+    },
+    "C09B": {
+      "path": "res://assets/cast/da-run-fa/table/C09B.ogv",
+      "seconds": 4.0
+    },
+    "C09C": {
+      "path": "res://assets/cast/da-run-fa/table/C09C.ogv",
+      "seconds": 4.0
+    },
+    "C09D": {
+      "path": "res://assets/cast/da-run-fa/table/C09D.ogv",
+      "seconds": 4.0
+    },
+    "C09E": {
+      "path": "res://assets/cast/da-run-fa/table/C09E.ogv",
+      "seconds": 4.0
+    },
+    "C10": {
+      "path": "res://assets/cast/da-run-fa/table/C10.ogv",
+      "seconds": 5.166666666666667
+    },
+    "D04": {
+      "path": "res://assets/cast/da-run-fa/table/D04.ogv",
+      "seconds": 4.0
+    },
+    "D04B": {
+      "path": "res://assets/cast/da-run-fa/table/D04B.ogv",
+      "seconds": 4.0
+    },
+    "D04C": {
+      "path": "res://assets/cast/da-run-fa/table/D04C.ogv",
+      "seconds": 4.0
+    },
+    "D04D": {
+      "path": "res://assets/cast/da-run-fa/table/D04D.ogv",
+      "seconds": 4.0
+    },
+    "D04E": {
+      "path": "res://assets/cast/da-run-fa/table/D04E.ogv",
+      "seconds": 4.0
+    },
+    "T01": {
+      "path": "res://assets/cast/da-run-fa/table/T01.ogv",
+      "seconds": 2.2916666666666665
+    },
+    "T02": {
+      "path": "res://assets/cast/da-run-fa/table/T02.ogv",
+      "seconds": 4.0
+    },
+    "T03": {
+      "path": "res://assets/cast/da-run-fa/table/T03.ogv",
+      "seconds": 2.0
+    },
+    "T04": {
+      "path": "res://assets/cast/da-run-fa/table/T04.ogv",
+      "seconds": 4.0
+    },
+    "T04B": {
+      "path": "res://assets/cast/da-run-fa/table/T04B.ogv",
+      "seconds": 3.0
+    },
+    "T04C": {
+      "path": "res://assets/cast/da-run-fa/table/T04C.ogv",
+      "seconds": 3.0
+    },
+    "T05": {
+      "path": "res://assets/cast/da-run-fa/table/T05.ogv",
+      "seconds": 2.0
+    },
+    "T05B": {
+      "path": "res://assets/cast/da-run-fa/table/T05B.ogv",
+      "seconds": 2.0
+    },
+    "T05C": {
+      "path": "res://assets/cast/da-run-fa/table/T05C.ogv",
+      "seconds": 2.0
+    },
+    "T05D": {
+      "path": "res://assets/cast/da-run-fa/table/T05D.ogv",
+      "seconds": 2.0
+    },
+    "T06": {
+      "path": "res://assets/cast/da-run-fa/table/T06.ogv",
+      "seconds": 2.0
+    },
+    "T06B": {
+      "path": "res://assets/cast/da-run-fa/table/T06B.ogv",
+      "seconds": 2.0
+    },
+    "T06C": {
+      "path": "res://assets/cast/da-run-fa/table/T06C.ogv",
+      "seconds": 2.0
+    },
+    "T06D": {
+      "path": "res://assets/cast/da-run-fa/table/T06D.ogv",
+      "seconds": 2.0
+    },
+    "T07": {
+      "path": "res://assets/cast/da-run-fa/table/T07.ogv",
+      "seconds": 2.0
+    },
+    "T08": {
+      "path": "res://assets/cast/da-run-fa/table/T08.ogv",
+      "seconds": 2.0
+    },
+    "T08B": {
+      "path": "res://assets/cast/da-run-fa/table/T08B.ogv",
+      "seconds": 2.0
+    },
+    "T08C": {
+      "path": "res://assets/cast/da-run-fa/table/T08C.ogv",
+      "seconds": 2.0
+    },
+    "T09": {
+      "path": "res://assets/cast/da-run-fa/table/T09.ogv",
+      "seconds": 2.0
+    },
+    "T10": {
+      "path": "res://assets/cast/da-run-fa/table/T10.ogv",
+      "seconds": 2.0
+    },
+    "T10B": {
+      "path": "res://assets/cast/da-run-fa/table/T10B.ogv",
+      "seconds": 2.0
+    },
+    "T10C": {
+      "path": "res://assets/cast/da-run-fa/table/T10C.ogv",
+      "seconds": 2.0
+    },
+    "T11": {
+      "path": "res://assets/cast/da-run-fa/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "T12": {
+      "path": "res://assets/cast/da-run-fa/table/T12.ogv",
+      "seconds": 2.0
+    },
+    "T13": {
+      "path": "res://assets/cast/da-run-fa/table/T13.ogv",
+      "seconds": 2.4583333333333335
+    },
+    "T14": {
+      "path": "res://assets/cast/da-run-fa/table/T14.ogv",
+      "seconds": 2.9166666666666665
+    },
+    "T15": {
+      "path": "res://assets/cast/da-run-fa/table/T15.ogv",
+      "seconds": 2.7083333333333335
+    },
+    "T16": {
+      "path": "res://assets/cast/da-run-fa/table/T16.ogv",
+      "seconds": 3.4583333333333335
+    }
+  },
+  "fukada": {
+    "C02": {
+      "path": "res://assets/cast/fukada/table/C02.ogv",
+      "seconds": 3.0
+    },
+    "C03": {
+      "path": "res://assets/cast/fukada/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "C03B": {
+      "path": "res://assets/cast/fukada/table/C03B.ogv",
+      "seconds": 3.0
+    },
+    "C03C": {
+      "path": "res://assets/cast/fukada/table/C03C.ogv",
+      "seconds": 3.0
+    },
+    "C03D": {
+      "path": "res://assets/cast/fukada/table/C03D.ogv",
+      "seconds": 3.0
+    },
+    "C03E": {
+      "path": "res://assets/cast/fukada/table/C03E.ogv",
+      "seconds": 3.0
+    },
+    "C03F": {
+      "path": "res://assets/cast/fukada/table/C03F.ogv",
+      "seconds": 3.0
+    },
+    "C05": {
+      "path": "res://assets/cast/fukada/table/C05.ogv",
+      "seconds": 2.5
+    },
+    "C05B": {
+      "path": "res://assets/cast/fukada/table/C05B.ogv",
+      "seconds": 2.5
+    },
+    "C05C": {
+      "path": "res://assets/cast/fukada/table/C05C.ogv",
+      "seconds": 2.5
+    },
+    "C05D": {
+      "path": "res://assets/cast/fukada/table/C05D.ogv",
+      "seconds": 2.5
+    },
+    "C06": {
+      "path": "res://assets/cast/fukada/table/C06.ogv",
+      "seconds": 4.0
+    },
+    "C06B": {
+      "path": "res://assets/cast/fukada/table/C06B.ogv",
+      "seconds": 4.0
+    },
+    "C06C": {
+      "path": "res://assets/cast/fukada/table/C06C.ogv",
+      "seconds": 4.0
+    },
+    "C06D": {
+      "path": "res://assets/cast/fukada/table/C06D.ogv",
+      "seconds": 4.0
+    },
+    "C06E": {
+      "path": "res://assets/cast/fukada/table/C06E.ogv",
+      "seconds": 3.0
+    },
+    "C07": {
+      "path": "res://assets/cast/fukada/table/C07.ogv",
+      "seconds": 6.0
+    },
+    "C08": {
+      "path": "res://assets/cast/fukada/table/C08.ogv",
+      "seconds": 2.5
+    },
+    "C08B": {
+      "path": "res://assets/cast/fukada/table/C08B.ogv",
+      "seconds": 2.5
+    },
+    "C08C": {
+      "path": "res://assets/cast/fukada/table/C08C.ogv",
+      "seconds": 2.5
+    },
+    "C08D": {
+      "path": "res://assets/cast/fukada/table/C08D.ogv",
+      "seconds": 2.5
+    },
+    "C09": {
+      "path": "res://assets/cast/fukada/table/C09.ogv",
+      "seconds": 4.0
+    },
+    "C09B": {
+      "path": "res://assets/cast/fukada/table/C09B.ogv",
+      "seconds": 3.0
+    },
+    "C09C": {
+      "path": "res://assets/cast/fukada/table/C09C.ogv",
+      "seconds": 3.0
+    },
+    "C09D": {
+      "path": "res://assets/cast/fukada/table/C09D.ogv",
+      "seconds": 3.0
+    },
+    "C09E": {
+      "path": "res://assets/cast/fukada/table/C09E.ogv",
+      "seconds": 3.0
+    },
+    "C10": {
+      "path": "res://assets/cast/fukada/table/C10.ogv",
+      "seconds": 5.0
+    },
+    "D04": {
+      "path": "res://assets/cast/fukada/table/D04.ogv",
+      "seconds": 4.0
+    },
+    "D04B": {
+      "path": "res://assets/cast/fukada/table/D04B.ogv",
+      "seconds": 4.0
+    },
+    "D04C": {
+      "path": "res://assets/cast/fukada/table/D04C.ogv",
+      "seconds": 4.0
+    },
+    "D04D": {
+      "path": "res://assets/cast/fukada/table/D04D.ogv",
+      "seconds": 4.0
+    },
+    "D04E": {
+      "path": "res://assets/cast/fukada/table/D04E.ogv",
+      "seconds": 4.0
+    },
+    "T01": {
+      "path": "res://assets/cast/fukada/table/T01.ogv",
+      "seconds": 2.5
+    },
+    "T02": {
+      "path": "res://assets/cast/fukada/table/T02.ogv",
+      "seconds": 4.0
+    },
+    "T03": {
+      "path": "res://assets/cast/fukada/table/T03.ogv",
+      "seconds": 2.0
+    },
+    "T04": {
+      "path": "res://assets/cast/fukada/table/T04.ogv",
+      "seconds": 4.0
+    },
+    "T04B": {
+      "path": "res://assets/cast/fukada/table/T04B.ogv",
+      "seconds": 3.0
+    },
+    "T04C": {
+      "path": "res://assets/cast/fukada/table/T04C.ogv",
+      "seconds": 3.0
+    },
+    "T05": {
+      "path": "res://assets/cast/fukada/table/T05.ogv",
+      "seconds": 2.0
+    },
+    "T05B": {
+      "path": "res://assets/cast/fukada/table/T05B.ogv",
+      "seconds": 2.0
+    },
+    "T05C": {
+      "path": "res://assets/cast/fukada/table/T05C.ogv",
+      "seconds": 2.0
+    },
+    "T05D": {
+      "path": "res://assets/cast/fukada/table/T05D.ogv",
+      "seconds": 2.0
+    },
+    "T06": {
+      "path": "res://assets/cast/fukada/table/T06.ogv",
+      "seconds": 2.0
+    },
+    "T06B": {
+      "path": "res://assets/cast/fukada/table/T06B.ogv",
+      "seconds": 2.0
+    },
+    "T06C": {
+      "path": "res://assets/cast/fukada/table/T06C.ogv",
+      "seconds": 2.0
+    },
+    "T06D": {
+      "path": "res://assets/cast/fukada/table/T06D.ogv",
+      "seconds": 2.0
+    },
+    "T07": {
+      "path": "res://assets/cast/fukada/table/T07.ogv",
+      "seconds": 2.0
+    },
+    "T07B": {
+      "path": "res://assets/cast/fukada/table/T07B.ogv",
+      "seconds": 2.0
+    },
+    "T07C": {
+      "path": "res://assets/cast/fukada/table/T07C.ogv",
+      "seconds": 2.0
+    },
+    "T08": {
+      "path": "res://assets/cast/fukada/table/T08.ogv",
+      "seconds": 2.0
+    },
+    "T08B": {
+      "path": "res://assets/cast/fukada/table/T08B.ogv",
+      "seconds": 2.0
+    },
+    "T08C": {
+      "path": "res://assets/cast/fukada/table/T08C.ogv",
+      "seconds": 2.0
+    },
+    "T08D": {
+      "path": "res://assets/cast/fukada/table/T08D.ogv",
+      "seconds": 2.0
+    },
+    "T09": {
+      "path": "res://assets/cast/fukada/table/T09.ogv",
+      "seconds": 2.0
+    },
+    "T09B": {
+      "path": "res://assets/cast/fukada/table/T09B.ogv",
+      "seconds": 2.0
+    },
+    "T10": {
+      "path": "res://assets/cast/fukada/table/T10.ogv",
+      "seconds": 2.0
+    },
+    "T10B": {
+      "path": "res://assets/cast/fukada/table/T10B.ogv",
+      "seconds": 2.0
+    },
+    "T10C": {
+      "path": "res://assets/cast/fukada/table/T10C.ogv",
+      "seconds": 2.0
+    },
+    "T10D": {
+      "path": "res://assets/cast/fukada/table/T10D.ogv",
+      "seconds": 2.0
+    },
+    "T11": {
+      "path": "res://assets/cast/fukada/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "T12": {
+      "path": "res://assets/cast/fukada/table/T12.ogv",
+      "seconds": 2.0
+    },
+    "T12B": {
+      "path": "res://assets/cast/fukada/table/T12B.ogv",
+      "seconds": 2.0
+    },
+    "T13": {
+      "path": "res://assets/cast/fukada/table/T13.ogv",
+      "seconds": 3.0
+    },
+    "T14": {
+      "path": "res://assets/cast/fukada/table/T14.ogv",
+      "seconds": 3.0
+    },
+    "T15": {
+      "path": "res://assets/cast/fukada/table/T15.ogv",
+      "seconds": 3.0
+    },
+    "T16": {
+      "path": "res://assets/cast/fukada/table/T16.ogv",
+      "seconds": 3.0
+    }
+  },
+  "li-guorong": {
+    "C02": {
+      "path": "res://assets/cast/li-guorong/table/C02.ogv",
+      "seconds": 3.0
+    },
+    "C03": {
+      "path": "res://assets/cast/li-guorong/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "C03B": {
+      "path": "res://assets/cast/li-guorong/table/C03B.ogv",
+      "seconds": 3.0
+    },
+    "C03C": {
+      "path": "res://assets/cast/li-guorong/table/C03C.ogv",
+      "seconds": 3.0
+    },
+    "C03D": {
+      "path": "res://assets/cast/li-guorong/table/C03D.ogv",
+      "seconds": 3.0
+    },
+    "C03E": {
+      "path": "res://assets/cast/li-guorong/table/C03E.ogv",
+      "seconds": 3.0
+    },
+    "C03F": {
+      "path": "res://assets/cast/li-guorong/table/C03F.ogv",
+      "seconds": 3.0
+    },
+    "C05": {
+      "path": "res://assets/cast/li-guorong/table/C05.ogv",
+      "seconds": 2.0
+    },
+    "C05B": {
+      "path": "res://assets/cast/li-guorong/table/C05B.ogv",
+      "seconds": 2.375
+    },
+    "C05C": {
+      "path": "res://assets/cast/li-guorong/table/C05C.ogv",
+      "seconds": 2.5
+    },
+    "C05D": {
+      "path": "res://assets/cast/li-guorong/table/C05D.ogv",
+      "seconds": 2.5
+    },
+    "C06": {
+      "path": "res://assets/cast/li-guorong/table/C06.ogv",
+      "seconds": 4.0
+    },
+    "C06B": {
+      "path": "res://assets/cast/li-guorong/table/C06B.ogv",
+      "seconds": 4.0
+    },
+    "C06C": {
+      "path": "res://assets/cast/li-guorong/table/C06C.ogv",
+      "seconds": 4.0
+    },
+    "C06D": {
+      "path": "res://assets/cast/li-guorong/table/C06D.ogv",
+      "seconds": 4.0
+    },
+    "C06E": {
+      "path": "res://assets/cast/li-guorong/table/C06E.ogv",
+      "seconds": 4.0
+    },
+    "C07": {
+      "path": "res://assets/cast/li-guorong/table/C07.ogv",
+      "seconds": 6.0
+    },
+    "C08": {
+      "path": "res://assets/cast/li-guorong/table/C08.ogv",
+      "seconds": 2.0
+    },
+    "C08B": {
+      "path": "res://assets/cast/li-guorong/table/C08B.ogv",
+      "seconds": 2.1666666666666665
+    },
+    "C08C": {
+      "path": "res://assets/cast/li-guorong/table/C08C.ogv",
+      "seconds": 2.5
+    },
+    "C08D": {
+      "path": "res://assets/cast/li-guorong/table/C08D.ogv",
+      "seconds": 2.5
+    },
+    "C09": {
+      "path": "res://assets/cast/li-guorong/table/C09.ogv",
+      "seconds": 4.0
+    },
+    "C09B": {
+      "path": "res://assets/cast/li-guorong/table/C09B.ogv",
+      "seconds": 4.0
+    },
+    "C09C": {
+      "path": "res://assets/cast/li-guorong/table/C09C.ogv",
+      "seconds": 4.0
+    },
+    "C09D": {
+      "path": "res://assets/cast/li-guorong/table/C09D.ogv",
+      "seconds": 4.0
+    },
+    "C09E": {
+      "path": "res://assets/cast/li-guorong/table/C09E.ogv",
+      "seconds": 4.0
+    },
+    "C10": {
+      "path": "res://assets/cast/li-guorong/table/C10.ogv",
+      "seconds": 5.166666666666667
+    },
+    "D04": {
+      "path": "res://assets/cast/li-guorong/table/D04.ogv",
+      "seconds": 4.0
+    },
+    "D04B": {
+      "path": "res://assets/cast/li-guorong/table/D04B.ogv",
+      "seconds": 4.0
+    },
+    "D04C": {
+      "path": "res://assets/cast/li-guorong/table/D04C.ogv",
+      "seconds": 4.0
+    },
+    "D04D": {
+      "path": "res://assets/cast/li-guorong/table/D04D.ogv",
+      "seconds": 4.0
+    },
+    "D04E": {
+      "path": "res://assets/cast/li-guorong/table/D04E.ogv",
+      "seconds": 4.0
+    },
+    "T01": {
+      "path": "res://assets/cast/li-guorong/table/T01.ogv",
+      "seconds": 2.2916666666666665
+    },
+    "T02": {
+      "path": "res://assets/cast/li-guorong/table/T02.ogv",
+      "seconds": 4.0
+    },
+    "T03": {
+      "path": "res://assets/cast/li-guorong/table/T03.ogv",
+      "seconds": 2.0
+    },
+    "T04": {
+      "path": "res://assets/cast/li-guorong/table/T04.ogv",
+      "seconds": 4.0
+    },
+    "T04B": {
+      "path": "res://assets/cast/li-guorong/table/T04B.ogv",
+      "seconds": 3.0
+    },
+    "T04C": {
+      "path": "res://assets/cast/li-guorong/table/T04C.ogv",
+      "seconds": 3.0
+    },
+    "T05": {
+      "path": "res://assets/cast/li-guorong/table/T05.ogv",
+      "seconds": 2.0
+    },
+    "T05B": {
+      "path": "res://assets/cast/li-guorong/table/T05B.ogv",
+      "seconds": 2.0
+    },
+    "T05C": {
+      "path": "res://assets/cast/li-guorong/table/T05C.ogv",
+      "seconds": 2.0
+    },
+    "T05D": {
+      "path": "res://assets/cast/li-guorong/table/T05D.ogv",
+      "seconds": 2.0
+    },
+    "T06": {
+      "path": "res://assets/cast/li-guorong/table/T06.ogv",
+      "seconds": 2.0
+    },
+    "T06B": {
+      "path": "res://assets/cast/li-guorong/table/T06B.ogv",
+      "seconds": 2.0
+    },
+    "T06C": {
+      "path": "res://assets/cast/li-guorong/table/T06C.ogv",
+      "seconds": 2.0
+    },
+    "T06D": {
+      "path": "res://assets/cast/li-guorong/table/T06D.ogv",
+      "seconds": 2.0
+    },
+    "T07": {
+      "path": "res://assets/cast/li-guorong/table/T07.ogv",
+      "seconds": 2.0
+    },
+    "T08": {
+      "path": "res://assets/cast/li-guorong/table/T08.ogv",
+      "seconds": 2.0
+    },
+    "T08B": {
+      "path": "res://assets/cast/li-guorong/table/T08B.ogv",
+      "seconds": 2.0
+    },
+    "T08C": {
+      "path": "res://assets/cast/li-guorong/table/T08C.ogv",
+      "seconds": 2.0
+    },
+    "T09": {
+      "path": "res://assets/cast/li-guorong/table/T09.ogv",
+      "seconds": 2.0
+    },
+    "T10": {
+      "path": "res://assets/cast/li-guorong/table/T10.ogv",
+      "seconds": 2.0
+    },
+    "T10B": {
+      "path": "res://assets/cast/li-guorong/table/T10B.ogv",
+      "seconds": 2.0
+    },
+    "T10C": {
+      "path": "res://assets/cast/li-guorong/table/T10C.ogv",
+      "seconds": 2.0
+    },
+    "T11": {
+      "path": "res://assets/cast/li-guorong/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "T12": {
+      "path": "res://assets/cast/li-guorong/table/T12.ogv",
+      "seconds": 2.0
+    },
+    "T13": {
+      "path": "res://assets/cast/li-guorong/table/T13.ogv",
+      "seconds": 2.6666666666666665
+    },
+    "T14": {
+      "path": "res://assets/cast/li-guorong/table/T14.ogv",
+      "seconds": 2.4583333333333335
+    },
+    "T15": {
+      "path": "res://assets/cast/li-guorong/table/T15.ogv",
+      "seconds": 2.5
+    },
+    "T16": {
+      "path": "res://assets/cast/li-guorong/table/T16.ogv",
+      "seconds": 3.4166666666666665
+    }
+  },
+  "shan-ya": {
+    "C02": {
+      "path": "res://assets/cast/shan-ya/table/C02.ogv",
+      "seconds": 3.0
+    },
+    "C03": {
+      "path": "res://assets/cast/shan-ya/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "C03B": {
+      "path": "res://assets/cast/shan-ya/table/C03B.ogv",
+      "seconds": 3.0
+    },
+    "C03C": {
+      "path": "res://assets/cast/shan-ya/table/C03C.ogv",
+      "seconds": 3.0
+    },
+    "C03D": {
+      "path": "res://assets/cast/shan-ya/table/C03D.ogv",
+      "seconds": 3.0
+    },
+    "C03E": {
+      "path": "res://assets/cast/shan-ya/table/C03E.ogv",
+      "seconds": 3.0
+    },
+    "C03F": {
+      "path": "res://assets/cast/shan-ya/table/C03F.ogv",
+      "seconds": 3.0
+    },
+    "C05": {
+      "path": "res://assets/cast/shan-ya/table/C05.ogv",
+      "seconds": 2.0
+    },
+    "C05B": {
+      "path": "res://assets/cast/shan-ya/table/C05B.ogv",
+      "seconds": 2.25
+    },
+    "C05C": {
+      "path": "res://assets/cast/shan-ya/table/C05C.ogv",
+      "seconds": 2.5
+    },
+    "C05D": {
+      "path": "res://assets/cast/shan-ya/table/C05D.ogv",
+      "seconds": 2.5
+    },
+    "C06": {
+      "path": "res://assets/cast/shan-ya/table/C06.ogv",
+      "seconds": 4.0
+    },
+    "C06B": {
+      "path": "res://assets/cast/shan-ya/table/C06B.ogv",
+      "seconds": 4.0
+    },
+    "C06C": {
+      "path": "res://assets/cast/shan-ya/table/C06C.ogv",
+      "seconds": 4.0
+    },
+    "C06D": {
+      "path": "res://assets/cast/shan-ya/table/C06D.ogv",
+      "seconds": 4.0
+    },
+    "C06E": {
+      "path": "res://assets/cast/shan-ya/table/C06E.ogv",
+      "seconds": 4.0
+    },
+    "C07": {
+      "path": "res://assets/cast/shan-ya/table/C07.ogv",
+      "seconds": 6.0
+    },
+    "C08": {
+      "path": "res://assets/cast/shan-ya/table/C08.ogv",
+      "seconds": 2.0
+    },
+    "C08B": {
+      "path": "res://assets/cast/shan-ya/table/C08B.ogv",
+      "seconds": 2.1666666666666665
+    },
+    "C08C": {
+      "path": "res://assets/cast/shan-ya/table/C08C.ogv",
+      "seconds": 2.5
+    },
+    "C08D": {
+      "path": "res://assets/cast/shan-ya/table/C08D.ogv",
+      "seconds": 2.5
+    },
+    "C09": {
+      "path": "res://assets/cast/shan-ya/table/C09.ogv",
+      "seconds": 3.7916666666666665
+    },
+    "C09B": {
+      "path": "res://assets/cast/shan-ya/table/C09B.ogv",
+      "seconds": 4.0
+    },
+    "C09C": {
+      "path": "res://assets/cast/shan-ya/table/C09C.ogv",
+      "seconds": 4.0
+    },
+    "C09D": {
+      "path": "res://assets/cast/shan-ya/table/C09D.ogv",
+      "seconds": 4.0
+    },
+    "C09E": {
+      "path": "res://assets/cast/shan-ya/table/C09E.ogv",
+      "seconds": 4.0
+    },
+    "C10": {
+      "path": "res://assets/cast/shan-ya/table/C10.ogv",
+      "seconds": 5.166666666666667
+    },
+    "D04": {
+      "path": "res://assets/cast/shan-ya/table/D04.ogv",
+      "seconds": 4.0
+    },
+    "D04B": {
+      "path": "res://assets/cast/shan-ya/table/D04B.ogv",
+      "seconds": 4.0
+    },
+    "D04C": {
+      "path": "res://assets/cast/shan-ya/table/D04C.ogv",
+      "seconds": 4.0
+    },
+    "D04D": {
+      "path": "res://assets/cast/shan-ya/table/D04D.ogv",
+      "seconds": 4.0
+    },
+    "D04E": {
+      "path": "res://assets/cast/shan-ya/table/D04E.ogv",
+      "seconds": 4.0
+    },
+    "T01": {
+      "path": "res://assets/cast/shan-ya/table/T01.ogv",
+      "seconds": 2.2916666666666665
+    },
+    "T02": {
+      "path": "res://assets/cast/shan-ya/table/T02.ogv",
+      "seconds": 4.0
+    },
+    "T03": {
+      "path": "res://assets/cast/shan-ya/table/T03.ogv",
+      "seconds": 2.0
+    },
+    "T04": {
+      "path": "res://assets/cast/shan-ya/table/T04.ogv",
+      "seconds": 4.0
+    },
+    "T04B": {
+      "path": "res://assets/cast/shan-ya/table/T04B.ogv",
+      "seconds": 3.0
+    },
+    "T04C": {
+      "path": "res://assets/cast/shan-ya/table/T04C.ogv",
+      "seconds": 3.0
+    },
+    "T05": {
+      "path": "res://assets/cast/shan-ya/table/T05.ogv",
+      "seconds": 2.0
+    },
+    "T05B": {
+      "path": "res://assets/cast/shan-ya/table/T05B.ogv",
+      "seconds": 2.0
+    },
+    "T05C": {
+      "path": "res://assets/cast/shan-ya/table/T05C.ogv",
+      "seconds": 2.0
+    },
+    "T05D": {
+      "path": "res://assets/cast/shan-ya/table/T05D.ogv",
+      "seconds": 2.0
+    },
+    "T06": {
+      "path": "res://assets/cast/shan-ya/table/T06.ogv",
+      "seconds": 2.0
+    },
+    "T06B": {
+      "path": "res://assets/cast/shan-ya/table/T06B.ogv",
+      "seconds": 2.0
+    },
+    "T06C": {
+      "path": "res://assets/cast/shan-ya/table/T06C.ogv",
+      "seconds": 2.0
+    },
+    "T06D": {
+      "path": "res://assets/cast/shan-ya/table/T06D.ogv",
+      "seconds": 2.0
+    },
+    "T07": {
+      "path": "res://assets/cast/shan-ya/table/T07.ogv",
+      "seconds": 2.0
+    },
+    "T08": {
+      "path": "res://assets/cast/shan-ya/table/T08.ogv",
+      "seconds": 2.0
+    },
+    "T08B": {
+      "path": "res://assets/cast/shan-ya/table/T08B.ogv",
+      "seconds": 2.0
+    },
+    "T08C": {
+      "path": "res://assets/cast/shan-ya/table/T08C.ogv",
+      "seconds": 2.0
+    },
+    "T09": {
+      "path": "res://assets/cast/shan-ya/table/T09.ogv",
+      "seconds": 2.0
+    },
+    "T10": {
+      "path": "res://assets/cast/shan-ya/table/T10.ogv",
+      "seconds": 2.0
+    },
+    "T10B": {
+      "path": "res://assets/cast/shan-ya/table/T10B.ogv",
+      "seconds": 2.0
+    },
+    "T10C": {
+      "path": "res://assets/cast/shan-ya/table/T10C.ogv",
+      "seconds": 2.0
+    },
+    "T11": {
+      "path": "res://assets/cast/shan-ya/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "T12": {
+      "path": "res://assets/cast/shan-ya/table/T12.ogv",
+      "seconds": 2.0
+    },
+    "T13": {
+      "path": "res://assets/cast/shan-ya/table/T13.ogv",
+      "seconds": 3.0
+    },
+    "T14": {
+      "path": "res://assets/cast/shan-ya/table/T14.ogv",
+      "seconds": 2.25
+    },
+    "T15": {
+      "path": "res://assets/cast/shan-ya/table/T15.ogv",
+      "seconds": 2.125
+    },
+    "T16": {
+      "path": "res://assets/cast/shan-ya/table/T16.ogv",
+      "seconds": 4.0
+    }
+  },
+  "yume": {
+    "C02": {
+      "path": "res://assets/cast/yume/table/C02.ogv",
+      "seconds": 3.0
+    },
+    "C03": {
+      "path": "res://assets/cast/yume/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "C03B": {
+      "path": "res://assets/cast/yume/table/C03B.ogv",
+      "seconds": 3.0
+    },
+    "C03C": {
+      "path": "res://assets/cast/yume/table/C03C.ogv",
+      "seconds": 3.0
+    },
+    "C03D": {
+      "path": "res://assets/cast/yume/table/C03D.ogv",
+      "seconds": 3.0
+    },
+    "C03E": {
+      "path": "res://assets/cast/yume/table/C03E.ogv",
+      "seconds": 3.0
+    },
+    "C03F": {
+      "path": "res://assets/cast/yume/table/C03F.ogv",
+      "seconds": 3.0
+    },
+    "C05": {
+      "path": "res://assets/cast/yume/table/C05.ogv",
+      "seconds": 2.5
+    },
+    "C05B": {
+      "path": "res://assets/cast/yume/table/C05B.ogv",
+      "seconds": 2.5
+    },
+    "C05C": {
+      "path": "res://assets/cast/yume/table/C05C.ogv",
+      "seconds": 2.5
+    },
+    "C05D": {
+      "path": "res://assets/cast/yume/table/C05D.ogv",
+      "seconds": 2.5
+    },
+    "C06": {
+      "path": "res://assets/cast/yume/table/C06.ogv",
+      "seconds": 4.0
+    },
+    "C06B": {
+      "path": "res://assets/cast/yume/table/C06B.ogv",
+      "seconds": 4.0
+    },
+    "C06C": {
+      "path": "res://assets/cast/yume/table/C06C.ogv",
+      "seconds": 4.0
+    },
+    "C06D": {
+      "path": "res://assets/cast/yume/table/C06D.ogv",
+      "seconds": 4.0
+    },
+    "C06E": {
+      "path": "res://assets/cast/yume/table/C06E.ogv",
+      "seconds": 3.0
+    },
+    "C07": {
+      "path": "res://assets/cast/yume/table/C07.ogv",
+      "seconds": 6.0
+    },
+    "C08": {
+      "path": "res://assets/cast/yume/table/C08.ogv",
+      "seconds": 2.5
+    },
+    "C08B": {
+      "path": "res://assets/cast/yume/table/C08B.ogv",
+      "seconds": 2.5
+    },
+    "C08C": {
+      "path": "res://assets/cast/yume/table/C08C.ogv",
+      "seconds": 2.5
+    },
+    "C08D": {
+      "path": "res://assets/cast/yume/table/C08D.ogv",
+      "seconds": 2.5
+    },
+    "C09": {
+      "path": "res://assets/cast/yume/table/C09.ogv",
+      "seconds": 4.0
+    },
+    "C09B": {
+      "path": "res://assets/cast/yume/table/C09B.ogv",
+      "seconds": 3.0
+    },
+    "C09C": {
+      "path": "res://assets/cast/yume/table/C09C.ogv",
+      "seconds": 3.0
+    },
+    "C09D": {
+      "path": "res://assets/cast/yume/table/C09D.ogv",
+      "seconds": 3.0
+    },
+    "C09E": {
+      "path": "res://assets/cast/yume/table/C09E.ogv",
+      "seconds": 3.0
+    },
+    "C10": {
+      "path": "res://assets/cast/yume/table/C10.ogv",
+      "seconds": 5.0
+    },
+    "D04": {
+      "path": "res://assets/cast/yume/table/D04.ogv",
+      "seconds": 4.0
+    },
+    "D04B": {
+      "path": "res://assets/cast/yume/table/D04B.ogv",
+      "seconds": 4.0
+    },
+    "D04C": {
+      "path": "res://assets/cast/yume/table/D04C.ogv",
+      "seconds": 4.0
+    },
+    "D04D": {
+      "path": "res://assets/cast/yume/table/D04D.ogv",
+      "seconds": 4.0
+    },
+    "D04E": {
+      "path": "res://assets/cast/yume/table/D04E.ogv",
+      "seconds": 4.0
+    },
+    "T01": {
+      "path": "res://assets/cast/yume/table/T01.ogv",
+      "seconds": 2.5
+    },
+    "T02": {
+      "path": "res://assets/cast/yume/table/T02.ogv",
+      "seconds": 4.0
+    },
+    "T03": {
+      "path": "res://assets/cast/yume/table/T03.ogv",
+      "seconds": 2.0
+    },
+    "T04": {
+      "path": "res://assets/cast/yume/table/T04.ogv",
+      "seconds": 4.0
+    },
+    "T04B": {
+      "path": "res://assets/cast/yume/table/T04B.ogv",
+      "seconds": 3.0
+    },
+    "T04C": {
+      "path": "res://assets/cast/yume/table/T04C.ogv",
+      "seconds": 3.0
+    },
+    "T05": {
+      "path": "res://assets/cast/yume/table/T05.ogv",
+      "seconds": 2.0
+    },
+    "T05B": {
+      "path": "res://assets/cast/yume/table/T05B.ogv",
+      "seconds": 2.0
+    },
+    "T05C": {
+      "path": "res://assets/cast/yume/table/T05C.ogv",
+      "seconds": 2.0
+    },
+    "T05D": {
+      "path": "res://assets/cast/yume/table/T05D.ogv",
+      "seconds": 2.0
+    },
+    "T06": {
+      "path": "res://assets/cast/yume/table/T06.ogv",
+      "seconds": 2.0
+    },
+    "T06B": {
+      "path": "res://assets/cast/yume/table/T06B.ogv",
+      "seconds": 2.0
+    },
+    "T06C": {
+      "path": "res://assets/cast/yume/table/T06C.ogv",
+      "seconds": 2.0
+    },
+    "T06D": {
+      "path": "res://assets/cast/yume/table/T06D.ogv",
+      "seconds": 2.0
+    },
+    "T07": {
+      "path": "res://assets/cast/yume/table/T07.ogv",
+      "seconds": 2.0
+    },
+    "T07B": {
+      "path": "res://assets/cast/yume/table/T07B.ogv",
+      "seconds": 2.0
+    },
+    "T07C": {
+      "path": "res://assets/cast/yume/table/T07C.ogv",
+      "seconds": 2.0
+    },
+    "T08": {
+      "path": "res://assets/cast/yume/table/T08.ogv",
+      "seconds": 2.0
+    },
+    "T08B": {
+      "path": "res://assets/cast/yume/table/T08B.ogv",
+      "seconds": 2.0
+    },
+    "T08C": {
+      "path": "res://assets/cast/yume/table/T08C.ogv",
+      "seconds": 2.0
+    },
+    "T08D": {
+      "path": "res://assets/cast/yume/table/T08D.ogv",
+      "seconds": 2.0
+    },
+    "T09": {
+      "path": "res://assets/cast/yume/table/T09.ogv",
+      "seconds": 2.0
+    },
+    "T09B": {
+      "path": "res://assets/cast/yume/table/T09B.ogv",
+      "seconds": 2.0
+    },
+    "T10": {
+      "path": "res://assets/cast/yume/table/T10.ogv",
+      "seconds": 2.0
+    },
+    "T10B": {
+      "path": "res://assets/cast/yume/table/T10B.ogv",
+      "seconds": 2.0
+    },
+    "T10C": {
+      "path": "res://assets/cast/yume/table/T10C.ogv",
+      "seconds": 2.0
+    },
+    "T10D": {
+      "path": "res://assets/cast/yume/table/T10D.ogv",
+      "seconds": 2.0
+    },
+    "T11": {
+      "path": "res://assets/cast/yume/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "T12": {
+      "path": "res://assets/cast/yume/table/T12.ogv",
+      "seconds": 2.0
+    },
+    "T12B": {
+      "path": "res://assets/cast/yume/table/T12B.ogv",
+      "seconds": 2.0
+    },
+    "T13": {
+      "path": "res://assets/cast/yume/table/T13.ogv",
+      "seconds": 3.0
+    },
+    "T14": {
+      "path": "res://assets/cast/yume/table/T14.ogv",
+      "seconds": 3.0
+    },
+    "T15": {
+      "path": "res://assets/cast/yume/table/T15.ogv",
+      "seconds": 3.0
+    },
+    "T16": {
+      "path": "res://assets/cast/yume/table/T16.ogv",
+      "seconds": 3.0
+    }
+  },
+  "zheng-haonan": {
+    "C02": {
+      "path": "res://assets/cast/zheng-haonan/table/C02.ogv",
+      "seconds": 3.0
+    },
+    "C03": {
+      "path": "res://assets/cast/zheng-haonan/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "C03B": {
+      "path": "res://assets/cast/zheng-haonan/table/C03B.ogv",
+      "seconds": 3.0
+    },
+    "C03C": {
+      "path": "res://assets/cast/zheng-haonan/table/C03C.ogv",
+      "seconds": 3.0
+    },
+    "C03D": {
+      "path": "res://assets/cast/zheng-haonan/table/C03D.ogv",
+      "seconds": 3.0
+    },
+    "C03E": {
+      "path": "res://assets/cast/zheng-haonan/table/C03E.ogv",
+      "seconds": 3.0
+    },
+    "C03F": {
+      "path": "res://assets/cast/zheng-haonan/table/C03F.ogv",
+      "seconds": 3.0
+    },
+    "C05": {
+      "path": "res://assets/cast/zheng-haonan/table/C05.ogv",
+      "seconds": 2.0
+    },
+    "C05B": {
+      "path": "res://assets/cast/zheng-haonan/table/C05B.ogv",
+      "seconds": 2.1666666666666665
+    },
+    "C05C": {
+      "path": "res://assets/cast/zheng-haonan/table/C05C.ogv",
+      "seconds": 2.5
+    },
+    "C05D": {
+      "path": "res://assets/cast/zheng-haonan/table/C05D.ogv",
+      "seconds": 2.5
+    },
+    "C06": {
+      "path": "res://assets/cast/zheng-haonan/table/C06.ogv",
+      "seconds": 3.7916666666666665
+    },
+    "C06B": {
+      "path": "res://assets/cast/zheng-haonan/table/C06B.ogv",
+      "seconds": 4.0
+    },
+    "C06C": {
+      "path": "res://assets/cast/zheng-haonan/table/C06C.ogv",
+      "seconds": 4.0
+    },
+    "C06D": {
+      "path": "res://assets/cast/zheng-haonan/table/C06D.ogv",
+      "seconds": 4.0
+    },
+    "C06E": {
+      "path": "res://assets/cast/zheng-haonan/table/C06E.ogv",
+      "seconds": 4.0
+    },
+    "C07": {
+      "path": "res://assets/cast/zheng-haonan/table/C07.ogv",
+      "seconds": 5.916666666666667
+    },
+    "C08": {
+      "path": "res://assets/cast/zheng-haonan/table/C08.ogv",
+      "seconds": 2.0
+    },
+    "C08B": {
+      "path": "res://assets/cast/zheng-haonan/table/C08B.ogv",
+      "seconds": 2.1666666666666665
+    },
+    "C08C": {
+      "path": "res://assets/cast/zheng-haonan/table/C08C.ogv",
+      "seconds": 2.5
+    },
+    "C08D": {
+      "path": "res://assets/cast/zheng-haonan/table/C08D.ogv",
+      "seconds": 2.5
+    },
+    "C09": {
+      "path": "res://assets/cast/zheng-haonan/table/C09.ogv",
+      "seconds": 3.0
+    },
+    "C09B": {
+      "path": "res://assets/cast/zheng-haonan/table/C09B.ogv",
+      "seconds": 4.0
+    },
+    "C09C": {
+      "path": "res://assets/cast/zheng-haonan/table/C09C.ogv",
+      "seconds": 4.0
+    },
+    "C09D": {
+      "path": "res://assets/cast/zheng-haonan/table/C09D.ogv",
+      "seconds": 4.0
+    },
+    "C09E": {
+      "path": "res://assets/cast/zheng-haonan/table/C09E.ogv",
+      "seconds": 4.0
+    },
+    "C10": {
+      "path": "res://assets/cast/zheng-haonan/table/C10.ogv",
+      "seconds": 5.083333333333333
+    },
+    "D04": {
+      "path": "res://assets/cast/zheng-haonan/table/D04.ogv",
+      "seconds": 4.0
+    },
+    "D04B": {
+      "path": "res://assets/cast/zheng-haonan/table/D04B.ogv",
+      "seconds": 4.0
+    },
+    "D04C": {
+      "path": "res://assets/cast/zheng-haonan/table/D04C.ogv",
+      "seconds": 4.0
+    },
+    "D04D": {
+      "path": "res://assets/cast/zheng-haonan/table/D04D.ogv",
+      "seconds": 4.0
+    },
+    "D04E": {
+      "path": "res://assets/cast/zheng-haonan/table/D04E.ogv",
+      "seconds": 4.0
+    },
+    "T01": {
+      "path": "res://assets/cast/zheng-haonan/table/T01.ogv",
+      "seconds": 2.625
+    },
+    "T02": {
+      "path": "res://assets/cast/zheng-haonan/table/T02.ogv",
+      "seconds": 4.0
+    },
+    "T03": {
+      "path": "res://assets/cast/zheng-haonan/table/T03.ogv",
+      "seconds": 2.5
+    },
+    "T04": {
+      "path": "res://assets/cast/zheng-haonan/table/T04.ogv",
+      "seconds": 4.0
+    },
+    "T04B": {
+      "path": "res://assets/cast/zheng-haonan/table/T04B.ogv",
+      "seconds": 3.0
+    },
+    "T04C": {
+      "path": "res://assets/cast/zheng-haonan/table/T04C.ogv",
+      "seconds": 3.0
+    },
+    "T05": {
+      "path": "res://assets/cast/zheng-haonan/table/T05.ogv",
+      "seconds": 2.0
+    },
+    "T05B": {
+      "path": "res://assets/cast/zheng-haonan/table/T05B.ogv",
+      "seconds": 2.0
+    },
+    "T05C": {
+      "path": "res://assets/cast/zheng-haonan/table/T05C.ogv",
+      "seconds": 2.0
+    },
+    "T05D": {
+      "path": "res://assets/cast/zheng-haonan/table/T05D.ogv",
+      "seconds": 2.0
+    },
+    "T06": {
+      "path": "res://assets/cast/zheng-haonan/table/T06.ogv",
+      "seconds": 2.0
+    },
+    "T06B": {
+      "path": "res://assets/cast/zheng-haonan/table/T06B.ogv",
+      "seconds": 2.0
+    },
+    "T06C": {
+      "path": "res://assets/cast/zheng-haonan/table/T06C.ogv",
+      "seconds": 2.0
+    },
+    "T06D": {
+      "path": "res://assets/cast/zheng-haonan/table/T06D.ogv",
+      "seconds": 2.0
+    },
+    "T08": {
+      "path": "res://assets/cast/zheng-haonan/table/T08.ogv",
+      "seconds": 2.0
+    },
+    "T08B": {
+      "path": "res://assets/cast/zheng-haonan/table/T08B.ogv",
+      "seconds": 2.0
+    },
+    "T08C": {
+      "path": "res://assets/cast/zheng-haonan/table/T08C.ogv",
+      "seconds": 2.0
+    },
+    "T09": {
+      "path": "res://assets/cast/zheng-haonan/table/T09.ogv",
+      "seconds": 2.0
+    },
+    "T10": {
+      "path": "res://assets/cast/zheng-haonan/table/T10.ogv",
+      "seconds": 2.0
+    },
+    "T10B": {
+      "path": "res://assets/cast/zheng-haonan/table/T10B.ogv",
+      "seconds": 2.0
+    },
+    "T10C": {
+      "path": "res://assets/cast/zheng-haonan/table/T10C.ogv",
+      "seconds": 2.0
+    },
+    "T11": {
+      "path": "res://assets/cast/zheng-haonan/table/C03.ogv",
+      "seconds": 3.0
+    },
+    "T12": {
+      "path": "res://assets/cast/zheng-haonan/table/T12.ogv",
+      "seconds": 2.0
+    },
+    "T13": {
+      "path": "res://assets/cast/zheng-haonan/table/T13.ogv",
+      "seconds": 2.0833333333333335
+    },
+    "T14": {
+      "path": "res://assets/cast/zheng-haonan/table/T14.ogv",
+      "seconds": 2.0
+    },
+    "T15": {
+      "path": "res://assets/cast/zheng-haonan/table/T15.ogv",
+      "seconds": 2.125
+    },
+    "T16": {
+      "path": "res://assets/cast/zheng-haonan/table/T16.ogv",
+      "seconds": 3.0833333333333335
+    }
+  }
+}

@@ -2,7 +2,7 @@ class_name HomeView
 extends Control
 
 signal exit_requested
-signal entered_room
+signal entered_room(animate: bool)
 signal open_characters_requested
 signal open_create_room_requested
 signal open_join_room_requested
@@ -10,14 +10,16 @@ signal open_server_config_requested
 signal toast_requested(msg: String, is_error: bool)
 
 const Panels := preload("res://scripts/ui/TablePanels.gd")
+const Art := preload("res://scripts/ui/CinemaArt.gd")
 const AccountPages := preload("res://scripts/ui/AccountPages.gd")
 const SettingsPages := preload("res://scripts/ui/SettingsPages.gd")
 const Navigation := preload("res://scripts/ui/BottomNavigation.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 
+var before_create: Callable
 var _pad := MarginContainer.new()
 var _sheet: BottomSheet
-var _sky := preload("res://scripts/ui/CinemaArt.gd").new()
+var _sky := Art.new()
 var _showcase := preload("res://scripts/ui/CinemaStage.gd").new(_sky)
 var _practice_link: Button
 var _profile_avatar := AvatarBadge.new(0, 42)
@@ -254,6 +256,10 @@ func _start_quick_play(payload: Dictionary) -> void:
 		return
 	_joining = true
 	_refresh_connection_ui()
+	if not await before_create.call(int(payload.characterId)):
+		_joining = false
+		_refresh_connection_ui()
+		return
 	var res := await NetworkClient.request("room:create", payload)
 	if not bool(res.get("ok", false)):
 		_joining = false
@@ -270,8 +276,8 @@ func _start_quick_play(payload: Dictionary) -> void:
 	var start := await NetworkClient.request("room:start")
 	_joining = false
 	_refresh_connection_ui()
+	entered_room.emit(false)
 	AudioManager.play_voice(Characters.DEALER_ID, "welcome", 1.0, true)
-	entered_room.emit()
 	if not start.get("ok", false):
 		toast_requested.emit(str(start.get("error", "发牌失败，请在牌桌重试")), true)
 
@@ -300,7 +306,7 @@ func _on_resume_pressed() -> void:
 		str(data.get("reconnectToken", "")),
 		data.get("snapshot", {})
 	)
-	entered_room.emit()
+	entered_room.emit(true)
 
 
 func _read_profile(inline_error: Label = null) -> Dictionary:
@@ -326,7 +332,7 @@ func _return_to_hall() -> void:
 
 func _open_leaderboard(index := 0) -> void:
 	_reset_stage()
-	var page := _sheet.open_page("刀乐榜", 2, _return_to_hall, 3)
+	var page := _sheet.open_page("刀乐榜", Art.LEADERBOARD, _return_to_hall, 3)
 	var loading := page.note("加载中…")
 	var result := await NetworkClient.request("auth:leaderboard", {"page": index})
 	if not is_instance_valid(page) or _sheet.page != page:

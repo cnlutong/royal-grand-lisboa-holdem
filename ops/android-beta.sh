@@ -43,7 +43,7 @@ if version and installed and version[1] not in installed:
     shutil.copyfile(config, tmp / config.name)
     config.write_text(text[:version.start(1)] + selected + text[version.end(1):])
 PY
-apk=DP-1.1.0-beta.4-arm64.apk
+apk=DP-1.1.0-beta.5-arm64.apk
 code=$(sed -n 's/^config\/apk_version_code=//p' client-godot/project.godot)
 name=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' client-godot/project.godot)
 GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/docs/private/android-release.p12" \

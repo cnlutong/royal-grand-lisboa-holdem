@@ -3,18 +3,37 @@ extends RefCounted
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Page := preload("res://scripts/ui/CinemaPage.gd")
 
-static func _stat(parent: HBoxContainer, title: String, value: String, right := false) -> void:
+static func _daole_icon(width: int) -> TextureRect:
+	var coin := TextureRect.new()
+	coin.texture = Style.icon("daole")
+	coin.modulate = Style.GOLD
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.custom_minimum_size.x = width
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return coin
+
+
+static func _stat(parent: HBoxContainer, title: String, value: String, money := false) -> void:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(column)
 	var caption := Style.label(title, 14, Style.MUTED)
-	var amount := Style.label(value, 32, Style.GOLD if not right else Style.IVORY)
-	if right:
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	Style.fit_label(amount, 140, 32)
+	var amount := Style.label(value, 32, Style.IVORY if money else Style.GOLD)
 	column.add_child(caption)
-	column.add_child(amount)
+	if money:
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var wallet := HBoxContainer.new()
+		wallet.alignment = BoxContainer.ALIGNMENT_END
+		wallet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		wallet.add_theme_constant_override("separation", 5)
+		column.add_child(wallet)
+		wallet.add_child(_daole_icon(25))
+		Style.fit_label(amount, 110, 32)
+		wallet.add_child(amount)
+	else:
+		Style.fit_label(amount, 140, 32)
+		column.add_child(amount)
 
 
 static func leaderboard(page: Page, data: Dictionary, index: int, open: Callable, visit: Callable) -> void:
@@ -69,6 +88,7 @@ static func _rank_row(page: Page, entry: Dictionary, visit: Callable) -> void:
 	row.add_child(nickname)
 	var chips := Style.label(Style.amount(int(entry.chips)), 17, tint)
 	Style.fit_label(chips, 110, 17)
+	row.add_child(_daole_icon(17))
 	row.add_child(chips)
 	var arrow := TextureRect.new()
 	arrow.texture = Style.icon("swap")
@@ -128,12 +148,7 @@ static func _identity(page: Page, info: Dictionary) -> void:
 
 static func _chips(page: Page, title: String, total: int) -> void:
 	var chips := page.line(title,Style.amount(total),Style.GOLD)
-	var coin := TextureRect.new()
-	coin.texture = Style.icon("daole")
-	coin.modulate = Style.GOLD
-	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	coin.custom_minimum_size.x = 20
+	var coin := _daole_icon(20)
 	var row := chips.get_parent()
 	row.add_child(coin)
 	row.move_child(coin,1)

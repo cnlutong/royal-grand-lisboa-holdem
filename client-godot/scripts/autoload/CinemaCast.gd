@@ -15,7 +15,10 @@ var mode := ""
 var movie := VideoStreamPlayer.new()
 var score := AudioStreamPlayer.new()
 var score_gain := -11.0
-# OGV files are silent. Only gallery previews fill gaps in the authored mix.
+# Paired color/matte clips have a single synchronized voice and effects track.
+const PILOT := "res://assets/cast/zheng-haonan/table-small.ogv"
+var table_mix := false
+var table_clips := {}
 const GALLERY_AUDIO := {
 	"D01":"M01", "D02":"M01", "D03":"M02", "D04":"M01", "D05":"M04",
 	"T02":"M01", "T04":"M01", "T13":"M04", "T15":"M05", "T16":"M01",
@@ -45,6 +48,13 @@ func _ready() -> void:
 		pools[key] = cast[key].pools
 	preview_bags = Rotation.new(pools)
 	var table_pools := pools.duplicate(true)
+	var index := "res://assets/voices/table-clips.json"
+	if FileAccess.file_exists(index):
+		var data = JSON.parse_string(FileAccess.get_file_as_string(index))
+		if data is Dictionary: table_clips = data
+	if ResourceLoader.exists(PILOT):
+		if not table_clips.has("zheng-haonan"): table_clips["zheng-haonan"] = {}
+		table_clips["zheng-haonan"]["T07"] = {"path":PILOT,"seconds":2.0}
 	for key in cast:
 		if cast[key].slug == "zheng-haonan":
 			# The original all-in takes pull back from an extreme close-up.
@@ -52,10 +62,18 @@ func _ready() -> void:
 			table_pools[key].C03.erase("C03")
 			table_pools[key].C03.erase("C03E")
 			table_pools[key].T11 = ["C03C"]
+		# Use only conformed takes once an event has a replacement. Gallery pools stay intact.
+		var clips: Dictionary = table_clips.get(cast[key].slug,{})
+		for event in pools[key]:
+			var ready := []
+			for take in pools[key][event]:
+				if clips.has(take) and ResourceLoader.exists(clips[take].path): ready.append(take)
+			if not ready.is_empty(): table_pools[key][event] = ready
 	rotation = Rotation.new(table_pools)
 	movie.expand = true
 	movie.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	movie.volume_db = -80
+	movie.bus = "Voice"
 	add_child(movie)
 	movie.hide()
 	for sound in [score,accent]:
@@ -94,6 +112,8 @@ func cancel(finished := false) -> void:
 	score.stream = null
 	accent.stream = null
 	movie.stop()
+	table_mix = false
+	movie.volume_db = -80
 	blend = 0.0
 	releasing = false
 	embedded = false
@@ -121,10 +141,16 @@ func _shot_seconds(id: int, clip: Dictionary) -> float:
 				return maxf(seconds,float(clip.delay)+float(line.d)+.05)
 	return seconds
 
+func _table_clip(id: int, take: String) -> Dictionary:
+	var clip: Dictionary = table_clips.get(cast[str(id)].slug,{}).get(take,{})
+	if clip.is_empty() or not ResourceLoader.exists(clip.path): return cast[str(id)].movies.get(take,{})
+	return {"path":clip.path,"seconds":clip.seconds,"voice":"","music":"","delay":0,"table_mix":true}
+
 func start(id: int, take: String, host: Control, context: String) -> bool:
 	if not is_instance_valid(host) or not host.is_visible_in_tree() or not has_actor(id): return false
 	if context in ["action","film"] and not host.has_method("cast_portrait"): return false
 	var next: Dictionary = cast[str(id)].movies.get(take,{})
+	if context in ["action","film"]: next = _table_clip(id,take)
 	if context=="gallery" and take.begins_with("P"):
 		next = portraits.get(cast[str(id)].slug,{}).get(take,{})
 	if next.is_empty() or not ResourceLoader.exists(next.path): return false
@@ -139,7 +165,10 @@ func start(id: int, take: String, host: Control, context: String) -> bool:
 	duration = _shot_seconds(id,next)
 	elapsed = 0
 	voiced = false
-	if context!="action":
+	table_mix = next.get("table_mix",false)
+	if table_mix:
+		_update_mix()
+	if context!="action" or table_mix:
 		AudioManager.stop_all_voices()
 	movie.stream = stream
 	embedded = context=="gallery" and host.has_method("present_frame")
@@ -178,7 +207,12 @@ func _layout() -> void:
 	movie.size = Vector2(w,w/ratio)
 	movie.position = (target.size-movie.size)*.5
 
+func _update_mix() -> void:
+	var gain := AppSettings.character_volume / 100.0
+	movie.volume_db = linear_to_db(gain) if gain > 0 and AppSettings.voice_enabled and not AppSettings.muted else -80.0
+
 func _process(delta: float) -> void:
+	if table_mix: _update_mix()
 	if not is_instance_valid(target) or not target.is_visible_in_tree() or (mode=="film" and GameState.is_my_turn()):
 		cancel()
 		return
@@ -213,6 +247,7 @@ func _process(delta: float) -> void:
 				score.volume_db = score_gain + linear_to_db(maxf(.001,blend))
 			if blend <= 0.0: cancel()
 			return
+	if table_mix: return
 	if mode=="action":
 		if not voiced and spec.voice!="" and elapsed>=float(spec.delay):
 			voiced = true
@@ -258,7 +293,7 @@ func _table_shot(id: int, event: String, host: Control, seat_data: Dictionary, k
 	if deadline != null and GameState.snapshot.get("street")=="showdown":
 		var budget := float(deadline)/1000.0-Time.get_unix_time_from_system()-.20
 		for key in rotation.pools.get(str(id),{}).get(event,[]):
-			var clip: Dictionary = cast[str(id)].movies[key]
+			var clip := _table_clip(id,key)
 			if _shot_seconds(id,clip)<=budget:
 				eligible.append(key)
 		if eligible.is_empty(): return false

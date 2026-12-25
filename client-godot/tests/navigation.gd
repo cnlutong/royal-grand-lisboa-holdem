@@ -99,11 +99,12 @@ func _ready() -> void:
 	AppSettings.high_fx_quality = true
 	nav.get_child(3).pressed.emit()
 	check(sheet.page.heading.text == "刀乐榜", "leaderboard opens")
+	check(sheet.page.index == HomeView.Art.LEADERBOARD, "leaderboard banner")
 	var retry := sheet.page.body.get_child(-1) as Button
 	check(retry.accessibility_name == "重试", "offline retry")
 	retry.pressed.emit()
 	check(sheet.page.body.get_child(-1) != retry, "retry reloads leaderboard")
-	var board := sheet.open_page("刀乐榜", 2)
+	var board := sheet.open_page("刀乐榜", HomeView.Art.LEADERBOARD)
 	var requests := []
 	main._home.AccountPages.leaderboard(board, {
 		"myRank": 1, "myChips": 12345, "hasMore": true,
@@ -115,7 +116,11 @@ func _ready() -> void:
 	controls.get_child(2).pressed.emit()
 	check(requests == [0, 1], "refresh and next page")
 	var player_button := board.body.get_child(-2) as Button
-	check(player_button.get_child(0).get_child(3).text == "12,345", "chip formatting")
+	var row := player_button.get_child(0)
+	var wallet := board.body.get_child(0).get_child(1).get_child(1)
+	var daole := HomeView.Style.icon("daole")
+	check(wallet.get_child(0).texture == daole and wallet.get_child(1).text == "12,345", "summary balance")
+	check(row.get_child(3).texture == daole and row.get_child(4).text == "12,345", "ranked balance")
 	player_button.pressed.emit()
 	check(sheet._sheet_panel.visible and sheet._title_lbl.text == "玩家主页", "open public player")
 	await back()

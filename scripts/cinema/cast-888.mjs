@@ -8,7 +8,10 @@ const priv='docs/private/',base='docs/characters/cinema-v1/',prod=base+'producti
 const portraits=process.argv.includes('--portraits');
 const dealer=process.argv.includes('--dealer');
 const rooms=process.argv.includes('--rooms');
-const plates=portraits||dealer||rooms;
+const pilot=process.argv.includes('--table-pilot');
+import {tableJobs} from './table-shots.mjs';
+const table=process.argv.includes('--table-v2');
+const plates=portraits||dealer||rooms||pilot||table;
 const offline=process.argv.includes('--offline');
 if(offline&&!plates&&!process.argv.some(x=>x.startsWith('--actor=')))throw Error('Use --actor with --offline');
 const key=offline?'offline':process.env.API888_KEY||parseEnv(fs.readFileSync(priv+'888api.env','utf8')).API888_KEY;
@@ -35,7 +38,24 @@ const alt=pickup||standing||showCards;
 const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7).split(',');
 import {finalJobs} from "./final.mjs";
 const local=plates||process.argv.find(a=>a.startsWith('--actor='));
-if(rooms){
+if(table){
+ const batch=tableJobs(model,only);
+ const count=Number(process.argv.find(a=>a.startsWith('--first='))?.slice(8)??batch.length);
+ if(!Number.isSafeInteger(count)||count<=0||count>batch.length)throw Error('Invalid batch size');
+ const skip=Number(process.argv.find(a=>a.startsWith('--skip='))?.slice(7)??0);
+ if(!Number.isSafeInteger(skip)||skip<0||skip>=count)throw Error('Invalid batch offset');
+ jobs.push(...batch.slice(skip,count));
+}
+else if(pilot){
+ const actor='zheng-haonan',dir=prod+actor+'/table-pilot/take2/';
+ const refs=[base+'dealer/table-top.png',prod+actor+'/art/P04.png'];
+ const prompt=fs.readFileSync(dir+'prompt.txt','utf8').trim();
+ const audio=dir+'line.wav';
+ if(!fs.existsSync(audio))fs.copyFileSync(prod+actor+'/voice-mimo-full/V20.wav',audio);
+ jobs.push({dir,job:priv+'888-zheng-table-pilot-2.task',actor,id:'T07',refs,audio,
+  request:{model,seconds:4,ratio:'16:9',generate_audio:true,prompt}});
+}
+else if(rooms){
  const beats={
   'zheng-haonan':['皮衣男子单掌猛推门，长发扬起，迎面大步逼近桌沿','皮衣男子回头看桌面一眼，转身大步走进金色走廊'],
   'shan-ya':['黑衣墨镜男子用肩顶开门，侧身闪入，抬下巴致意','黑衣墨镜男子背身挥一下手，快步穿过门口'],
@@ -194,11 +214,15 @@ async function main(){
  if(!submit&&!process.argv.includes('--resume'))return;
  const limit=Number(process.argv.find(a=>a.startsWith('--max-cny='))?.slice(10));
  if(local&&submit&&(!(limit>0)||!Number.isFinite(limit)||!(q.price>0)||sec*q.price>limit+1e-6||sec*q.price>money+1e-6))throw Error('Check --max-cny or balance');
- const deadline=Date.now()+45*60*1000;
+ const deadline=Date.now()+(table?240:45)*60*1000;
  do{
  if(local&&Date.now()>deadline)throw Error('Polling timed out. Use --resume');
  await Promise.all([...active].map(async j=>{
- try{if(!await collect(j))return}catch(e){console.error(j.actor,j.id,safe(e.message));if(local)process.exitCode=1;else if(e.message.includes('media duration must be between'))fs.renameSync(j.job,j.job+'.short')}
+ try{if(!await collect(j))return}catch(e){
+ if(table&&/fetch failed|terminated|timeout|aborted|HTTP 5/i.test(e.message)&&(j.failures??0)<8){
+  j.failures=(j.failures??0)+1;console.log(j.actor,j.id,'retry read',j.failures);return;
+ }
+ console.error(j.actor,j.id,safe(e.message));if(local)process.exitCode=1;else if(e.message.includes('media duration must be between'))fs.renameSync(j.job,j.job+'.short')}
  active.splice(active.indexOf(j),1);
  }));
  const batch=[];

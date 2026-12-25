@@ -56,7 +56,7 @@ func _request_back() -> void:
 		return
 	_last_back_ms = now
 	if _transition.visible:
-		_transition.stop()
+		_transition.skip()
 		return
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit and DisplayServer.virtual_keyboard_get_height() > 0:
@@ -135,6 +135,7 @@ func _build_tree() -> void:
 	_home.hide()
 	_home.bind_sheet(_sheet)
 	_home.exit_requested.connect(_confirm_exit)
+	_home.before_create = _before_create
 	_home.entered_room.connect(_show_table)
 	_home.open_characters_requested.connect(_show_lobby)
 	_home.open_create_room_requested.connect(func(): _lobby.open_create_room_sheet())
@@ -145,6 +146,7 @@ func _build_tree() -> void:
 
 	_lobby = LobbyView.new()
 	_lobby.bind_sheet(_sheet)
+	_lobby.before_create = _before_create
 	_lobby.entered_room.connect(_show_table)
 	_lobby.back_to_home_requested.connect(_show_home)
 	_lobby.toast_requested.connect(show_toast)
@@ -324,6 +326,13 @@ func _leave_table(actor: int) -> void:
 		_home._showcase.introduce()
 
 
+func _before_create(actor: int) -> bool:
+	CinemaCast.cancel()
+	AudioManager.stop_all_voices()
+	if actor >= 0: AudioManager.play_voice(actor, "sit", 1.0, false)
+	return await _transition.before_create(actor)
+
+
 func _show_table(animate := true) -> void:
 	animate = animate and not _table.visible
 	_transition.stop()
@@ -338,7 +347,7 @@ func _show_table(animate := true) -> void:
 	var cid := int(GameState.get_my_seat().get("characterId", AppSettings.character_id))
 	if not _transition.play(cid, true) and CinemaCast.has_actor(cid):
 		_director.play_action(GameState.get_my_seat(),"T01")
-	if cid>=0: AudioManager.play_voice(cid, "sit", 1.0, false)
+	if cid>=0 and not CinemaCast.table_mix: AudioManager.play_voice(cid, "sit", 1.0, false)
 
 
 func show_toast(msg: String, is_error: bool = false) -> void:

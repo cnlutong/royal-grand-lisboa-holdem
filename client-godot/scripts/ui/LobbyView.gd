@@ -6,10 +6,11 @@ const SettingsPages := preload("res://scripts/ui/SettingsPages.gd")
 const Navigation := preload("res://scripts/ui/BottomNavigation.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Forms := preload("res://scripts/ui/RoomForms.gd")
-signal entered_room
+signal entered_room(animate: bool)
 signal back_to_home_requested
 signal toast_requested(msg: String, is_error: bool)
 
+var before_create: Callable
 var _pad: MarginContainer
 var _name_edit: LineEdit
 var _avatar_badge: AvatarBadge
@@ -412,6 +413,8 @@ func _submit_create_room(password := "") -> void:
 	_selected_avatar = AppSettings.avatar_id
 	var b: Dictionary = BLIND_OPTS[_cfg_blind_idx]
 	var actual_bots := mini(_cfg_bots, _cfg_seats - 1)
+	if not await before_create.call(_selected_char):
+		return
 	var res := await NetworkClient.request("room:create", {
 		"password": password,
 		"playerName": _effective_name(),
@@ -440,8 +443,8 @@ func _submit_create_room(password := "") -> void:
 		str(data.get("reconnectToken", "")),
 		data.get("snapshot", {})
 	)
+	entered_room.emit(false)
 	AudioManager.play_voice(Characters.DEALER_ID, "welcome", 1.0, true)
-	entered_room.emit()
 	if not GameState.snapshot.get("config", {}).has("nextHandSeconds"):
 		toast_requested.emit("当前服务器暂不支持自定义局间间隔", false)
 
@@ -472,4 +475,4 @@ func _submit_join_room(code: String, password := "") -> void:
 		str(data.get("reconnectToken", "")),
 		data.get("snapshot", {})
 	)
-	entered_room.emit()
+	entered_room.emit(true)

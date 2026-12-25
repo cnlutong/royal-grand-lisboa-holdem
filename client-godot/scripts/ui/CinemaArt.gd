@@ -2,6 +2,7 @@ extends Control
 ## Artwork only. Hero scenes are unlettered stills. All UI is rendered separately.
 const BASE := Color("#09110f")
 const MACAU := preload("res://assets/cinema/macau.png")
+const LEADERBOARD := 4
 const DETAILS := preload("res://assets/cinema/details.png")
 
 var picture: Texture2D
@@ -63,7 +64,7 @@ func skyline(height: float) -> void:
 
 func banner(index: int, height: float) -> void:
 	banner_height = height
-	picture = tile(DETAILS, 2, index)
+	picture = preload("res://assets/cinema/leaderboard.png") if index == LEADERBOARD else tile(DETAILS, 2, index)
 	queue_redraw()
 
 func _fade(y: float, end: float, a: Color, b: Color) -> void:

@@ -28,7 +28,7 @@ func _ready() -> void:
 						"characterId":actor,"chips":1000,"status":"active","hasCards":false,
 						"betThisStreet":0,"totalBetThisHand":0},null,null,null,null,null],
 					"communityCards":[],"pots":[],"totalPot":0}
-				main._home.entered_room.emit()
+				main._home.entered_room.emit(true)
 			else:
 				GameState.snapshot = {}
 				main._table.leave_completed.emit(actor)
@@ -52,7 +52,32 @@ func _ready() -> void:
 	if reel:
 		get_tree().quit(failures)
 		return
-	main._home.entered_room.emit()
+	# Offline requests fail immediately, so the error marks when creation was attempted.
+	var errors := []
+	var capture := func(msg: String, _error: bool): errors.append(msg)
+	main._home.toast_requested.connect(capture)
+	main._lobby.toast_requested.connect(capture)
+	GameState.snapshot = {"mySeatIndex": 0, "actingSeat": 0}
+	main._home._start_quick_play({"characterId": 0})
+	GameState.my_turn_started.emit({})
+	check(cover.visible and not main._table.visible and errors.is_empty(), "quick play waits before creation")
+	main._last_back_ms = -300
+	main._request_back()
+	check(not cover.visible and errors.size() == 1 and not main._home._joining, "skip continues once")
+	GameState.snapshot = {}
+	NetworkClient.account.merge({"playerName": main._lobby._effective_name(),
+		"characterId": main._lobby._selected_char, "avatarId": main._lobby._selected_avatar}, true)
+	main._lobby._submit_create_room()
+	check(cover.visible and not main._table.visible and errors.size() == 1, "custom room waits before creation")
+	await get_tree().create_timer(2.3).timeout
+	check(not cover.visible and errors.size() == 2, "completion continues once")
+	main._home._start_quick_play({"characterId": 0})
+	main._show_home(false)
+	check(not main._home._joining and errors.size() == 2, "navigation cancels pending creation")
+	main._home.entered_room.emit(false)
+	check(main._table.visible and not cover.visible, "created room does not replay arrival")
+	main._show_home(false)
+	main._home.entered_room.emit(true)
 	check(main._table.visible and cover.visible, "live table underneath")
 	main._last_back_ms = -300
 	main._request_back()
@@ -65,7 +90,7 @@ func _ready() -> void:
 	tap.pressed = true
 	get_viewport().push_input(tap, true)
 	check(not cover.visible and CinemaCast.active.is_empty(), "tap skips both departure and intro")
-	main._lobby.entered_room.emit()
+	main._lobby.entered_room.emit(true)
 	GameState.my_turn_started.emit({})
 	check(not cover.visible and movie.stream == null, "turn interrupts")
 	GameState.snapshot = {"mySeatIndex": 0, "actingSeat": 0}

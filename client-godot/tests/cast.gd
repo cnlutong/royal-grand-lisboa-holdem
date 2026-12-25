@@ -104,11 +104,12 @@ func _ready() -> void:
 		var take := "C03B" if slug=="zheng-haonan" else "C03"
 		var allin_size: float = framing.FRAMES[slug][take].z * framing.framing(slug, take).z
 		check(absf(action_size-allin_size) < .01, "consistent face height "+slug)
-	check("C03" in CinemaCast.preview_bags.pools["0"].C03 and "C03" not in CinemaCast.rotation.pools["0"].C03,"extreme zoom is gallery only")
-	check(CinemaCast.rotation.pools["0"].T11==["C03C"],"steady all-in fallback")
+	var renewed: Dictionary = CinemaCast.table_clips.get("zheng-haonan",{})
+	check("C03" in CinemaCast.preview_bags.pools["0"].C03 and ("C03" in CinemaCast.rotation.pools["0"].C03)==renewed.has("C03"),"old zoom is gallery only")
+	check(CinemaCast.rotation.pools["0"].T11==(["T11"] if renewed.has("T11") else ["C03C"]),"steady all-in fallback")
 	check(table._closeup.image.material.get_shader_parameter("framing")==framing.framing(CinemaCast.cast["1"].slug,"T07"),"normal action framing")
-	check(table._closeup.action.text=="下注" and table._closeup.seat_face==pod._portrait,"bet attribution")
-	check(is_equal_approx(table._closeup.image.material.get_shader_parameter("aspect"),1.0),"square ratio")
+	check(table._closeup.action.text==("小注" if CinemaCast.table_mix else "下注") and table._closeup.seat_face==pod._portrait,"bet attribution")
+	check(is_equal_approx(table._closeup.image.material.get_shader_parameter("aspect"),768.0 / float(CinemaCast.movie.get_video_texture().get_height()) if CinemaCast.table_mix else 1.0),"table aspect")
 	check(CinemaCast.duration==2.0,"ordinary bet gets two seconds")
 	await get_tree().create_timer(1.42).timeout
 	check(table._closeup.visible and CinemaCast.movie.is_playing() and CinemaCast.movie.stream_position>1.3,"live motion near end of bet")
