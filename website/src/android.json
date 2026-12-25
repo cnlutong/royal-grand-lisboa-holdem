@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "1.1.0 Beta 5",
-  "apk": "DP-1.1.0-beta.5-arm64-fc9916d766.apk",
-  "sizeMiB": 400,
-  "sha256": "fc9916d766dd2f84768c91bd3a1e36e1132d5057c0343e9755693e027c9958e4"
+  "versionCode": 25,
+  "versionName": "1.1.0 Beta 6",
+  "apk": "DP-1.1.0-beta.6-arm64-46b32746eb.apk",
+  "sizeMiB": 282,
+  "sha256": "46b32746eb46df842ffe13d4e71c495e7728803cffd947a2ef431bed6113a9c8"
 }

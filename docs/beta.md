@@ -62,7 +62,9 @@ npm test
 
 ## 发布包
 
-官网 Android 1.1.0 Beta 5 使用 versionCode 24，保留 Beta 4 及更早版本下载地址。官网文件名为 `DP-1.1.0-beta.5-arm64-fc9916d766.apk`，包含 SHA-256 前十位，避免下载缓存冲突。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.5-arm64.apk`、校验文件和 android.json。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
+官网 Android 1.1.0 Beta 6 使用 versionCode 25，保留 Beta 5 及更早版本下载地址。官网文件名为 `DP-1.1.0-beta.6-arm64-46b32746eb.apk`，包含 SHA-256 前十位，避免下载缓存冲突。从仓库根目录运行 `ops/android-beta.sh`，脚本用本机发布证书签名，验证签名、对齐、资源依赖和包内禁用目录后写入 `client-godot/build/android/DP-1.1.0-beta.6-arm64.apk`、校验文件和 android.json。可通过 GODOT 与 ANDROID_BUILD_TOOLS 指定工具路径。发布材料仅在构建时读取。不要把本机私密目录纳入版本控制。
+
+Beta 6 通过隔离工程导出 Android 全量 H.265 包，947 条影片中 425 条含 AAC-LC 原声。编码缓存与质量报告在 client-godot/build/hevc/full，构建需要提供 libx265 的 FFmpeg。参见[编码与真机测试说明](../scripts/cinema/hevc/README.md)。
 
 官网 APK 从版本码 22 起在登录前检查 https://hjxpj.win/android.json。未登录时先确认年龄。若本机保存了登录凭据，则先检查更新，再恢复登录。恢复成功直接进入首页，凭据失效或切换账号时再确认年龄。低于 minVersionCode 时必须安装新包，达到最低版本但低于最新版本时可稍后更新。检查失败须重试。版本码 21 仅支持可选提示，更早版本需手动更新。Google Play 和 iOS 不启用这一流程。
 
