@@ -1,0 +1,14 @@
+{
+  "rail": 307,
+  "ranges": [
+    [
+      25,
+      48
+    ]
+  ],
+  "seconds": 2.0,
+  "coverage": 1.0,
+  "height": 73,
+  "head": 24,
+  "bottom": 355
+}

@@ -54,6 +54,9 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
 
     if set(portraits) != {actor["slug"] for actor in cast.values()}:
         raise ValueError("Portrait roster differs from cast")
+    table = manifest("table-clips.json")
+    if set(table) != set(portraits):
+        raise ValueError("Table roster differs from cast")
     banks = manifest("manifest.json")["chars"]
     if not 5 <= len(cast) <= 99 or set(cast) != set(map(str, range(len(cast)))) or set(banks) != {"99"}:
         raise ValueError("Unexpected cast or fallback voice IDs")
@@ -80,6 +83,22 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
                     or movie["seconds"] != cut["frames"] / cut["fps"]
                     or movie["delay"] != cut["delay"] or movie["voice"] != cut["voice"]):
                 raise ValueError(f"Native edit mismatch {base}{take}")
+        # Table-only overrides share the C03 video for the T11 fallback.
+        clips = table[actor["slug"]]
+        required = {t for t in actor["movies"] if t[:3] not in
+                    ("D01", "D02", "D03", "D05", "C01", "C04")}
+        if actor["slug"] == "zheng-haonan":
+            required.remove("T07")
+            video(f"res://assets/{base}table-small.ogv")
+        if set(clips) != required or clips["T11"] != clips["C03"]:
+            raise ValueError(f"Incomplete table overrides for {base}")
+        for take, spec in clips.items():
+            if take == "T11":
+                continue
+            if (spec["path"] != f"res://assets/{base}table/{take}.ogv"
+                    or not 0 < spec["seconds"] <= 6):
+                raise ValueError(f"Invalid table clip {base}{take}")
+            video(spec["path"])
         # RoomTransition resolves these two clips directly through CinemaCast.asset.
         for transition in ("room_in", "room_out"):
             video(f"res://assets/{base}{transition}.ogv")

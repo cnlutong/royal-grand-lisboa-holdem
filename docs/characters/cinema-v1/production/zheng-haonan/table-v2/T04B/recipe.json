@@ -1,0 +1,16 @@
+{
+  "actor": "zheng-haonan",
+  "id": "T04B",
+  "event": "T04",
+  "seconds": 4,
+  "target": 3,
+  "line": "V65",
+  "text": "先别急。",
+  "move": "视线在桌面与对方之间移动，指尖悬停",
+  "sound": "指节轻擦",
+  "prompt": "同期人声电影对白。图二的郑浩南先看向对手，大声明确开口说出完整台词“先别急。”，按参考音频的声线发音，口型同步。说完再视线在桌面与对方之间移动，指尖悬停。在2.8秒内完成。黑皮夹克长发，守诺的大哥。低沉短句，稳稳直视，手掌贴桌，话落收腕。固定图一全景，图二成年人坐在原荷官位置，头高五分之一画面，双手在中央，桌沿在画面高度60%，绿毡干净。清晰人声，轻微指节轻擦。禁止配乐、字幕和露牌点。",
+  "refs": [
+    "docs/characters/cinema-v1/dealer/table-top.png",
+    "docs/characters/cinema-v1/production/zheng-haonan/art/P04.png"
+  ]
+}
