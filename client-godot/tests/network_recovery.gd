@@ -8,7 +8,7 @@ func _ready() -> void:
 	get_tree().create_timer(30).timeout.connect(func(): get_tree().quit(1))
 	NetworkClient.connect_to("ws://127.0.0.1:39671/ws")
 	await NetworkClient.connected_to_server
-	var auth := {"email":"network@example.org","password":"testing123","confirmPassword":"testing123"}
+	var auth := {"email":"network@example.org","password":"testing123","playerName":"测试","confirmPassword":"testing123"}
 	var registered := await NetworkClient.request("auth:register",auth)
 	assert(registered.ok)
 	var login := await NetworkClient.request("auth:login",auth)

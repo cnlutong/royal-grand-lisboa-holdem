@@ -27,7 +27,7 @@ impl TestClient {
     }
 
     async fn register_login(&mut self, email: &str) -> Value {
-        let data = json!({"email":email,"password":"secret123","confirmPassword":"secret123"});
+        let data = json!({"playerName":"玩家","email":email,"password":"secret123","confirmPassword":"secret123"});
         assert_eq!(
             self.request("auth:register", data.clone()).await["ok"],
             true
@@ -382,6 +382,8 @@ async fn account_lifecycle_and_isolation() {
         false
     );
     fields["confirmPassword"] = fields["password"].clone();
+    fields["playerName"] = json!("  初见  ");
+    fields["avatarId"] = json!("A00龙");
     assert_eq!(
         client.request("auth:register", fields.clone()).await["ok"],
         true
@@ -402,6 +404,8 @@ async fn account_lifecycle_and_isolation() {
     );
     let logged_in = client.request("auth:login", fields.clone()).await;
     let account = &logged_in["data"];
+    assert_eq!(account["playerName"], "初见");
+    assert_eq!(account["avatarId"], "A00龙");
     assert_eq!(account["email"], "alice@example.org");
     assert!(!logged_in.to_string().contains("unique-pass"));
     let badge = "A15四海一家";
@@ -542,8 +546,7 @@ async fn simultaneous_tables() {
 async fn recovery_rotates_code_and_invalidates_sessions() {
     let (url, _) = start_test_server().await;
     let mut a = TestClient::connect(&url).await;
-    let data =
-        json!({"email":"recover@example.org","password":"testing1","confirmPassword":"testing1"});
+    let data = json!({"playerName":"恢复","email":"recover@example.org","password":"testing1","confirmPassword":"testing1"});
     let reg = a.request("auth:register", data.clone()).await;
     let code = &reg["data"]["recoveryCode"];
     assert_eq!(code.as_str().unwrap().len(), 22);

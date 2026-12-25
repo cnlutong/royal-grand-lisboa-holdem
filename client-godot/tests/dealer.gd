@@ -11,7 +11,7 @@ func check(ok: bool, label: String) -> void:
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(table) or not table.is_inside_tree(): return
-	var room := table._table_felt.dealer.room
+	var room = table._table_felt.dealer.room
 	if not room.is_playing(): return
 	if previous>21 and room.stream_position<1: wrapped=true
 	previous=room.stream_position

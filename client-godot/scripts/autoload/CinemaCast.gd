@@ -1,4 +1,5 @@
 extends Node
+const Video = preload("res://scripts/fx/TableHevc.gd")
 ## One decoder, no queue. This node never controls turn timers or game state.
 signal preview_ended(host: Control)
 
@@ -12,7 +13,7 @@ var active := ""
 var actor := -1
 var target: Control
 var mode := ""
-var movie := VideoStreamPlayer.new()
+var movie = Video.create()
 var score := AudioStreamPlayer.new()
 var score_gain := -11.0
 # Paired color/matte clips have a single synchronized voice and effects track.
@@ -52,7 +53,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(index):
 		var data = JSON.parse_string(FileAccess.get_file_as_string(index))
 		if data is Dictionary: table_clips = data
-	if ResourceLoader.exists(PILOT):
+	if Video.has_clip(PILOT):
 		if not table_clips.has("zheng-haonan"): table_clips["zheng-haonan"] = {}
 		table_clips["zheng-haonan"]["T07"] = {"path":PILOT,"seconds":2.0}
 	for key in cast:
@@ -67,7 +68,7 @@ func _ready() -> void:
 		for event in pools[key]:
 			var ready := []
 			for take in pools[key][event]:
-				if clips.has(take) and ResourceLoader.exists(clips[take].path): ready.append(take)
+				if clips.has(take) and Video.has_clip(clips[take].path): ready.append(take)
 			if not ready.is_empty(): table_pools[key][event] = ready
 	rotation = Rotation.new(table_pools)
 	movie.expand = true
@@ -143,7 +144,7 @@ func _shot_seconds(id: int, clip: Dictionary) -> float:
 
 func _table_clip(id: int, take: String) -> Dictionary:
 	var clip: Dictionary = table_clips.get(cast[str(id)].slug,{}).get(take,{})
-	if clip.is_empty() or not ResourceLoader.exists(clip.path): return cast[str(id)].movies.get(take,{})
+	if clip.is_empty() or not Video.has_clip(clip.path): return cast[str(id)].movies.get(take,{})
 	return {"path":clip.path,"seconds":clip.seconds,"voice":"","music":"","delay":0,"table_mix":true}
 
 func start(id: int, take: String, host: Control, context: String) -> bool:
@@ -153,8 +154,8 @@ func start(id: int, take: String, host: Control, context: String) -> bool:
 	if context in ["action","film"]: next = _table_clip(id,take)
 	if context=="gallery" and take.begins_with("P"):
 		next = portraits.get(cast[str(id)].slug,{}).get(take,{})
-	if next.is_empty() or not ResourceLoader.exists(next.path): return false
-	var stream := load(next.path) as VideoStream
+	if next.is_empty() or not Video.has_clip(next.path): return false
+	var stream = Video.clip(next.path)
 	if not stream: return false
 	cancel()
 	target = host
@@ -219,23 +220,27 @@ func _process(delta: float) -> void:
 	if mode=="theme":
 		if not score.playing or AppSettings.muted: cancel()
 		return
-	elapsed += delta
+	if OS.has_feature("all_hevc") and movie.is_playing():
+		if movie.shown == 0: return
+		elapsed = movie.stream_position
+	else:
+		elapsed += delta
 	# Keep the last decoded frame during the tail, never pause the motion.
-	var holding := not movie.is_playing() and duration > float(spec.seconds)
+	var holding: bool = not movie.is_playing() and duration > float(spec.seconds)
 	if elapsed>=duration or (not holding and not movie.is_playing()):
 		cancel(mode in ["action","film"])
 		return
 	_layout()
 	if mode in ["action","film"]:
 		# Keep the photo visible while the decoder prepares its first frame.
-		var texture := movie.get_video_texture()
+		var texture: Texture2D = movie.get_video_texture()
 		if texture and texture.get_width() > 0 and (holding or movie.stream_position > 0):
 			var ramp := minf(.19 if mode=="film" else .11,duration*.22)
 			var remaining := duration - maxf(elapsed,movie.stream_position)
 			blend = minf(blend+delta/ramp,clampf(remaining/ramp,0,1))
 			target._closeup.present(texture,smoothstep(0,1,blend))
 	if embedded:
-		var frame := movie.get_video_texture()
+		var frame: Texture2D = movie.get_video_texture()
 		if frame and frame.get_width() > 0 and (holding or movie.stream_position > 0.0):
 			# Wait for decoded frames. Fit fades inside even the shortest clips.
 			var fade := .10 if active.begins_with("P") else minf(.28,duration*.22)

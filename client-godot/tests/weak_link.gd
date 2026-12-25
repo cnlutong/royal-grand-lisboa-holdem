@@ -21,7 +21,7 @@ func _ready() -> void:
 	NetworkClient.connected_to_server.connect(func(): restored += 1)
 	NetworkClient.connect_to("ws://127.0.0.1:39672/ws")
 	await NetworkClient.connected_to_server
-	var auth := {"email":"weak@example.org","password":"testing123","confirmPassword":"testing123"}
+	var auth := {"email":"weak@example.org","password":"testing123","playerName":"测试","confirmPassword":"testing123"}
 	var reg := await NetworkClient.request("auth:register",auth)
 	check(reg.ok,"register")
 	var login := await NetworkClient.request("auth:login",auth)

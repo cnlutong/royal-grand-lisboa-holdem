@@ -5,6 +5,13 @@ signal signed_in
 
 const Style := preload("res://scripts/ui/Lounge.gd")
 
+const AccountPages := preload("res://scripts/ui/AccountPages.gd")
+
+var sheet: BottomSheet
+var username := LineEdit.new()
+var _avatar_id: Variant = 0
+var _badge := AvatarBadge.new(0, 44)
+var _avatar := Style.button("设置头像（可跳过）", "", _choose_avatar, 15, Style.GOLD)
 var email := LineEdit.new()
 var password := LineEdit.new()
 var confirmation := LineEdit.new()
@@ -84,6 +91,13 @@ func _ready() -> void:
 		tabs.add_child(tab)
 
 	email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_avatar.custom_minimum_size.y = 48
+	_avatar.add_child(_badge)
+	_badge.position = Vector2(0, 2)
+	_form.add_child(_avatar)
+	username.max_length = 16
+	_add_field(username, "用户名（必填，之后可修改）")
+	username.text_submitted.connect(func(_t: String): email.grab_focus())
 	_add_field(email, "电子邮箱")
 	_add_field(recovery, "一次性恢复码")
 	_add_field(password, "密码")
@@ -167,12 +181,27 @@ func apply_safe_insets(top: int, bottom: int, left: int, right: int) -> void:
 	_layout()
 
 
+func _choose_avatar() -> void:
+	var page := sheet.open_page("合成头像", 3)
+	AccountPages.avatars(page, _avatar_id, func(id: Variant):
+		_set_avatar(id)
+		sheet.close_sheet(true))
+
+
+func _set_avatar(id: Variant) -> void:
+	_avatar_id = id
+	_badge.set_avatar(id, 44)
+	_avatar.text = "设置头像（可跳过）" if is_same(id, 0) else "更换头像"
+
+
 func _layout() -> void:
 	if _reset:
 		_hero.custom_minimum_size.y = 178
 		_sky.banner(3, _top+218)
 	else:
 		var height := clampf(size.y-_bottom-474, 325, 426)
+		if _register:
+			height = clampf(size.y - _bottom - 590, _top + 96, 300)
 		_hero.custom_minimum_size.y = height-_top-9
 		_sky.skyline(height)
 
@@ -184,7 +213,7 @@ func _add_field(field: LineEdit, hint: String) -> void:
 	field.add_theme_color_override("font_placeholder_color", Style.MUTED)
 	field.add_theme_color_override("caret_color", Style.GOLD)
 	_form.add_child(field)
-	if field != email:
+	if field != email and field != username:
 		for state in ["normal", "focus"]:
 			field.get_theme_stylebox(state).content_margin_right = 50
 		field.secret = true
@@ -254,6 +283,11 @@ func _mode(register: bool, reset := false, code := "") -> void:
 	for item in [issued, _copy, _code_title, _space]:
 		item.visible = success
 	_copy.get_meta("caption").text = "复制恢复码"
+	username.visible = _register
+	_avatar.visible = _register
+	if success or _reset:
+		username.clear()
+		_set_avatar(0)
 	email.visible = not success
 	password.visible = not success
 	recovery.visible = _reset
@@ -314,6 +348,10 @@ func _submit() -> void:
 		return
 	var register := _register
 	var reset := _reset
+	if register and username.text.strip_edges().is_empty():
+		_message("请输入用户名")
+		username.grab_focus()
+		return
 	if email.text.strip_edges().is_empty() or password.text.is_empty():
 		_message("请输入邮箱和密码")
 		return
@@ -321,15 +359,18 @@ func _submit() -> void:
 		_message("两次输入的密码不一致")
 		return
 	var data := {"email": email.text.strip_edges(), "password": password.text}
+	if register:
+		data["playerName"] = username.text.strip_edges()
+		data["avatarId"] = _avatar_id
 	if reset:
 		data["recoveryCode"] = recovery.text.strip_edges()
 	if register or reset:
 		data["confirmPassword"] = confirmation.text
-	for button in [submit, _tabs[0], _tabs[1], server, forgot, _reset_back]:
+	for button in [submit, _avatar, _tabs[0], _tabs[1], server, forgot, _reset_back]:
 		button.disabled = true
 	_message("请稍候…")
 	var result := await NetworkClient.request("auth:reset" if reset else ("auth:register" if register else "auth:login"), data)
-	for button in [submit, _tabs[0], _tabs[1], server, forgot, _reset_back]:
+	for button in [submit, _avatar, _tabs[0], _tabs[1], server, forgot, _reset_back]:
 		button.disabled = false
 	if not result.get("ok", false):
 		_message(str(result.get("error", "操作失败")))
@@ -342,6 +383,8 @@ func _submit() -> void:
 			return
 		_mode(register, reset, code)
 	else:
+		username.clear()
+		_set_avatar(0)
 		email.clear()
 		NetworkClient.set_account(result["data"])
 		signed_in.emit()

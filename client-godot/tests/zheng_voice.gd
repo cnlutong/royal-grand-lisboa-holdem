@@ -71,7 +71,7 @@ func _ready() -> void:
 	stage.size = Vector2(430,932)
 	add_child(stage)
 	verify(CinemaCast.start(0,"C03",stage,"gallery"), "B2 start")
-	var band := CinemaCast.movie.size
+	var band: Vector2 = CinemaCast.movie.size
 	verify(band.x > 0 and is_equal_approx(band.y * 16, band.x * 9), "H3 16:9")
 	var cue_time := float(CinemaCast.spec.delay)
 	CinemaCast._process(cue_time-.01)

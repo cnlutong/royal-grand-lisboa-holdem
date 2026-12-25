@@ -63,7 +63,7 @@ cargo run --release --bin poker-server
 
 ## 玩家账号
 
-1. 在登录页确认服务器地址。`auth:register` 接收 `email`、`password`、`confirmPassword`。邮箱去除首尾空白后转为小写，不发送验证码。密码长度为 6 至 128 个字符，使用 Argon2id 加盐哈希存储。
+1. 在登录页确认服务器地址。`auth:register` 接收 `email`、`password`、`confirmPassword`、`playerName` 和可选的 `avatarId`（默认 0）。用户名去除首尾空白后须为 1 至 16 个字符，不能包含控制字符。用户名和头像可通过 `auth:profile` 修改，账号编号保持不变。邮箱去除首尾空白后转为小写，不发送验证码。密码长度为 6 至 128 个字符，使用 Argon2id 加盐哈希存储。
 2. 注册成功后用 `email` 和 `password` 调用 `auth:login`。登录后才可操作房间。客户端按服务器地址在应用私有目录保存登录令牌，不保存密码。启动和重连时先调用 `auth:prepareResume` 暂存新令牌，再调用 `auth:resume` 完成轮换，再按需恢复牌桌。SQLite 仅保存令牌摘要，每次成功恢复后旧令牌作废，新令牌有效期 90 天。服务重启保留登录，在线退出撤销当前会话，重置密码撤销该账号全部会话。离线退出仅清除本机记录。备份脚本移除会话表，恢复备份后需要重新登录。
 3. 点击首页头像查看资料或退出登录。`auth:me` 返回账号 ID、邮箱、昵称、头像、角色、累计参与手数和全局筹码。`auth:profile` 仅更新 `playerName`、`avatarId`、`characterId`。每次发到手牌计一手，旁观和重连不计。新账号初始全局筹码为 10,000 枚，可用余额扣除已占用的真人桌筹码。
 

@@ -62,7 +62,7 @@ function request(type,payload={}) {
 }
 
 try {
-  const credentials={email:"restart@example.org",password:"test-only-123",confirmPassword:"test-only-123"};
+  const credentials={email:"restart@example.org",password:"test-only-123",playerName:"测试",confirmPassword:"test-only-123"};
   await start(db);
   assert.equal((await request("auth:register",credentials)).ok,true);
   const player=(await request("auth:login",credentials)).data;

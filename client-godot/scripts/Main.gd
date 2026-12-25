@@ -120,6 +120,7 @@ func _build_tree() -> void:
 	_sheet = BottomSheet.new()
 	sheet_layer.add_child(_sheet)
 
+	_auth.sheet = _sheet
 	_auth.signed_in.connect(_show_home)
 	NetworkClient.login_restored.connect(_show_home)
 	_auth.server_requested.connect(func(): _lobby.open_server_config_sheet())

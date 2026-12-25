@@ -382,11 +382,13 @@ func _open_avatar_sheet() -> void:
 # ---- Network Calls ----
 
 func _effective_name() -> String:
-	var n := _name_edit.text.strip_edges()
-	return n if not n.is_empty() else "濠江赌神"
+	return _name_edit.text.strip_edges()
 
 
 func _save_changes() -> bool:
+	if _effective_name().is_empty():
+		toast_requested.emit("请输入用户名", true)
+		return false
 	var profile := NetworkClient.account
 	if profile.get("playerName") == _effective_name() and profile.get("characterId") == _selected_char and is_same(AvatarBadge.normalize(profile.get("avatarId")), _selected_avatar):
 		return true

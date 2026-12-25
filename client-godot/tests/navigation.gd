@@ -23,6 +23,18 @@ func _ready() -> void:
 	check(not get_tree().quit_on_go_back, "Android back must stay in the app")
 	for register in [true, false]:
 		main._auth._mode(register, not register)
+		if register:
+			main._auth.username.text = "初见"
+			main._auth._avatar.pressed.emit()
+			await get_tree().process_frame
+			check(sheet.visible and sheet.page != null, "registration avatar editor")
+			var field: LineEdit = sheet.page.body.find_children("*","LineEdit",true,false)[0]
+			field.text = "龙"
+			field.text_changed.emit(field.text)
+			sheet.page.footer.get_child(0).pressed.emit()
+			await get_tree().create_timer(.25).timeout
+			check(not sheet.visible and main._auth._avatar_id is String, "apply registration avatar")
+			check(main._auth.username.text == "初见", "preserve username")
 		await back()
 		check(not main._auth._register and not main._auth._reset and not sheet.visible, "return to sign in")
 	await back()

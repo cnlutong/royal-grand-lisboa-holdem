@@ -62,7 +62,7 @@ class Player {
   }
   async register(n) {
     await this.connect()
-    const auth = {email:'load'+n+'@example.org',password:'localTest1',confirmPassword:'localTest1'}
+    const auth = {email:'load'+n+'@example.org',password:'localTest1',playerName:"测试",confirmPassword:'localTest1'}
     await this.req('auth:register',auth)
     this.token = (await this.req('auth:login',auth)).token
   }

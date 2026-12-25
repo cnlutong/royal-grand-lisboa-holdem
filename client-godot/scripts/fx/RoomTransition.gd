@@ -1,4 +1,5 @@
 extends ColorRect
+const Video = preload("res://scripts/fx/TableHevc.gd")
 ## New rooms wait for the clip. Live rooms must yield to the acting player.
 signal entry_finished(proceed: bool)
 signal departure_finished
@@ -6,7 +7,7 @@ signal departure_finished
 const FRAME := Vector2(576, 1024)
 const LENGTH := 2.0
 
-var movie := VideoStreamPlayer.new()
+var movie = Video.create()
 var entering := false
 var _before_create := false
 var elapsed := 0.0
@@ -40,8 +41,8 @@ func play(actor: int, arrive: bool, creating := false) -> bool:
 	if not AppSettings.high_fx_quality or not CinemaCast.has_actor(actor): return false
 	if arrive and not creating and GameState.is_my_turn(): return false
 	var path := CinemaCast.asset(actor, "room_in.ogv" if arrive else "room_out.ogv")
-	if not ResourceLoader.exists(path): return false
-	movie.stream = load(path) as VideoStream
+	if not Video.has_clip(path): return false
+	movie.stream = Video.clip(path)
 	if not movie.stream: return false
 	entering = arrive
 	elapsed = 0.0

@@ -7,7 +7,7 @@ func _login(net: Node, prefix: String) -> void:
 	net._url = "ws://127.0.0.1:17301/ws" if OS.get_environment("DP_VOICE_OUTAGE") == "1" else "ws://127.0.0.1:17300/ws"
 	net._open_socket()
 	await net.connected_to_server
-	var data := {"email":prefix+str(Time.get_ticks_usec())+"@example.org","password":"secret123","confirmPassword":"secret123"}
+	var data := {"email":prefix+str(Time.get_ticks_usec())+"@example.org","password":"secret123","playerName":"测试","confirmPassword":"secret123"}
 	assert((await net.request("auth:register",data)).ok)
 	assert((await net.request("auth:login",data)).ok)
 

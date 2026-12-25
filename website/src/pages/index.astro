@@ -19,6 +19,8 @@ const cast = [
   ["chen-yao", "陈瑶", "一世风华"],
   ["da-run-fa", "大润发", "纵横四海"],
   ["li-guorong", "李国荣", "香江明月"],
+  ["fukada", "深田很美", "镜里藏锋"],
+  ["yume", "三下有芽", "镜外春风"],
 ];
 const questions = [
   [
@@ -31,11 +33,19 @@ const questions = [
   ],
   [
     "如何创建真人桌？",
-    "在「创建房间」里把开局机器人数设为 0。入座时从全局筹码中扣除买入额，离座时返还桌上余额。正在参与一手牌时，请等结算后再离开。",
+    "在「创建房间」里将机器人数量设为「无」。房间列表对所有人可见，建议设好密码，再把六位房间号和密码发给好友。入座时从刀乐余额中扣除买入额，离座时返还桌上余额。正在参与一手牌时，请等结算后再离开。",
   ],
   [
-    "筹码可以兑换现金吗？",
-    "不可以。新账号有 10,000 枚虚拟筹码，仅用于游戏，不支持充值、提现或兑换。",
+    "怎么和同桌好友说话？",
+    "入座后默认只听。允许麦克风权限后，按住自己的头像说话，松开就闭麦。想连续聊天，点牌桌右上角的麦克风，选「自由麦」。切回「按键说话」即可停止持续收音。",
+  ],
+  [
+    "练习会影响刀乐榜吗？",
+    "不会。「快速开始」和带机器人的房间都用独立的练习筹码。刀乐榜按刀乐余额排名，点榜上的昵称可以查看玩家主页。",
+  ],
+  [
+    "刀乐可以兑换现金吗？",
+    "不可以。新账号有 10,000 刀乐，属于虚拟筹码，仅用于游戏，不支持充值、提现或兑换。",
   ],
   [
     "忘记密码怎么办？",
@@ -59,21 +69,21 @@ const questions = [
     <title>皇家新葡京德扑官网｜Android 公测下载 · iOS 敬请期待</title>
     <meta
       name="description"
-      content="我失去的东西，一定要亲手拿回来！下载皇家新葡京德扑 Android 公测版，创建好友桌，或先和机器人练习。虚拟筹码仅供娱乐。"
+      content="皇家新葡京德扑支持单挑到九人桌。自选人机对手练习，和好友开桌语音聊天，查看结算和回合日志。仅限年满 18 周岁者，虚拟筹码仅供娱乐。"
     />
     <meta name="theme-color" content="#071f1b" />
     <meta property="og:title" content="皇家新葡京德扑 · Android 公测 · iOS 敬请期待" />
     <meta
       property="og:description"
-      content="我失去的东西，一定要亲手拿回来！下载客户端，用六位房间号加入好友桌。"
+      content="七位角色，六位房间号。约上好友，边打牌边聊天。"
     />
-    <meta property="og:image" content={url + "cinema/home.webp"} />
+    <meta property="og:image" content={url + "screens/hall.webp?v=24"} />
     <meta property="og:url" content={url} />
     <link rel="canonical" href={url} />
     <link rel="icon" href="/spade.svg" />
     <link
       rel="preload"
-      href="/fonts/cinema.woff2"
+      href="/fonts/cinema.woff2?v=24"
       as="font"
       type="font/woff2"
       crossorigin
@@ -105,7 +115,7 @@ const questions = [
         </div>
         <div class="portraits" aria-hidden="true">
           {cast.map(([slug], i) => (
-            <div class:list={["portrait", { active: i === 0 }]}>
+            <div class:list={["portrait", slug, { active: i === 0 }]}>
               <img src={"/cast/" + slug + ".webp"} alt="" fetchpriority={i ? "low" : "high"} />
               <video muted playsinline preload="none" data-src={"/cast/" + slug + ".mp4"}></video>
             </div>
@@ -218,7 +228,7 @@ const questions = [
               <li>
                 <b>注册并保存恢复码</b>
                 <p>
-                  输入邮箱和两次密码即可注册，无需验证码。恢复码只显示一次，请单独保存，再返回登录。
+                  仅限年满 18 周岁者。按年月日输入八位出生日期，再填邮箱并设置、确认密码。恢复码只显示一次，请单独保存，再返回登录。
                 </p>
               </li>
             </ol>
@@ -248,7 +258,9 @@ const questions = [
           <img src="/spade.svg" alt="" width="25" height="25" />
           皇家新葡京德扑
         </a>
-        <span>虚拟筹码仅供娱乐，不可兑换现金</span>
+        <span>18+ · 虚拟筹码仅供娱乐，不可兑换现金</span>
+        <a href="/support/#zh">游戏支持</a>
+        <a href="/privacy/#zh">隐私政策</a>
         <a href="#top">回到顶部 ↑</a>
       </div>
     </footer>

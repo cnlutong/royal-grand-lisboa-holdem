@@ -30,6 +30,26 @@ fn read_avatar(row: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<Value>
     }
 }
 
+fn player_name(data: &Value) -> Result<&str> {
+    let name = data["playerName"].as_str().unwrap_or("").trim();
+    if name.is_empty() || name.chars().count() > 16 || name.chars().any(char::is_control) {
+        return Err("请输入 1 至 16 个字符的用户名");
+    }
+    Ok(name)
+}
+
+fn avatar_value(value: &Value) -> Result<rusqlite::types::Value> {
+    use poker_core::AvatarId;
+    match serde_json::from_value::<AvatarId>(value.clone())
+        .ok()
+        .filter(AvatarId::valid)
+    {
+        Some(AvatarId::Legacy(id)) => Ok(rusqlite::types::Value::Integer(id.into())),
+        Some(AvatarId::Custom(text)) => Ok(rusqlite::types::Value::Text(text)),
+        None => Err("头像无效"),
+    }
+}
+
 pub struct Accounts {
     db: Mutex<Connection>,
     workers: Semaphore,
@@ -204,21 +224,10 @@ impl Accounts {
                     return Ok(json!({}));
                 }
                 "auth:profile" => {
-                    let name = data["playerName"].as_str().unwrap_or("").trim();
-                    let avatar = serde_json::from_value::<poker_core::AvatarId>(data["avatarId"].clone())
-                        .ok()
-                        .filter(poker_core::AvatarId::valid)
-                        .ok_or("头像无效")?;
-                    let avatar = match avatar {
-                        poker_core::AvatarId::Legacy(id) => rusqlite::types::Value::Integer(id.into()),
-                        poker_core::AvatarId::Custom(text) => rusqlite::types::Value::Text(text),
-                    };
+                    let name = player_name(&data)?;
+                    let avatar = avatar_value(&data["avatarId"])?;
                     let fighter = data["characterId"].as_u64().unwrap_or(99);
-                    if name.is_empty()
-                        || name.chars().count() > 16
-                        || name.chars().any(char::is_control)
-                        || fighter >= u64::from(poker_core::CHARACTER_COUNT)
-                    {
+                    if fighter >= u64::from(poker_core::CHARACTER_COUNT) {
                         return Err("玩家资料无效");
                     }
                     self.db()?
@@ -292,7 +301,11 @@ impl Accounts {
                         return Err("两次输入的密码不一致");
                     }
                     let invalid = "邮箱或恢复码错误";
-                    let previous = if method == "auth:reset" {
+                    enum AccountWrite<'a> {
+                        Reset(String),
+                        Register(&'a str, rusqlite::types::Value),
+                    }
+                    let operation = if method == "auth:reset" {
                         let code = data["recoveryCode"].as_str().ok_or(invalid)?.trim();
                         if code.len() != 22 {
                             return Err(invalid);
@@ -304,9 +317,12 @@ impl Accounts {
                                 &PasswordHash::new(&digest).map_err(|_| UNAVAILABLE)?,
                             )
                             .map_err(|_| invalid)?;
-                        Some(digest)
+                        AccountWrite::Reset(digest)
                     } else {
-                        None
+                        AccountWrite::Register(
+                            player_name(&data)?,
+                            avatar_value(data.get("avatarId").unwrap_or(&json!(0)))?,
+                        )
                     };
                     let hash = |value: &str| {
                         Argon2::default()
@@ -319,24 +335,27 @@ impl Accounts {
                     let digest = hash(&code)?;
                     let mut db = self.db()?;
                     let tx = db.transaction().map_err(|_| UNAVAILABLE)?;
-                    if let Some(old) = previous {
-                        let id:i64=tx.query_row("UPDATE recovery SET digest=? WHERE digest=? AND player=(SELECT id FROM players WHERE email=?) RETURNING player",params![digest,old,email],|row|row.get(0)).map_err(|_|invalid)?;
-                        tx.execute(
-                            "UPDATE players SET password_hash=? WHERE id=?",
-                            params![password_hash, id],
-                        )
-                        .map_err(|_| UNAVAILABLE)?;
-                        tx.execute("DELETE FROM sessions WHERE player=?", [id])
+                    match operation {
+                        AccountWrite::Reset(old) => {
+                            let id:i64=tx.query_row("UPDATE recovery SET digest=? WHERE digest=? AND player=(SELECT id FROM players WHERE email=?) RETURNING player",params![digest,old,email],|row|row.get(0)).map_err(|_|invalid)?;
+                            tx.execute(
+                                "UPDATE players SET password_hash=? WHERE id=?",
+                                params![password_hash, id],
+                            )
                             .map_err(|_| UNAVAILABLE)?;
-                    } else {
-                        if tx.execute("INSERT INTO players(id,email,password_hash)
-                            VALUES(max(coalesce((SELECT max(id) FROM players),0),coalesce((SELECT max(id) FROM deleted_players),0))+1,?,?)
-                            ON CONFLICT(email) DO NOTHING",params![email,password_hash]).map_err(|_|UNAVAILABLE)?==0 {return Err("该邮箱已注册")}
-                        tx.execute(
-                            "INSERT INTO recovery VALUES(?,?)",
-                            params![tx.last_insert_rowid(), digest],
-                        )
-                        .map_err(|_| UNAVAILABLE)?;
+                            tx.execute("DELETE FROM sessions WHERE player=?", [id])
+                                .map_err(|_| UNAVAILABLE)?;
+                        }
+                        AccountWrite::Register(name, avatar) => {
+                            if tx.execute("INSERT INTO players(id,email,password_hash,name,avatar)
+                            VALUES(max(coalesce((SELECT max(id) FROM players),0),coalesce((SELECT max(id) FROM deleted_players),0))+1,?,?,?,?)
+                            ON CONFLICT(email) DO NOTHING",params![email,password_hash,name,avatar]).map_err(|_|UNAVAILABLE)?==0 {return Err("该邮箱已注册")}
+                            tx.execute(
+                                "INSERT INTO recovery VALUES(?,?)",
+                                params![tx.last_insert_rowid(), digest],
+                            )
+                            .map_err(|_| UNAVAILABLE)?;
+                        }
                     }
                     tx.commit().map_err(|_| UNAVAILABLE)?;
                     return Ok(json!({"recoveryCode":code}));
@@ -564,8 +583,7 @@ mod tests {
     #[test]
     fn delete_requires_password_and_settlement_and_revokes_sessions() {
         let db = Accounts::open(":memory:").unwrap();
-        let data =
-            json!({"email":"review@example.com","password":"testing","confirmPassword":"testing"});
+        let data = json!({"playerName":"复测","email":"review@example.com","password":"testing","confirmPassword":"testing"});
         let mut a = None;
         let mut b = None;
         db.handle(&mut a, "auth:register", data.clone()).unwrap();
@@ -596,11 +614,24 @@ mod tests {
         assert_ne!(a.unwrap().id, id);
     }
 
+    #[test]
+    fn registration_requires_valid_identity() {
+        let db = Accounts::open(":memory:").unwrap();
+        let mut data = json!({"email":"new@example.org","password":"testing","confirmPassword":"testing"});
+        assert!(db.handle(&mut None, "auth:register", data.clone()).is_err());
+        for invalid in ["   ", "一二三四五六七八九十一二三四五六七", "名\n字"] {
+            data["playerName"] = json!(invalid);
+            assert!(db.handle(&mut None, "auth:register", data.clone()).is_err());
+        }
+        data["playerName"] = json!("初见");
+        data["avatarId"] = json!("A99龙");
+        assert_eq!(db.handle(&mut None, "auth:register", data), Err("头像无效"));
+    }
+
     #[tokio::test]
     async fn database_reopen_preserves_progress_and_balance() {
         let path = std::env::temp_dir().join(format!("dp-{}.sqlite3", rand::random::<u64>()));
-        let credentials =
-            json!({"email":"test@example.com","password":"testing","confirmPassword":"testing"});
+        let credentials = json!({"playerName":"初始","email":"test@example.com","password":"testing","confirmPassword":"testing"});
         let db = Accounts::open(path.to_str().unwrap()).unwrap();
         let mut login = None;
         db.handle(&mut login, "auth:register", credentials.clone())
@@ -618,6 +649,8 @@ mod tests {
 
         let db = Accounts::open(path.to_str().unwrap()).unwrap();
         let mut login = None;
+        assert_eq!(first["avatarId"], 0);
+        assert_eq!(first["playerName"], "初始");
         let next = db
             .handle(&mut login, "auth:resume", json!({"token":first["token"]}))
             .unwrap();

@@ -43,12 +43,30 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     portraits = manifest("portraits.json")
     dealer = manifest("dealer-motion.json")
     videos = set()
+    hevc = "--hevc" in sys.argv
+    if hevc:
+        catalog = json.loads(apk.read("assets/assets/voices/hevc.json"))
+        media = root / "build/hevc/full"
+        reports = {"res://assets/cast/" + r["path"]: r for r in json.loads((media / "results.json").read_text())}
+        encoder = (root.parent / "scripts/cinema/hevc/encode_all.py").read_bytes()
+        if set(catalog) != set(reports) or any(f.endswith(".ogv") for f in files):
+            raise ValueError("Invalid HEVC catalog or redundant legacy video")
 
     def video(path):
         if path in videos or not path.startswith("res://assets/") or ".." in path:
             raise ValueError(f"Unexpected video reference {path}")
         videos.add(path)
         relative = path.removeprefix("res://")
+        if hevc:
+            record = reports[path]
+            target = path.removesuffix(".ogv") + ".mp4"
+            expected = {k: record[k] for k in ("width", "height", "seconds", "audio")}
+            expected["file"] = target
+            if (catalog[path] != expected
+                    or hashlib.sha256((root / relative).read_bytes() + encoder).hexdigest() != record["key"]
+                    or hashlib.sha256(apk.read(target.replace("res://", "assets/"))).hexdigest() != record["hash"]):
+                raise ValueError(f"Stale HEVC video {path}")
+            return
         if apk.read("assets/" + relative) != (root / relative).read_bytes():
             raise ValueError(f"Stale video {path}")
 
@@ -129,6 +147,11 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
         video(f"res://assets/cast/dealer/{key}.ogv")
     packaged = {f for f in files if f.startswith("assets/assets/") and f.endswith(".ogv")}
     expected_videos = {path.replace("res://", "assets/") for path in videos}
+    if hevc:
+        if set(catalog) != videos:
+            raise ValueError("HEVC manifest differs from required videos")
+        packaged = {f for f in files if f.endswith(".mp4")}
+        expected_videos = {f.removesuffix(".ogv") + ".mp4" for f in expected_videos}
     if packaged != expected_videos:
         raise ValueError(f"Cast video mismatch: {sorted(packaged ^ expected_videos)}")
     resource("cast/zheng-haonan/B2.wav")
@@ -149,7 +172,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     # Report actual APK download cost, including the effect of ZIP compression.
     sizes = {}
     for entry in apk.infolist():
-        category = {".ogv": "video", ".so": "native", ".ctex": "textures",
+        category = {".ogv": "video", ".mp4": "video", ".so": "native", ".ctex": "textures",
                     ".sample": "samples", ".fontdata": "fonts"}.get(
                         Path(entry.filename).suffix, "other")
         sizes[category] = sizes.get(category, 0) + entry.compress_size

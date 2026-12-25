@@ -1,9 +1,10 @@
 extends Node
+const Video = preload("res://scripts/fx/TableHevc.gd")
 ## A continuous room plate and a small dealer insert. Neither controls the game clock.
 const ROOT := "res://assets/cast/dealer/"
 const INDEX := "res://assets/voices/dealer-motion.json"
-var room := VideoStreamPlayer.new()
-var action := VideoStreamPlayer.new()
+var room = Video.create()
+var action = Video.create()
 var surface: ShaderMaterial
 var slots: Dictionary = {}
 var pools := {}
@@ -32,7 +33,7 @@ func setup(mat: ShaderMaterial) -> void:
 		pools[event].append(key)
 	room.loop = true
 	action.finished.connect(end_action)
-	_ready_for_video = ResourceLoader.exists(ROOT+"room.ogv")
+	_ready_for_video = Video.has_clip(ROOT+"room.ogv")
 	get_parent().visibility_changed.connect(_refresh)
 	_refresh()
 
@@ -41,7 +42,7 @@ func _refresh() -> void:
 		stop()
 		return
 	if room.stream == null:
-		room.stream = load(ROOT+"room.ogv")
+		room.stream = Video.clip(ROOT+"room.ogv")
 		if room.stream: room.play()
 
 func perform(event: String) -> bool:
@@ -53,11 +54,11 @@ func perform(event: String) -> bool:
 	if CinemaCast.mode=="action": CinemaCast.cancel()
 	var key: String = CinemaCast.rotation.pick("dealer/"+event,pools[event])
 	var path := ROOT+key+".ogv"
-	if not ResourceLoader.exists(path): return false
+	if not Video.has_clip(path): return false
 	end_action()
 	take = key
 	started = Engine.get_process_frames()
-	action.stream = load(path)
+	action.stream = Video.clip(path)
 	action.play()
 	if not action.is_playing():
 		end_action()
@@ -97,7 +98,7 @@ func _process(_delta: float) -> void:
 		end_action()
 		return
 	var spec: Dictionary = slots[take]
-	var t := action.stream_position
+	var t: float = action.stream_position
 	if t<=0: return
 	surface.set_shader_parameter("operation",action.get_video_texture())
 	surface.set_shader_parameter("operation_mix",smoothstep(0,.14,minf(t,float(spec.seconds)-t)))
