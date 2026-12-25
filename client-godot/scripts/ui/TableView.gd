@@ -43,7 +43,8 @@ var _pot_button := Button.new()
 var _pot_chips: ChipStackView
 var _pot_lbl: Label
 var _board_row: HBoxContainer
-var _board_slots: Array[PanelContainer] = []
+var _board_slots: Array[_BoardSlotPanel] = []
+var _board_hand := ""
 var _board_cards: Array[PlayingCardView] = []
 var _waiting_box: VBoxContainer
 var _ready_dots: HBoxContainer
@@ -405,14 +406,12 @@ func _build_table_center() -> void:
 		var slot := _BoardSlotPanel.new()
 		slot.custom_minimum_size = PlayingCardView.BOARD_SIZE
 		slot.mouse_filter = MOUSE_FILTER_IGNORE
-		slot.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 		_board_row.add_child(slot)
 		_board_slots.append(slot)
 
-		var card := PlayingCardView.new(PlayingCardView.BOARD_SIZE)
-		card.visible = false
-		slot.add_child(card)
-		_board_cards.append(card)
+		slot.card.hide()
+		slot.add_child(slot.card)
+		_board_cards.append(slot.card)
 
 	# Waiting state CTA stack (Host "发牌" + "添加机器人" + Ready dots)
 	_waiting_box = VBoxContainer.new()
@@ -505,23 +504,10 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 		Style.fit_label(_pot_lbl,82,20)
 		_pot_button.tooltip_text = "查看结算" if is_sd else "查看底池明细"
 
-	# Board cards
-	_board_row.visible = not waiting
-	var comm: Array = snap.get("communityCards", [])
-	for i in range(5):
-		_board_slots[i].queue_redraw()
-		if i < comm.size():
-			var cid := str(comm[i].get("id", ""))
-			var hi := is_sd and best_ids.has(cid)
-			var dim := is_sd and not best_ids.is_empty() and not hi
-			_board_cards[i].visible = true
-			_board_cards[i].set_card(comm[i], hi, dim, true, _four_color, .085*i if street=="flop" else 0.0)
-		else:
-			if _board_cards[i].visible: _board_cards[i].set_card(null)
-			_board_cards[i].visible = false
+	var seats: Array = snap.get("seats", [])
+	_update_board(snap, street, seats, best_ids)
 
 	# Waiting UI
-	var seats: Array = snap.get("seats", [])
 	var ready_cnt := 0
 	var has_empty := false
 	for s in seats:
@@ -593,6 +579,37 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 
 	_action_dock.update_from_snapshot(snap)
 	_context(snap,ready_cnt,has_empty,win_map)
+
+
+func _update_board(snap: Dictionary, street: String, seats: Array, best_ids: Array) -> void:
+	var waiting := street == "waiting"
+	var is_sd := street == "showdown"
+	_board_row.visible = not waiting
+	var hand := str([snap.get("roomCode"),snap.get("handNumber")])
+	var new_hand := hand != _board_hand
+	_board_hand = "" if waiting else hand
+	var comm: Array = snap.get("communityCards", [])
+	var delay := 0.0
+	if new_hand and street == "preflop":
+		var players := seats.filter(func(p): return p is Dictionary and (p.get("hasCards",false) or p.get("cards") != null))
+		delay = TableMotion.hole_cards_duration(players.size()*2)
+	for i in range(5):
+		var slot := _board_slots[i]
+		var covered := street == "preflop" and i < 3
+		if new_hand or waiting or (not covered and i >= comm.size()):
+			slot.clear_card()
+		if waiting: continue
+		if covered:
+			if not slot.dealt:
+				slot.deal(self, delay)
+		elif i < comm.size():
+			var hi := is_sd and best_ids.has(comm[i].get("id",""))
+			var dim := is_sd and not best_ids.is_empty() and not hi
+			if is_sd or (new_hand and street != "flop") or slot.card.face_up:
+				slot.show_face(comm[i], hi, dim, _four_color)
+			else:
+				if not slot.dealt: slot.deal(self, 0.0)
+				slot.reveal(comm[i], _four_color, .085*i if i < 3 else 0.0)
 
 
 func _ensure_seats(count: int) -> void:
@@ -907,9 +924,88 @@ func _update_clock(now: int) -> void:
 	_last_second = seconds
 
 
-class _BoardSlotPanel extends PanelContainer:
+# A plain Control keeps container layout from resetting the moving card's transform.
+class _BoardSlotPanel extends Control:
+	var card := PlayingCardView.new(PlayingCardView.BOARD_SIZE)
+	var dealt := false
+	var motion: Tween
+	var pending := false
+	var flying := false
+	var origin := Vector2.ZERO
+	var lift := 0.0
+	var shadow := UiTheme.make_panel(Color("#00000044"), Color.TRANSPARENT, 4, 0, 0, 0)
+
+	func clear_card() -> void:
+		if not dealt: return
+		if motion: motion.kill()
+		dealt = false
+		pending = false
+		flying = false
+		_set_lift(0.0)
+		card.rotation = 0.0
+		card.hide()
+		card.position = Vector2.ZERO
+		card.set_card(null)
+		queue_redraw()
+
+	func deal(table: TableView, delay: float) -> void:
+		dealt = true
+		motion = create_tween()
+		# Stagger the flop, then hold all three backs until the last one lands.
+		const STAGGER := .09
+		var order := get_index() if get_index() < 3 else 0
+		var remaining := 2 - order if get_index() < 3 else 0
+		motion.tween_interval(delay + STAGGER * order)
+		motion.tween_callback(func():
+			origin = get_global_transform().affine_inverse() * table.get_dealer_hand_screen_pos() - card.pivot_offset
+			flying = true
+			card.show()
+		)
+		motion.tween_method(_fly, 0.0, 1.0, .30).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		motion.tween_interval(.14 + STAGGER * remaining)
+
+	func _fly(progress: float) -> void:
+		var side := signf(-origin.x)
+		card.position = origin * (1.0 - progress)
+		card.position.x += side * 9.0 * sin(PI * progress)
+		card.rotation = side * .17 * (1.0 - progress)
+		card.scale = Vector2.ONE * lerpf(.58, 1.0, progress)
+		if progress >= 1.0:
+			card.position = Vector2.ZERO
+			flying = false
+			queue_redraw()
+
+	func _set_lift(amount: float) -> void:
+		lift = amount
+		card.position.y = -4.0 * lift
+		card.scale = Vector2(lerpf(1.0, .035, lift), 1.0 + .045 * lift)
+		card.self_modulate = Color.WHITE.darkened(.18 * lift)
+		queue_redraw()
+
+	func reveal(data: Dictionary, four: bool, delay: float) -> void:
+		if pending: return
+		pending = true
+		# A fast street change can arrive while the back is still in flight.
+		if not motion or not motion.is_running(): motion = create_tween()
+		motion.tween_method(_set_lift,0.0,1.0,.15).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		motion.tween_callback(card.set_card.bind(data,false,false,false,four))
+		motion.tween_method(_set_lift,1.0,0.0,.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		motion.tween_callback(func(): pending = false)
+
+	func show_face(data: Dictionary, hi: bool, dim: bool, four: bool) -> void:
+		if not card.face_up:
+			clear_card()
+			dealt = true
+			card.show()
+			queue_redraw()
+		card.set_card(data,hi,dim,false,four)
+
+
 	func _draw() -> void:
-		if get_child_count()>0 and get_child(0).visible:
+		if lift > 0.0:
+			var width := size.x * (1.0 - .78 * lift)
+			draw_style_box(shadow, Rect2((size.x-width)*.5, 2.0 + lift*3.0, width, size.y))
+		if card.visible and not flying:
 			return
 		var line := Color("#ffffff55")
 		for side in [0.5,size.x-.5]:

@@ -124,7 +124,7 @@ func _on_hand_started(_hand_num: int) -> void:
 			if s is Dictionary and (bool(s.get("hasCards", false)) or s.get("cards") != null):
 				targets.append(_seat_pos(i))
 	if table_fx and not targets.is_empty():
-		table_fx.deal_cards(_dealer_pos(), targets, 0.055)
+		table_fx.deal_cards(_dealer_pos(), targets)
 
 
 func _on_street_changed(street: String, _cards: Array) -> void:

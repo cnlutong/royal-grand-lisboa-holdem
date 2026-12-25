@@ -25,12 +25,20 @@ func _slide(item: Control, origin: Vector2, destination: Vector2, delay: float, 
 	motion.parallel().tween_property(item,"modulate:a",0.0,.12).set_delay(seconds-.12)
 	motion.tween_callback(item.queue_free)
 
-func deal_cards(origin: Vector2, targets: Array[Vector2], stagger: float) -> void:
+const DEAL_START := .16
+const DEAL_FLIGHT := .39
+const DEAL_STAGGER := .055
+
+static func hole_cards_duration(count: int) -> float:
+	if not AppSettings.high_fx_quality or count == 0: return 0.0
+	return DEAL_START + (count - 1) * DEAL_STAGGER + DEAL_FLIGHT
+
+func deal_cards(origin: Vector2, targets: Array[Vector2], stagger: float = DEAL_STAGGER) -> void:
 	if not AppSettings.high_fx_quality: return
 	for i in targets.size():
 		var card := PlayingCardView.new(Vector2(24,34))
 		var direction := signf(targets[i].x-origin.x)
-		_slide(card,origin,targets[i],.16+i*stagger,.39,direction*.18)
+		_slide(card,origin,targets[i],DEAL_START+i*stagger,DEAL_FLIGHT,direction*.18)
 
 func chips_fly(origin: Vector2, destination: Vector2, amount: int, intensity: int) -> void:
 	if not AppSettings.high_fx_quality: return
