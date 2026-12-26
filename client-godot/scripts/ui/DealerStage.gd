@@ -293,6 +293,7 @@ func perform(event: String) -> bool:
 	if not stream: return false
 	end_action()
 	take = key
+	add_to_group("active_film")
 	started = Engine.get_process_frames()
 	if _replays and stream:
 		action = _replays.acquire(stream,_plain_action)
@@ -313,6 +314,7 @@ func end_action() -> void:
 	if take.is_empty(): return
 	if voiced and AudioManager.is_char_speaking(Characters.DEALER_ID) and AudioManager._current_voice_cue==slots[take].event:
 		AudioManager.stop_all_voices()
+	remove_from_group("active_film")
 	take = ""
 	voiced = false
 	_operation_weight = 0.0
@@ -356,10 +358,12 @@ func _process(delta: float) -> void:
 		_prepare()
 	# Engine delta may be smoothed after a missed drawable. Keep optional
 	# I/O and decoder binds off the recovery frame, never gate playback.
-	var idle_budget := delta <= .020
+	# Keep the original 20 ms allowance at 60 FPS, including its 20% margin.
+	var budget_us := roundi(1200000.0 / Engine.max_fps) if Engine.max_fps > 0 else 20000
+	var idle_budget := delta * 1000000.0 <= budget_us
 	if _replays:
 		var tick := Time.get_ticks_usec()
-		idle_budget = idle_budget and (_last_tick_us == 0 or tick-_last_tick_us <= 20000)
+		idle_budget = idle_budget and (_last_tick_us == 0 or tick-_last_tick_us <= budget_us)
 		_last_tick_us = tick
 	if _pending_read and idle_budget: _plan_reads()
 	# Theora binds synchronously. Spend at most one such call every other

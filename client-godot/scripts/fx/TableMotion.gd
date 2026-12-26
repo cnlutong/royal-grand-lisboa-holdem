@@ -13,6 +13,7 @@ func clear() -> void:
 		item.queue_free()
 
 func _slide(item: Control, origin: Vector2, destination: Vector2, delay: float, seconds: float, turn: float, curve := false) -> Tween:
+	FrameRate.boost(ceili((delay + seconds) * 1000.0) + 250)
 	item.mouse_filter = MOUSE_FILTER_IGNORE
 	item.pivot_offset = item.size * .5
 	item.position = origin - item.pivot_offset
@@ -134,6 +135,7 @@ func prepare_result_text() -> void:
 
 func show_net(center: Vector2, net: int, major: bool, space := Vector2.ZERO) -> void:
 	if not GameState.table_motion_enabled() or net == 0: return
+	FrameRate.boost(2200)
 	const Style := preload("res://scripts/ui/Lounge.gd")
 	var win := net > 0
 	var text := ("净赢 +" if win else "净输 −") + Style.amount(net)

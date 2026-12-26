@@ -62,6 +62,7 @@ if background:
     limit_gradle(project)
 java=android/'src/main/java/com/godot/game/TableDecoder.java'
 shutil.copyfile(src/'TableDecoder.java',java)
+shutil.copyfile(src/'DisplayRate.java',java.with_name('DisplayRate.java'))
 ndk=Path(os.environ.get('ANDROID_HOME','/opt/homebrew/share/android-commandlinetools'))/'ndk'
 cfg=android/'config.gradle'
 cfg.write_text(re.sub(r"ndkVersion\s*:\s*'[^']+'","ndkVersion : '"+max(x.name for x in ndk.iterdir() if x.is_dir() and x.name[0].isdigit())+"'",cfg.read_text()))

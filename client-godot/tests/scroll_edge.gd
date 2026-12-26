@@ -13,8 +13,9 @@ func expect(value: bool, message: String) -> void:
 func shot(label: String) -> void:
 	var target := OS.get_environment("DP_DEFAULTS_CAPTURE")
 	if target.is_empty(): return
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(target.get_base_dir().path_join(label+".png"))
+	await get_tree().process_frame
+	var result := get_viewport().get_texture().get_image().save_png(target.get_base_dir().path_join(label+".png"))
+	expect(result==OK,"save "+label)
 
 
 func _ready() -> void:

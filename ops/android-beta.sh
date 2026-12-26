@@ -20,7 +20,7 @@ cleanup() { rm -rf "$tmp"; }
 trap cleanup EXIT
 python3 scripts/cinema/hevc/encode_all.py
 GODOT="$godot" python3 scripts/cinema/hevc/build.py --stage-release
-apk=DP-1.1.0-beta.9-arm64.apk
+apk=DP-1.1.0-beta.10-arm64.apk
 code=$(sed -n 's/^config\/apk_version_code=//p' client-godot/project.godot)
 name=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' client-godot/project.godot)
 GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/docs/private/android-release.p12" \

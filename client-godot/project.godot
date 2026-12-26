@@ -11,11 +11,11 @@ config_version=5
 [application]
 
 config/quit_on_go_back=false
-; Keep the desktop cap from startup, including the gate and transitions.
-run/max_fps.macos=60
+; Keep the default cap from startup, including the gate and transitions.
+run/max_fps=60
 
-config/version="1.1.0 Beta 9"
-config/apk_version_code=28
+config/version="1.1.0 Beta 10"
+config/apk_version_code=29
 
 config/name="皇家新葡京德扑"
 config/description="Royal Grand Lisboa Hold'em — 五人角色阵容 · 电影风 德州扑克手游"
@@ -34,6 +34,7 @@ AudioManager="*res://scripts/autoload/AudioManager.gd"
 NetworkClient="*res://scripts/autoload/NetworkClient.gd"
 GameState="*res://scripts/autoload/GameState.gd"
 VoiceChat="*res://scripts/autoload/VoiceChat.gd"
+FrameRate="*res://scripts/autoload/FrameRate.gd"
 
 [audio]
 
@@ -43,11 +44,13 @@ general/ios/session_category=2
 
 [display]
 
-; Keep Swappy synchronized with the game's 60 fps cap. Its automatic FPS
+window/ios/allow_high_refresh_rate=true
+
+; Keep Swappy synchronized with the selected cap. Its automatic FPS
 ; mode can hold a 33 ms interval for seconds after a cold video transition.
 window/frame_pacing/android/swappy_mode=0
 
-; Pace the macOS window at 60 Hz without waiting on a second Metal display-sync clock.
+; Pace the macOS window without waiting on a second Metal display-sync clock.
 window/vsync/vsync_mode.macos=0
 window/size/viewport_width=430
 window/size/viewport_height=932

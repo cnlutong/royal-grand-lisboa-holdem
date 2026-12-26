@@ -21,6 +21,9 @@ func _ready() -> void:
 	color = Color("110b09")
 	add_child(movie)
 	resized.connect(_cover)
+	visibility_changed.connect(func():
+		if is_visible_in_tree(): add_to_group("active_film")
+		elif is_in_group("active_film"): remove_from_group("active_film"))
 	movie.finished.connect(_finish)
 	GameState.my_turn_started.connect(func(_snap: Dictionary):
 		if entering and not _before_create: stop()

@@ -82,6 +82,7 @@ static func _global(page: Page, open_server: Callable, exit_game: Callable) -> v
 	voice_sliders(page.body)
 	page.divider()
 	page.section("画面")
+	page.body.add_child(preload("res://scripts/ui/FrameRateOptions.gd").new())
 	Style.switch_row(page.body,"角色演出",AppSettings.high_fx_quality).toggled.connect(func(on):
 		if on != AppSettings.high_fx_quality: CinemaCast.toggle_motion())
 	page.note("极速桌始终跳过桌内演出。")

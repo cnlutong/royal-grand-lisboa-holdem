@@ -46,6 +46,8 @@ var muted: bool = false
 var voice_enabled: bool = true
 var dealer_volume := 100
 var character_volume := 100
+var fps_limit := 60
+var dynamic_fps := false
 var high_fx_quality: bool = true
 var hall_intro := true
 var hall_weather := true
@@ -100,6 +102,9 @@ func load_settings() -> void:
 	hall_weather = bool(cfg.get_value("hall", "weather", true))
 	haptics_enabled = bool(cfg.get_value("feedback", "haptics", true))
 	hurry_haptics_enabled = bool(cfg.get_value("feedback", "hurry", false))
+	var limit = cfg.get_value("graphics", "fps_limit", 60)
+	fps_limit = limit if limit is int and limit in [30, 60, 90, 120] else 60
+	dynamic_fps = cfg.get_value("graphics", "dynamic_fps", false) == true
 	high_fx_quality = bool(cfg.get_value("graphics", "high_fx_quality", high_fx_quality))
 	session_owner = str(cfg.get_value("session", "owner", ""))
 	last_room_code = str(cfg.get_value("session", "last_room_code", ""))
@@ -128,6 +133,8 @@ func _write_settings(check_unchanged: bool) -> void:
 	cfg.set_value("hall", "weather", hall_weather)
 	cfg.set_value("feedback", "haptics", haptics_enabled)
 	cfg.set_value("feedback", "hurry", hurry_haptics_enabled)
+	cfg.set_value("graphics", "fps_limit", fps_limit)
+	cfg.set_value("graphics", "dynamic_fps", dynamic_fps)
 	cfg.set_value("graphics", "high_fx_quality", high_fx_quality)
 	cfg.set_value("session", "owner", session_owner)
 	cfg.set_value("session", "last_room_code", last_room_code)
