@@ -54,6 +54,17 @@ func _ready() -> void:
 	assert(not (await NetworkClient.enter_room("room:create",bad)).ok)
 	assert((await NetworkClient.request("room:list")).data.rooms.is_empty())
 	assert(NetworkClient.supports("characterStyleV1"))
+	main._home._open_settings()
+	var prefs = main._sheet.page.body.get_node("TablePreferences")
+	prefs._choices.fast.button_pressed = true
+	prefs._choices.character.button_pressed = true
+	var preferred := Quick.new()
+	preferred.setup(main._sheet.open_page("快速开始",-1), AppSettings.session_owner,func(_data):pass)
+	preferred._change("seats",2)
+	assert(preferred.payload()==fast.merged({"botStyle":"character"},true))
+	fast = preferred.payload()
+	main._sheet.close_sheet(true)
+	print("Settings to quick creation PASS")
 	for i in 20:
 		fast.botStyle = "character" if i%2==0 else "random"
 		AppSettings.high_fx_quality = i%2 == 0

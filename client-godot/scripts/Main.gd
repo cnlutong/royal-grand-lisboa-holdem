@@ -141,7 +141,7 @@ func _build_tree() -> void:
 	_home.open_characters_requested.connect(_show_lobby)
 	_home.open_create_room_requested.connect(func(): _lobby.open_create_room_sheet())
 	_home.open_join_room_requested.connect(func(): _lobby.open_join_room_sheet())
-	_home.open_server_config_requested.connect(func(): _lobby.open_server_config_sheet(_home._open_settings))
+	_home.open_server_config_requested.connect(func(): _lobby.open_server_config_sheet(_home._open_settings.bind(2)))
 	_home.toast_requested.connect(show_toast)
 	_stage_root.add_child(_home)
 

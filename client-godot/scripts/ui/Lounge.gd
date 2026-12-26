@@ -187,3 +187,22 @@ static func fit_label(node: Label, width: float, preferred: int, smallest: int =
 	if not node.has_theme_font_size_override("font_size") or node.get_theme_font_size("font_size") != px:
 		node.add_theme_font_size_override("font_size",px)
 	return measured
+
+
+static func switch_row(parent: Container, title: String, enabled: bool) -> Button:
+	var control := button(title,"",Callable(),16,IVORY)
+	control.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	control.custom_minimum_size.y = 48
+	control.toggle_mode = true
+	control.add_theme_color_override("font_pressed_color",IVORY)
+	control.button_pressed = enabled
+	parent.add_child(control)
+	control.draw.connect(func():
+		var on := control.button_pressed
+		var x := control.size.x - 50
+		var y := control.size.y * .5
+		var track := Color("#dcb273") if on else Color("#42504a")
+		control.draw_style_box(UiTheme.make_panel(track,Color.TRANSPARENT,14,0,0,0),Rect2(x,y-14,48,28))
+		control.draw_circle(Vector2(x+(34 if on else 14),y),11,Color.WHITE,true,-1,true))
+	control.accessibility_name = title
+	return control

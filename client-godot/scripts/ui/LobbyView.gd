@@ -4,6 +4,7 @@ extends Control
 const AccountPages := preload("res://scripts/ui/AccountPages.gd")
 const SettingsPages := preload("res://scripts/ui/SettingsPages.gd")
 const Navigation := preload("res://scripts/ui/BottomNavigation.gd")
+const Defaults := preload("res://scripts/ui/TablePreferences.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Forms := preload("res://scripts/ui/RoomForms.gd")
 signal entered_room(animate: bool)
@@ -43,6 +44,7 @@ var _cfg_pace := "normal"
 var _interval_manual := false
 var _cfg_bot_level: String = "normal"
 var _cfg_bot_style: String = "random"
+var _style_owner := ""
 
 const CHIPS_OPTS := [1000, 2000, 5000, 10000]
 const BLIND_OPTS := [
@@ -89,9 +91,15 @@ func _update_side_padding() -> void:
 func open_create_room_sheet() -> void:
 	_selected_char = AppSettings.character_id
 	_selected_avatar = AppSettings.avatar_id
-	_cfg_pace = "normal"
+	if _style_owner != AppSettings.session_owner:
+		_style_owner = AppSettings.session_owner
+		_cfg_bot_style = "random"
+	var plan := {"paceMode":"normal","style":_cfg_bot_style}
+	Defaults.apply(AppSettings.session_owner,plan)
+	_cfg_pace = plan.paceMode
+	_cfg_bot_style = plan.style
 	_interval_manual = false
-	_cfg_interval = 5
+	_cfg_interval = 3 if _cfg_pace == "fast" else 5
 	Forms.create(_sheet.open_page("创建房间",0),self)
 
 

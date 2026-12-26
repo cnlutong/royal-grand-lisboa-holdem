@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Defaults := preload("res://scripts/ui/TablePreferences.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Page := preload("res://scripts/ui/CinemaPage.gd")
 
@@ -20,52 +21,71 @@ static func _watch_status(label: Label) -> void:
 	refresh.call()
 
 
-static func settings(sheet: BottomSheet, open_server: Callable, exit_game: Callable) -> void:
-	var page := sheet.open_page("大厅设置",3)
-	var back := settings.bind(sheet,open_server,exit_game)
+static func settings(sheet: BottomSheet, open_server: Callable, exit_game: Callable, return_to := Callable(), tab := 0) -> void:
+	var page := sheet.open_page("设置",3,return_to)
+	var back := settings.bind(sheet,open_server,exit_game,return_to,tab)
 	page.menu_spacing()
-	page.section("游戏")
-	var sound := Style.button("游戏声音","",Callable(),16,Style.IVORY)
-	sound.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	sound.custom_minimum_size.y = 62
-	page.body.add_child(sound)
-	var toggle := Control.new()
-	toggle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toggle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	toggle.offset_left = -50
-	toggle.offset_top = -14
-	toggle.offset_bottom = 14
-	sound.add_child(toggle)
-	toggle.draw.connect(func():
-		var track := Color("#42504a") if AppSettings.muted else Color("#dcb273")
-		toggle.draw_style_box(UiTheme.make_panel(track,Color.TRANSPARENT,14,0,0,0),Rect2(0,0,48,28))
-		toggle.draw_circle(Vector2(14 if AppSettings.muted else 34,14),11,Color.WHITE,true,-1,true))
-	sound.pressed.connect(func():
-		AudioManager.set_muted(not AppSettings.muted)
-		toggle.queue_redraw())
+	var column := page.scroll.get_parent()
+	var tabs := Style.options(column,"",["游戏设置","大厅设置","全局设置"],tab,func(index):
+		if index != tab: settings(sheet,open_server,exit_game,return_to,index))
+	tabs.name = "Categories"
+	column.move_child(tabs,page.scroll.get_index())
+	for b in tabs.get_children(): b.custom_minimum_size.y = 46
+	match tab:
+		0: _game(page,sheet,back)
+		1: _hall(page)
+		2: _global(page,open_server,exit_game)
+
+
+static func _game(page: Page, sheet: BottomSheet, back: Callable) -> void:
+	page.body.add_child(Defaults.new())
 	page.divider()
-	page.line("游戏语音","已开启" if AppSettings.voice_enabled else "已关闭",Style.MUTED,func():
-		AudioManager.set_voice_enabled(not AppSettings.voice_enabled)
-		back.call())
-	voice_sliders(page.body)
+	page.section("操作提醒")
+	var vibration := Style.switch_row(page.body,"游戏触感",AppSettings.haptics_enabled)
+	var hurry := Style.switch_row(page.body,"最后 5 秒轻震",AppSettings.hurry_haptics_enabled)
+	hurry.visible = vibration.button_pressed
+	vibration.toggled.connect(func(on):
+		AppSettings.haptics_enabled = on
+		hurry.visible = on
+		AppSettings.save_settings())
+	hurry.toggled.connect(func(on):
+		AppSettings.hurry_haptics_enabled = on
+		AppSettings.save_settings())
 	page.divider()
-	page.line("角色演出","已开启" if AppSettings.high_fx_quality else "已关闭",Style.MUTED,func():
-		CinemaCast.toggle_motion()
-		back.call())
-	page.line("游戏触感","已开启" if AppSettings.haptics_enabled else "已关闭",Style.MUTED,func():
-		AppSettings.haptics_enabled = not AppSettings.haptics_enabled
-		AppSettings.save_settings()
-		back.call())
-	if AppSettings.haptics_enabled:
-		page.line("最后 5 秒轻震","已开启" if AppSettings.hurry_haptics_enabled else "已关闭",Style.MUTED,func():
-			AppSettings.hurry_haptics_enabled = not AppSettings.hurry_haptics_enabled
-			AppSettings.save_settings()
-			back.call())
+	page.section("牌桌与规则")
 	page.line("牌桌风格",TableThemes.get_current().name,Style.MUTED,themes.bind(sheet,back))
 	var deck := "%s · %s" % [AppSettings.CARD_BACKS[AppSettings.card_back].name,
 		AppSettings.CARD_FACES[AppSettings.card_face].name]
 	page.line("扑克牌样式",deck,Style.MUTED,cards.bind(sheet,back))
 	page.line("牌型规则","",Style.MUTED,rules.bind(sheet,back))
+
+
+static func _hall(page: Page) -> void:
+	page.section("角色互动")
+	Style.switch_row(page.body,"进入大厅时播放角色介绍",AppSettings.hall_intro).toggled.connect(func(on):
+		AppSettings.hall_intro = on
+		AppSettings.save_settings())
+	page.note("关闭后仍可轻点角色，单独播放介绍。")
+	page.gap(14)
+	page.divider()
+	page.section("大厅背景")
+	Style.switch_row(page.body,"雨景与闪电",AppSettings.hall_weather).toggled.connect(func(on):
+		AppSettings.hall_weather = on
+		AppSettings.save_settings())
+	page.note("需同时开启全局设置中的角色演出。")
+
+
+static func _global(page: Page, open_server: Callable, exit_game: Callable) -> void:
+	page.section("声音")
+	Style.switch_row(page.body,"游戏声音",not AppSettings.muted).toggled.connect(func(on): AudioManager.set_muted(not on))
+	Style.switch_row(page.body,"游戏语音",AppSettings.voice_enabled).toggled.connect(AudioManager.set_voice_enabled)
+	voice_sliders(page.body)
+	page.divider()
+	page.section("画面")
+	Style.switch_row(page.body,"角色演出",AppSettings.high_fx_quality).toggled.connect(func(on):
+		if on != AppSettings.high_fx_quality: CinemaCast.toggle_motion())
+	page.note("极速桌始终跳过桌内演出。")
+	page.divider()
 	page.section("连接")
 	_watch_status(page.line(_server_title(),"",Style.GOLD,open_server))
 	page.footer.add_child(Style.action("退出游戏", exit_game))

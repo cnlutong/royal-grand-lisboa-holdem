@@ -108,7 +108,7 @@ func _build_ui() -> void:
 	hdr.add_child(close_btn)
 
 	# Scrollable body
-	_scroll = ScrollContainer.new()
+	_scroll = preload("res://scripts/ui/EdgeScroll.gd").new()
 	_scroll.custom_minimum_size = Vector2(0, 120)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

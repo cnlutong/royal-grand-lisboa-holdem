@@ -11,7 +11,7 @@ var footer := VBoxContainer.new()
 var header := Control.new()
 var heading: Label
 var back: Button
-var scroll := ScrollContainer.new()
+var scroll := preload("res://scripts/ui/EdgeScroll.gd").new()
 var nav_index := -1
 var index: int
 var insets := Vector4i.ZERO

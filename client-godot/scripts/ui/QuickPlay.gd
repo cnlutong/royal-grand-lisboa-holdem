@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const Defaults := preload("res://scripts/ui/TablePreferences.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Page := preload("res://scripts/ui/CinemaPage.gd")
 const Pace := preload("res://scripts/ui/PaceChoice.gd")
@@ -22,6 +23,7 @@ var _start := Style.action("一键开始", Callable(), true, "play")
 func setup(page: Page, account_key: String, launch: Callable) -> void:
 	_path = "user://quick_play_%s.cfg" % account_key.sha256_text()
 	_load_plans()
+	Defaults.apply(account_key,selection)
 	page.body.add_child(self)
 	add_theme_constant_override("separation", 10)
 	add_child(Style.label("选择人数", 14, Style.GOLD))

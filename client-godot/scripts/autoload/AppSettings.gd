@@ -47,6 +47,8 @@ var voice_enabled: bool = true
 var dealer_volume := 100
 var character_volume := 100
 var high_fx_quality: bool = true
+var hall_intro := true
+var hall_weather := true
 var haptics_enabled := true
 var hurry_haptics_enabled := false
 
@@ -94,6 +96,8 @@ func load_settings() -> void:
 	voice_enabled = bool(cfg.get_value("audio", "voice_enabled", voice_enabled))
 	dealer_volume = clampi(int(cfg.get_value("audio", "dealer_volume", 100)), 0, 100)
 	character_volume = clampi(int(cfg.get_value("audio", "character_volume", 100)), 0, 100)
+	hall_intro = bool(cfg.get_value("hall", "intro", true))
+	hall_weather = bool(cfg.get_value("hall", "weather", true))
 	haptics_enabled = bool(cfg.get_value("feedback", "haptics", true))
 	hurry_haptics_enabled = bool(cfg.get_value("feedback", "hurry", false))
 	high_fx_quality = bool(cfg.get_value("graphics", "high_fx_quality", high_fx_quality))
@@ -120,6 +124,8 @@ func _write_settings(check_unchanged: bool) -> void:
 	cfg.set_value("audio", "voice_enabled", voice_enabled)
 	cfg.set_value("audio", "dealer_volume", dealer_volume)
 	cfg.set_value("audio", "character_volume", character_volume)
+	cfg.set_value("hall", "intro", hall_intro)
+	cfg.set_value("hall", "weather", hall_weather)
 	cfg.set_value("feedback", "haptics", haptics_enabled)
 	cfg.set_value("feedback", "hurry", hurry_haptics_enabled)
 	cfg.set_value("graphics", "high_fx_quality", high_fx_quality)

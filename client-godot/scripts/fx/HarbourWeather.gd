@@ -38,7 +38,7 @@ func _refresh() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	if not AppSettings.high_fx_quality:
+	if not AppSettings.hall_weather or not AppSettings.high_fx_quality:
 		if _time > 0:
 			_time = 0
 			_age = 1
@@ -124,7 +124,7 @@ func _step(reach: float, drift: float) -> Vector2:
 	return reach * Vector2((_rng.randf() - .5 + drift) * .07, _rng.randf_range(.25, 1.75) / 32)
 
 func _draw() -> void:
-	if not AppSettings.high_fx_quality or _time == 0:
+	if not AppSettings.hall_weather or not AppSettings.high_fx_quality or _time == 0:
 		return
 	var size := _size
 	if _age < 1:

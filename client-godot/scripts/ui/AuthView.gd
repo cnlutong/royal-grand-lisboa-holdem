@@ -26,7 +26,7 @@ var _frame := preload("res://scripts/ui/KeyboardFrame.gd").new()
 var _sky := preload("res://scripts/ui/CinemaArt.gd").new()
 var _space := Control.new()
 var _form := VBoxContainer.new()
-var _scroll := ScrollContainer.new()
+var _scroll := preload("res://scripts/ui/EdgeScroll.gd").new()
 var _hero := Control.new()
 var _brand := HBoxContainer.new()
 var _title := Style.label("", 41, Style.IVORY, UiTheme.font_brush())
@@ -51,7 +51,6 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	_frame.add_child(column)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_frame.scroll = _scroll
 	_scroll.follow_focus = true

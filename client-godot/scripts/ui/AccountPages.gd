@@ -38,7 +38,6 @@ static func _stat(parent: HBoxContainer, title: String, value: String, money := 
 
 static func leaderboard(page: Page, data: Dictionary, index: int, open: Callable, visit: Callable) -> void:
 	page.menu_spacing()
-	page.scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var summary := HBoxContainer.new()
 	page.body.add_child(summary)
 	_stat(summary, "我的排名", "第 %d 名" % int(data.myRank))

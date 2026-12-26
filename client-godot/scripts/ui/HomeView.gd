@@ -26,7 +26,6 @@ var _profile_avatar := AvatarBadge.new(0, 42)
 var _profile_name_lbl := Style.label("", 15)
 var _profile_sub_lbl := Style.label("", 13, Style.MUTED)
 var _balance := Style.label("", 17)
-var _settings: Button
 var _resume_btn: Button
 var _quick_btn: Button
 var _custom_btn: Button
@@ -104,10 +103,6 @@ func _header(page: VBoxContainer) -> void:
 	wallet.add_child(coin)
 	_balance.accessibility_name = "刀乐余额"
 	wallet.add_child(_balance)
-	_settings = Style.button("", "gear", _open_settings)
-	_settings.accessibility_name = "设置"
-	_settings.add_theme_constant_override("icon_max_width", 25)
-	bar.add_child(_settings)
 
 
 func _stage(page: VBoxContainer) -> void:
@@ -179,8 +174,8 @@ func _reset_stage() -> void:
 	_showcase.rest()
 
 
-func _open_settings() -> void:
-	SettingsPages.settings(_sheet,open_server_config_requested.emit,exit_requested.emit)
+func _open_settings(tab := 0) -> void:
+	SettingsPages.settings(_sheet,open_server_config_requested.emit,exit_requested.emit,_open_account,tab)
 
 
 func on_entered_home(introduce := true) -> void:
@@ -193,7 +188,7 @@ func on_entered_home(introduce := true) -> void:
 	_hero_tag_lbl.text = str(f["title"])
 	_hero_name_lbl.text = str(f["name"])
 	_showcase.select(fid)
-	if introduce: _showcase.introduce()
+	if introduce and AppSettings.hall_intro: _showcase.introduce()
 	_refresh_connection_ui()
 	if NetworkClient.is_ws_connected():
 		await _read_profile()
@@ -204,8 +199,8 @@ func _refresh_connection_ui() -> void:
 	for b in [_quick_btn, _practice_link, _custom_btn, _join_btn]:
 		b.disabled = not online or _joining
 		b.modulate.a = 1.0 if online and not _joining else 0.55
-	_settings.icon = Style.icon("gear" if online else "server")
-	_settings.add_theme_color_override("icon_normal_color", Style.IVORY if online else Color("#ff8078"))
+	_profile_sub_lbl.text = "ID  " + str(NetworkClient.account.get("accountId","")) if online else "连接已断开"
+	_profile_sub_lbl.add_theme_color_override("font_color",Style.MUTED if online else Color("#ff8078"))
 	_resume_btn.disabled = _joining
 	_resume_btn.visible = online and not AppSettings.last_room_code.is_empty() and not AppSettings.last_reconnect_token.is_empty()
 	_quick_btn.visible = not _resume_btn.visible
@@ -349,6 +344,13 @@ func _profile_page(account: bool) -> void:
 	var page := _sheet.open_page("我的账号" if account else "战绩", -1 if account else 2, _return_to_hall, 4 if account else 2)
 	if account:
 		page.art.account(AppSettings.character_id)
+		# Available immediately, including while the account request is offline.
+		var settings := Style.button("设置","gear",_open_settings,16,Style.IVORY)
+		settings.name = "Settings"
+		settings.accessibility_name = "设置"
+		settings.add_theme_constant_override("icon_max_width",20)
+		page.header.add_child(settings)
+		settings.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT,Control.PRESET_MODE_MINSIZE)
 	var loading := page.note("正在读取账号…")
 	var info := await _read_profile(loading)
 	if not is_instance_valid(page) or _sheet.page != page:

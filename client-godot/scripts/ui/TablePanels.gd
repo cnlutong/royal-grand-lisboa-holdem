@@ -1,6 +1,7 @@
 extends RefCounted
 
 ## In-table sheets. Only render data already available to this viewer.
+const Defaults := preload("res://scripts/ui/TablePreferences.gd")
 const Style := preload("res://scripts/ui/Lounge.gd")
 const Btn := preload("res://scripts/ui/TableButton.gd")
 const Settings := preload("res://scripts/ui/SettingsPages.gd")
@@ -172,6 +173,10 @@ func menu() -> void:
 	button(g,"牌型大小",func(): Settings.rules(sheet,menu))
 	button(g,"回合日志",logs)
 	button(g,"实时账单",ledger)
+	button(g,"开桌偏好",func():
+		var box := open("defaults","开桌偏好",410)
+		box.add_child(Defaults.new(false))
+		button(footer(),"返回牌桌菜单",menu,"call"))
 	if GameState.is_host() and s.get("practice",true) and s.street!="waiting" and s.seats.has(null):
 		button(g,"管理机器人",bots)
 		button(g,"添加机器人",add_bot.bind(-1))
@@ -378,7 +383,9 @@ func _can_manage() -> bool:
 
 
 func add_bot(index: int) -> void:
-	_edit_bot({}, index, {"level":"normal","style":"random"})
+	var plan := {"level":"normal","style":"random"}
+	Defaults.apply(AppSettings.session_owner,plan)
+	_edit_bot({}, index, plan)
 
 
 func bots() -> void:
