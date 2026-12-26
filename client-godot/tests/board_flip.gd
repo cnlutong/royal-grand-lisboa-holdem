@@ -78,5 +78,20 @@ func _ready() -> void:
 	slots[0].clear_card()
 	await get_tree().create_timer(1.0).timeout
 	assert(not cards[0].visible and not cards[0].face_up and not slots[0].pending)
+	# A reused id, or a preview without one, can still change its pixels.
+	var preview := PlayingCardView.new()
+	add_child(preview)
+	var value := {"rank": 7, "suit": "clubs"}
+	preview.set_card(value)
+	var original := preview.accessibility_name
+	preview.set_card(value.duplicate(), false, true)
+	assert(preview.modulate == Color(.78,.78,.78))
+	value.rank = 8
+	preview.set_card(value, true, false, false, true)
+	assert(preview.modulate == Color.WHITE and preview.accessibility_name != original)
+	assert("最佳五张" in preview.accessibility_name and "8" in preview.accessibility_name)
+	assert(preview._channel() == 2)
+	preview.set_card(null)
+	assert(not preview.face_up and preview.accessibility_name == "牌背")
 	print("Board flip PASS")
 	get_tree().quit()

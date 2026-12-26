@@ -98,6 +98,7 @@ func _ready() -> void:
 	assert((await NetworkClient.request("auth:me")).data.globalChips == 10000)
 	assert((await NetworkClient.logout()).ok)
 	assert(not GameState.is_fast() and not NetworkClient.supports("fastPaceV1"))
+	await spectator_return(url,base,fast)
 	print("PACE NETWORK PASS loops=20 rooms=60 connections=",conn)
 	get_tree().quit()
 
@@ -113,3 +114,57 @@ func leave() -> void:
 	main._transition.stop()
 	CinemaCast.cancel()
 	await get_tree().process_frame
+
+# Use a second local account on this client while another socket owns both
+# seats (host + bot). Include real snapshots and a reconnect while observing.
+func spectator_return(url: String, normal: Dictionary, fast: Dictionary) -> void:
+	var owner := Net.new()
+	add_child(owner)
+	owner.connect_to(url)
+	await owner.connected_to_server
+	for client in [owner,NetworkClient]:
+		var email := "viewer@example.org" if client == NetworkClient else "owner@example.org"
+		var auth := {"email":email,"password":"testing123","confirmPassword":"testing123","playerName":"观战验证"}
+		assert((await client.request("auth:register",auth)).ok)
+		var login: Dictionary = await client.request("auth:login",auth)
+		assert(login.ok)
+		if client == NetworkClient:
+			NetworkClient.set_account(login.data)
+			main._show_home(false)
+			# set_account schedules its own capability probe at the end of the frame.
+			await get_tree().process_frame
+		assert((await client.request("room:list")).ok)
+		assert(client.supports("fastPaceV1"))
+	var stage = main._table._table_felt.dealer
+	AppSettings.high_fx_quality = true
+	var voice := AppSettings.character_volume
+	for payload in [normal,fast,normal]:
+		var quick: bool = payload.config.paceMode == "fast"
+		var room: Dictionary = await owner.request("room:create",payload)
+		assert(room.ok and (await owner.request("room:start")).ok)
+		var join := {"roomCode":room.data.roomCode,"expectedPaceMode":payload.config.paceMode,"playerName":"观战"}
+		assert((await NetworkClient.enter_room("room:join",join)).ok)
+		main._show_table(false)
+		await get_tree().process_frame
+		assert(GameState.snapshot.mySeatIndex == null and main._table._watch.is_visible_in_tree())
+		assert(GameState.snapshot.seats.all(func(seat):return not seat.get("cards")))
+		assert(stage.room.is_playing() == (not quick))
+		if quick:
+			stage.notification(NOTIFICATION_APPLICATION_PAUSED)
+			NetworkClient._ws.close()
+			await NetworkClient.disconnected_from_server
+			stage.notification(NOTIFICATION_APPLICATION_RESUMED)
+			await NetworkClient.connected_to_server
+			assert(GameState.room_code == join.roomCode and GameState.snapshot.mySeatIndex == null)
+			assert(GameState.is_fast() and not NetworkClient.room_recovering)
+			assert(not stage.room.is_playing() and not stage.action.is_playing() and stage._media.is_empty())
+			assert(not VoiceChat.transmitting and not VoiceChat.hands_free)
+		assert(AppSettings.high_fx_quality and AppSettings.character_volume == voice)
+		await leave()
+		assert((await owner.request("room:leave")).ok)
+	assert((await NetworkClient.request("auth:me")).data.globalChips == 10000)
+	assert((await NetworkClient.logout()).ok)
+	assert(not stage._prepared and stage._media.is_empty())
+	owner.disconnect_from_server()
+	owner.queue_free()
+	print("V04 observer account switch 3 rooms, fast reconnect and normal return PASS")

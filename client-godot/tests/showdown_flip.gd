@@ -31,7 +31,12 @@ func _ready() -> void:
 	assert(seat._content.scale.x < 1 and seat._portrait.visible)
 	table._on_snapshot_updated(snap)
 	await seat._flip.finished
-	assert(not seat._portrait.visible and not seat._name.visible and not seat._chips.visible)
+	assert(seat._portrait.is_visible_in_tree() and seat._portrait.highlighted and seat._portrait.fighter == winner.characterId)
+	assert(not seat._name.visible and not seat._chips.visible and not seat._profile_hit.visible)
+	assert(seat._winner.visible and seat._winner.text == "+960")
+	var medal := seat._portrait.get_global_rect().grow(4.3*table._stage_area.scale.x)
+	assert(not medal.intersects(seat._winner.get_global_rect()))
+	assert(seat._cards.all(func(card): return not medal.intersects(card.get_global_rect())))
 	assert(seat._cards.all(func(card): return card.visible and not card.face_up))
 	assert(table._seat_pods[0]._portrait.visible)
 	var folded := table._seat_pods[1]
@@ -46,6 +51,7 @@ func _ready() -> void:
 	table._on_snapshot_updated(snap)
 	await seat._flip.finished
 	assert(seat._cards[0].face_up and seat._cards[1].card_data.id == "Qs")
+	assert(seat._portrait.is_visible_in_tree() and seat._portrait.highlighted and seat._portrait.get_global_rect().grow(4.3*table._stage_area.scale.x) == medal)
 	assert(seat._winner.visible and seat._winner.text == "+960")
 	assert(not folded._cards[0].visible)
 	var mine := table._seat_pods[0]
@@ -79,6 +85,7 @@ func _ready() -> void:
 	snap.showdownResults = [{"winners":[{"playerId":"0","amount":960,"hand":snap.myEvaluatedHand}]}]
 	table._on_snapshot_updated(snap)
 	assert(mine._is_winner and mine._cards[0].modulate.r > seat._cards[0].modulate.r)
+	assert(not seat._portrait.visible and not seat._winner.visible)
 	await sample(9,"river",false,1)
 	assert(seat._portrait.visible and seat._name.visible and seat._chips.visible)
 	assert(not seat._cards[0].face_up and seat._content.scale == Vector2.ONE)

@@ -13,6 +13,7 @@ var _idle_at := 0
 var _idle_index := 0
 var _last_result := -1
 var _background := false
+var _paused := false
 var _fast_epoch := 0
 var _fast_room := ""
 var _fast_hand := -1
@@ -33,7 +34,7 @@ static func _device_haptic(duration: int) -> void:
 
 
 func _pulse(duration: int) -> void:
-	if AppSettings.haptics_enabled and not _background and not NetworkClient.room_recovering and not GameState.get_my_seat().is_empty():
+	if AppSettings.haptics_enabled and not _background and not NetworkClient.table_input_blocked() and not GameState.get_my_seat().is_empty():
 		_send_pulse(duration)
 
 
@@ -42,7 +43,7 @@ func _send_pulse(duration: int) -> void:
 
 
 func _can_remind() -> bool:
-	return GameState.is_my_turn() and not GameState.action_pending() and not _background and not NetworkClient.room_recovering
+	return GameState.is_my_turn() and not GameState.action_pending() and not _background and not NetworkClient.table_input_blocked()
 
 
 func _hurry(now_ms: int) -> void:
@@ -58,10 +59,12 @@ func _hurry(now_ms: int) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED: _paused = true
+	if what == NOTIFICATION_APPLICATION_RESUMED: _paused = false
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_background = true
 		_invalidate_audio()
-	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+	elif not _paused and what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		_background = false
 
 

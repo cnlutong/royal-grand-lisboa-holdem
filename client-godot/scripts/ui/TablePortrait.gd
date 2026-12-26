@@ -3,6 +3,7 @@ extends Control
 const Art := preload("res://scripts/ui/CinemaArt.gd")
 var face: AtlasTexture
 var highlighted := false
+var _silver_focus := false
 var mic_on := false
 
 var fighter := -1
@@ -27,8 +28,12 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	for i in 64: directions.append(Vector2.from_angle(TAU*i/64))
 
-func select(id: int, acting: bool) -> void:
-	if fighter == id and highlighted == acting and face != null: return
+func select(id: int, acting: bool, settled := false) -> void:
+	# The close-up still follows a losing player. During settlement, only
+	# a paid seat gets gold, even at the peak of that close-up.
+	var silver := settled and not acting
+	if fighter == id and highlighted == acting and _silver_focus == silver and face != null: return
+	_silver_focus = silver
 	if fighter != id:
 		fighter = id
 		face = Art.portrait(Characters.active_id(id))
@@ -51,8 +56,10 @@ func _draw() -> void:
 	_draw_face(face.atlas)
 	draw_arc(center,radius,0,TAU,64,Color("#c6ae88"),1.1,true)
 	if focus_weight>0:
-		draw_arc(center,radius+3,0,TAU,64,Color(1,.74,.36,focus_weight),2.6,true)
-		draw_arc(center,radius+7,0,TAU,64,Color(1,.72,.28,focus_weight*.55),1.2,true)
+		var inner := Color(.80,.86,.93,focus_weight) if _silver_focus else Color(1,.74,.36,focus_weight)
+		var outer := Color(.68,.76,.87,focus_weight*.55) if _silver_focus else Color(1,.72,.28,focus_weight*.55)
+		draw_arc(center,radius+3,0,TAU,64,inner,2.6,true)
+		draw_arc(center,radius+7,0,TAU,64,outer,1.2,true)
 
 	if mic_on:
 		draw_arc(center,radius+2,0,TAU,64,Color("#61edac"),3.0,true)

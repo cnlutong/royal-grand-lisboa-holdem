@@ -983,3 +983,6 @@ mod pace;
 #[cfg(unix)]
 #[path = "e2e_ws/rollback.rs"]
 mod rollback;
+
+#[path = "e2e_ws/expiry.rs"]
+mod expiry;

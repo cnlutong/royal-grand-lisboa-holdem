@@ -11,6 +11,7 @@ var current := ""
 const Focus := preload("res://scripts/ui/ShowdownFocus.gd")
 var history := {}
 var _past_focus := Focus.new()
+var _result_hand := -1
 var _was_my_turn := false
 var room := ""
 var hand := -1
@@ -22,7 +23,8 @@ func _init(owner: Control, drawer: BottomSheet) -> void:
 
 func update(s: Dictionary) -> void:
 	var key := str(s.get("roomCode",""))+"/"+GameState.my_player_id
-	if room != key:
+	var room_changed := room != key
+	if room_changed:
 		history.clear()
 		_past_focus.clear()
 		room = key
@@ -30,14 +32,23 @@ func update(s: Dictionary) -> void:
 	if sheet.visible and current in ["bot","bots"] and (not GameState.is_host() or (mine and not _was_my_turn)):
 		sheet.close_sheet(true)
 	_was_my_turn = mine
-	if hand != int(s.handNumber):
+	if room_changed or hand != int(s.handNumber):
 		hand = int(s.handNumber)
 		if current in ["results","pools"] and sheet.visible:
 			sheet.close_sheet(true)
 	if s.street == "showdown" and s.get("showdownResults") is Array and not s.showdownResults.is_empty():
+		var previous: Dictionary = history.get(hand,{})
 		history[hand] = s.duplicate(true)
 		if history.size() > GameState.MAX_HAND_LOGS:
 			history.erase(history.keys()[0])
+		# A winner can reveal after the sheet was opened. Update only the
+		# live hand, keeping the selected pot, winner and reading position.
+		if current == "results" and hand == _result_hand and sheet.visible and not sheet.closing \
+				and (previous.get("seats") != s.seats or previous.get("showdownResults") != s.showdownResults \
+				or previous.get("communityCards") != s.communityCards or previous.get("pots") != s.pots):
+			var offset := sheet._scroll.scroll_vertical
+			results(hand)
+			sheet._scroll.scroll_vertical = offset
 	if sheet.visible and current=="ledger" and not sheet.closing:
 		ledger()
 	if current=="pools" and sheet.visible and not sheet.closing:
@@ -515,6 +526,7 @@ func results(number: int, index := -1, advance := false) -> void:
 	if s.communityCards.is_empty():
 		height -= 60
 	var body := open("results",title,mini(height,620))
+	_result_hand = number
 	line(body,"第 %d 手　·　总池 %s"%[number,Style.amount(int(s.totalPot))],14,Style.MUTED)
 	var won := 0
 	if s.get("mySeatIndex") != null and s.seats[int(s.mySeatIndex)] is Dictionary:

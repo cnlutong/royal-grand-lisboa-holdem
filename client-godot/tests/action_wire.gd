@@ -73,11 +73,30 @@ func _ready() -> void:
 	if "price-only" not in OS.get_cmdline_user_args():
 		await late_ack()
 		await rebuy()
+		await closing_socket()
 	NetworkClient.disconnect_from_server()
 	peer.close()
 	listener.stop()
 	print("Action wire ", "PASS" if failures==0 else "FAIL", " checks=",checks," failures=",failures)
 	get_tree().quit(int(failures>0))
+
+func closing_socket() -> void:
+	frames.clear()
+	table._sheet.close_sheet(true)
+	await prepare(500,20,0)
+	expect(dock._can_interact(),"turn actionable before socket close")
+	var button := dock._call_btn
+	var point := button.get_global_rect().get_center()
+	button.button_down.emit()
+	client.close()
+	expect(client.get_ready_state()==WebSocketPeer.STATE_CLOSING,"close handshake pending")
+	button.pressed.emit()
+	expect(not dock._can_interact() and not dock._busy,"reject release before network poll")
+	NetworkClient._process(0.0)
+	expect(NetworkClient.room_recovering and table._link_badge.visible,"closing locks the table immediately")
+	expect(not dock._turn_row.visible and dock._info_lbl.text=="正在重连，牌局仍在继续","recovery prompt")
+	await tap(point)
+	expect(frames.is_empty(),"no send while closing")
 
 func late_ack() -> void:
 	delay_acks = true

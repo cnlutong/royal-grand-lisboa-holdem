@@ -116,7 +116,13 @@ func _init(idx: int = 0) -> void:
 		if not _profile_hit.is_visible_in_tree(): _release_voice())
 	_profile_hit.pressed.connect(func():
 		if not _held and _seat_data.has("accountId"): player_clicked.emit(str(_seat_data.accountId)))
-	VoiceChat.changed.connect(func(): _portrait.set_mic(_is_hero and VoiceChat.transmitting))
+	VoiceChat.changed.connect(func():
+		# A hold begun on a previous channel must not open a newly
+		# connected mic or turn into a profile tap on release.
+		if not _hold_timer.is_stopped():
+			_hold_timer.stop()
+			_held = true
+		_portrait.set_mic(_is_hero and VoiceChat.transmitting))
 	_content.add_child(_profile_hit)
 	for label in [_role,_badge,_name,_chips]:
 		label.add_theme_color_override("font_outline_color",Color("#000000b0"))
@@ -244,8 +250,8 @@ func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: 
 	_name.show()
 	_chips.show()
 	_portrait.visible = true
-	_portrait.select(id,acting or _is_winner)
-	_portrait.modulate = Color.WHITE if folded_seat else Color.WHITE * (.50 if folded or not online else tone)
+	_portrait.select(id,_is_winner if _settled else acting,_settled)
+	_portrait.modulate = Color.WHITE if folded_seat or _is_winner else Color.WHITE * (.50 if folded or not online else tone)
 	_portrait.modulate.a = 1
 	_plate.disabled = not (hero or (host and bot))
 	_plate.mouse_filter = MOUSE_FILTER_IGNORE if _plate.disabled else MOUSE_FILTER_STOP
@@ -258,7 +264,7 @@ func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: 
 		var limit := 4 if hero else 3
 		caption = (player.left(limit)+"…" if player.length()>limit else player)+" "+tag
 	_name.text = caption
-	var name_size := 15 if hero else (12 if caption.length()>6 else 14)
+	var name_size := 14 if hero else (12 if caption.length()>6 else 13)
 	if _name.get_theme_font_size("font_size") != name_size:
 		_name.add_theme_font_size_override("font_size",name_size)
 	var color := Style.GOLD if acting or _is_winner else Style.IVORY
@@ -295,8 +301,11 @@ func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: 
 	_action.text = action_text
 	_action.visible = not action_text.is_empty()
 	Style.fit_label(_chips,108 if hero else 94,18 if hero else 15)
-	Style.fit_label(_winner,108 if hero else 90,16 if hero else 13)
-	Style.fit_label(_hand,222 if hero else 92,16 if hero else 14)
+	if not (result and _is_winner):
+		_winner.scale.x = 1.0
+		_hand.scale.x = 1.0
+		Style.fit_label(_winner,108 if hero else 90,16 if hero else 13)
+		Style.fit_label(_hand,222 if hero else 92,15 if hero else 13)
 	Style.fit_label(_action,104 if hero else 90,12)
 	if hero:
 		_place(_portrait,-189,-59,94,94)
@@ -348,14 +357,42 @@ func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: 
 	_profile_hit.size = _portrait.size.max(Vector2(44, 44))
 	_profile_hit.position = _portrait.get_rect().get_center() - _profile_hit.size * .5
 	if result:
-		for node in [_portrait,_profile_hit,_plate,_name,_chips,_role,_badge,_action]:
+		for node in [_profile_hit,_plate,_name,_chips,_role,_badge,_action]:
 			node.hide()
 		var top := _result_top(side) + PlayingCardView.BOARD_SIZE.y + 5
-		_place(_winner,-46,top,92,16)
-		_place(_hand,-46,top+(16 if _is_winner else 0),92,16)
+		_portrait.visible = _is_winner
 		_hand.visible = _hand.visible and _cards_shown(seat_view)
+		if _is_winner:
+			_place_prize(side, top)
+		else:
+			_place(_hand,-46,top,92,16)
 	_set_cards(seat_view,street,folded,best_ids,four_color,side,result)
 	_content.queue_redraw()
+
+
+func _place_prize(side: String, top: float) -> void:
+	# The gold rim extends 4.3 units outside the face. Keep it below both
+	# full-size cards and inside the rail even at the nine-seat spacing.
+	const COLUMN := 60.0
+	var amount := Style.fit_label(_winner,COLUMN,14)
+	if amount > COLUMN:
+		_winner.text = _winner.text.replace(",","")
+		amount = Style.fit_label(_winner,COLUMN,14)
+	var detail := 0.0
+	if _hand.visible:
+		detail = Style.fit_label(_hand,COLUMN,13)
+		if detail > COLUMN:
+			_hand.text = _hand.text.replace(" · ","").replace(" ","")
+			detail = Style.fit_label(_hand,COLUMN,13)
+	var width := minf(COLUMN,ceilf(maxf(amount,detail)) + 1)
+	var x := -(34 + width) * .5 + (1 if side == "left" else (-1 if side == "right" else 0))
+	_place(_portrait,x+4.5,top+6,24,24)
+	# Keep the last glyph even for "平10高同花顺" (62 units at 10 px).
+	_place(_winner,x+34,top if _hand.visible else top+9,maxf(width,amount),18)
+	_place(_hand,x+34,top+18,maxf(width,detail),18)
+	_winner.scale.x = width / _winner.size.x
+	_hand.scale.x = width / _hand.size.x
+
 
 func _draw_turn_marker() -> void:
 	if _is_hero and _content.visible and GameState.is_my_turn():
@@ -401,7 +438,6 @@ func _set_cards(seat: Dictionary, street: String, folded: bool, best_ids: Array,
 		card.set_card(pair[i] if shown else null,hi,dim,shown and not result,four_color)
 		if showdown and not _is_winner:
 			card.modulate = Color(.84,.84,.84)
-		card.queue_redraw()
 
 func _hand_text(snap: Dictionary, street: String, folded: bool) -> String:
 	if folded or (not _is_hero and street != "showdown"):

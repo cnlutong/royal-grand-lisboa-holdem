@@ -31,6 +31,7 @@ const NIGHT_PAPERS := [Color("#192b45"),Color("#ad283c"),Color("#086447"),Color(
 
 var _last_card_id: String = ""
 var _turn: Tween
+var _painted: Array = []
 
 
 func _init(card_size: Vector2 = Vector2(56, 78)) -> void:
@@ -109,6 +110,16 @@ func _channel() -> int:
 
 func _refresh_visual() -> void:
 	modulate = Color(.78,.78,.78) if dimmed else Color.WHITE
+	# Successive action snapshots often contain the same seven cards.
+	# Compare the actual face (also for previews with no id). Keep modulation
+	# and the flip state independent, including when a winner changes.
+	var appearance := [face_up, _face_id() if face_up else _back_id(), size, highlighted]
+	if face_up:
+		appearance.append(card_data.rank)
+		appearance.append(card_data.suit)
+		appearance.append(four_color)
+	if appearance == _painted: return
+	_painted = appearance
 	var edge := Color("#ffc354") if highlighted else Color("#e6cca1")
 	accessibility_name = ("最佳五张，" if highlighted else "") + Characters.rank_label(int(card_data.rank)) + Characters.suit_symbol(card_data.suit) if face_up else "牌背"
 	var original := _face_id() == "ivory" if face_up else _back_id() in ["tarot","spade"]

@@ -262,7 +262,7 @@ func _quote_for(s: Dictionary, me: Dictionary) -> Array:
 
 
 func _can_interact() -> bool:
-	if _busy or _in_background or NetworkClient.room_recovering or not is_visible_in_tree():
+	if _busy or _in_background or NetworkClient.table_input_blocked() or not is_visible_in_tree():
 		return false
 	var me := GameState.get_my_seat()
 	return not me.is_empty() and me.get("connected", true) and me.get("status") == "active" \
@@ -457,8 +457,6 @@ func update_from_snapshot(snap: Dictionary) -> void:
 		_top_row.hide()
 		_slider_panel.hide()
 		_clear_preview()
-		_info_lbl.visible = true
-		_info_lbl.text = "底池 %s" % Style.amount(total_pot)
 
 	_refresh_raise_ui()
 	# Sort before returning. Otherwise a touch arriving in the same frame
@@ -615,10 +613,11 @@ func _submit(payload: Dictionary) -> void:
 	action_submitted.emit(payload)
 
 
-func message(text: String, runout := false) -> void:
+# The main row is bottom-aligned even when no explanation is needed.
+func message(text := "", runout := false) -> void:
 	_clear_preview()
 	_info_lbl.text = text
-	_info_lbl.visible = true
+	_info_lbl.visible = not text.is_empty()
 	_pre_row.hide()
 	_top_row.hide()
 	_turn_row.hide()

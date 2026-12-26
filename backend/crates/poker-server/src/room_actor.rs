@@ -13,6 +13,8 @@ use crate::accounts::wallet::TableFunds;
 use crate::protocol::StatePushEnvelope;
 use poker_core::Street;
 
+const IDLE_TIMEOUT: Duration = Duration::from_secs(600);
+
 #[derive(Clone, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RoomSummary {
@@ -679,7 +681,10 @@ pub(crate) fn spawn_room_actor(
                         }
 
                         RoomCommand::CheckEmpty { reply } => {
-                            let stale:Vec<_>=offline.iter().filter(|(pid,t)|t.elapsed()>=Duration::from_secs(600) && !playing(&room,pid)).map(|(pid,_)|pid.clone()).collect();
+                            let stale: Vec<_> = offline.iter()
+                                .filter(|(pid, since)| since.elapsed() >= IDLE_TIMEOUT && !playing(&room, pid))
+                                .map(|(pid, _)| pid.clone())
+                                .collect();
                             for pid in stale {
                                 if let Some(wallet)=&funds {
                                     if wallet.release(owners[&pid]).is_err(){continue}
@@ -689,7 +694,11 @@ pub(crate) fn spawn_room_actor(
                                 room.leave_room(&pid,now);
                                 should_broadcast=true;
                             }
-                            let expired = conns.is_empty() && empty_since.elapsed() >= Duration::from_secs(600);
+                            // A full table can take longer than the idle timeout to check down.
+                            // Keep the actor and reservations until the last player can be
+                            // released above, including retries after a failed wallet release.
+                            let expired = conns.is_empty() && owners.is_empty()
+                                && empty_since.elapsed() >= IDLE_TIMEOUT;
                             let _ = reply.send(expired);
                             if expired {break;}
                         }

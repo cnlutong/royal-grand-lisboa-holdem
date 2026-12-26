@@ -23,6 +23,129 @@ async fn chips(c: &mut TestClient) -> i64 {
 }
 
 #[tokio::test]
+async fn malformed_pace_is_rejected_before_creation_or_reservation() {
+    let (url, state) = test_server_with_pacing(true, None).await;
+    state.set_fast_creation_enabled(true);
+    let mut host = TestClient::connect(&url).await;
+    host.register_login("owner@example.org").await;
+    for invalid in [
+        json!({"normal":null}),
+        json!({"fast":null}),
+        json!(["normal"]),
+        json!(true),
+        Value::Null,
+        json!("Normal"),
+    ] {
+        let mut create = fast_create();
+        create["config"]["paceMode"] = invalid.clone();
+        let reply = host.request("room:create", create).await;
+        let rooms = state.room_count().await;
+        let balance = chips(&mut host).await;
+        assert_eq!(
+            (reply["ok"].as_bool(), rooms, balance),
+            (Some(false), 0, 10000),
+            "paceMode={invalid}"
+        );
+        assert!(host.request("room:current", json!({})).await["data"]["roomCode"].is_null());
+    }
+}
+
+#[tokio::test]
+async fn positional_arrays_are_not_room_or_action_requests() {
+    let (url, state) = test_server_with_pacing(true, None).await;
+    let mut host = TestClient::connect(&url).await;
+    let mut guest = TestClient::connect(&url).await;
+    host.register_login("owner@example.org").await;
+    guest.register_login("guest@example.org").await;
+    for payload in [
+        json!([null, "A"]),
+        json!({"playerName":"A","config":["normal",2,1000,10,20,0,30,5]}),
+    ] {
+        assert_eq!(host.request("room:create", payload).await["ok"], false);
+        assert_eq!(state.room_count().await, 0);
+        assert_eq!(chips(&mut host).await, 10000);
+    }
+
+    // The original object-shaped requests still work without capability or turn fields.
+    let created = host.request("room:create", json!({"playerName":"A"})).await;
+    let code = &created["data"]["roomCode"];
+    let positional = json!(["normal", null, code, "B"]);
+    assert_eq!(guest.request("room:join", positional).await["ok"], false);
+    assert_eq!(chips(&mut guest).await, 10000);
+    let join = json!({"roomCode":code, "playerName":"B"});
+    assert_eq!(guest.request("room:join", join).await["ok"], true);
+    assert_eq!(host.request("room:start", json!({})).await["ok"], true);
+    host.wait_state(|s| s["actingSeat"] == 0).await;
+    assert_eq!(
+        host.request("game:action", json!(["allin", null])).await["ok"],
+        false
+    );
+    assert_eq!(
+        host.request("game:action", json!({"type":"fold"})).await["ok"],
+        true
+    );
+    guest.wait_state(|s| s["street"] == "showdown").await;
+    assert_eq!(host.request("room:leave", json!({})).await["ok"], true);
+    assert_eq!(guest.request("room:leave", json!({})).await["ok"], true);
+    assert_eq!(state.room_count().await, 0);
+}
+
+#[tokio::test]
+async fn cash_table_turn_duration_matrix() {
+    let (url, state) = test_server_with_pacing(true, None).await;
+    state.set_fast_creation_enabled(true);
+    let mut tasks = tokio::task::JoinSet::new();
+    for mode in ["normal", "fast"] {
+        let url = url.clone();
+        tasks.spawn(async move {
+            let mut host = TestClient::connect(&url).await;
+            let mut guest = TestClient::connect(&url).await;
+            host.register_login(&format!("{mode}-host@example.org"))
+                .await;
+            guest
+                .register_login(&format!("{mode}-guest@example.org"))
+                .await;
+            for seconds in [0, 20, 30, 45, 60] {
+                let effective = if seconds == 0 { 30 } else { seconds };
+                let mut create = fast_create();
+                create["config"]["turnSeconds"] = json!(seconds);
+                create["config"]["paceMode"] = json!(mode);
+                let room = host.request("room:create", create).await;
+                let code = &room["data"]["roomCode"];
+                assert_eq!(room["data"]["snapshot"]["practice"], false);
+                assert_eq!(room["data"]["snapshot"]["config"]["turnSeconds"], effective);
+                let join = json!({"roomCode":code, "playerName":"B",
+                    "capabilities":["fastPaceV1"], "expectedPaceMode":mode});
+                assert_eq!(guest.request("room:join", join).await["ok"], true);
+                assert_eq!(host.request("room:start", json!({})).await["ok"], true);
+                let dealt = host
+                    .wait_state(|s| s["roomCode"] == *code && s["actingSeat"] == 0)
+                    .await;
+                assert_eq!(dealt["turnDurationMs"], effective * 1000);
+                assert!(dealt["turnDeadline"].is_number());
+                let malformed = json!({"type":{"allin":null},"turnId":dealt["turnId"]});
+                assert_eq!(host.request("game:action", malformed).await["ok"], false);
+                let fold = json!({"type":"fold","turnId":dealt["turnId"]});
+                assert_eq!(host.request("game:action", fold).await["ok"], true);
+                guest
+                    .wait_state(|s| s["roomCode"] == *code && s["street"] == "showdown")
+                    .await;
+                for player in [&mut host, &mut guest] {
+                    assert_eq!(player.request("room:leave", json!({})).await["ok"], true);
+                }
+                println!("{mode} turnSeconds={seconds} effective={effective}");
+            }
+            assert_eq!(chips(&mut host).await, 9950);
+            assert_eq!(chips(&mut guest).await, 10050);
+        });
+    }
+    while let Some(task) = tasks.join_next().await {
+        task.unwrap();
+    }
+    assert_eq!(state.room_count().await, 0);
+}
+
+#[tokio::test]
 async fn stale_buy_in_quote_never_reserves_a_seat_or_debits_the_wallet() {
     const STALE: &str = "牌桌类型或初始筹码已变化，请重新确认";
     for practice in [false, true] {
@@ -51,6 +174,8 @@ async fn stale_buy_in_quote_never_reserves_a_seat_or_debits_the_wallet() {
         let mut join = json!({"roomCode":code,"playerName":"B","entryKey":key,
             "expectedPaceMode":"normal","expectedPractice":practice,"expectedInitialChips":1000});
         for (field, invalid, stale) in [
+            ("expectedPaceMode", json!({"normal":null}), false),
+            ("expectedPaceMode", Value::Null, false),
             ("expectedPractice", json!(!practice), true),
             ("expectedInitialChips", json!(900), true),
             ("expectedPractice", json!("false"), false),
@@ -94,6 +219,12 @@ async fn stale_buy_in_quote_never_reserves_a_seat_or_debits_the_wallet() {
             true
         );
         join["reconnectToken"] = joined["data"]["reconnectToken"].clone();
+        let mut malformed = join.clone();
+        malformed["expectedPaceMode"] = Value::Null;
+        assert_eq!(
+            replacement.request("room:join", malformed).await["ok"],
+            false
+        );
         join["expectedPractice"] = json!(!practice);
         assert_eq!(replacement.request("room:join", join).await["error"], STALE);
         assert_eq!(guest.request("room:leave", json!({})).await["ok"], true);

@@ -34,6 +34,14 @@ func _slide(item: Control, origin: Vector2, destination: Vector2, delay: float, 
 		# Leave the price visible while crossing the line below the board.
 		motion.tween_property(item,"position:y",finish.y,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		motion.parallel().tween_property(item,"position:x",finish.x,seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	elif item is PlayingCardView and destination.y-origin.y > 300 and absf(destination.x-origin.x) < 40:
+		# The bottom seat lies directly behind the pot. Arc the two passes
+		# around its left edge without changing the ease, landing or timing.
+		var bow := minf(126.0,(destination.y-origin.y)*.18)
+		var start := item.position
+		motion.tween_method(func(t: float):
+			item.position = start.lerp(finish,t) - Vector2(4.0*bow*t*(1.0-t),0),
+			0.0,1.0,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	else:
 		motion.tween_property(item,"position",finish,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	motion.parallel().tween_property(item,"rotation",0.0,seconds)
@@ -72,9 +80,9 @@ func chips_fly(origin: Vector2, destination: Vector2, amount: int, intensity: in
 # as the result film, face changes, and pot animation. Rasterize fixed public
 # typography in small batches using the real font and outline sizes. No node
 # enters the visible scene, and nothing reads the pending hand or its outcome.
-const RESULT_OUTLINE := 7
-const RESULT_LARGE := 32
-const RESULT_SMALL := 24
+const RESULT_OUTLINE := 6
+const RESULT_LARGE := 28
+const RESULT_SMALL := 21
 # First-use button and brush glyphs can coincide with a large raise.
 # These are fixed UI strings, independent of anyone's cards or intentions.
 const _BRUSH_GLYPHS := [
@@ -136,7 +144,7 @@ func show_net(center: Vector2, net: int, major: bool, space := Vector2.ZERO) -> 
 	label.reset_size()
 	label.pivot_offset = label.size * .5
 	var resting := 1.0
-	var initial := .58 if win else 1.32
+	var initial := .58 if win else 1.18
 	var travel := -36.0 if win else 28.0
 	if space.x > 0 and space.y > 0:
 		# Allow for the overshoot of the win tween. Preserve the full signed

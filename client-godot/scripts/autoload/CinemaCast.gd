@@ -87,6 +87,49 @@ func _ready() -> void:
 		sound.bus = "SFX"
 		add_child(sound)
 	set_process(false)
+	if OS.has_feature("all_hevc") and DisplayServer.get_name() != "headless":
+		_prepare_canvas()
+
+# Populate the canvas pipelines on the first login draw, before any table
+# needs them. Never open a clip, advance rotation, or wait on the GPU.
+class CanvasSample extends Node2D:
+	func _draw() -> void:
+		# Panels and portrait UVs use a different vertex layout from flat polygons.
+		draw_style_box(StyleBoxFlat.new(),Rect2(18,1,10,10))
+		draw_circle(Vector2(6,6),4,Color.WHITE,true,-1,true)
+		draw_arc(Vector2(6,6),5,0,TAU,16,Color.WHITE,1.2,true)
+		draw_colored_polygon(PackedVector2Array([Vector2(12,2),Vector2(18,9),Vector2(10,9)]),Color.WHITE)
+
+var startup_canvas_us := 0
+var startup_pipelines := 0
+
+func _prepare_canvas() -> void:
+	var start := Time.get_ticks_usec()
+	var count := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS))
+	var target := SubViewport.new()
+	target.size = Vector2i(32,32)
+	target.disable_3d = true
+	target.gui_disable_input = true
+	target.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(target)
+	var sample := ImageTexture.create_from_image(Image.create(8,12,false,Image.FORMAT_R8))
+	var x := 0
+	for shader in [null, preload("res://scripts/ui/table_felt.gdshader"),
+			preload("res://scripts/ui/table_closeup.gdshader"), preload("res://scripts/fx/video_yuv.gdshader")]:
+		var tile := TextureRect.new()
+		tile.texture = sample
+		tile.position = Vector2(x,16)
+		if shader:
+			var mat := ShaderMaterial.new()
+			mat.shader = shader
+			tile.material = mat
+		target.add_child(tile)
+		x += 8
+	target.add_child(CanvasSample.new())
+	RenderingServer.frame_post_draw.connect(func():
+		startup_canvas_us = Time.get_ticks_usec()-start
+		startup_pipelines = int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS))-count
+		target.queue_free(), CONNECT_ONE_SHOT)
 
 func has_actor(id: int) -> bool:
 	return cast.has(str(id))

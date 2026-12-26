@@ -19,10 +19,41 @@ fn legacy_config_and_strict_pace_contract() {
         assert_eq!(serialized["config"]["paceMode"], mode);
         assert_eq!(serialized["config"]["nextHandSeconds"], interval);
         let mut bad = wire;
-        for invalid in [json!("turbo"), Value::Null, json!(1), json!({})] {
-            bad["config"]["paceMode"] = invalid;
+        for invalid in [
+            json!("turbo"),
+            json!("Normal"),
+            Value::Null,
+            json!(1),
+            json!(false),
+            json!({}),
+            json!({"normal":null}),
+            json!({"fast":null}),
+            json!(["fast"]),
+        ] {
+            bad["config"]["paceMode"] = invalid.clone();
             assert!(serde_json::from_value::<CreateRoomPayload>(bad.clone()).is_err());
+            let join = json!({"roomCode":"654321","playerName":"B","expectedPaceMode":invalid});
+            assert!(serde_json::from_value::<JoinRoomPayload>(join).is_err());
         }
+    }
+    let mut join = json!({"roomCode":"654321","playerName":"B"});
+    let legacy: JoinRoomPayload = serde_json::from_value(join.clone()).unwrap();
+    assert_eq!(legacy.expected_pace_mode, None);
+    for mode in MODES {
+        join["expectedPaceMode"] = json!(mode);
+        let explicit: JoinRoomPayload = serde_json::from_value(join.clone()).unwrap();
+        assert_eq!(explicit.expected_pace_mode, Some(mode));
+    }
+}
+
+#[test]
+fn action_requires_a_string_even_for_unit_variants() {
+    for kind in ["fold", "check", "call", "raise", "allin"] {
+        let valid = json!({"type":kind});
+        let action: PlayerActionPayload = serde_json::from_value(valid.clone()).unwrap();
+        assert_eq!(json!(action), valid);
+        let malformed = json!({"type":{(kind):null}});
+        assert!(serde_json::from_value::<PlayerActionPayload>(malformed).is_err());
     }
 }
 
@@ -158,6 +189,12 @@ fn threshold_and_late_ticks_start_full_turns() {
 
 #[test]
 fn actual_allin_runout_and_side_pots() {
+    for late in [0, 1, 150] {
+        allin_runout(late);
+    }
+}
+
+fn allin_runout(late: u64) {
     let mut histories = Vec::new();
     for mode in MODES {
         let (_, big) = windows(mode);
@@ -168,6 +205,7 @@ fn actual_allin_runout_and_side_pots() {
             action(PlayerActionType::Raise, Some(100)),
             action(PlayerActionType::Call, None),
         ] {
+            assert_eq!(room.turn_deadline, Some(now + 20_000));
             now = present(
                 &mut room,
                 &ids,
@@ -176,7 +214,9 @@ fn actual_allin_runout_and_side_pots() {
                 PresentationCue::Allin,
                 big,
             );
+            now += late;
             assert!(room.tick(now));
+            assert!(!room.tick(now + 1));
         }
         let mut trace = Vec::new();
         for street in [Street::Preflop, Street::Flop, Street::Turn, Street::River] {
@@ -186,8 +226,9 @@ fn actual_allin_runout_and_side_pots() {
             assert_eq!(room.next_hand_at, None);
             trace.push(room.community_cards.clone());
             assert!(!room.tick(now + 2199));
-            now += 2200;
+            now += 2200 + late;
             assert!(room.tick(now));
+            assert!(!room.tick(now + 1));
         }
         assert_eq!(room.street, Street::Showdown);
         assert_eq!(room.next_hand_at, Some(now + 8000));
@@ -248,7 +289,87 @@ fn timeout_reconnect_and_result_windows() {
 }
 
 #[test]
+fn reconnect_and_timeout_in_either_order_produce_the_same_snapshot() {
+    for mode in MODES {
+        let (ordinary, _) = windows(mode);
+        for seconds in [0, 30] {
+            for free_check in [false, true] {
+                let (mut original, ids) = table(mode, &[2000; 2], seconds, 5);
+                let mut opened = 0;
+                if free_check {
+                    opened = present(
+                        &mut original,
+                        &ids,
+                        1,
+                        action(PlayerActionType::Call, None),
+                        PresentationCue::Call,
+                        ordinary,
+                    );
+                    assert!(original.tick(opened));
+                }
+                let seat = original.acting_seat.unwrap();
+                let id = &ids[seat];
+                let token = original.get_player(id).unwrap().reconnect_token.clone();
+                assert!(original.disconnect_at(id, opened + 100));
+                let due = opened + if seconds == 0 { 30100 } else { 30000 };
+                assert_eq!(original.turn_deadline, Some(due));
+                for at in [due - 1, due, due + 1, due + 150] {
+                    let mut timer_first = original.clone();
+                    let mut reconnect_first = original.clone();
+                    assert_eq!(timer_first.tick(at), at >= due);
+                    timer_first.reconnect_player(&token, at).unwrap();
+                    let player = reconnect_first.reconnect_player(&token, at).unwrap();
+                    assert!(player.connected);
+                    // The reconnect ACK uses this snapshot, before the next timer poll.
+                    let snap = reconnect_first.get_snapshot_for(id);
+                    assert!(
+                        snap == timer_first.get_snapshot_for(id),
+                        "{mode:?} seconds={seconds} free_check={free_check} at={at} due={due}"
+                    );
+                    assert_eq!(snap.turn_id, original.turn_id);
+                    assert!(!reconnect_first.tick(at));
+                    if at < due {
+                        assert_eq!(snap.acting_seat, Some(seat));
+                        assert_eq!(snap.turn_deadline, (seconds != 0).then_some(due));
+                        assert_eq!(reconnect_first.tick(due), seconds != 0);
+                        continue;
+                    }
+                    let expected = if free_check {
+                        LastActionType::Check
+                    } else {
+                        LastActionType::Fold
+                    };
+                    assert_eq!(player.last_action.unwrap().action_type, expected);
+                    assert_eq!(snap.presenting_seat, Some(seat));
+                    assert_eq!((snap.acting_seat, snap.turn_deadline), (None, None));
+                    assert_eq!(reconnect_first.next_wakeup_ms(), Some(at + ordinary));
+                    reconnect_first.reconnect_player(&token, at + 1).unwrap();
+                    assert!(!reconnect_first.tick(at + ordinary - 1));
+                    assert!(reconnect_first.get_snapshot_for(id) == snap);
+                    assert!(reconnect_first.tick(at + ordinary));
+                    assert!(!reconnect_first.tick(at + ordinary + 1));
+                    assert_eq!(
+                        reconnect_first.street,
+                        if free_check {
+                            Street::Flop
+                        } else {
+                            Street::Showdown
+                        }
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn twelve_actions_and_cues() {
+    for late in [0, 1, 150] {
+        twelve_action_timeline(late);
+    }
+}
+
+fn twelve_action_timeline(late: u64) {
     use PlayerActionType::*;
     use PresentationCue as Cue;
     for mode in MODES {
@@ -277,13 +398,18 @@ fn twelve_actions_and_cues() {
             assert_eq!(room.turn_deadline, Some(now + 30_000));
             now = present(&mut room, &ids, now + 500, action(kind, to), cue, duration);
             windows_ms += duration;
+            now += late;
             assert!(room.tick(now));
+            assert!(!room.tick(now + 1));
         }
         assert_eq!(room.street, Street::Showdown);
         assert_eq!(windows_ms, 10 * ordinary + 2 * big);
-        println!(
-            "{mode:?} windows={windows_ms}ms synthetic_decisions=6000ms hand_to_showdown={now}ms"
-        );
+        assert_eq!(now, windows_ms + 6000 + 12 * late);
+        if late == 0 {
+            println!(
+                "{mode:?} windows={windows_ms}ms synthetic_decisions=6000ms hand_to_showdown={now}ms"
+            );
+        }
     }
 }
 
@@ -329,6 +455,12 @@ fn bot_wait_is_independent_of_the_preceding_window() {
                 let delay = room.next_wakeup_ms().unwrap() - opened;
                 assert!(delay >= if first { 2200 } else { 350 });
                 assert!(!room.tick(opened + delay - 1));
+                assert!(room.tick(opened + delay));
+                assert_eq!(
+                    room.get_snapshot_for("").presenting_seat,
+                    room.get_player(&bot).unwrap().seat_index
+                );
+                assert!(!room.tick(opened + delay));
                 delays.push(delay);
             }
             assert_eq!(delays[0], delays[1]);

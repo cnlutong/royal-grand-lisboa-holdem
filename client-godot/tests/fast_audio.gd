@@ -53,9 +53,26 @@ func no_sfx() -> bool:
 	return true
 
 
+func observe_fade() -> void:
+	# Flush the deferred presentation first. A SceneTreeTimer can consume a
+	# preceding busy frame's delta and emit before this frame's tween runs.
+	await get_tree().process_frame
+	var started := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < 120:
+		await get_tree().process_frame
+	check(AudioManager._fast_fade == null, "fade not settled")
+
+
 func lineup(paced: bool, alternate: bool) -> void:
 	var start_count: int = AudioManager.fast_diagnostics.get("played", 0)
 	var total := 0
+	var output := OS.get_environment("DP_TEST_VOICE_PCM") if paced else ""
+	var tap := AudioEffectCapture.new()
+	var bus := AudioServer.get_bus_index("Voice")
+	if output:
+		check(AudioServer.get_driver_name() == "Dummy" and AudioServer.get_mix_rate() == 48000, "PCM probe requires 48 kHz offline driver")
+		tap.buffer_length = 2.5
+		AudioServer.add_bus_effect(bus,tap,0) # Dry signal before the high-pass filter.
 	for actor in 7:
 		for cue in CUES:
 			var previous := ""
@@ -63,6 +80,7 @@ func lineup(paced: bool, alternate: bool) -> void:
 				var key := "%d|%s" % [actor, cue]
 				if alternate:
 					AudioManager._fast_last[key] = AudioManager._fast_variant(actor, cue)
+				if output: tap.clear_buffer()
 				var snap := present(actor, cue)
 				await get_tree().process_frame
 				var player := AudioManager._voice_player
@@ -83,8 +101,18 @@ func lineup(paced: bool, alternate: bool) -> void:
 						await get_tree().process_frame
 					check(not player.playing and ended == total, "line cut " + key)
 					print(key, " ", take, " elapsedMs=", Time.get_ticks_msec() - began)
+					if output:
+						var frames := tap.get_buffer(tap.get_frames_available())
+						var file := FileAccess.open(output.path_join("%d-%s-%s.f32" % [actor, cue, take]), FileAccess.WRITE)
+						check(file != null and not frames.is_empty(), "PCM unavailable " + key)
+						if file:
+							file.store_buffer(frames.to_byte_array())
+							file.close()
 				else:
 					AudioManager.stop_all_voices()
+	if output:
+		check(tap.get_discarded_frames() == 0, "PCM tap overrun")
+		AudioServer.remove_bus_effect(bus,0)
 	check(int(AudioManager.fast_diagnostics.get("played", 0)) == start_count + total, "one voice per action")
 	check(total == (49 if paced else 98), "incomplete lineup")
 	print("Lineup ", total, " takes, paced=", paced, " alternate=",alternate, " ended=",ended)
@@ -119,7 +147,7 @@ func volume_and_priority() -> void:
 	AudioManager.set_voice_enabled(true)
 	AudioManager.fast_line(99,"deal")
 	present(1,"allin")
-	await get_tree().create_timer(.12).timeout
+	await observe_fade()
 	check(AudioManager.is_char_speaking(1) and AudioManager._current_voice_cue == "allin", "critical action did not preempt dealer")
 	AudioManager.stop_all_voices()
 	present(0,"call")
@@ -127,6 +155,74 @@ func volume_and_priority() -> void:
 	await get_tree().process_frame
 	check(AudioManager.is_char_speaking(2) and AudioManager._current_voice_cue == "allin", "backlogged action played")
 	AudioManager.stop_all_voices()
+
+
+func cue_integrity() -> void:
+	# A matching take ID is not sufficient. Several actors share the same IDs.
+	var original := AudioManager._manifest
+	AudioManager._manifest = original.duplicate(true)
+	var clips: Array = AudioManager._manifest.chars["0"].raise
+	AudioManager._fast_last.erase("0|raise")
+	var first := AudioManager._fast_variant(0,"raise")
+	clips[first].f = "shan-ya/V23.wav"
+	present(0,"raise")
+	await get_tree().process_frame
+	check(AudioManager.is_char_speaking(0) and AudioManager._voice_player.stream.resource_path.ends_with("/zheng/V77.wav"), "cross-actor file accepted or valid alternate skipped")
+	AudioManager.stop_all_voices()
+	AudioManager._fast_last.erase("0|raise")
+	for clip in clips:
+		if clip.id == "V77": clip.f = "zheng/V10.wav"
+	var missing: int = AudioManager.fast_diagnostics.get("missing", 0)
+	present(0,"raise")
+	await get_tree().process_frame
+	check(not AudioManager.is_voice_playing() and AudioManager.fast_diagnostics.get("missing", 0) == missing + 1, "invalid bank did not fail silently")
+	AudioManager._manifest = original
+	AudioManager.stop_all_voices()
+	present(99,"deal")
+	await get_tree().process_frame
+	check(not AudioManager.is_voice_playing(), "invalid seat spoke as dealer")
+	AudioManager.stop_all_voices()
+	# Correction in the same receive batch, before the cue is selected.
+	var allin := present(1,"call").duplicate(true)
+	allin.stateVersion += 1
+	allin.seats[0].status = "allin"
+	allin.seats[0].chips = 0
+	GameState.apply_snapshot(allin)
+	await get_tree().process_frame
+	check(AudioManager.is_char_speaking(1) and AudioManager._current_voice_cue == "allin", "all-in call announced as a call")
+	AudioManager.stop_all_voices()
+
+
+func fading_action() -> void:
+	for change in ["dealer_zero", "character_zero", "mute", "changed_cue", "allin", "restoring", "leave"]:
+		GameState.snapshot = state(2)
+		AudioManager.fast_line(99,"deal")
+		GameState.snapshot = state(2,"raise")
+		AudioManager.fast_line(2,"raise")
+		check(AudioManager._fast_fade != null, "did not overlap dealer for " + change)
+		match change:
+			"dealer_zero": AudioManager.set_voice_volume(true,0)
+			"character_zero": AudioManager.set_voice_volume(false,0)
+			"mute": AudioManager.set_muted(true)
+			"changed_cue": GameState.snapshot.presentationCue = "fold"
+			"allin": GameState.snapshot.seats[0].status = "allin"
+			"restoring": GameState.restoring_snapshot = true
+			"leave": GameState.clear_room()
+		var started := Time.get_ticks_msec()
+		await observe_fade()
+		print("Fade case=",change," elapsedMs=",Time.get_ticks_msec()-started," cue=",AudioManager._current_voice_cue)
+		if change == "dealer_zero":
+			check(AudioManager.is_char_speaking(2) and AudioManager._current_voice_cue == "raise", "dealer slider cancelled character action")
+		elif change in ["allin","changed_cue"]:
+			var corrected := "allin" if change == "allin" else "fold"
+			check(AudioManager.is_char_speaking(2) and AudioManager._current_voice_cue == corrected, "stale cue after correction " + change)
+		else:
+			check(not AudioManager.is_voice_playing(), "stale fade after " + change)
+		AudioManager.stop_all_voices()
+		GameState.restoring_snapshot = false
+		AudioManager.set_muted(false)
+		AudioManager.set_voice_volume(true,100)
+		AudioManager.set_voice_volume(false,100)
 
 
 func interruptions() -> void:
@@ -167,14 +263,47 @@ func interruptions() -> void:
 	check(not AudioManager.is_voice_playing(), "late action after hand change")
 
 
+func cancelled_dealer_loads(stage) -> void:
+	if not OS.has_feature("macos") and not OS.has_feature("all_hevc"): return
+	# Keep the host hidden, so only an explicit collection can publish a bank.
+	# Exercise cancellation both while reading and after the OS read finished.
+	for reason in ["fast", "leave", "account", "stop"]:
+		GameState.clear_room()
+		stage._prepare()
+		check(stage._loader.is_started() and stage._prepared, "no dealer load " + reason)
+		if reason == "leave":
+			var deadline := Time.get_ticks_msec() + 4000
+			while stage._loader.is_alive() and Time.get_ticks_msec() < deadline:
+				await get_tree().process_frame
+			check(stage._loader.is_started() and not stage._loader.is_alive(), "no unclaimed dealer result")
+		match reason:
+			"fast": GameState.preview_entry(true)
+			"leave": GameState.clear_room()
+			"account": NetworkClient.signed_out.emit()
+			"stop": stage.stop()
+		check(not stage._prepared and stage._media.is_empty(), "dealer load not invalidated " + reason)
+		var until := Time.get_ticks_msec() + 4000
+		while stage._loader.is_started() and Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+		check(not stage._loader.is_started(), "cancelled loader still awaiting collection " + reason)
+		stage._collect()
+		check(not stage._loader.is_started() and not stage._prepared and stage._media.is_empty(),
+			"cancelled dealer result published " + reason)
+		print("Dealer cancel ", reason, " cache=", stage._media.size(), " pending=",stage._loader.is_started())
+	GameState.clear_room()
+
+
 func mode_cycles() -> void:
 	var host := Control.new()
+	host.hide()
 	add_child(host)
 	var stage = preload("res://scripts/ui/DealerStage.gd").new()
 	host.add_child(stage)
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://scripts/ui/table_felt.gdshader")
 	stage.setup(material)
+	await cancelled_dealer_loads(stage)
+	host.show()
 	for cycle in 20:
 		GameState.clear_room()
 		GameState.snapshot = {"config":{"paceMode":"normal"}}
@@ -197,6 +326,7 @@ func mode_cycles() -> void:
 		await get_tree().process_frame
 		check(TableVideo.clip_requests == starts and AudioManager.sfx_starts == sounds and no_sfx(), "fast source started")
 		check(not stage.room.is_playing() and not stage.action.is_playing() and not CinemaCast.movie.is_playing() and not CinemaCast.score.playing, "decoder active")
+		check(not stage._prepared and stage._media.is_empty(), "dealer bank retained in fast mode")
 		check(not AudioManager.is_voice_playing() and motion.get_child_count() == 0, "cross-room residue")
 		check(AppSettings.high_fx_quality, "preference rewritten")
 	host.queue_free()
@@ -232,6 +362,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 		check(not AudioManager.is_voice_playing(), "duplicate presentation replayed")
 		await volume_and_priority()
+		await cue_integrity()
+		await fading_action()
 		await interruptions()
 	check(AudioManager.sfx_starts == 0 and TableVideo.clip_requests == 0, "unexpected SFX/clip requests")
 	print("Fast mode clip requests=",TableVideo.clip_requests," SFX starts=",AudioManager.sfx_starts," voice=", AudioManager.fast_diagnostics)

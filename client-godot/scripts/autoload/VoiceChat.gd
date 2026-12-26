@@ -21,6 +21,7 @@ var _reference := AudioEffectCapture.new()
 var _rate := 48000
 var _frames := 480
 var _foreground := true
+var _paused := false
 var _pending_free := false
 var _awaiting_permission := false
 var _grant_deadline := 0
@@ -28,6 +29,9 @@ var _grant_deadline := 0
 func _ready() -> void:
 	GameState.snapshot_updated.connect(_sync)
 	GameState.room_left.connect(leave)
+	GameState.session_reset.connect(_interrupt)
+	NetworkClient.link_changed.connect(func():
+		if NetworkClient.room_recovering: _interrupt())
 	NetworkClient.signed_out.connect(leave)
 	NetworkClient.disconnected_from_server.connect(func(_reason): leave())
 	NetworkClient.connected_to_server.connect(_refresh)
@@ -46,17 +50,19 @@ func _ready() -> void:
 	set_process(false)
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED: _paused = true
+	if what == NOTIFICATION_APPLICATION_RESUMED: _paused = false
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_foreground = false
-		# Android's permission dialog takes focus. Keep the already muted
-		# connection until its result, never capture while unfocused.
-		if not _awaiting_permission:
+		# Only a focus-only permission dialog can retain the muted channel.
+		# A real pause must also invalidate any pending grant.
+		if _paused or not _awaiting_permission:
 			leave()
 		else:
 			# Keep draining the streams without playing them in the background.
 			for listener in _listeners.values():
 				listener.player.volume_db = -100.0
-	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+	elif not _paused and what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		_foreground = true
 		for listener in _listeners.values():
 			listener.player.volume_db = 0.0
@@ -71,19 +77,31 @@ func _exit_tree() -> void:
 func _refresh() -> void:
 	_sync(GameState.snapshot)
 
+func _interrupt() -> void:
+	if _channel or _track or _retry_at or _awaiting_permission or _grant_deadline:
+		leave()
+
+func _transport_status() -> String:
+	if not NetworkClient.can_request_voice(): return "牌桌连接恢复后可使用语音"
+	if not ClassDB.class_exists("LiveKitRoom"): return "未安装语音插件"
+	return ""
+
 func _sync(snap: Dictionary) -> void:
-	if not NetworkClient.is_ws_connected() or snap.get("mySeatIndex") == null or not snap.has("voiceEpoch"):
-		if not _channel.is_empty() or _retry_at: leave()
+	if snap.get("mySeatIndex") == null or not snap.has("voiceEpoch") or not _transport_status().is_empty():
+		_interrupt()
 		return
-	if not _foreground or not NetworkClient.can_request_voice() or not ClassDB.class_exists("LiveKitRoom"):
+	if not _foreground:
 		return
-	var key := "%s/%s/%d" % [GameState.room_code, GameState.my_player_id, int(snap.voiceEpoch)]
+	var identity := "%s/%s/%s/" % [GameState.room_code,GameState.my_player_id,snap.get("config",{}).get("paceMode","normal")]
+	var key := identity + str(int(snap.voiceEpoch))
 	if key == _channel:
 		if _retry_at and Time.get_ticks_msec() >= _retry_at:
 			_retry_at = 0
 			_join(int(snap.voiceEpoch))
 		return
-	var resume_free := hands_free and _channel.get_slice("/",0) == GameState.room_code and _channel.get_slice("/",1) == GameState.my_player_id
+	# Preserve a deliberate open mic only for an uninterrupted channel
+	# rotation on this table (for example, another player standing up).
+	var resume_free := hands_free and _channel.begins_with(identity)
 	_reset_session()
 	_channel = key
 	hands_free = resume_free
@@ -136,6 +154,9 @@ func _connected() -> void:
 	if not publication:
 		_failed()
 		return
+	_published()
+
+func _published() -> void:
 	_retry_ms = 2000
 	set_process(true)
 	if hands_free and not _start():
@@ -214,7 +235,8 @@ func _drop(id: String) -> void:
 func status() -> String:
 	if GameState.snapshot.get("mySeatIndex") == null: return "入座后可使用语音"
 	if not GameState.snapshot.has("voiceEpoch"): return "当前服务器未开启牌桌语音"
-	if not ClassDB.class_exists("LiveKitRoom"): return "未安装语音插件"
+	var transport := _transport_status()
+	if transport: return transport
 	if _reconnecting: return "语音重连中，请稍后再试"
 	if _retry_at: return "语音连接失败，正在自动重试"
 	if not _track: return "语音连接中，请稍后再试"
@@ -256,7 +278,7 @@ func _resume_grant() -> void:
 	if not _foreground or not _grant_deadline: return
 	var valid := Time.get_ticks_msec() < _grant_deadline
 	_grant_deadline = 0
-	if valid and _track and NetworkClient.can_request_voice():
+	if valid and _track and _transport_status().is_empty():
 		set_free(true)
 
 func _start() -> bool:
@@ -268,6 +290,13 @@ func _start() -> bool:
 		_pending_free = hands_free
 		return false
 	if transmitting: return true
+	if not _open_capture(): return false
+	_track.unmute()
+	transmitting = true
+	changed.emit()
+	return true
+
+func _open_capture() -> bool:
 	_processor = ClassDB.class_call_static("LiveKitAudioProcessingModule","create", {
 		"echo_cancellation":true,"noise_suppression":true,"high_pass_filter":true})
 	_processor.set_stream_delay_ms(int(AudioServer.get_output_latency()*1000))
@@ -279,9 +308,6 @@ func _start() -> bool:
 		notice.emit("无法开启麦克风，请检查录音权限")
 		_clear_capture()
 		return false
-	_track.unmute()
-	transmitting = true
-	changed.emit()
 	return true
 
 func _stop(leaving := false) -> void:

@@ -56,6 +56,10 @@ func _check_standby(stage, table: TableView) -> void:
 	stage._process(.016)
 	assert(CinemaCast._replays._idle.is_empty())
 	snap.actingSeat = 1
+	# A smoothed delta must not start a bind immediately after a stall.
+	stage._last_tick_us = Time.get_ticks_usec()-100000
+	stage._process(.016)
+	assert(CinemaCast._replays._idle.is_empty() and stage._cast_queue.size() == 10)
 	var prior := 0
 	# Ten preparations with up to 30 frames of backoff on a busy machine.
 	for tick in 350:
@@ -81,6 +85,12 @@ func _check_standby(stage, table: TableView) -> void:
 	assert(prepared.bus == "Voice" and is_zero_approx(prepared.volume_db))
 	CinemaCast.cancel()
 	assert(not prepared.is_playing() and prepared.stream_position == 0)
+	stage._cancel_reads()
+	stage._request_reads(snap)
+	stage._plan_reads()
+	assert(not stage._reader and stage._cast_queue == candidates.slice(0,10))
+	stage._cast_queue.pop_front()
+	assert(stage._read_candidates == candidates.slice(0,10))
 	stage._cancel_reads()
 	CinemaCast._replays.clear()
 	print("Actor standby PASS roster, cancellation, recovery, local input, microphone, frame budget, limits, rotation, playback")

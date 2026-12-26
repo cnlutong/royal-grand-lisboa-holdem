@@ -2,6 +2,7 @@
 """Isolated Godot scene runner. Requires a Godot 4.8 import and local Cargo cache."""
 import argparse
 import contextlib
+import json
 import os
 from pathlib import Path
 import re
@@ -11,13 +12,14 @@ import sys
 import subprocess as sp
 import tempfile
 import time
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "client-godot"
 DEFAULTS = """
 quick_play wager board_flip showdown_flip table_layout table_motion table_pilot table_playback
 table_sound dealer room_transition cast navigation pace_contract pace_guard
-action_intent action_wire fast_table fast_audio turn_haptics showdown_focus
+action_intent action_wire fast_table fast_audio turn_haptics interrupt_voice voice_mix showdown_focus
 table_link table_readability public_equity bot_table
 """.split()
 NETWORK = ["network_recovery", "weak_link", "pace_fault", "pace_network", "pace_background"]
@@ -95,6 +97,52 @@ def run(project, env, name, args):
     return bool(passed)
 
 
+def check_capture(manifest: Path) -> int:
+    """Validate the saved evidence independently of lossy stdout/logcat."""
+    try:
+        report = json.loads(manifest.read_text())
+        tags = ["ready", "raise", "flop", "showdown"]
+        if report["frames"] != tags or not manifest.name.endswith("-capture.json"):
+            raise ValueError("expected four ordered readbacks and a *-capture.json manifest")
+        for flag in ("focus", "interactive", "silver", "gold"):
+            if report[flag] is not True:
+                raise ValueError(f"{flag} missing at capture")
+        if report["sent"] != [{"turnId": 1, "type": "call"}]:
+            raise ValueError("expected exactly one call on turn 1")
+        if not (report["crossings"] > 0 and report["gap"] > 0):
+            raise ValueError("missing or overlapping chip flight")
+        prefix = manifest.name.removesuffix("capture.json")
+        if "threads" in report or prefix == "android-" or sys.platform == "darwin":
+            checks = report["threads"]
+            if [c["case"] for c in checks] != ["fast", "leave", "account", "stop"]:
+                raise ValueError("incomplete cancellation coverage")
+            if checks[1]["active"] or not any(c["active"] for c in checks):
+                raise ValueError("need both an active load and an unclaimed result")
+            if any(not c["ok"] or c["pending"] or c["cache"] for c in checks):
+                raise ValueError("cancelled dealer load retained")
+        dimensions = set()
+        images = set()
+        for tag in tags:
+            data = manifest.with_name(prefix + tag + ".png").read_bytes()
+            if not data.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR") or not data.endswith(b"IEND\xaeB`\x82"):
+                raise ValueError(f"invalid or truncated {tag} PNG")
+            dimensions.add(data[16:24])
+            images.add(data)
+            offset = 8
+            while offset < len(data):
+                end = offset + 8 + int.from_bytes(data[offset:offset+4], "big")
+                if end + 4 > len(data) or zlib.crc32(data[offset+4:end]) != int.from_bytes(data[end:end+4], "big"):
+                    raise ValueError(f"damaged {tag} PNG at offset {offset}")
+                offset = end + 4
+        if len(dimensions) != 1 or len(images) != len(tags):
+            raise ValueError("duplicate or mismatched screenshots")
+    except (OSError, ValueError, TypeError, KeyError) as err:
+        print("Capture FAILED", err)
+        return 1
+    print("Capture PASS", manifest)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--network", action="store_true", help="start a disposable loopback server and fault proxy")
@@ -103,13 +151,18 @@ def main():
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--review", type=Path, help="directory of viewer traces from pace_replay")
     views.add_argument("--render", type=Path, help="render one full cinema trace, e.g. cinema-fast.json")
-    parser.add_argument("--render-test", action="append", choices=["mute", "reduced", "check_sound", "loop", "short", "soak", "profile", "buffered", "overlay", "fixed_cast", "capture"], default=[])
+    views.add_argument("--check-capture", type=Path, help="verify a saved *-capture.json and its four sibling PNGs")
+    parser.add_argument("--render-test", action="append", choices=["mute", "reduced", "check_sound", "loop", "short", "soak", "profile", "buffered", "live", "entry", "overlay", "fixed_cast", "capture"], default=[])
     parser.add_argument("--mode", choices=["normal","fast"], default="normal")
     parser.add_argument("--record", type=Path, help="write the replay to an AVI file")
     parser.add_argument("--logs", type=Path)
     parser.add_argument("scenes", nargs="*")
     args = parser.parse_args()
     network = args.network or args.legacy_binary or args.playtest
+    if args.check_capture:
+        if network or args.scenes or args.render_test or args.record:
+            parser.error("--check-capture only reads saved evidence")
+        return check_capture(args.check_capture)
     if (args.render or args.review) and (network or args.scenes):
         parser.error("Render and review use offline traces only")
     if args.render_test and not args.render:
@@ -117,7 +170,11 @@ def main():
     durations = {"loop", "short", "soak"}.intersection(args.render_test)
     if len(durations) > 1 or (durations and args.record):
         parser.error("Choose one duration and record only single hands")
+    if "live" in args.render_test and "buffered" in args.render_test:
+        parser.error("Choose either synchronous live output or buffered output")
     if "capture" in args.render_test:
+        if "fixed_cast" not in args.render_test:
+            args.render_test.append("fixed_cast")
         if durations or args.record or args.render.name != "cinema-normal.json":
             parser.error("Capture needs one unrecorded cinema-normal.json hand")
         if not args.logs:
@@ -154,7 +211,11 @@ def main():
             timeout = 2400 if "soak" in durations else 165
             result = sp.run(command, env=env, text=True, stdout=sp.PIPE, stderr=sp.STDOUT, timeout=timeout)
             print(result.stdout)
-            return int(bool(result.returncode or ERROR.search(result.stdout) or marker not in result.stdout))
+            if result.returncode or ERROR.search(result.stdout) or marker not in result.stdout:
+                return 1
+            if "capture" in args.render_test:
+                return check_capture(args.logs / "pace-capture.json")
+            return 0
         if network:
             for port in (39671, 39672):
                 with socket.socket() as sock:

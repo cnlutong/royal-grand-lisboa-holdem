@@ -5,12 +5,14 @@ var table := TableView.new()
 
 func sample(n: int, street: String, watching: bool, pots: int) -> void:
 	var pair := [{"id":"As","rank":14,"suit":"spades"},{"id":"Kh","rank":13,"suit":"hearts"}]
-	var hand := {"categoryName":"两对","detailName":"两对 A 和 K","bestFiveIds":[]}
+	var hand := {"categoryName":"两对","detailName":"两对 · A与K","bestFiveIds":["As","Ac","Kh","Kd","Qh"]}
 	var sd := street=="showdown"
 	var s := {"config":{"maxPlayers":n,"smallBlind":10,"bigBlind":20,"initialChips":1000,"actionSeconds":30},
 		"roomCode":"123456","street":street,"handNumber":123,"mySeatIndex":null if watching else 0,
 		"dealerSeat":1,"sbSeat":2%n,"bbSeat":3%n,"seats":[],"pots":[],"totalPot":12345678,
-		"communityCards":[pair[0],pair[1],pair[0],pair[1],pair[0]],"myEvaluatedHand":hand,
+		"communityCards":[{"id":"Ac","rank":14,"suit":"clubs"},{"id":"Kd","rank":13,"suit":"diamonds"},
+			{"id":"Qh","rank":12,"suit":"hearts"},{"id":"9s","rank":9,"suit":"spades"},
+			{"id":"4c","rank":4,"suit":"clubs"}],"myEvaluatedHand":hand,
 		"actingSeat":1 if street=="river" else null,"showdownResults":[]}
 	if street=="river":
 		s.turnDeadline = int(Time.get_unix_time_from_system()*1000)+30000
@@ -48,9 +50,9 @@ func sample(n: int, street: String, watching: bool, pots: int) -> void:
 var failures := 0
 var boxes := {}
 var scenario := ""
-func record(id: String, node: Control) -> void:
+func record(id: String, node: Control, margin := 0.0) -> void:
 	if not node.is_visible_in_tree(): return
-	var rect := node.get_global_rect()
+	var rect := node.get_global_rect().grow(margin * table._stage_area.scale.x)
 	if not table._stage_area.get_global_rect().grow(0.5).encloses(rect):
 		if failures<10: print(scenario," outside table ",id,rect)
 		failures += 1
@@ -91,14 +93,18 @@ func verify() -> void:
 		record("hand%d"%i,seat._hand)
 		if seat._content.is_visible_in_tree():
 			if GameState.snapshot.street == "showdown" and not seat._is_hero:
-				assert(not seat._portrait.visible and not seat._name.visible and not seat._chips.visible)
-				assert(seat._cards.all(func(card): return card.visible and card.face_up))
+				assert(not seat._name.visible and not seat._chips.visible and not seat._profile_hit.visible)
+				assert(seat._cards.all(func(card): return card.visible and card.face_up and card.size == PlayingCardView.BOARD_SIZE))
+				assert(seat._portrait.is_visible_in_tree() and seat._portrait.highlighted)
+				assert(seat._portrait.fighter == seat._seat_data.characterId and seat._portrait.face != null)
+				assert(seat._portrait.size.x >= 24 and seat._portrait.size.x == seat._portrait.size.y)
+				assert(seat._winner.is_visible_in_tree() and seat._winner.text == "+12,345,678")
 			else:
 				assert(seat._portrait.is_visible_in_tree() and seat._portrait.fighter == seat._seat_data.characterId)
 			assert(not seat._content.get_children().any(func(node): return node is AvatarBadge))
 			if not seat._seat_data.get("isBot",false) and not seat._seat_data.isHost:
 				assert(not seat._badge.visible)
-		record("portrait%d"%i,seat._portrait)
+		record("portrait%d"%i,seat._portrait,4.3 if seat._is_winner and not seat._is_hero else 0.0)
 		record("bankroll%d"%i,seat._money)
 		if i!=0 or GameState.snapshot.mySeatIndex==null:
 			for j in 2:
@@ -137,7 +143,8 @@ func verify_runout_row() -> void:
 	table._on_snapshot_updated(s)
 	_mouse_button(point,false)
 	assert(not table._sheet.visible and not pools.is_pressed())
-	assert(dock._info_lbl.text == "主池 2 人　·　边池 1 人")
+	assert(table._pool_summary.is_visible_in_tree() and table._pool_summary.text == "主池 2 人　·　边池 1 人")
+	assert(not dock._info_lbl.visible)
 	assert(row.get_child(0) == logs and row.get_child(1) == pools)
 	await tap(point)
 	assert(table._sheet.visible and table._panels.current == "pools")

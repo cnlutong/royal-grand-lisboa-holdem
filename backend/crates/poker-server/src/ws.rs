@@ -225,6 +225,18 @@ async fn dispatch_envelope(
     {
         return req_id.map(|id| AckEnvelope::err(id, "请先离开当前房间"));
     }
+    // Serde also accepts structs encoded as positional arrays. Entry terms
+    // and action authorization are checked by name, so require JSON objects.
+    let valid_shape = match msg_type.as_str() {
+        "room:create" => {
+            payload.is_object() && payload.get("config").is_none_or(|cfg| cfg.is_object())
+        }
+        "room:join" | "game:action" => payload.is_object(),
+        _ => true,
+    };
+    if !valid_shape {
+        return req_id.map(|id| AckEnvelope::err(id, "参数格式错误，请使用对象"));
+    }
     // Every entry attempt declares its own capabilities. In particular a recovered
     // entry must not inherit support from the socket which originally bought in.
     let supports = |feature: &str| {

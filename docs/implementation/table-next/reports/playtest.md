@@ -1,15 +1,15 @@
 # 真人验收执行单
 
-2026-12-26，51112634 加本轮变更。尚无真人数据。测试仅限成年人和虚拟练习筹码。全程使用隔离工程及本地临时账号，禁止录入真实邮箱、常用密码或个人资料。主持人保管答案和口述记录，受试者只看当前材料。
+2026-12-26，3a2a00e3 加本轮变更，旧版对照 51112634。尚无真人数据。测试仅限成年人和虚拟练习筹码。全程使用隔离工程及本地临时账号，禁止录入真实邮箱、常用密码或个人资料。主持人保管答案和口述记录，受试者只看当前材料。
 
 ## 按顺序执行
 
 1. 招募至少 6 人。01、02、03 为新手，04、05、06 熟悉德扑。01、03、05 先正常后 A，02、04、06 相反。正常电影感与旧版使用同机同音量完整一手对照，交错版本顺序。固定显示器、字号、触感、音量、画质、30 秒行动时限和同类牌面。
 2. 从仓库根执行下方命令，A 和 B 分开启动，退出测试客户端后内存服同步退出。用测试邮箱和临时密码注册，在本地选择练习。先用自建练习桌，比对 10/20、2,000 筹码、普通难度、5 秒局间、同一组虚拟对手。选择 6 席加 5 个机器人，再选 9 席加 8 个机器人。每人每档至少 6 手六人、2 手九人。每档结束后再按快速开始默认局间做整局复测。换档只改变节奏，不变更思考时间。重复牌面条件采用独立回放，正常打牌不提示、不暂停。
 3. 安排连续弃牌、突然再加注、短筹码、全押跑牌。若实战未出现特定情形，加手补测并标注实际手数。独立观察是否来得及收回预选，记录误触、超时原因、错认金额、漏听的角色和动作。主持人不代操作。A 若赶促，再用 B 重新交错顺序，保留 A 的记录。A、B 是互斥测试构建，产品只有正常和极速。
-4. 单独播放 [检查点目录](../../../../client-godot/build/table-next/video/)，分别选 `review-normal.mp4`、`review-A.mp4` 和必要时的 `review-B.mp4`。黑场时暂停，逐题问「上一位做了什么」「现在轮到谁」「按现在的价格，我还需跟多少」。答完再继续，不给正确性提示。座次重名时说明方向或相对座位。三问均对才得一分。测试者始终是底部座位。本人已跟平记 0，短筹码报实际可付额并说明全押。第九题等过牌局面回答无需补筹码即可。
+4. 单独播放 [检查点目录](../../../../client-godot/build/table-close/review/)，分别选 `review-normal.mp4`、`review-A.mp4` 和必要时的 `review-B.mp4`。黑场时暂停，逐题问「上一位做了什么」「现在轮到谁」「按现在的价格，我还需跟多少」。答完再继续，不给正确性提示。座次重名时说明方向或相对座位。三问均对才得一分。测试者始终是底部座位。本人已跟平记 0，短筹码报实际可付额并说明全押。第九题等过牌局面回答无需补筹码即可。
 5. 收集每人逐档 1–5 分舒适度、电影感、来不来得及和原话。用[台账](../acceptance.md)的逐人记录，保存每题答案，按经验组分别计算。每组正确率须 ≥90%，个人 ≥8/10，极速舒适度中位数 ≥4，至少 5/6 认为来得及，正常电影感中位数 ≥4 且不低于旧版。误扣款或可复现的换位误触阻断。未过则优先延长文字、明确轮次、放宽确认窗，再复测。两档都不过，维持默认正常，不开放极速。
-6. B03 使用 [匿名题本](../../../../client-godot/build/table-next/logs/bots-forms/) 中编号对应的 `blind.md`，一次只发本人的题目。每组 24 对相同出发条件的记录，共六组。无头像、声音、节奏提示。独立作答后再访谈机械感、作弊感和全押频率。按同目录主持人答案逐项核分，总计 ≥27/36 且每组 ≥4/6 才过。保留不利反馈和复现局面。
+6. B03 使用 [匿名题本](../../../../client-godot/build/table-close/bots/forms/) 中编号对应的 `blind.md`，一次只发本人的题目。每组 24 对相同出发条件的记录，共六组。无头像、声音、节奏提示。独立作答后再访谈机械感、作弊感和全押频率。按同目录主持人答案逐项核分，总计 ≥27/36 且每组 ≥4/6 才过。保留不利反馈和复现局面。
 
 ## 离线命令
 
@@ -23,12 +23,27 @@ python3 scripts/verify-table-next.py --playtest B
 为每份回放保留生成输入。以下调用读取本地证据中的快照，录制时切入每一段模拟前台恢复。运行中请保持窗口可见，收到新的系统焦点中断时要检查输出。两套极速材料要求 10 次行动声全部实际调度。正常和极速都有相同的题序和答案。此回放没有开服，不可下注。
 
 ```bash
-traces=client-godot/build/table-next/traces
+traces=client-godot/build/table-close/protocol
 out=$(mktemp -d)
-python3 scripts/verify-table-next.py --review "$traces/final-traces" --mode normal --record "$out/normal.avi"
-python3 scripts/verify-table-next.py --review "$traces/final-traces" --mode fast --record "$out/A.avi"
-python3 scripts/verify-table-next.py --review "$traces/b-traces" --mode fast --record "$out/B.avi"
+python3 scripts/verify-table-next.py --review "$traces/final" --mode normal --record "$out/normal.avi"
+python3 scripts/verify-table-next.py --review "$traces/final" --mode fast --record "$out/A.avi"
+python3 scripts/verify-table-next.py --review "$traces/b" --mode fast --record "$out/B.avi"
 ```
+
+## 回填和复核
+
+[本地空表与填写说明](../../../../client-godot/build/table-close/survey/)覆盖六人一批。先使用新的私有目录，不在 Git 内提交原话或个人信息。受试者只能看到自己的匿名题本和当前材料。B 只在 A 有赶促感时执行，保留 A 记录，按模板反转顺序。主持人复核音画、现场操作、同机条件及异常。计分器只计算回填结果，固定确认窗和真实设备须另验。
+
+~~~bash
+forms=$(mktemp -d)
+python3 scripts/score-table-playtest.py template "$forms/batch"
+# 主持人完成回填后，对已采集的项目分别执行
+python3 scripts/score-table-playtest.py score "$forms/batch" A
+python3 scripts/score-table-playtest.py score "$forms/batch" B
+python3 scripts/score-table-playtest.py score "$forms/batch" B03
+~~~
+
+退出 2 表示未填完整或资料无效，1 表示指标未达，0 表示量化项达到并等待人工复核。任一阻断问题单列在验收台账。每批为独立的固定样本，保留所有批次及失败原因。
 
 ## 主持人核分表
 

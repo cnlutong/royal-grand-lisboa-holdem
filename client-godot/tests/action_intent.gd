@@ -26,6 +26,7 @@ func _ready() -> void:
 		await pre_actions()
 		await preset_input()
 		await physical_input()
+		await held_slider()
 		await cancellations()
 	print("Action intent ", "PASS" if failures==0 else "FAIL", " checks=",checks," failures=",failures)
 	get_tree().quit(int(failures>0))
@@ -213,3 +214,25 @@ func cancellations() -> void:
 			"disconnect": dock.suspend_actions()
 		show_quote(6,20,0)
 		expect(sent.is_empty(),"invalidate preselection: "+change)
+
+
+func held_slider() -> void:
+	await prepare(500,20,0)
+	await click(dock._top_row.get_child(-1))
+	await get_tree().process_frame
+	var rect := dock._slider.get_global_rect()
+	var p := rect.get_center()
+	var first := dock._slider.value
+	event_at(p,true)
+	var m := InputEventMouseMotion.new()
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT
+	m.relative = Vector2(rect.size.x*.25,0)
+	m.position = p+m.relative
+	get_viewport().push_input(m,true)
+	await get_tree().process_frame
+	var dragged := dock._slider.value
+	show_quote(6,80,0)
+	event_at(m.position,false)
+	await get_tree().process_frame
+	print("mode=",s.config.paceMode," start=",first," dragged=",dragged," opened=",dock._slider_open," raise=",dock._raise_to," submitted=",sent)
+	expect(first!=dragged and not dock._slider_open and not table._preview.visible and dock._raise_to==100 and sent.is_empty(),"drag through price change")

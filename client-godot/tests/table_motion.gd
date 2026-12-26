@@ -9,6 +9,7 @@ func _ready() -> void:
 	add_child(motion)
 	var seats: Array[Vector2] = [Vector2(70,300),Vector2(340,300)]
 	AppSettings.high_fx_quality = true
+	var existing := get_tree().get_processed_tweens()
 	motion.deal_cards(Vector2(210,160),seats,.055)
 	motion.chips_fly(seats[0],seats[1],123,1)
 	assert(motion.get_child_count()==5)
@@ -18,11 +19,39 @@ func _ready() -> void:
 	assert(motion.get_child(3).amount == 20)
 	assert(motion.get_child(4).amount == 3)
 	assert(motion.get_child(2).visible and not motion.get_child(3).visible and not motion.get_child(4).visible)
-	await get_tree().create_timer(.25).timeout
+	# A wall-clock timer can fire before this frame's tween step. Inspect
+	# all five real motions at exactly 250 ms, including staggered stacks.
+	var flights := get_tree().get_processed_tweens().filter(func(t): return not existing.has(t))
+	assert(flights.size() == 5)
+	for tween in flights:
+		assert(tween.is_running())
+		tween.pause()
+		tween.custom_step(.25)
 	for item in motion.get_children():
 		assert(item.mouse_filter==Control.MOUSE_FILTER_IGNORE and item.modulate.a>0 and item.visible)
-	await get_tree().create_timer(.5).timeout
+	for tween in flights: tween.custom_step(.5)
+	await get_tree().process_frame
 	assert(motion.get_child_count()==0)
+	# Deal to the bottom seat on portrait tables. Step the actual tween
+	# through the price band, including the two ends of the trajectory.
+	for height in [810.0, 932.0, 1010.0]:
+		var board_y: float = 439.0 + (height-810.0)*.53
+		var amount := Rect2(161,board_y-86,104,42)
+		var start := Vector2(213,138)
+		var target := Vector2(213,height-76)
+		var back := PlayingCardView.new(PlayingCardView.DEAL_SIZE)
+		var pass_to_player := motion._slide(back,start,target,0,TableMotion.DEAL_FLIGHT,0)
+		pass_to_player.pause()
+		var crossings := 0
+		for i in 78:
+			pass_to_player.custom_step(.005)
+			var bounds := back.get_rect()
+			if bounds.end.y >= amount.position.y and bounds.position.y <= amount.end.y:
+				crossings += 1
+				assert(bounds.end.x < amount.position.x)
+		assert(crossings > 0 and (back.position+back.pivot_offset).is_equal_approx(target))
+		pass_to_player.custom_step(.001)
+		await get_tree().process_frame
 	# At the 430 × 932 table the last digit of the large-raise prompt
 	# ends at x=300. Scrub the actual tween without relying on wall time.
 	var chip := ChipStackView.new(80, 17)
@@ -115,8 +144,16 @@ func _ready() -> void:
 	assert(left.get_theme_stylebox("panel") != brocade and right.get_theme_stylebox("panel") == brocade)
 	motion.show_net(Vector2(200, 300), -2000, true)
 	var label := motion.get_child(0) as Label
-	assert(label.text.begins_with("净输 −") and label.get_theme_font_size("font_size") == 32)
-	assert(label.get_theme_constant("outline_size") == 7)
+	assert(label.text.begins_with("净输 −") and label.get_theme_font_size("font_size") == 28)
+	assert(label.get_theme_constant("outline_size") == 6)
+	assert(label.scale.is_equal_approx(Vector2.ONE * 1.18))
+	motion.clear()
+	await get_tree().process_frame
+	assert(motion.get_child_count() == 0)
+	motion.show_net(Vector2(200, 300), 100, false)
+	label = motion.get_child(0) as Label
+	assert(label.text == "净赢 +100" and label.get_theme_font_size("font_size") == 21)
+	assert(label.scale.is_equal_approx(Vector2.ONE * .58))
 	motion.clear()
 	var card := PlayingCardView.new()
 	add_child(card)

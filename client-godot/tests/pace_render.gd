@@ -19,14 +19,57 @@ var _rows := PackedStringArray()
 var _log_cost := 0
 var _log_end := 0
 
-# Retain the default live logging path and all measured frames. Optional
-# buffered output isolates synchronous diagnostic writes under disk load.
+# Console writes can block on a busy disk. Preserve order and every sample,
+# with a synchronous control ("live") and an end-of-run dump ("buffered").
+class LogWriter:
+	var worker := Thread.new()
+	var lock := Mutex.new()
+	var wake := Semaphore.new()
+	var pending := PackedStringArray()
+	var finished := false
+
+	func enqueue(line: String) -> void:
+		lock.lock()
+		var notify := pending.is_empty()
+		pending.append(line)
+		lock.unlock()
+		if notify: wake.post()
+
+	func flush() -> int:
+		var longest := 0
+		while true:
+			wake.wait()
+			lock.lock()
+			var batch := pending
+			pending = PackedStringArray()
+			var last := finished
+			lock.unlock()
+			var start := Time.get_ticks_usec()
+			for line in batch: print(line)
+			longest = maxi(longest,Time.get_ticks_usec()-start)
+			if last: break
+		return longest
+
+	func close() -> int:
+		lock.lock()
+		finished = true
+		lock.unlock()
+		wake.post()
+		return worker.wait_to_finish()
+
+var _writer: LogWriter
+
+func _exit_tree() -> void:
+	if _writer: _writer.close()
+
 func _record(...values: Array) -> void:
 	var start := Time.get_ticks_usec()
 	var line := ""
 	for value in values: line += str(value)
 	if _buffered:
 		_rows.append(line)
+	elif _writer:
+		_writer.enqueue(line)
 	else:
 		print(line)
 	var end := Time.get_ticks_usec()
@@ -60,6 +103,15 @@ func _ready() -> void:
 		assert(choice[0] in ["normal","fast"])
 		args = choice
 		args[0] = "res://tests/cinema-%s.json" % choice[0]
+	# The disposable export bypasses login. Exercise its first draw explicitly
+	# when requested, and keep direct launch available as a cold control.
+	if "entry" in args:
+		await RenderingServer.frame_post_draw
+		await get_tree().process_frame
+		print("entry_us=",Time.get_ticks_usec()," startup_gap_us=",Time.get_ticks_usec()-previous_us,
+			" canvas_us=",CinemaCast.startup_canvas_us,
+			" pipelines=",CinemaCast.startup_pipelines)
+		previous_us = 0 # Same first sample boundary as the direct launch.
 	if "profile" in args and DisplayServer.get_name() != "headless": _probe_start()
 	if "overlay" in args and OS.has_feature("macos") and DisplayServer.get_name() != "headless": _cover_test()
 	if "fixed_cast" in args: CinemaCast.rotation.rng.seed = 51112634
@@ -94,6 +146,9 @@ func _ready() -> void:
 		table._action_dock.action_submitted.disconnect(table._on_action_submitted)
 		table._action_dock.action_submitted.connect(func(payload): _sent.append(payload))
 	_buffered = "buffered" in args
+	if OS.has_feature("macos") and not _buffered and not "live" in args:
+		_writer = LogWriter.new()
+		if _writer.worker.start(_writer.flush,Thread.PRIORITY_LOW) != OK: _writer = null
 	var soak := "soak" in args
 	var rapid := "loop" in args
 	var brief := "short" in args
@@ -183,6 +238,10 @@ func _ready() -> void:
 		if cycle == 3 and not soak: warm = OS.get_static_memory_usage()
 	if brief: _record("measured_ms=",Time.get_ticks_msec()-started)
 	running = false
+	if _writer:
+		print("writer_peak_us=",_writer.close())
+		_writer = null
+	print("startup_canvas_us=",CinemaCast.startup_canvas_us," startup_pipelines=",CinemaCast.startup_pipelines)
 	for row in _rows: print(row)
 	print("buffered=",_buffered," max_log_us=",_log_cost," end_us=",_log_end)
 	if _probing:
@@ -209,9 +268,30 @@ func _ready() -> void:
 	assert(opportunities>0 and displayed==opportunities)
 	if timeline[0].snapshot.config.get("paceMode")=="fast": assert(active_frames==0)
 	if _capturing:
-		print("capture names=",_captures.keys()," crossings=",_crossings," gap=",_gap," submissions=",_sent)
-		assert(_sent == [{"type":"call","turnId":1}])
-		assert(_crossings > 0 and _gap > 0 and _captures.size() == 4)
+		# PNG compression can take hundreds of milliseconds on the phone.
+		# Save the four readbacks after the hand so no tween skips a sample.
+		var path := OS.get_environment("DP_CAPTURE_DIR")
+		if path.is_empty(): path = "user://"
+		var saved := []
+		for tag in _captures:
+			var err: Error = _captures[tag].save_png(path.path_join("pace-%s.png" % tag))
+			if err == OK: saved.append(tag)
+		print("capture names=",_captures.keys()," crossings=",_crossings," gap=",_gap," submissions=",_sent,
+			" capture focused=",_input_focus," interactive=",_input_ready)
+		var report := {"frames":saved, "crossings":_crossings, "gap":_gap, "sent":_sent,
+			"focus":_input_focus, "interactive":_input_ready, "silver":_silver, "gold":_gold}
+		if OS.has_feature("all_hevc") or OS.has_feature("macos"):
+			report.threads = await _check_reaping()
+		var manifest := FileAccess.open(path.path_join("pace-capture.json"),FileAccess.WRITE)
+		if manifest:
+			manifest.store_string(JSON.stringify(report))
+			manifest.close()
+		if not manifest or not _input_focus or not _input_ready or _sent != [{"type":"call","turnId":1}] \
+				or _crossings < 1 or _gap <= 0 or saved.size() != 4 or not _silver or not _gold \
+				or report.get("threads",[]).any(func(item): return not item.ok):
+			push_error("Incomplete capture: " + JSON.stringify(report))
+			get_tree().quit(1)
+			return
 	print("PACE RENDER PASS")
 	get_tree().quit()
 
@@ -460,15 +540,48 @@ var _sent: Array = []
 var _crossings := 0
 var _gap := INF
 var _captures := {}
+var _input_focus := false
+var _input_ready := false
+var _silver := false
+var _gold := false
+
+# Run only after scoring and image readback. Disable the usual polling path
+# so a hidden table must reap the worker through its cancellation callback.
+func _check_reaping() -> Array:
+	var stage = table._table_felt.dealer
+	var checks := []
+	var processing: bool = stage.is_processing()
+	stage.set_process(false)
+	for reason in ["fast","leave","account","stop"]:
+		GameState.clear_room()
+		stage._prepare()
+		var launched: bool = stage._loader.is_started() and stage._prepared
+		if reason == "leave":
+			var until := Time.get_ticks_msec()+2000
+			while stage._loader.is_alive() and Time.get_ticks_msec() < until:
+				await get_tree().process_frame
+		var active: bool = stage._loader.is_alive()
+		var unclaimed: bool = stage._loader.is_started() and not active
+		var start := Time.get_ticks_usec()
+		match reason:
+			"fast": GameState.preview_entry(true)
+			"leave": GameState.clear_room()
+			"account": NetworkClient.signed_out.emit()
+			"stop": stage.stop()
+		while stage._loader.is_started() and Time.get_ticks_usec()-start < 2000000:
+			await get_tree().process_frame
+		var ok: bool = launched and (reason != "leave" or unclaimed) and not stage._loader.is_started() \
+			and not stage._prepared and stage._media.is_empty() and stage._media_cancel == null
+		checks.append({"case":reason,"ok":ok,"active":active,"us":Time.get_ticks_usec()-start,
+			"pending":stage._loader.is_started(),"cache":stage._media.size()})
+	stage.set_process(processing)
+	GameState.clear_room()
+	return checks
 
 func _save_frame(tag: String) -> void:
 	if _captures.has(tag): return
-	var path := OS.get_environment("DP_CAPTURE_DIR")
-	if path.is_empty(): path = "user://"
 	var shot := get_viewport().get_texture().get_image()
-	var err := shot.save_png(path.path_join("pace-%s.png" % tag))
-	assert(err == OK)
-	_captures[tag] = true
+	_captures[tag] = shot
 	print("captured=",tag," size=",shot.get_size()," at_ms=",_at)
 
 func _check_input() -> void:
@@ -479,6 +592,15 @@ func _check_input() -> void:
 	print("capture layers=", [table._center_root.z_index,motion.z_index,table._status_wrap.z_index,
 		table._time_bar.z_index,table._dock_pad.z_index]," target=",button.get_global_rect())
 	assert(table._center_root.z_index < motion.z_index)
+	for price in [table._pot_center, table._pool_summary]:
+		assert(price.get_parent() == table._center_root and price.z_index + table._center_root.z_index > motion.z_index)
+	_input_focus = DisplayServer.window_is_focused()
+	_input_ready = table._action_dock._can_interact()
+	print("capture focused=", _input_focus, " interactive=", _input_ready)
+	if not _input_ready:
+		push_error("Foreground capture needs a live action dock")
+		get_tree().quit(1)
+		return
 	for control in [table._status_wrap,table._time_bar,table._dock_pad]:
 		assert(control.get_canvas() == motion.get_canvas() and control.z_index > motion.z_index)
 	_save_frame("ready")
@@ -495,6 +617,10 @@ func _check_input() -> void:
 
 func _capture_visual() -> void:
 	if not running: return
+	if _at == 600 and table._pot_lbl.is_visible_in_tree():
+		for item in motion.get_children():
+			if item is PlayingCardView and item.is_visible_in_tree() and item.modulate.a > .1:
+				assert(not item.get_global_rect().intersects(table._pot_lbl.get_global_rect()), "Deal crosses pot price")
 	if _at == 3000 and table._status_lbl.is_visible_in_tree():
 		var label := table._status_lbl.get_global_rect()
 		for item in motion.get_children():
@@ -506,4 +632,14 @@ func _capture_visual() -> void:
 			print("wager=",item.amount," center=",center," label=",table._status_lbl.text," rect=",label," gap=",_gap)
 			_save_frame("raise")
 	if _at == 13200 and _postdraw_us-_phase_us > 4550000: _save_frame("flop")
-	if _at == 23900 and _postdraw_us-_phase_us > 650000: _save_frame("showdown")
+	if _at == 23900 and _postdraw_us-_phase_us > 650000 and not _captures.has("showdown"):
+		_silver = false
+		_gold = false
+		for pod in table._seat_pods:
+			var face := pod._portrait
+			if not face.is_visible_in_tree(): continue
+			if pod._is_hero and not pod._is_winner:
+				_silver = face._silver_focus and not face.highlighted and face.focus_weight > 0
+			if pod._is_winner:
+				_gold = face.highlighted and not face._silver_focus
+		if _silver and _gold: _save_frame("showdown")

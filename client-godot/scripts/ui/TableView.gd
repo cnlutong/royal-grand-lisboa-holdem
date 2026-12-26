@@ -2,6 +2,7 @@ class_name TableView
 extends Control
 
 const HUD_TOP_MARGIN := 10
+const PRICE_Z := 28
 const Style := preload("res://scripts/ui/Lounge.gd")
 const TableArt := preload("res://scripts/ui/CinemaTable.gd")
 const DockButton := preload("res://scripts/ui/TableButton.gd")
@@ -75,14 +76,16 @@ var _safe_right: int = 12
 var _status_wrap: CenterContainer
 const Panels := preload("res://scripts/ui/TablePanels.gd")
 var _panels: Panels
-var _pot_title := Style.label("底池",15)
+var _pot_title := Style.label("底池",14)
 var _focus := preload("res://scripts/ui/ShowdownFocus.gd").new()
-var _pool_summary := Style.label("",14,Style.GOLD)
-var _waiting_count := Style.label("",16)
+var _restored_result := ""
+var _static_net := Style.label("",18,Style.IVORY)
+var _pool_summary := Style.label("",13,Style.GOLD)
+var _waiting_count := Style.label("",15)
 var _declined := -1
 var _countdown_start := 0
-var _watch_hint := Style.label("选择空位，下一手加入",14,Style.MUTED)
-var _watch := Style.label("",14,Style.GOLD)
+var _watch_hint := Style.label("选择空位，下一手加入",13,Style.MUTED)
+var _watch := Style.label("",13,Style.GOLD)
 
 
 func bind_sheet(sheet: BottomSheet) -> void:
@@ -180,6 +183,8 @@ func _clear_table() -> void:
 	_declined = -1
 	_panels.history.clear()
 	_focus.clear()
+	_restored_result = ""
+	_static_net.hide()
 	_action_dock.reset_intent()
 	for slot in _board_slots:
 		slot.clear_card()
@@ -306,7 +311,7 @@ func _build_ui() -> void:
 	# Prompt and seconds share a centered line below the board.
 	_status_wrap = CenterContainer.new()
 	_status_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_wrap.z_index = 28
+	_status_wrap.z_index = PRICE_Z
 	_stage_area.add_child(_status_wrap)
 
 	_status_pill = PanelContainer.new()
@@ -329,6 +334,11 @@ func _build_ui() -> void:
 	_time_bar.add_theme_stylebox_override("background",UiTheme.make_panel(Color("#ffffff35"),Color.TRANSPARENT,3,0,0,0))
 	_time_bar.add_theme_stylebox_override("fill",_time_fill)
 	_stage_area.add_child(_time_bar)
+	_static_net.hide()
+	_static_net.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_static_net.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_static_net.z_index = PRICE_Z
+	add_child(_static_net)
 
 	# 4. Minimal Floating Top HUD (left & right corners only — leaves top-center open for Chief Dealer!)
 	_hud_pad = MarginContainer.new()
@@ -364,7 +374,7 @@ func _build_ui() -> void:
 	)
 	hud.add_child(room_btn)
 
-	_room_code_lbl = Style.label("",14)
+	_room_code_lbl = Style.label("",13)
 	_room_code_lbl.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for label in [_room_code_lbl,_compact_blinds]:
 		label.add_theme_constant_override("outline_size",3)
@@ -376,7 +386,7 @@ func _build_ui() -> void:
 	hud_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hud_spacer)
 
-	_blinds_lbl = Style.label("",14)
+	_blinds_lbl = Style.label("",13)
 	hud.add_child(_blinds_lbl)
 	_compact_blinds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_compact_blinds.z_index = 40
@@ -440,6 +450,10 @@ func _build_table_center() -> void:
 
 	# Keep the full tap target while drawing directly on the felt.
 	_pot_center = CenterContainer.new()
+	# Keep public numbers above passing cards and chips, just like the action
+	# clock. The board remains underneath the flight layer.
+	_pot_center.z_index = PRICE_Z - _center_root.z_index
+	_pool_summary.z_index = _pot_center.z_index
 	_pot_center.custom_minimum_size = Vector2(220.0, 38.0)
 	_pot_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_center_root.add_child(_pot_center)
@@ -527,7 +541,7 @@ func _build_table_center() -> void:
 	_manage.custom_minimum_size = Vector2(118,44)
 	_manage.pressed.connect(_panels.bots)
 	center.add_child(_manage)
-	_wait_host_lbl = Style.label("等待房主开始发牌",14,Style.MUTED)
+	_wait_host_lbl = Style.label("等待房主开始发牌",13,Style.MUTED)
 	_wait_host_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_waiting_box.add_child(_wait_host_lbl)
 	_watch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -572,6 +586,8 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	var pots: Array = snap.get("pots", [])
 	var highest := int(snap.get("currentHighestBet",0))
 	var summary := "主池 + %d 个边池" % (pots.size()-1) if pots.size()>1 else ""
+	if street=="turn" and pots.size()==2 and _running_out(snap):
+		summary = "主池 %d 人　·　边池 %d 人"%[pots[0].get("eligiblePlayerIds",[]).size(),pots[1].get("eligiblePlayerIds",[]).size()]
 	if not _focus.entry.is_empty():
 		summary = _focus.caption()
 	elif not is_sd and highest > 0:
@@ -580,7 +596,7 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	_pool_summary.visible = _pot_pill.visible and not summary.is_empty()
 	_pool_summary.text = summary
 	_pool_summary.accessibility_name = _focus.description() if not _focus.entry.is_empty() else summary
-	Style.fit_label(_pool_summary,218,14)
+	Style.fit_label(_pool_summary,218,13)
 	_pot_title.text = "总池" if pots.size()>1 else "底池"
 	if _pot_pill.visible:
 		_pot_chips.set_stack(total_pot,16)
@@ -640,14 +656,15 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 		var width := 212.0
 		if _seconds.visible: width -= 12 + _seconds.get_combined_minimum_size().x
 		var font := UiTheme.font_ui()
-		var px := 17 if is_sd else 18
+		var px := 18 if my_turn_now else 16
 		if _focus.matches(snap) and font.get_string_size(_status_lbl.text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x > width:
 			_status_lbl.text = _focus.headline(true)
 		var measured := font.get_multiline_string_size(_status_lbl.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 		while measured > width and px > 10:
 			px -= 1
 			measured = font.get_multiline_string_size(_status_lbl.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
-		_status_lbl.add_theme_font_size_override("font_size",px)
+		if _status_lbl.get_theme_font_size("font_size") != px:
+			_status_lbl.add_theme_font_size_override("font_size",px)
 		_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_status_lbl.custom_minimum_size.x = minf(width,ceilf(measured))
@@ -677,6 +694,21 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	# Delay the whole set until the focused face replaces its portrait.
 	var pending := _seat_pods.any(func(p): return p._pending_face.is_valid() and p._seat_data.get("id")==_focus.player)
 	_update_board(snap, street, seats, [] if pending else _focus.best)
+	# Keep personal net separate from gross payouts. Reduced, fast and
+	# restored hands have no animated amount in this strip.
+	# A second snapshot (e.g. revealed cards) does not replay the result.
+	if not is_sd or _restored_result != _board_hand:
+		_restored_result = ""
+	if is_sd and GameState.restoring_snapshot:
+		_restored_result = _board_hand
+	var me := GameState.get_my_seat()
+	_static_net.visible = is_sd and not me.is_empty() and _panels.history.has(int(snap.handNumber)) \
+		and (not GameState.table_motion_enabled() or not _restored_result.is_empty())
+	if _static_net.visible:
+		var net := int(win_map.get(str(me.id),0))-int(me.get("totalBetThisHand",0))
+		_static_net.text = "本手净盈亏 "+Panels.signed(net)
+		_static_net.add_theme_color_override("font_color",Style.GOLD if net>0 else Style.IVORY)
+		_layout_net()
 	_refresh_link()
 	if not NetworkClient.room_recovering:
 		_action_dock.update_from_snapshot(snap)
@@ -836,6 +868,17 @@ func _relayout(reuse_geometry := false) -> void:
 			point = Vector2(188,h-104)
 		_seat_pods[seat].position = point
 		_seat_pods[seat].z_index = 20 if vis == 0 else 10
+	if _static_net.visible: _layout_net()
+
+
+func _layout_net() -> void:
+	var area := get_global_transform().affine_inverse() * payout_bounds()
+	if not area.has_area():
+		_static_net.hide()
+		return
+	Style.fit_label(_static_net,area.size.x,18)
+	_static_net.position = area.position
+	_static_net.size = area.size
 
 
 # Captions and minimum sizes can change independently of the table geometry.
@@ -1090,7 +1133,6 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 			_status_lbl.text = _focus.headline()
 		else:
 			_status_lbl.text = _result_line(results if results is Array else [],GameState.get_my_seat(),snap.get("myEvaluatedHand"),snap.seats)
-		_status_lbl.add_theme_font_size_override("font_size",14 if _status_lbl.text.length()>16 else 17)
 		_deadline = _next_hand_at_ms
 		_duration = maxi(1,_deadline-_countdown_start)
 		_time_bar.visible = _deadline>0
@@ -1098,15 +1140,15 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 		return
 	if snap.get("presentingSeat") != null:
 		var seat = snap.seats[int(snap.presentingSeat)]
-		_status_lbl.text = ""
+		var caption := ""
 		if seat is Dictionary and seat.get("lastAction") is Dictionary:
 			var move: String = {"fold":"弃牌","check":"过牌","call":"跟注","bet":"下注","raise":"加注至","allin":"全下"}.get(seat.lastAction.get("displayType", seat.lastAction.type),"")
-			_status_lbl.text = str(seat.name).left(6)+" · "+move
+			caption = str(seat.name).left(6)+" · "+move
 			if seat.lastAction.get("amount",0)>0:
-				_status_lbl.text += " "+Style.amount(int(seat.lastAction.amount))
+				caption += " "+Style.amount(int(seat.lastAction.amount))
+		_status_lbl.text = caption
 		return
 	if _running_out(snap):
-		_status_lbl.add_theme_font_size_override("font_size",17)
 		_status_lbl.text = {"preflop":"等待翻牌","flop":"等待转牌","turn":"等待河牌","river":"等待摊牌"}.get(street,"等待发牌")
 		var active: Array = snap.seats.filter(func(p): return p is Dictionary and p.hasCards)
 		if street=="flop" and active.all(func(p): return p.status=="allin"):
@@ -1127,7 +1169,6 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 		_time_bar.visible = _deadline > 0 and _duration > 0
 	else:
 		_prompt = "等待发牌"
-	_status_lbl.add_theme_font_size_override("font_size",15 if _prompt.length()>6 else 18)
 	_status_lbl.text = _prompt
 	_update_clock(int(Time.get_unix_time_from_system()*1000))
 
@@ -1284,13 +1325,13 @@ func _context(s: Dictionary, ready: int, empty: bool, wins: Dictionary) -> void:
 		dock.option("开始发牌",_on_start_game,"raise").disabled = ready<2
 	elif s.street=="showdown" and _panels.history.has(hand):
 		var paid := int(me.get("totalBetThisHand",0))
-		var won := int(wins.get(GameState.my_player_id,0))
+		var won := int(wins.get(str(me.get("id","")),0))
 		if me.get("canShowCards",false) and _declined!=hand:
 			dock.message("你可以选择是否公开手牌")
 			dock.option("不亮牌",_keep_private)
 			dock.option("亮出底牌",_on_show_cards,"call")
 			return
-		var text := "摊牌后按底池分别比较" if me.is_empty() else "赢得筹码 %s　·　本手净盈亏 %s"%[Style.amount(won),Panels.signed(won-paid)]
+		var text := ""
 		if me.get("hasShownCards",false):
 			var faces := PackedStringArray()
 			if me.get("cards") is Array:
@@ -1302,9 +1343,12 @@ func _context(s: Dictionary, ready: int, empty: bool, wins: Dictionary) -> void:
 		if _focus.count > 1:
 			var swap := dock.option("换赢家",_cycle_winner,"gold")
 			swap.accessibility_name = "切换平分赢家，当前"+_focus.description()
-		dock.option("查看结算",_panels.results.bind(hand),"call")
+		var details := dock.option("查看结算",_panels.results.bind(hand),"call")
+		if not me.is_empty():
+			details.accessibility_name = "查看结算，赢得筹码 %s，本手净盈亏 %s"%[Style.amount(won),Panels.signed(won-paid)]
 	elif me.is_empty():
-		dock.message("选择空位入座" if s.street=="waiting" and empty else "本手已开始，入座后下一手参与" if empty else "座位已满　·　观战中")
+		var hint := "选择空位入座" if empty else "座位已满　·　观战中"
+		dock.message(hint if s.street=="waiting" else "")
 		dock.option("回合日志",_panels.logs)
 		dock.option("选择空位",_panels.choose_seat,"call").disabled = not empty
 	elif me.status=="busted":
@@ -1316,14 +1360,9 @@ func _context(s: Dictionary, ready: int, empty: bool, wins: Dictionary) -> void:
 		dock.option("起身观战",_panels.stand)
 		dock.option("回合日志",_panels.logs,"call")
 	elif _running_out(s) or me.status=="allin":
-		var message := "已全下，等待其他玩家行动"
-		if _running_out(s):
-			message = "等待公共牌发完" if me.status!="allin" else "已全下，等待公共牌发完"
-			if s.street=="turn" and s.pots.size()==2:
-				message = "主池 %d 人　·　边池 %d 人"%[s.pots[0].eligiblePlayerIds.size(),s.pots[1].eligiblePlayerIds.size()]
-		dock.message(message, true)
+		dock.message("",true)
 	elif s.street=="waiting" or me.status=="folded":
-		dock.message("等待房主开始发牌" if s.street=="waiting" else "已弃牌　·　等待本局结束")
+		dock.message()
 		dock.option("回合日志",_panels.logs)
 		dock.option("实时账单",_panels.ledger,"call")
 

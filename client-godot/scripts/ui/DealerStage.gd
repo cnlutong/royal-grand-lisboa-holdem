@@ -31,6 +31,8 @@ var _reader: Thread
 var _pending_read := false
 var _roster: Array[int] = []
 var _read_at := 0
+var _read_candidates: Array[String] = []
+var _last_tick_us := 0
 var _planned := false
 var _cancel: Semaphore
 var _read_paths: Array[String] = []
@@ -98,7 +100,7 @@ func _plan_reads() -> void:
 		return
 	# Reuse the read pass after a quick return, never the state of a hand.
 	if ids == _roster and Time.get_ticks_msec()-_read_at < PlaybackCache.IDLE_MS:
-		_cast_queue = CinemaCast.table_candidates(ids).slice(0,10)
+		_cast_queue = _read_candidates.duplicate()
 		return
 	_roster = ids
 	var candidates := CinemaCast.table_candidates(ids)
@@ -121,6 +123,7 @@ func _collect_reads() -> void:
 	_reader = null
 	if _cancel:
 		_read_paths = completed
+		_read_candidates = _cast_queue.duplicate()
 		_read_at = Time.get_ticks_msec()
 		_cancel = null
 	else:
@@ -137,23 +140,66 @@ func _notification(what: int) -> void:
 # Only public dealer takes. Never predict the next action, advance rotation,
 # or create a player/decoder on a worker. A cold miss still plays immediately.
 var _loader := Thread.new()
+var _media_cancel: Semaphore
+var _retry_media := false
 var _prepared := false
 var _media := {}
 
-static func _read_media(files: Array[String], voices: Array[String]) -> Dictionary:
+static func _read_media(files: Array[String], voices: Array[String], cancel: Semaphore) -> Dictionary:
 	var bank := {}
 	for path in files:
-		var data := FileAccess.get_file_as_bytes(path)
-		if not data.is_empty(): bank[path] = data
+		if cancel.try_wait(): return {}
+		var file := FileAccess.open(path,FileAccess.READ)
+		if not file: continue
+		var data := PackedByteArray()
+		var length := file.get_length()
+		while data.size() < length:
+			if cancel.try_wait(): return {}
+			var chunk := mini(length-data.size(),128 * 1024)
+			var part := file.get_buffer(chunk)
+			if part.size() != chunk: break
+			data.append_array(part)
+		file.close()
+		if not data.is_empty() and data.size() == length: bank[path] = data
 	for path in voices:
+		if cancel.try_wait(): return {}
 		if ResourceLoader.exists(path):
+			if cancel.try_wait(): return {}
 			# The foreground fallback must not wait on a pending cache entry.
 			var line := ResourceLoader.load(path,"AudioStream",ResourceLoader.CACHE_MODE_IGNORE) as AudioStream
 			if line: bank[path] = line
-	return bank
+	return {} if cancel.try_wait() else bank
+
+func _cancel_media() -> void:
+	# Invalidate even a finished thread whose result hasn't been collected.
+	# The next visit can request a new bank, but it never waits on the old one.
+	if not _prepared and not _retry_media: return
+	if _media_cancel:
+		_media_cancel.post()
+		_media_cancel = null
+	_prepared = false
+	_retry_media = false
+	_media.clear()
+	_reap_cancelled()
+
+# Release a completed bank immediately. A worker still in a read must not
+# stall a turn or depend on the hidden table receiving another _process.
+func _reap_cancelled() -> void:
+	if _media_cancel or not _loader.is_started(): return
+	if not _loader.is_alive():
+		_loader.wait_to_finish()
+	elif is_inside_tree() and not get_tree().process_frame.is_connected(_reap_cancelled):
+		get_tree().process_frame.connect(_reap_cancelled,CONNECT_ONE_SHOT)
+
+func _reset_media() -> void:
+	_cancel_media()
+	# A resumed session may already have a visible room and no visibility event.
+	_retry_media = GameState.restoring_snapshot and room.stream != null
 
 func _prepare() -> void:
-	if _prepared or _loader.is_started(): return
+	if _prepared or not GameState.table_motion_enabled(): return
+	_retry_media = _loader.is_started()
+	if _retry_media: return
 	var files: Array[String] = []
 	var voices: Array[String] = []
 	for key in slots:
@@ -165,11 +211,19 @@ func _prepare() -> void:
 			var voice := AudioManager.dealer_line_path(spec.event,int(spec.variant))
 			if not voice.is_empty(): voices.append(voice)
 	if files.is_empty() and voices.is_empty(): return
-	_prepared = _loader.start(_read_media.bind(files,voices),Thread.PRIORITY_LOW) == OK
+	_media_cancel = Semaphore.new()
+	_prepared = _loader.start(_read_media.bind(files,voices,_media_cancel),Thread.PRIORITY_LOW) == OK
+	if not _prepared: _media_cancel = null
 
 func _collect() -> void:
-	if _loader.is_started() and not _loader.is_alive():
-		_media = _loader.wait_to_finish()
+	if not _loader.is_started() or _loader.is_alive(): return
+	var completed: Dictionary = _loader.wait_to_finish()
+	if not _media_cancel: return
+	_media_cancel = null
+	if not GameState.table_motion_enabled():
+		_prepared = false
+		return
+	_media = completed
 
 
 func setup(mat: ShaderMaterial) -> void:
@@ -190,10 +244,12 @@ func setup(mat: ShaderMaterial) -> void:
 		if not pools.has(event): pools[event] = []
 		pools[event].append(key)
 	room.loop = true
+	GameState.fast_entry_started.connect(stop)
+	GameState.room_left.connect(stop)
+	GameState.session_reset.connect(_reset_media)
+	NetworkClient.signed_out.connect(stop)
 	if room is VideoStreamPlayer and OS.has_feature("macos"):
 		GameState.snapshot_updated.connect(_request_reads)
-		GameState.fast_entry_started.connect(_cancel_reads)
-		GameState.room_left.connect(_cancel_reads)
 		_replays = PlaybackCache.new(11)
 		add_child(_replays)
 	action.finished.connect(end_action)
@@ -272,6 +328,7 @@ func end_action() -> void:
 		action.stream = null
 
 func stop() -> void:
+	_cancel_media()
 	_cancel_reads()
 	_standby.clear()
 	end_action()
@@ -288,25 +345,39 @@ func stop() -> void:
 
 func _process(delta: float) -> void:
 	if _reader: _collect_reads()
+	# A cancelled job can finish after the table was hidden or changed pace.
+	if not _prepared and _loader.is_started(): _collect()
 	if not _ready_for_video or not get_parent().is_visible_in_tree(): return
 	if not GameState.table_motion_enabled():
 		stop()
 		return
 	if room.stream == null: _refresh()
-	if _pending_read: _plan_reads()
+	if _retry_media and not _loader.is_started() and room.stream and not _background and not GameState.is_my_turn():
+		_prepare()
+	# Engine delta may be smoothed after a missed drawable. Keep optional
+	# I/O and decoder binds off the recovery frame, never gate playback.
+	var idle_budget := delta <= .020
+	if _replays:
+		var tick := Time.get_ticks_usec()
+		idle_budget = idle_budget and (_last_tick_us == 0 or tick-_last_tick_us <= 20000)
+		_last_tick_us = tick
+	if _pending_read and idle_budget: _plan_reads()
 	# Theora binds synchronously. Spend at most one such call every other
 	# frame, only at a visible idle table. Fall through immediately on deal.
-	if not _background and not _standby.is_empty() and Engine.get_process_frames() >= _prepare_frame \
-			and delta <= .020 and take.is_empty() and GameState.snapshot.get("street") == "waiting" \
+	if not _background and not _reader and not _standby.is_empty() and Engine.get_process_frames() >= _prepare_frame \
+			and idle_budget and take.is_empty() and GameState.snapshot.get("street") == "waiting" \
 			and not GameState.is_my_turn() and not NetworkClient.room_recovering:
 		_prepare_frame = Engine.get_process_frames()+2
 		var path: String = _standby.pop_front()
 		if not _replays.find_stream(path):
+			var before := Time.get_ticks_usec()
 			_replays.prepare(Video.clip(path),_plain_action)
+			if Time.get_ticks_usec()-before > 6000:
+				_prepare_frame = Engine.get_process_frames()+30
 	# Take at most one already read public variant in a quiet gap. Do not
 	# bind during an insert, voice, local turn, recovery or a slow frame.
 	elif not _background and not _cast_queue.is_empty() and not _reader \
-			and Engine.get_process_frames() >= _prepare_frame and delta <= .020 \
+			and Engine.get_process_frames() >= _prepare_frame and idle_budget \
 			and take.is_empty() and CinemaCast.active.is_empty() and not AudioManager.is_voice_playing() \
 			and not GameState.is_my_turn() and not NetworkClient.room_recovering \
 			and GameState.snapshot.get("street") in ["waiting","preflop","flop","turn","river"] \

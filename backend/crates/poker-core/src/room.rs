@@ -569,12 +569,21 @@ impl PokerRoom {
         now_ms: u64,
     ) -> Option<InternalPlayer> {
         let player_id = self.token_to_player_id.get(reconnect_token)?.clone();
+        // A reconnect and the timer wake can be ready on the same actor poll.
+        // Resolve an expired turn before building the reconnect snapshot. Only
+        // an early return to an untimed seat cancels its disconnect grace.
+        if let Some(timer) = self.turn_timer {
+            if self.seats[timer.seat_index].as_ref() == Some(&player_id) {
+                if now_ms >= timer.deadline_ms {
+                    self.tick(now_ms);
+                } else if self.config.turn_seconds == 0 {
+                    self.clear_turn_timer();
+                }
+            }
+        }
         let player = self.players_by_id.get_mut(&player_id)?;
         player.connected = true;
         let cloned = player.clone();
-        if self.config.turn_seconds == 0 && cloned.seat_index.is_some() && cloned.seat_index == self.acting_seat {
-            self.clear_turn_timer();
-        }
         self.resume_if_ready(now_ms);
         Some(cloned)
     }

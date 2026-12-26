@@ -145,7 +145,7 @@ pub enum PlayerStatus {
     Busted,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PlayerActionType {
     Fold,
@@ -153,6 +153,21 @@ pub enum PlayerActionType {
     Call,
     Raise,
     Allin,
+}
+
+// Serde's externally tagged enums also accept {"allin": null}. Only a
+// string in the action field is an explicit choice on the wire.
+impl<'de> Deserialize<'de> for PlayerActionType {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        match String::deserialize(deserializer)?.as_str() {
+            "fold" => Ok(Self::Fold),
+            "check" => Ok(Self::Check),
+            "call" => Ok(Self::Call),
+            "raise" => Ok(Self::Raise),
+            "allin" => Ok(Self::Allin),
+            _ => Err(serde::de::Error::custom("未知行动类型")),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -278,7 +293,7 @@ pub struct BotProfile {
     pub style_source: BotStyleSource,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PaceMode {
     #[default]
@@ -286,7 +301,22 @@ pub enum PaceMode {
     Fast,
 }
 
+impl<'de> Deserialize<'de> for PaceMode {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        match String::deserialize(deserializer)?.as_str() {
+            "normal" => Ok(Self::Normal),
+            "fast" => Ok(Self::Fast),
+            _ => Err(serde::de::Error::custom("未知牌桌节奏")),
+        }
+    }
+}
+
 impl PaceMode {
+    // Missing is a legacy join. An explicit null must not waive the quoted mode.
+    fn expected<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Self>, D::Error> {
+        Self::deserialize(deserializer).map(Some)
+    }
+
     pub fn presentation_ms(self, critical: bool) -> u64 {
         let (ordinary, big) = match self {
             Self::Normal => (2000, 3000),
@@ -512,7 +542,7 @@ pub struct CreateRoomPayload {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JoinRoomPayload {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "PaceMode::expected")]
     pub expected_pace_mode: Option<PaceMode>,
     #[serde(default, skip_serializing)]
     pub password: Option<String>,

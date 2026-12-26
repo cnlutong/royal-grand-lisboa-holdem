@@ -120,6 +120,11 @@ func is_ws_connected() -> bool:
 	return _ws.get_ready_state() == WebSocketPeer.STATE_OPEN
 
 
+func table_input_blocked() -> bool:
+	# A close can occur during input dispatch, before the next socket poll.
+	return room_recovering or (_state == WebSocketPeer.STATE_OPEN and not is_ws_connected())
+
+
 func connect_to(url: String) -> void:
 	if url.strip_edges().is_empty() or (not OS.is_debug_build() and url != AppSettings.PUBLIC_SERVER):
 		return
@@ -173,6 +178,8 @@ func _process(delta: float) -> void:
 	_poll_lan_udp()
 
 	if _reconnecting and _want_connected:
+		if _ws.get_ready_state() == WebSocketPeer.STATE_CLOSING:
+			_ws.poll()
 		_reconnect_countdown -= delta
 		if _reconnect_countdown <= 0.0:
 			_reconnecting = false
@@ -222,7 +229,9 @@ func _process(delta: float) -> void:
 
 		_check_request_timeouts()
 
-	elif cur_state == WebSocketPeer.STATE_CLOSED:
+	elif cur_state in [WebSocketPeer.STATE_CLOSING, WebSocketPeer.STATE_CLOSED]:
+		# No new action can be sent once the close handshake starts. Suspend
+		# now and finish polling the old peer during the reconnect backoff.
 		var was_open := (_state == WebSocketPeer.STATE_OPEN)
 		_state = WebSocketPeer.STATE_CLOSED
 		_fail_all_pending("连接已断开")

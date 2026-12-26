@@ -8,6 +8,8 @@ const FastLines = preload("res://scripts/fx/FastLines.gd")
 # Per-bank EBU R128 medians in the reviewed set are -24, -20 and -13.7 LUFS.
 # Match at playback only. Player settings and the normal mix stay independent.
 const FAST_TRIM_DB := {5: -4.0, 6: -4.0, Characters.DEALER_ID: -10.0}
+# Take IDs repeat across actors. Validate the actual recording as well as its ID.
+const FAST_BANKS := ["zheng", "shan-ya", "chen-yao", "da-run-fa", "li-guorong", "fukada", "yume"]
 var fast_diagnostics := {}
 var sfx_starts := 0
 var _fast_fade: Tween
@@ -147,9 +149,11 @@ func set_voice_volume(dealer: bool, percent: int) -> void:
 		AppSettings.character_volume = volume
 	if is_voice_playing() and dealer == (_current_voice_char == Characters.DEALER_ID):
 		if volume == 0:
-			stop_all_voices()
+			# Muting the outgoing dealer must not cancel an incoming action.
+			_stop_current_voice()
 		else:
-			_voice_player.volume_db = _clip_gain_db + linear_to_db(volume / 100.0)
+			var level := _clip_gain_db + linear_to_db(volume / 100.0)
+			_voice_player.volume_db = minf(level, _voice_player.volume_db) if _fast_fade else level
 
 
 func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool = true, variant: int = -1, gain_db: float = 0.0, start_sec: float = 0.0) -> float:
@@ -243,11 +247,13 @@ func _fast_variant(id: int, cue: String) -> int:
 		if idx < 0 or idx >= clips.size() or clips[idx].get("f") != "99/%s-%d.wav" % [cue,idx]:
 			return -1
 		return idx
-	if id < 0 or id >= FastLines.TAKES.size(): return -1
+	if id < 0 or id >= FastLines.TAKES.size() or id >= FAST_BANKS.size(): return -1
 	var allowed: Array = FastLines.TAKES[id].get(cue, [])
 	var last: int = _fast_last.get("%d|%s" % [id, cue], -1)
 	for i in clips.size():
-		if i != last and clips[i].get("id") in allowed:
+		if i == last or not clips[i] is Dictionary or clips[i].get("id") not in allowed: continue
+		var path := "%s/%s.wav" % [FAST_BANKS[id], clips[i].id]
+		if clips[i].get("f") == path and ResourceLoader.exists(VOICES_BASE + path):
 			return i
 	return -1
 
@@ -294,10 +300,15 @@ func fast_line(id: int, cue: String) -> void:
 	_fast_fade.tween_callback(func():
 		_fast_fade = null
 		stop_all_voices()
-		if not GameState.is_fast() or NetworkClient.room_recovering or action_key != fast_action_key(GameState.snapshot):
+		var snap := GameState.snapshot
+		if not GameState.is_fast() or GameState.restoring_snapshot or NetworkClient.room_recovering or action_key.is_empty() or action_key != fast_action_key(snap):
 			fast_event("late")
 			return
-		_start_fast(id, cue, variant)
+		# A correction can arrive during the fade. Always select from the
+		# latest authoritative cue on this same turn, including all-in calls.
+		var seat: Dictionary = snap.seats[int(snap.presentingSeat)]
+		var current := "allin" if seat.get("status") == "allin" else str(snap.get("presentationCue",""))
+		fast_line(id, current)
 	)
 
 
@@ -356,6 +367,10 @@ func stop_all_voices() -> void:
 	if _fast_fade:
 		_fast_fade.kill()
 		_fast_fade = null
+	_stop_current_voice()
+
+
+func _stop_current_voice() -> void:
 	if _voice_player != null and is_instance_valid(_voice_player):
 		_voice_player.stop()
 	_current_voice_char = -1
