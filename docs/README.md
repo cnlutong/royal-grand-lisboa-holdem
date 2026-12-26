@@ -2,6 +2,7 @@
 
 | 文档 | 内容 |
 | --- | --- |
+| [下一阶段开发计划](implementation/table-next/README.md) | 正常与极速双模式、牌桌精修、七人牌风、阶段验收、并行分工与[新线程提示词](implementation/table-next/agent-prompt.md) |
 | [architecture.md](architecture.md) | 系统总览：客户端、服务端、局域网发现与通信流程 |
 | [backend.md](backend.md) | Rust 服务端：运行、环境变量、HTTP / WebSocket 协议、测试、Docker |
 | [store-release.md](store-release.md) | 双平台首发、德国分级、打包和中英德商店文案 |
