@@ -2,6 +2,7 @@ class_name SeatPodView
 extends Control
 
 ## Anchor at the centre of an opponent portrait or at the midpoint of our cards.
+signal face_swapped(player_id: String)
 signal sit_requested(seat_index: int)
 signal add_bot_requested(seat_index: int)
 signal bot_clicked(seat_view: Dictionary)
@@ -9,7 +10,10 @@ signal player_clicked(account_id: String)
 signal hero_chips_clicked
 
 const Style := preload("res://scripts/ui/Lounge.gd")
+const Focus := preload("res://scripts/ui/ShowdownFocus.gd")
 const Portrait := preload("res://scripts/ui/TablePortrait.gd")
+# Empty seats have two fixed borders. The panels are immutable after creation.
+static var _empty_panels := {}
 var seat_index: int
 var _seat_data := {}
 var _is_hero := false
@@ -34,6 +38,7 @@ var _empty := Button.new()
 var _content := Control.new()
 var _can_sit := false
 var _flip: Tween
+var _money_motion: Tween
 var _pending_face: Callable
 var _face_key := ""
 var _hand_key := ""
@@ -62,10 +67,12 @@ func _init(idx: int = 0) -> void:
 	_plate.focus_mode = FOCUS_NONE
 	_plate.button_down.connect(func():
 		AudioManager.play_sfx("chip" if _is_hero else "click")
-		if _is_hero:
+		if _is_hero and not GameState.is_fast():
+			if _money_motion: _money_motion.kill()
 			_money.pivot_offset = _money.size*.5
 			_money.scale = Vector2(.91,.91)
-			_money.create_tween().tween_property(_money,"scale",Vector2.ONE,.14)
+			_money_motion = _money.create_tween()
+			_money_motion.tween_property(_money,"scale",Vector2.ONE,.14)
 	)
 	_plate.pressed.connect(func():
 		if _is_hero:
@@ -133,6 +140,18 @@ func _place(node: Control, x: float, y: float, w: float, h: float) -> void:
 	node.size = Vector2(w,h)
 	node.position = Vector2(x,y)
 
+func reset_motion() -> void:
+	if _flip: _flip.kill()
+	if _money_motion: _money_motion.kill()
+	_pending_face = Callable()
+	_content.scale = Vector2.ONE
+	_money.scale = Vector2.ONE
+	_portrait.emphasize(0.0)
+	_hand_key = ""
+	for card in _cards:
+		card.set_card(null)
+
+
 func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: int,
 		best_ids: Array, can_sit: bool, host: bool, four_color: bool, side: String) -> void:
 	# Flip the whole seat at once. Only the server can supply a public pair.
@@ -143,11 +162,14 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 	var hand := str([snap.get("roomCode"),snap.get("handNumber"),seat_view.get("id"),side]) if seat_view is Dictionary else ""
 	var render := _render_seat.bind(seat_view,snap,hero,win_amount,best_ids,can_sit,host,four_color,side,result)
 	var changed := hand != _hand_key or face != _face_key
-	if changed or not AppSettings.high_fx_quality:
+	if changed or not GameState.table_motion_enabled():
+		if _money_motion and GameState.is_fast():
+			_money_motion.kill()
+			_money.scale = Vector2.ONE
 		if _flip: _flip.kill()
 		_content.scale = Vector2.ONE
 		_pending_face = Callable()
-		if result and hand == _hand_key and AppSettings.high_fx_quality and is_visible_in_tree():
+		if result and hand == _hand_key and GameState.table_motion_enabled() and is_visible_in_tree():
 			_flip = create_tween().set_trans(Tween.TRANS_SINE)
 			_flip.tween_property(_content,"scale:x",.02,.13).set_ease(Tween.EASE_IN)
 			_flip.tween_callback(_swap_face)
@@ -164,6 +186,7 @@ func update_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: i
 func _swap_face() -> void:
 	_pending_face.call()
 	_pending_face = Callable()
+	face_swapped.emit(str(_seat_data.get("id","")))
 
 func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: int,
 		best_ids: Array, can_sit: bool, host: bool, four_color: bool, side: String, result: bool) -> void:
@@ -178,12 +201,16 @@ func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: 
 	if not _content.visible:
 		_seat_data = {}
 		_content.queue_redraw()
+		var title := "入座" if can_sit else "添加 AI"
+		if _empty_label.text == title: return
 		_empty.text = "+"
-		_empty_label.text = "入座" if can_sit else "添加 AI"
+		_empty_label.text = title
 		_empty.accessibility_name = ("入座" if can_sit else "添加机器人")+" %d" % (seat_index+1)
 		_empty.add_theme_font_size_override("font_size",22)
+		if not _empty_panels.has(can_sit):
+			_empty_panels[can_sit] = UiTheme.make_panel(Color("#101e1899"),Style.GOLD if can_sit else Color("#ffffff60"),25,1,0,0)
 		for state in ["normal","hover","pressed"]:
-			_empty.add_theme_stylebox_override(state,UiTheme.make_panel(Color("#101e1899"),Style.GOLD if can_sit else Color("#ffffff60"),25,1,0,0))
+			_empty.add_theme_stylebox_override(state,_empty_panels[can_sit])
 		return
 	_seat_data = seat_view
 	var street := str(snap.street)
@@ -224,45 +251,52 @@ func _render_seat(seat_view: Variant, snap: Dictionary, hero: bool, win_amount: 
 	_plate.mouse_filter = MOUSE_FILTER_IGNORE if _plate.disabled else MOUSE_FILTER_STOP
 	_plate.accessibility_name = player + (" 补充筹码" if hero else " 调整机器人")
 	_plate.tooltip_text = player+"　"+Style.amount(money)
-	_name.text = player
+	# Publish each label once. Intermediate values cause extra shaping
+	# and minimum-size changes during a turn or a seat swap.
+	var caption := player
 	if tag:
 		var limit := 4 if hero else 3
-		_name.text = (player.left(limit)+"…" if player.length()>limit else player)+" "+tag
-	_name.add_theme_font_size_override("font_size",15 if hero else (12 if _name.text.length()>6 else 14))
-	_name.add_theme_color_override("font_color",Style.GOLD if acting or _is_winner else Style.IVORY)
+		caption = (player.left(limit)+"…" if player.length()>limit else player)+" "+tag
+	_name.text = caption
+	var name_size := 15 if hero else (12 if caption.length()>6 else 14)
+	if _name.get_theme_font_size("font_size") != name_size:
+		_name.add_theme_font_size_override("font_size",name_size)
+	var color := Style.GOLD if acting or _is_winner else Style.IVORY
+	if _name.get_theme_color("font_color") != color:
+		_name.add_theme_color_override("font_color",color)
 	_chips.text = Style.amount(money)
 	_name.modulate = Color(.76,.76,.76) if folded and not folded_seat else Color.WHITE
 	_chips.modulate = _name.modulate
-	_role.text = ""
+	var position_tag := ""
 	for key in ["dealerSeat","sbSeat","bbSeat"]:
 		if snap.get(key) != null and int(snap[key]) == seat_index:
-			_role.text = {"dealerSeat":"D","sbSeat":"SB","bbSeat":"BB"}[key]
+			position_tag = {"dealerSeat":"D","sbSeat":"SB","bbSeat":"BB"}[key]
 			break
 	if snap.get("dealerSeat")==seat_index and snap.get("sbSeat")==seat_index:
-		_role.text = "D/SB"
-	_role.visible = not _role.text.is_empty()
-	_badge.text = "主" if seat_view.get("isHost",false) else ""
+		position_tag = "D/SB"
+	_role.text = position_tag
+	_role.visible = not position_tag.is_empty()
+	var badge := "主" if seat_view.get("isHost",false) else ""
 	if bot:
-		_badge.text = Characters.bot_level_label(str(seat_view.get("bot",{}).get("level","normal"))).left(1)
-	_badge.visible = not _badge.text.is_empty()
+		badge = Characters.bot_level_label(str(seat_view.get("bot",{}).get("level","normal"))).left(1)
+	if street=="waiting" and hero and badge=="主": badge = "房主"
+	_badge.text = badge
+	_badge.visible = not badge.is_empty() and not (street=="waiting" and bot)
 	_money.visible = hero and money > 0
 	_winner.visible = _is_winner
 	_winner.text = "+"+Style.amount(win_amount)
+	_winner.accessibility_name = player+"，派彩 "+Style.amount(win_amount)
 	_hand.text = _hand_text(snap,street,folded)
 	_hand.visible = not _hand.text.is_empty()
-	_action.text = ""
-	if pending:
-		_action.text = "待补 +"+Style.amount(pending)
+	var action_text := "待补 +"+Style.amount(pending) if pending else ""
 	if street=="waiting" and bot:
 		var role := str(Characters.get_fighter(id).name)
-		_action.text = "AI · "+(Characters.bot_level_label(seat_view.bot.level) if player.begins_with(role) else role)
-		_badge.hide()
-	if street=="waiting" and hero and _badge.text=="主":
-		_badge.text = "房主"
-	_action.visible = not _action.text.is_empty()
+		action_text = "AI · "+(Characters.bot_level_label(seat_view.bot.level) if player.begins_with(role) else role)
+	_action.text = action_text
+	_action.visible = not action_text.is_empty()
 	Style.fit_label(_chips,108 if hero else 94,18 if hero else 15)
 	Style.fit_label(_winner,108 if hero else 90,16 if hero else 13)
-	Style.fit_label(_hand,222 if hero else 92,16 if hero else 12)
+	Style.fit_label(_hand,222 if hero else 92,16 if hero else 14)
 	Style.fit_label(_action,104 if hero else 90,12)
 	if hero:
 		_place(_portrait,-189,-59,94,94)
@@ -365,15 +399,7 @@ func _set_cards(seat: Dictionary, street: String, folded: bool, best_ids: Array,
 		var hi: bool = shown and showdown and best_ids.has(pair[i].id)
 		var dim := folded and not showdown
 		card.set_card(pair[i] if shown else null,hi,dim,shown and not result,four_color)
-		if showdown and _is_winner:
-			# set_card creates a fresh panel for each face. Keep its border inside the card.
-			var panel := card.get_theme_stylebox("panel") as StyleBoxFlat
-			panel.border_color = Color("#ffc354")
-			panel.set_border_width_all(2)
-			panel.shadow_color = Color("#ffb22b59")
-			panel.shadow_size = 5
-			panel.shadow_offset = Vector2.ZERO
-		elif showdown:
+		if showdown and not _is_winner:
 			card.modulate = Color(.84,.84,.84)
 		card.queue_redraw()
 
@@ -383,7 +409,7 @@ func _hand_text(snap: Dictionary, street: String, folded: bool) -> String:
 	var ev: Variant = snap.get("myEvaluatedHand") if _is_hero else _seat_data.get("evaluatedHand")
 	if not ev is Dictionary:
 		return ""
-	var detail := str(ev.get("detailName",ev.get("categoryName","")))
+	var detail := Focus.hand_label(ev)
 	var category := str(ev.get("categoryName",""))
 	if _is_hero and category and category not in detail and (snap.communityCards.size() >= 3 or category=="口袋对子"):
 		detail = category+" · "+detail
@@ -395,5 +421,9 @@ func _hand_text(snap: Dictionary, street: String, folded: bool) -> String:
 				if pot.winners.size()>1 and winner.playerId == _seat_data.id:
 					return "平 · "+detail
 		if revealed:
-			return ("胜 · " if _is_winner else "负 · ")+detail
+			var prefix := ("胜 · " if _is_winner else "负 · ")
+			if not _is_hero and detail.length() > 5:
+				prefix = "胜 " if _is_winner else "负 "
+			return prefix+detail
+		return ""
 	return detail

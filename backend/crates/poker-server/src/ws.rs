@@ -13,12 +13,30 @@ use serde_json::json;
 use tokio::sync::{mpsc, oneshot};
 
 use crate::protocol::{AckEnvelope, ClientEnvelope, PongEnvelope};
-use crate::room_actor::{BoundSession, RoomCommand};
+use crate::room_actor::{BoundSession, JoinQuote, RoomCommand};
 use crate::state::AppState;
 
 struct ConnContext {
     room_code: String,
     player_id: String,
+}
+
+fn parse_join(
+    payload: serde_json::Value,
+) -> Result<(JoinRoomPayload, JoinQuote), serde_json::Error> {
+    use serde::Deserialize;
+    // A malformed or null quote must not silently fall back to legacy admission.
+    let quote = JoinQuote {
+        practice: payload
+            .get("expectedPractice")
+            .map(bool::deserialize)
+            .transpose()?,
+        initial_chips: payload
+            .get("expectedInitialChips")
+            .map(i64::deserialize)
+            .transpose()?,
+    };
+    Ok((serde_json::from_value(payload)?, quote))
 }
 
 pub async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
@@ -207,6 +225,20 @@ async fn dispatch_envelope(
     {
         return req_id.map(|id| AckEnvelope::err(id, "请先离开当前房间"));
     }
+    // Every entry attempt declares its own capabilities. In particular a recovered
+    // entry must not inherit support from the socket which originally bought in.
+    let supports = |feature: &str| {
+        payload["capabilities"]
+            .as_array()
+            .is_some_and(|caps| caps.iter().any(|value| value == feature))
+    };
+    let fast = supports("fastPaceV1");
+    let style_access = crate::room_actor::StyleAccess {
+        capable: supports("characterStyleV1"),
+        enabled: state.character_creation_enabled(),
+    };
+    let unsupported = |mode| mode == poker_core::PaceMode::Fast && !fast;
+    let update = || req_id.map(|id| AckEnvelope::err(id, "此桌为极速模式，请更新后加入"));
     let entry = payload
         .get("entryKey")
         .and_then(|v| v.as_str())
@@ -221,6 +253,16 @@ async fn dispatch_envelope(
                 }
             };
 
+            if unsupported(payload.config.pace_mode) {
+                return update();
+            }
+            if payload.bots.unwrap_or_default() > 0 {
+                if let Err(error) = style_access.check(payload.bot_style.as_ref(), false) {
+                    return req_id.map(|id| AckEnvelope::err(id, error));
+                }
+            } else if payload.bot_style.as_ref().is_some_and(|s| s == "character") {
+                return req_id.map(|id| AckEnvelope::err(id, "角色牌风仅适用于练习桌"));
+            }
             let room = match state.create_room(payload.config).await {
                 Ok(r) => r,
                 Err(e) => return req_id.map(|id| AckEnvelope::err(id, e)),
@@ -283,8 +325,15 @@ async fn dispatch_envelope(
         }),
         "room:list" => {
             let rooms = state.list_rooms().await;
-            req_id
-                .map(|id| AckEnvelope::ok(id, Some(json!({"rooms":rooms,"supportsPassword":true}))))
+            req_id.map(|id| {
+                AckEnvelope::ok(
+                    id,
+                    Some(json!({
+                        "rooms":rooms, "supportsPassword":true,
+                        "capabilities":state.creation_capabilities(),
+                    })),
+                )
+            })
         }
         "room:quote" => {
             let code = payload["roomCode"].as_str().unwrap_or("");
@@ -298,8 +347,7 @@ async fn dispatch_envelope(
             })
         }
         "room:join" => {
-            let parsed: Result<JoinRoomPayload, _> = serde_json::from_value(payload);
-            let payload = match parsed {
+            let (payload, quote) = match parse_join(payload) {
                 Ok(p) => p,
                 Err(e) => {
                     return req_id.map(|id| AckEnvelope::err(id, format!("参数格式错误: {e}")))
@@ -309,6 +357,15 @@ async fn dispatch_envelope(
                 return req_id.map(|id| AckEnvelope::err(id, "房间号不存在或已关闭"));
             };
 
+            if unsupported(room.pace_mode) {
+                return update();
+            }
+            if payload
+                .expected_pace_mode
+                .is_some_and(|mode| mode != room.pace_mode)
+            {
+                return req_id.map(|id| AckEnvelope::err(id, "牌桌节奏已变化，请重新确认"));
+            }
             let (tx, rx) = oneshot::channel();
             let session = BoundSession {
                 account_id,
@@ -318,12 +375,14 @@ async fn dispatch_envelope(
             let command = if let Some(reconnect_token) = payload.reconnect_token.clone() {
                 RoomCommand::Reconnect {
                     reconnect_token,
+                    quote,
                     session,
                     reply: tx,
                 }
             } else {
                 RoomCommand::Join {
                     payload,
+                    quote,
                     session,
                     reply: tx,
                 }
@@ -369,9 +428,13 @@ async fn dispatch_envelope(
                 return req_id.map(|id| AckEnvelope::err(id, "房间不存在"));
             };
 
+            if unsupported(room.pace_mode) {
+                return update();
+            }
             let (tx, rx) = oneshot::channel();
             if let Err(e) = room.send(RoomCommand::Reconnect {
                 reconnect_token: payload.reconnect_token,
+                quote: JoinQuote::default(),
                 session: BoundSession {
                     account_id,
                     conn_id,
@@ -431,6 +494,13 @@ async fn dispatch_envelope(
             let (tx, rx) = oneshot::channel();
 
             let turn_id = payload.get("turnId").and_then(|id| id.as_u64());
+            // Only old normal-table clients can omit the turn id.
+            if other == "game:action"
+                && turn_id.is_none()
+                && (room.pace_mode == poker_core::PaceMode::Fast || payload.get("turnId").is_some())
+            {
+                return reply_action(req_id, ActionResult::err("本次行动已过期，请查看最新牌局"));
+            }
             let cmd = match other {
                 "room:start" => RoomCommand::StartGame {
                     player_id,
@@ -485,6 +555,9 @@ async fn dispatch_envelope(
                             }
                         }
                     };
+                    if let Err(error) = style_access.check(p.style.as_ref(), false) {
+                        return reply_action(req_id, ActionResult::err(error));
+                    }
                     RoomCommand::AddBot {
                         player_id,
                         payload: p,
@@ -494,6 +567,7 @@ async fn dispatch_envelope(
                 "room:configureBot" => match serde_json::from_value::<ConfigureBotPayload>(payload)
                 {
                     Ok(p) => RoomCommand::ConfigureBot {
+                        access: style_access,
                         player_id,
                         payload: p,
                         reply: tx,

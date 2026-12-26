@@ -1,6 +1,6 @@
 extends Node
 const Video = preload("res://scripts/fx/TableHevc.gd")
-## One decoder, no queue. This node never controls turn timers or game state.
+## One playing decoder, no queue. This node never controls turn timers or game state.
 signal preview_ended(host: Control)
 
 const Rotation = preload("res://scripts/fx/CastRotation.gd")
@@ -14,6 +14,9 @@ var actor := -1
 var target: Control
 var mode := ""
 var movie = Video.create()
+var _standard = movie
+const PlaybackCache = preload("res://scripts/fx/TablePlaybackCache.gd")
+var _replays: PlaybackCache
 var score := AudioStreamPlayer.new()
 var score_gain := -11.0
 # Paired color/matte clips have a single synchronized voice and effects track.
@@ -77,6 +80,9 @@ func _ready() -> void:
 	movie.bus = "Voice"
 	add_child(movie)
 	movie.hide()
+	if movie is VideoStreamPlayer and OS.has_feature("macos"):
+		_replays = PlaybackCache.new(12)
+		add_child(_replays)
 	for sound in [score,accent]:
 		sound.bus = "SFX"
 		add_child(sound)
@@ -112,14 +118,20 @@ func cancel(finished := false) -> void:
 	accent.stop()
 	score.stream = null
 	accent.stream = null
-	movie.stop()
+	# Theora's stream setter stops and seeks to zero. Retiring a cached
+	# player also stops it once. The HEVC adapter still needs explicit stop.
+	if not _replays: movie.stop()
 	table_mix = false
 	movie.volume_db = -80
 	blend = 0.0
 	releasing = false
 	embedded = false
 	movie.hide()
-	movie.stream = null
+	if movie != _standard:
+		_replays.retire(movie)
+		movie = _standard
+	else:
+		movie.stream = null
 	if movie.get_parent()!=self and movie.is_inside_tree(): movie.reparent(self,false)
 	if is_instance_valid(target):
 		target.queue_redraw()
@@ -142,20 +154,55 @@ func _shot_seconds(id: int, clip: Dictionary) -> float:
 				return maxf(seconds,float(clip.delay)+float(line.d)+.05)
 	return seconds
 
+# Public seating only. Traverse the configured variants in rounds, never
+# the shuffle bags. No access to cards, action history or the current bet.
+func table_candidates(actors: Array[int]) -> Array[String]:
+	var paths: Array[String] = []
+	if not _replays or not GameState.table_motion_enabled(): return paths
+	# Cover distinct situations before alternate takes of the same line.
+	# In particular T11 and T15 can coincide with a large chip movement.
+	for events in [["T06","T11","T15"],["C02","T05","T10","T13"]]:
+		var variant := 0
+		var more := true
+		while more:
+			more = false
+			for event in events:
+				for actor_id in actors:
+					var id := str(actor_id)
+					if not cast.has(id): continue
+					var options: Array = rotation.pools.get(id,{}).get(event,[])
+					if variant >= options.size(): continue
+					more = more or variant+1 < options.size()
+					var clip: Dictionary = table_clips.get(cast[id].slug,{}).get(options[variant],{})
+					if not clip.is_empty() and not paths.has(clip.path):
+						paths.append(clip.path)
+						if paths.size() == 48: return paths
+			variant += 1
+	return paths
+
+func prepare_table_clip(path: String) -> void:
+	# Preparation may only occupy unused slots. It must not evict real shots.
+	if not _replays or not _replays.has_room() or not active.is_empty() \
+			or not GameState.table_motion_enabled() or _replays.find_stream(path): return
+	_replays.prepare(Video.clip(path),_standard)
+
 func _table_clip(id: int, take: String) -> Dictionary:
 	var clip: Dictionary = table_clips.get(cast[str(id)].slug,{}).get(take,{})
-	if clip.is_empty() or not Video.has_clip(clip.path): return cast[str(id)].movies.get(take,{})
+	if clip.is_empty() or (not (_replays and _replays.find_stream(clip.path)) and not Video.has_clip(clip.path)):
+		return cast[str(id)].movies.get(take,{})
 	return {"path":clip.path,"seconds":clip.seconds,"voice":"","music":"","delay":0,"table_mix":true}
 
 func start(id: int, take: String, host: Control, context: String) -> bool:
+	if GameState.is_fast(): return false
 	if not is_instance_valid(host) or not host.is_visible_in_tree() or not has_actor(id): return false
 	if context in ["action","film"] and not host.has_method("cast_portrait"): return false
 	var next: Dictionary = cast[str(id)].movies.get(take,{})
 	if context in ["action","film"]: next = _table_clip(id,take)
 	if context=="gallery" and take.begins_with("P"):
 		next = portraits.get(cast[str(id)].slug,{}).get(take,{})
-	if next.is_empty() or not Video.has_clip(next.path): return false
-	var stream = Video.clip(next.path)
+	if next.is_empty(): return false
+	var stream = _replays.find_stream(next.path) if _replays and context in ["action","film"] else null
+	if not stream: stream = Video.clip(next.path)
 	if not stream: return false
 	cancel()
 	target = host
@@ -167,11 +214,13 @@ func start(id: int, take: String, host: Control, context: String) -> bool:
 	elapsed = 0
 	voiced = false
 	table_mix = next.get("table_mix",false)
+	if _replays and mode in ["action","film"]:
+		movie = _replays.acquire(stream,_standard)
 	if table_mix:
 		_update_mix()
 	if context!="action" or table_mix:
 		AudioManager.stop_all_voices()
-	movie.stream = stream
+	if movie == _standard: movie.stream = stream
 	embedded = context=="gallery" and host.has_method("present_frame")
 	if not embedded and context=="gallery" and movie.get_parent()!=host: movie.reparent(host,false)
 	if mode=="gallery" and not embedded: host.move_child(movie,0)
@@ -213,6 +262,9 @@ func _update_mix() -> void:
 	movie.volume_db = linear_to_db(gain) if gain > 0 and AppSettings.voice_enabled and not AppSettings.muted else -80.0
 
 func _process(delta: float) -> void:
+	if GameState.is_fast():
+		cancel()
+		return
 	if table_mix: _update_mix()
 	if not is_instance_valid(target) or not target.is_visible_in_tree() or (mode=="film" and GameState.is_my_turn()):
 		cancel()
@@ -269,6 +321,7 @@ func _process(delta: float) -> void:
 		score.volume_db = linear_to_db(maxf(.001,(duration-elapsed)*4)) + score_gain
 
 func theme(id: int, host: Control) -> void:
+	if GameState.is_fast(): return
 	cancel()
 	if AppSettings.muted: return
 	var path := asset(id,"M01")+".wav"
@@ -291,7 +344,7 @@ func film(id: int, event: String, host: Control, seat_data: Dictionary = {}) -> 
 
 func _table_shot(id: int, event: String, host: Control, seat_data: Dictionary, kind: String) -> bool:
 	if not has_actor(id) or not is_instance_valid(host) or not host.is_visible_in_tree(): return false
-	if not host.has_method("cast_portrait") or mode=="film" or not AppSettings.high_fx_quality: return false
+	if not host.has_method("cast_portrait") or mode=="film" or not GameState.table_motion_enabled(): return false
 	# Only start a result that fits before the authoritative next deal.
 	var deadline = GameState.snapshot.get("nextHandAt")
 	var eligible := []
@@ -311,6 +364,7 @@ func _table_shot(id: int, event: String, host: Control, seat_data: Dictionary, k
 	return true
 
 func toggle_motion() -> void:
+	if GameState.is_fast(): return
 	AppSettings.high_fx_quality = not AppSettings.high_fx_quality
 	if not AppSettings.high_fx_quality: cancel()
 	AppSettings.save_settings()

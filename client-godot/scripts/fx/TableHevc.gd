@@ -3,6 +3,7 @@ extends TextureRect
 ## Existing .ogv paths are logical keys only. The APK contains MP4 files.
 signal finished
 static var catalog := {}
+static var clip_requests := 0
 var stream: Variant
 var expand := true
 var loop := false
@@ -32,6 +33,8 @@ static func has_clip(path: String) -> bool:
 	return catalog.has(path)
 
 static func clip(path: String) -> Variant:
+	if OS.is_debug_build(): clip_requests += 1
+	if GameState.is_fast(): return null
 	if not has_clip(path): return null
 	if OS.has_feature("all_hevc"): return catalog[path]
 	return load(path) as VideoStream
@@ -54,14 +57,22 @@ func _ready() -> void:
 		decoder = wrapper.wrap("com.godot.game.TableDecoder")
 	set_process(false)
 
-func play() -> void:
-	stop()
-	if not decoder or not stream: return
-	var bytes := FileAccess.get_file_as_bytes(stream.file)
-	if bytes.is_empty(): return
-	framesize = Vector2i(stream.width,stream.height)
+# Resizing an offscreen render target can synchronize the render thread.
+# All current dealer inserts use the same dimensions. The actual stream
+# remains authoritative if a future take differs from the idle allocation.
+func prepare_surface(info: Dictionary) -> void:
+	var extent := Vector2i(info.width,info.height)
+	if framesize == extent: return
+	framesize = extent
 	rgb.size = framesize
 	plane.size = Vector2(framesize)
+
+func play(prepared: Dictionary = {}) -> void:
+	stop()
+	if GameState.is_fast() or not decoder or not stream: return
+	var bytes: PackedByteArray = prepared[stream.file] if prepared.has(stream.file) else FileAccess.get_file_as_bytes(stream.file)
+	if bytes.is_empty(): return
+	prepare_surface(stream)
 	sound.bus = bus
 	sound.volume_db = volume_db
 	handle = decoder.openClip(bytes,framesize.x,framesize.y,roundi(stream.seconds*1000) if loop else 0,stream.audio)

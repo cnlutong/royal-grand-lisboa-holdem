@@ -128,6 +128,7 @@ const BOT_LEVELS: Array[Dictionary] = [
 	{"id": "hard", "label": "高手", "color": Color("#f43f5e"), "desc": "算得准、懂位置、会诈唬"},
 ]
 
+const CHARACTER_STYLE_NOTE := "每位对手按自己的性格打牌"
 const BOT_STYLES: Array[Dictionary] = [
 	{"id": "random", "label": "随机"},
 	{"id": "solid", "label": "稳健"},
@@ -135,6 +136,7 @@ const BOT_STYLES: Array[Dictionary] = [
 	{"id": "rock", "label": "保守"},
 	{"id": "station", "label": "跟注站"},
 	{"id": "maniac", "label": "疯子"},
+	{"id": "character", "label": "角色牌风"},
 ]
 
 

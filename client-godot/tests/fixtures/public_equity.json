@@ -1,0 +1,98 @@
+{
+  "communityCards": [
+    {
+      "id": "9s",
+      "rank": 9,
+      "suit": "spades"
+    },
+    {
+      "id": "5d",
+      "rank": 5,
+      "suit": "diamonds"
+    },
+    {
+      "id": "6h",
+      "rank": 6,
+      "suit": "hearts"
+    }
+  ],
+  "handNumber": 1,
+  "locked": true,
+  "pots": [
+    {
+      "amount": 150,
+      "eligiblePlayerIds": [
+        "P0",
+        "P1",
+        "P2"
+      ],
+      "label": "主池",
+      "shares": [
+        0.7674418604651163,
+        0.11794019933554817,
+        0.11461794019933555
+      ]
+    },
+    {
+      "amount": 100,
+      "eligiblePlayerIds": [
+        "P1",
+        "P2"
+      ],
+      "label": "边池 1",
+      "shares": [
+        0.15503875968992248,
+        0.8449612403100775
+      ]
+    }
+  ],
+  "roomCode": "654321",
+  "shown": [
+    {
+      "cards": [
+        {
+          "id": "7s",
+          "rank": 7,
+          "suit": "spades"
+        },
+        {
+          "id": "6s",
+          "rank": 6,
+          "suit": "spades"
+        }
+      ],
+      "playerId": "P0"
+    },
+    {
+      "cards": [
+        {
+          "id": "4s",
+          "rank": 4,
+          "suit": "spades"
+        },
+        {
+          "id": "Tc",
+          "rank": 10,
+          "suit": "clubs"
+        }
+      ],
+      "playerId": "P1"
+    },
+    {
+      "cards": [
+        {
+          "id": "Qc",
+          "rank": 12,
+          "suit": "clubs"
+        },
+        {
+          "id": "4c",
+          "rank": 4,
+          "suit": "clubs"
+        }
+      ],
+      "playerId": "P2"
+    }
+  ],
+  "street": "flop"
+}

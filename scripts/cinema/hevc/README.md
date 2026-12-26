@@ -9,6 +9,8 @@ python3 scripts/cinema/hevc/build.py --reel
 python3 scripts/cinema/hevc/build.py
 ```
 
+在 Mac 上边试玩边构建本地测试包，可运行 `python3 scripts/cinema/hevc/build.py --background`。也可加 `--reel`。此选项用 macOS 的 `taskpolicy -c utility` 设置本次构建的调度等级上限，并在构建副本里把 Gradle 限为 2 个工作线程、2 个逻辑处理器和 1536 MiB 最大堆。首次暂存时，先用 macOS 的写时复制准备素材、插件、导入缓存和 Android 库，随后仍执行全量目录同步和影片校验。非 APFS 卷可能退回常规复制。导出时间可能变长。它不会改写原工程、用户 Gradle 配置或系统策略，不能与 `--stage-release` 同用。测量发布性能时仍需单独跑一次无并发构建的对照。
+
 生成目录为 client-godot/build/hevc。probe.apk 自动试播八个有声动作，覆盖七位角色及两种遮罩尺寸，随后检查荷官发牌、转牌、进出房、角色馆和跨周期背景。使用 adb logcat 查看 DPProbe 与 DPVideo。DP-HEVC-test.apk 为可玩版，两者共用独立测试包名 com.royalgrandlisboa.holdem.hevctest、使用本机调试证书。仅用于内部测试，不能作为官网更新包。构建脚本同步并更新生成目录中的 stage，不能在该目录存放手工修改。
 
 ## 资产与质量

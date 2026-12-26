@@ -64,5 +64,19 @@ func _ready() -> void:
 	assert(cards.all(func(c): return not c.visible and not c.face_up))
 	assert(cards[3].position == Vector2.ZERO and cards[3].scale == Vector2.ONE)
 	assert(cards[3].self_modulate == Color.WHITE)
+	# Flop state arriving between creation and landing of the three backs.
+	slots[0].deal(table,0.0)
+	slots[0].motion.custom_step(.11)
+	slots[0].reveal(board[0],false,0.0)
+	slots[0].reveal(board[0],false,0.0)
+	await get_tree().create_timer(1.0).timeout
+	assert(cards[0].face_up and cards[0].card_data==board[0] and not slots[0].pending)
+	slots[0].clear_card()
+	slots[0].deal(table,0.0)
+	slots[0].motion.custom_step(.11)
+	slots[0].reveal(board[0],false,0.0)
+	slots[0].clear_card()
+	await get_tree().create_timer(1.0).timeout
+	assert(not cards[0].visible and not cards[0].face_up and not slots[0].pending)
 	print("Board flip PASS")
 	get_tree().quit()

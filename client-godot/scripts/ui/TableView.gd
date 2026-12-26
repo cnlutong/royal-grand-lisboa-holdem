@@ -29,6 +29,9 @@ var _seat_pods: Array[SeatPodView] = []
 # Minimal top HUD + Live Status Pill
 var _room_code_lbl: Label
 var _blinds_lbl: Label
+var _compact_blinds := Style.label("",12)
+var _link_badge := Style.button("", "server", Callable(),13)
+var _safe_top := 0
 var _log_btn: Button
 var _mic_btn: Button
 var _status_pill: PanelContainer
@@ -48,6 +51,9 @@ var _board_hand := ""
 var _board_cards: Array[PlayingCardView] = []
 var _waiting_box: VBoxContainer
 var _ready_dots: HBoxContainer
+var _ready_count := -1
+var _waiting_frame := -1
+var _waiting_session := -1
 var _room_title := Style.label("",13,Style.GOLD)
 var _manage := DockButton.new("管理机器人","sheet",14)
 var _wait_host_lbl: Label
@@ -57,10 +63,12 @@ var _preview_label := Style.label("",12,Style.GOLD)
 var _preview_motion: Tween
 var _action_dock: ActionDockView
 var _sheet: BottomSheet
+var _rebuy_pending := {}
 
 var _next_hand_at_ms: int = 0
 var _four_color: bool = false
 var _geo: Dictionary = {}
+var _layout_key := []
 var _safe_bottom: float = 14.0
 var _safe_left: int = 12
 var _safe_right: int = 12
@@ -68,6 +76,7 @@ var _status_wrap: CenterContainer
 const Panels := preload("res://scripts/ui/TablePanels.gd")
 var _panels: Panels
 var _pot_title := Style.label("底池",15)
+var _focus := preload("res://scripts/ui/ShowdownFocus.gd").new()
 var _pool_summary := Style.label("",14,Style.GOLD)
 var _waiting_count := Style.label("",16)
 var _declined := -1
@@ -83,6 +92,8 @@ func bind_sheet(sheet: BottomSheet) -> void:
 
 # The table fills the status bar area even on displays with a cutout.
 func apply_safe_insets(_top_pad: int, bottom_pad: int, left_pad: int, right_pad: int) -> void:
+	_layout_key.clear()
+	_safe_top = _top_pad
 	_safe_bottom = float(maxi(10, bottom_pad + 8))
 	_safe_left = maxi(12, left_pad + 8)
 	_safe_right = maxi(12, right_pad + 8)
@@ -93,21 +104,28 @@ func apply_safe_insets(_top_pad: int, bottom_pad: int, left_pad: int, right_pad:
 	call_deferred("_relayout")
 
 
-func _update_chrome_padding() -> void:
+func _update_chrome_padding(include_hud := true) -> void:
 	var w := size.x if size.x > 60.0 else get_viewport_rect().size.x
 	var min_side := maxi(_safe_left, _safe_right)
 	var hud_side := UiTheme.centered_side_pad(w, min_side, 640.0)
 	var dock_side := UiTheme.centered_side_pad(w, min_side, 540.0)
-	if _hud_pad:
+	if include_hud and _hud_pad:
 		_hud_pad.add_theme_constant_override("margin_left", maxi(_safe_left, hud_side))
 		_hud_pad.add_theme_constant_override("margin_right", maxi(_safe_right, hud_side))
 	if _dock_pad:
 		_dock_pad.add_theme_constant_override("margin_left", maxi(_safe_left, dock_side))
 		_dock_pad.add_theme_constant_override("margin_right", maxi(_safe_right, dock_side))
+		if _action_dock:
+			_action_dock.available_width = floori(w) - maxi(_safe_left,dock_side) - maxi(_safe_right,dock_side)
 
 
 func on_entered_table() -> void:
-	if not GameState.snapshot.is_empty():
+	# A live waiting snapshot can have built the whole hidden table in this
+	# very frame. Pay the layout cost on show, but don't recreate its buttons.
+	var already_applied: bool = _waiting_frame == Engine.get_process_frames() and _waiting_session == GameState.session_id \
+		and not NetworkClient.room_recovering and GameState.snapshot.get("street") == "waiting"
+	_waiting_frame = -1
+	if not already_applied and not GameState.snapshot.is_empty():
 		_on_snapshot_updated(GameState.snapshot)
 	call_deferred("_relayout")
 
@@ -123,11 +141,15 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
 	GameState.snapshot_updated.connect(_on_snapshot_updated)
-	NetworkClient.disconnected_from_server.connect(func(_reason: String):
-		if visible and not GameState.room_code.is_empty():
-			_action_dock.suspend_actions()
-			_room_code_lbl.text = "重连中"
-	)
+	GameState.session_reset.connect(_action_dock.reset_intent)
+	GameState.session_reset.connect(func():
+		_dismiss_rebuy()
+		_rebuy_pending = {})
+	GameState.room_left.connect(_clear_table)
+	_sheet.visibility_changed.connect(func():
+		if _sheet.visible: _action_dock.cancel_gesture())
+	_action_dock.pre_cancelled.connect(func(reason): toast_requested.emit(reason, false))
+	NetworkClient.link_changed.connect(_refresh_link)
 	AppSettings.table_theme_changed.connect(_on_table_theme_changed)
 	resized.connect(_relayout)
 	_on_table_theme_changed(AppSettings.table_theme)
@@ -135,17 +157,50 @@ func _ready() -> void:
 		_on_snapshot_updated(GameState.snapshot)
 
 
+func _refresh_link() -> void:
+	_waiting_frame = -1
+	var restoring := NetworkClient.room_recovering
+	_link_badge.visible = restoring or NetworkClient.slow_network
+	var message := "正在重连" if restoring else "网络较慢"
+	if _link_badge.text != message:
+		_link_badge.text = message
+		_link_badge.accessibility_name = message
+		Style.tint_button(_link_badge,Color("#ffac90") if restoring else Style.GOLD)
+	if restoring:
+		_dismiss_rebuy()
+		_action_dock.suspend_actions()
+
+
+func _clear_table() -> void:
+	_waiting_frame = -1
+	_board_hand = ""
+	_link_badge.hide()
+	_hurry_acted_deadline = 0
+	_last_second = -1
+	_declined = -1
+	_panels.history.clear()
+	_focus.clear()
+	_action_dock.reset_intent()
+	for slot in _board_slots:
+		slot.clear_card()
+	for pod in _seat_pods:
+		pod.reset_motion()
+
+
 func _on_table_theme_changed(_tid: String) -> void:
+	_layout_key.clear()
 	if _table_felt:
 		_table_felt.apply_theme()
 
 
 func _on_dealer_tapped(ev: InputEvent) -> void:
+	if GameState.is_fast() or _action_dock._in_background or NetworkClient.room_recovering:
+		return
 	if CinemaCast.target == self and CinemaCast.mode in ["film","action"]:
 		if ev is InputEventMouseButton and ev.pressed: CinemaCast.cancel()
 		return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
-		Input.vibrate_handheld(16)
+		FxDirector.touch_haptic()
 		AudioManager.play_sfx("click", -4.0, 1.15)
 		if AppSettings.high_fx_quality and _table_felt.dealer.pools.has("wink"):
 			_table_felt.dealer.perform("wink")
@@ -156,12 +211,14 @@ func _on_dealer_tapped(ev: InputEvent) -> void:
 func _preview_wager(amount: int) -> void:
 	if amount == _preview.amount: return
 	if _preview_motion: _preview_motion.kill()
+	_preview.scale = Vector2.ONE
 	_preview.set_stack(amount,24)
 	if amount <= 0: return
 	_preview_label.text = "本次 " + Style.amount(amount)
 	Style.fit_label(_preview_label,109,12)
 	_preview_label.size = Vector2(114,23)
 	_preview_label.position = Vector2((_preview.size.x-114)*.5,-21)
+	if GameState.is_fast(): return
 	_preview.pivot_offset = _preview.size*.5
 	_preview.scale = Vector2(.95,.9)
 	_preview_motion = _preview.create_tween()
@@ -184,6 +241,18 @@ func get_pot_screen_pos() -> Vector2:
 	return Vector2(215, 360)
 
 
+# The payout has its own strip between the clock and the hero's hand.
+# Both edges follow the same safe-area layout as the cards.
+func payout_bounds() -> Rect2:
+	var seat = GameState.snapshot.get("mySeatIndex")
+	if seat == null or int(seat) < 0 or int(seat) >= _seat_pods.size():
+		return Rect2()
+	var board := _board_row.get_global_rect()
+	var top := _time_bar.get_global_rect().end.y + 2.0
+	var bottom := _seat_pods[int(seat)]._hand.get_global_rect().position.y - 2.0
+	return Rect2(board.position.x, top, board.size.x, maxf(0, bottom - top))
+
+
 func get_dealer_hand_screen_pos() -> Vector2:
 	var rect := _dealer_tap_zone.get_global_rect()
 	return rect.position + rect.size * Vector2(.5,.92)
@@ -194,6 +263,7 @@ func _process(_delta: float) -> void:
 		return
 	var now_ms := int(Time.get_unix_time_from_system() * 1000.0)
 	_update_clock(now_ms)
+	if GameState.is_fast() or _action_dock._in_background or NetworkClient.room_recovering or GameState.action_pending(): return
 	if GameState.is_my_turn() and GameState.snapshot.get("turnDeadline") != null:
 		var deadline := int(GameState.snapshot["turnDeadline"])
 		var rem_s := float(deadline - now_ms) / 1000.0
@@ -251,6 +321,7 @@ func _build_ui() -> void:
 	_status_pill.add_child(line)
 	line.add_child(_status_lbl)
 	line.add_child(_seconds)
+	_time_bar.z_index = _status_wrap.z_index
 	_time_bar.show_percentage = false
 	_time_bar.mouse_filter = MOUSE_FILTER_IGNORE
 	_time_bar.max_value = 1.0
@@ -295,6 +366,9 @@ func _build_ui() -> void:
 
 	_room_code_lbl = Style.label("",14)
 	_room_code_lbl.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for label in [_room_code_lbl,_compact_blinds]:
+		label.add_theme_constant_override("outline_size",3)
+		label.add_theme_color_override("font_outline_color",Color("#160a09c0"))
 	room_btn.add_child(_room_code_lbl)
 
 	var hud_spacer := Control.new()
@@ -304,6 +378,20 @@ func _build_ui() -> void:
 
 	_blinds_lbl = Style.label("",14)
 	hud.add_child(_blinds_lbl)
+	_compact_blinds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_compact_blinds.z_index = 40
+	_compact_blinds.hide()
+	add_child(_compact_blinds)
+	_link_badge.z_index = 40
+	_link_badge.mouse_filter = MOUSE_FILTER_IGNORE
+	_link_badge.focus_mode = FOCUS_NONE
+	_link_badge.add_theme_constant_override("outline_size",3)
+	_link_badge.add_theme_color_override("font_outline_color",Color("#160a09c0"))
+	_link_badge.custom_minimum_size = Vector2(94,24)
+	_link_badge.add_theme_constant_override("icon_max_width",16)
+	_link_badge.add_theme_constant_override("h_separation",5)
+	_link_badge.hide()
+	add_child(_link_badge)
 	_mic_btn = Style.button("","mic_hold",_open_voice_sheet,16,Style.IVORY)
 	hud.add_child(_mic_btn)
 	_log_btn = Style.button("","log",_open_hand_log_sheet,16,Style.IVORY)
@@ -339,6 +427,8 @@ func _build_ui() -> void:
 	_action_dock = ActionDockView.new()
 	_action_dock.preview_changed.connect(_preview_wager)
 	_action_dock.action_submitted.connect(_on_action_submitted)
+	_action_dock.logs_requested.connect(_open_hand_log_sheet)
+	_action_dock.pools_requested.connect(func(): _panels.pools())
 	_dock_pad.add_child(_action_dock)
 
 
@@ -368,6 +458,9 @@ func _build_table_center() -> void:
 	_pot_pill.add_child(ph)
 
 	_pot_chips = ChipStackView.new(0,16)
+	# Keep the stacks centered even when the amount changes before
+	# the surrounding HBox has a reason to run another layout pass.
+	_pot_chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_pot_chips.bankroll = true
 	_pot_chips.stack_spacing = -4.0
 	_pot_chips.set_stack(0,16)
@@ -446,12 +539,15 @@ func _build_table_center() -> void:
 
 
 func _on_snapshot_updated(snap: Dictionary) -> void:
+	_observe_rebuy()
 	_panels.update(snap)
 	var cfg: Dictionary = snap.get("config", {})
 	var max_p := int(cfg.get("maxPlayers", 6))
 	_ensure_seats(max_p)
 
-	_room_code_lbl.text = "#" + str(snap.get("roomCode", ""))
+	_room_code_lbl.text = "#" + str(snap.get("roomCode", "")) + ("\n极速" if GameState.is_fast() else "")
+	_room_code_lbl.add_theme_color_override("font_color", Style.GOLD if GameState.is_fast() else Style.IVORY)
+	_room_code_lbl.get_parent().accessibility_name = "复制房间号 " + _room_code_lbl.text
 	_blinds_lbl.text = "盲注 %d/%d%s" % [
 		int(cfg.get("smallBlind",10)),int(cfg.get("bigBlind",20)),
 		"  前注 %d" % int(cfg.ante) if int(cfg.get("ante",0)) > 0 else ""]
@@ -460,44 +556,32 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	var waiting := (street == "waiting")
 	var is_sd := (street == "showdown")
 
-	# Winner amounts & best-5 winning card IDs (focus on Hero's winning hand if Hero won, else Main Pot winners — keeps exact 5 cards lit!)
-	var win_map: Dictionary = {}
-	var best_ids: Array = []
-	if is_sd:
-		var res_arr: Variant = snap.get("showdownResults", null)
-		if res_arr is Array:
-			var my_id_now := GameState.my_player_id
-			var hero_best: Array = []
-			for pot_i in range((res_arr as Array).size()):
-				var pot: Variant = res_arr[pot_i]
-				if not (pot is Dictionary):
-					continue
-				for w in pot.get("winners", []):
-					var pid := str(w.get("playerId", ""))
-					win_map[pid] = int(win_map.get(pid, 0)) + int(w.get("amount", 0))
-					var wh: Variant = w.get("hand", null)
-					if wh is Dictionary:
-						if pid == my_id_now and hero_best.is_empty():
-							hero_best = wh.get("bestFiveIds", []).duplicate()
-						if pot_i == 0:
-							for cid in wh.get("bestFiveIds", []):
-								if not best_ids.has(cid):
-									best_ids.append(cid)
-			if not hero_best.is_empty():
-				best_ids = hero_best
-	else:
-		var my_ev: Variant = snap.get("myEvaluatedHand", null)
-		if my_ev is Dictionary:
-			best_ids = my_ev.get("bestFiveIds", [])
+	# Payouts belong to every winner. A glow belongs to one winner in one pot.
+	_focus.select(snap)
+	var win_map := {}
+	if is_sd and snap.get("showdownResults") is Array:
+		for pot in snap.showdownResults:
+			for winner in pot.get("winners", []):
+				var pid := str(winner.get("playerId",""))
+				win_map[pid] = int(win_map.get(pid,0)) + int(winner.get("amount",0))
 
 	# Pot & side pots
 	var total_pot := int(snap.get("totalPot", 0))
 	_pot_pill.visible = total_pot > 0 and not waiting
 	# Server totalPot already includes current-street bets and all side pots.
 	var pots: Array = snap.get("pots", [])
-	_pool_summary.visible = _pot_pill.visible and pots.size()>1
-	_pool_summary.text = "主池 + %d 个边池" % (pots.size()-1) if _pool_summary.visible else ""
-	_pot_title.text = "总池" if _pool_summary.visible else "底池"
+	var highest := int(snap.get("currentHighestBet",0))
+	var summary := "主池 + %d 个边池" % (pots.size()-1) if pots.size()>1 else ""
+	if not _focus.entry.is_empty():
+		summary = _focus.caption()
+	elif not is_sd and highest > 0:
+		if summary: summary += " · "
+		summary += "最高注 "+Style.amount(highest)
+	_pool_summary.visible = _pot_pill.visible and not summary.is_empty()
+	_pool_summary.text = summary
+	_pool_summary.accessibility_name = _focus.description() if not _focus.entry.is_empty() else summary
+	Style.fit_label(_pool_summary,218,14)
+	_pot_title.text = "总池" if pots.size()>1 else "底池"
 	if _pot_pill.visible:
 		_pot_chips.set_stack(total_pot,16)
 		_pot_lbl.text = Style.amount(total_pot)
@@ -505,7 +589,6 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 		_pot_button.tooltip_text = "查看结算" if is_sd else "查看底池明细"
 
 	var seats: Array = snap.get("seats", [])
-	_update_board(snap, street, seats, best_ids)
 
 	# Waiting UI
 	var ready_cnt := 0
@@ -519,15 +602,19 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 
 	_waiting_box.visible = waiting
 	if waiting:
-		for d in _ready_dots.get_children():
-			_ready_dots.remove_child(d)
-			d.queue_free()
-		for i in range(max_p):
-			var dot := PanelContainer.new()
-			dot.custom_minimum_size = Vector2(13, 7)
-			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			dot.add_theme_stylebox_override("panel", UiTheme.make_panel(UiTheme.GOLD if i < ready_cnt else Color("#ffffff20"), UiTheme.INK, 99, 1, 0, 0))
-			_ready_dots.add_child(dot)
+		if _ready_count != ready_cnt or _ready_dots.get_child_count() != max_p:
+			_ready_count = ready_cnt
+			while _ready_dots.get_child_count() > max_p:
+				var previous := _ready_dots.get_child(-1)
+				_ready_dots.remove_child(previous)
+				previous.queue_free()
+			for i in max_p:
+				if i >= _ready_dots.get_child_count():
+					var dot := PanelContainer.new()
+					dot.custom_minimum_size = Vector2(13, 7)
+					dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					_ready_dots.add_child(dot)
+				_ready_dots.get_child(i).add_theme_stylebox_override("panel", UiTheme.make_panel(UiTheme.GOLD if i < ready_cnt else Color("#ffffff20"), UiTheme.INK, 99, 1, 0, 0))
 		var is_h := GameState.is_host()
 		_room_title.text = ("练习桌" if snap.get("practice",true) else "真人桌")+"　#"+str(snap.roomCode)
 		_waiting_count.text = "%d / %d 人已入座"%[seats.size()-seats.count(null),max_p]
@@ -550,13 +637,22 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 	var my_turn_now := GameState.is_my_turn()
 	_update_status_pill(snap, street, my_turn_now)
 	if not waiting:
-		var width := 186 if is_sd else 206
-		if _seconds.visible: width -= 48
-		var measured := Style.fit_label(_status_lbl,width,17 if is_sd else 18)
+		var width := 212.0
+		if _seconds.visible: width -= 12 + _seconds.get_combined_minimum_size().x
+		var font := UiTheme.font_ui()
+		var px := 17 if is_sd else 18
+		if _focus.matches(snap) and font.get_string_size(_status_lbl.text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x > width:
+			_status_lbl.text = _focus.headline(true)
+		var measured := font.get_multiline_string_size(_status_lbl.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+		while measured > width and px > 10:
+			px -= 1
+			measured = font.get_multiline_string_size(_status_lbl.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+		_status_lbl.add_theme_font_size_override("font_size",px)
+		_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_status_lbl.custom_minimum_size.x = minf(width,ceilf(measured))
 
-	_relayout()
+	_relayout(true)
 
 	# Update each seat pod + inner bet chip stack
 	var can_sit := snap.get("mySeatIndex", null) == null
@@ -575,10 +671,33 @@ func _on_snapshot_updated(snap: Dictionary) -> void:
 				side_hint = "left"
 			elif sx > cx + 30.0:
 				side_hint = "right"
-		_seat_pods[i].update_seat(sv,snap,is_hero,w_amt,best_ids,can_sit,host,_four_color,side_hint)
+		var selected: bool = sv is Dictionary and sv.get("id") == _focus.player
+		_seat_pods[i].update_seat(sv,snap,is_hero,w_amt,_focus.best if selected else [],can_sit,host,_four_color,side_hint)
 
-	_action_dock.update_from_snapshot(snap)
-	_context(snap,ready_cnt,has_empty,win_map)
+	# Delay the whole set until the focused face replaces its portrait.
+	var pending := _seat_pods.any(func(p): return p._pending_face.is_valid() and p._seat_data.get("id")==_focus.player)
+	_update_board(snap, street, seats, [] if pending else _focus.best)
+	_refresh_link()
+	if not NetworkClient.room_recovering:
+		_action_dock.update_from_snapshot(snap)
+		_context(snap,ready_cnt,has_empty,win_map)
+	_waiting_frame = -1
+	if waiting and not visible and is_same(snap,GameState.snapshot) and not GameState.restoring_snapshot and not NetworkClient.room_recovering:
+		_waiting_frame = Engine.get_process_frames()
+		_waiting_session = GameState.session_id
+
+
+func _on_face_swapped(player_id: String) -> void:
+	var s := GameState.snapshot
+	if _focus.matches(s) and _focus.player == player_id:
+		_update_board(s, s.street, s.seats, _focus.best)
+
+
+func _cycle_winner() -> void:
+	var s := GameState.snapshot
+	if not _focus.matches(s) or _focus.count <= 1: return
+	_focus.select(s, _focus.pool, true)
+	_on_snapshot_updated(s)
 
 
 func _update_board(snap: Dictionary, street: String, seats: Array, best_ids: Array) -> void:
@@ -599,6 +718,16 @@ func _update_board(snap: Dictionary, street: String, seats: Array, best_ids: Arr
 		if new_hand or waiting or (not covered and i >= comm.size()):
 			slot.clear_card()
 		if waiting: continue
+		if GameState.is_fast():
+			if slot.motion and slot.motion.is_running(): slot.clear_card()
+			if covered:
+				slot.dealt = true
+				slot.card.show()
+				slot.card.set_card(null)
+			elif i < comm.size():
+				var hi := is_sd and best_ids.has(comm[i].get("id",""))
+				slot.show_face(comm[i], hi, is_sd and not best_ids.is_empty() and not hi, _four_color)
+			continue
 		if covered:
 			if not slot.dealt:
 				slot.deal(self, delay)
@@ -615,6 +744,7 @@ func _update_board(snap: Dictionary, street: String, seats: Array, best_ids: Arr
 func _ensure_seats(count: int) -> void:
 	if _seat_pods.size() == count:
 		return
+	_layout_key.clear()
 	for p in _seat_pods:
 		p.queue_free()
 	_seat_pods.clear()
@@ -622,6 +752,7 @@ func _ensure_seats(count: int) -> void:
 	for i in range(count):
 		var pod := SeatPodView.new(i)
 		pod.sit_requested.connect(_panels.choose_seat)
+		pod.face_swapped.connect(_on_face_swapped)
 		pod.add_bot_requested.connect(_on_add_bot_requested)
 		pod.player_clicked.connect(Panels.player.bind(_sheet))
 		pod.bot_clicked.connect(_panels.bot)
@@ -630,11 +761,17 @@ func _ensure_seats(count: int) -> void:
 		_seat_pods.append(pod)
 
 
-## The two rails flank the shared pot and community cards.
-func _relayout() -> void:
+## Only snapshots can reuse geometry. Resize and entry always lay out the
+## visible controls again, including after a hidden waiting snapshot.
+func _relayout(reuse_geometry := false) -> void:
 	if not _action_dock or size.x < 60 or size.y < 120:
 		return
-	_update_chrome_padding()
+	var n := _seat_pods.size()
+	var seat_id: Variant = GameState.snapshot.get("mySeatIndex")
+	var key := [size, _safe_top, _safe_bottom, _safe_left, _safe_right, n, seat_id]
+	var unchanged := reuse_geometry and key == _layout_key
+	if not unchanged:
+		_update_chrome_padding(false)
 	var height := size.y-_safe_bottom-106
 	var space := size.x-2*maxi(0,maxi(_safe_left,_safe_right)-12)
 	var k := minf(space/426.0,height/786.0)
@@ -642,6 +779,10 @@ func _relayout() -> void:
 		return
 	var h := height/k
 	var extra := h-810
+	if unchanged:
+		_layout_text(extra)
+		return
+	_layout_key = key
 	var board_y := 439+extra*.53
 	_geo = {"portrait": true, "cx":213.0, "rx":213.0}
 	_stage_area.scale = Vector2.ONE*k
@@ -649,10 +790,19 @@ func _relayout() -> void:
 	_stage_area.size = Vector2(426,h)
 	_preview.position = Vector2(298,h-113)
 	_dock_pad.offset_top = -_safe_bottom-100
-	_hud_pad.offset_bottom = HUD_TOP_MARGIN+44
-	var hud_edge := maxi(2,roundi(_stage_area.position.x))
+	var hud_edge := maxi(roundi(_stage_area.position.x),maxi(_safe_left,_safe_right)-8)
+	var rail_width := size.x - 2*float(hud_edge)
+	var hud_y := maxi(_safe_top,HUD_TOP_MARGIN) if rail_width < 400 else HUD_TOP_MARGIN
+	_hud_pad.add_theme_constant_override("margin_top",hud_y)
+	_hud_pad.offset_bottom = hud_y+44
 	_hud_pad.add_theme_constant_override("margin_left",hud_edge)
 	_hud_pad.add_theme_constant_override("margin_right",hud_edge)
+	# Keep the middle of the top rail clear for the camera cutout.
+	var compact := _safe_top > HUD_TOP_MARGIN or rail_width < 400
+	_blinds_lbl.visible = not compact
+	_compact_blinds.visible = compact
+	_compact_blinds.position = Vector2(size.x-hud_edge-140,hud_y+44)
+	_link_badge.position = Vector2(hud_edge+5,hud_y+44)
 	_dealer_tap_zone.position = Vector2(149,29)
 	_dealer_tap_zone.size = Vector2(128,119)
 	_center_root.position = Vector2(213,board_y)
@@ -661,20 +811,13 @@ func _relayout() -> void:
 	_pot_center.position = Vector2(-110,-86)
 	_closeup.fit_above(board_y - 121)
 	_waiting_box.custom_minimum_size = Vector2(200,140)
-	_waiting_box.reset_size()
 	_waiting_box.position = Vector2(-100,-88)
-	_status_wrap.position = Vector2(0,529+extra*.69)
-	_status_wrap.size = Vector2(426,28)
 	_time_bar.position = Vector2(134,568+extra*.69)
 	_time_bar.size = Vector2(158,6)
 	_watch.position = Vector2(0,h-51)
-	_watch.size = Vector2(426,22)
 	_watch_hint.position = Vector2(0,h-28)
-	_watch_hint.size = Vector2(426,22)
 	_pool_summary.position = Vector2(-111,-121)
-	_pool_summary.size = Vector2(222,25)
-	var n := _seat_pods.size()
-	var seat_id: Variant = GameState.snapshot.get("mySeatIndex")
+	_layout_text(extra)
 	var anchor := int(seat_id) if seat_id != null else 0
 	var left_count := floori(n*.5)
 	for seat in n:
@@ -686,12 +829,26 @@ func _relayout() -> void:
 			var count := left_count if left else n-1-left_count
 			var row := left_count-vis if left else vis-left_count-1
 			# The upper leather rail stays fixed as the felt stretches.
-			var y := lerpf(181.0,557.0+extra*.56,float(row)/maxi(1,count-1))
+			var start := maxf(181.0, (hud_y+72.0)/k+29.0)
+			var y := lerpf(start,557.0+extra*.56,float(row)/maxi(1,count-1))
 			point = Vector2(54 if left else 372,y)
 		if vis==0 and seat_id==null:
 			point = Vector2(188,h-104)
 		_seat_pods[seat].position = point
 		_seat_pods[seat].z_index = 20 if vis == 0 else 10
+
+
+# Captions and minimum sizes can change independently of the table geometry.
+func _layout_text(extra: float) -> void:
+	_compact_blinds.text = _blinds_lbl.text
+	Style.fit_label(_compact_blinds,132,12)
+	_compact_blinds.size = Vector2(132,24)
+	_waiting_box.reset_size()
+	_status_wrap.position = Vector2(0,529+extra*.69 - (26 if "\n" in _status_lbl.text else 0))
+	_status_wrap.size = Vector2(426,28)
+	_watch.size = Vector2(426,22)
+	_watch_hint.size = Vector2(426,22)
+	_pool_summary.size = Vector2(222,25)
 
 
 # ---- Actions ----
@@ -704,15 +861,24 @@ func _on_start_game() -> void:
 
 
 func _on_action_submitted(payload: Dictionary) -> void:
-	_action_dock.set_busy(true)
-	if GameState.snapshot.has("turnId"):
-		payload["turnId"] = int(GameState.snapshot.turnId)
+	# A reply may arrive after another snapshot, a newer action or re-entry.
+	# Never attach a newer turnId to an old press or unlock its successor.
+	if not payload.has("turnId") or payload.turnId != GameState.snapshot.get("turnId"):
+		return
+	if NetworkClient.room_recovering or not GameState.action_pending():
+		return
+	var ticket := _action_dock.submission_id
 	var res := await NetworkClient.request("game:action", payload)
-	_action_dock.set_busy(false)
-	if not bool(res.get("ok", false)):
-		if GameState.is_my_turn():
-			_action_dock.update_from_snapshot(GameState.snapshot)
-		toast_requested.emit(str(res.get("error", "操作失败")), true)
+	if ticket != _action_dock.submission_id or not GameState.action_pending():
+		return
+	if res.get("ok", false):
+		return # Stay disabled until the server advances the turn.
+	if res.has("reqId") or res.get("error") == "发送消息失败":
+		GameState.submitted_turn = ""
+		_action_dock.update_from_snapshot(GameState.snapshot)
+	else:
+		_action_dock.suspend_actions()
+	toast_requested.emit(str(res.get("error", "操作失败")), true)
 
 
 func _on_show_cards() -> void:
@@ -728,12 +894,7 @@ func _on_sit_requested(seat_idx: int) -> void:
 
 
 func _on_add_bot_requested(seat_idx: int) -> void:
-	var payload := {"level": "normal", "style": "random"}
-	if seat_idx >= 0:
-		payload["seatIndex"] = seat_idx
-	var res := await NetworkClient.request("room:addBot", payload)
-	if not bool(res.get("ok", false)):
-		toast_requested.emit(str(res.get("error", "添加机器人失败")), true)
+	_panels.add_bot(seat_idx)
 
 
 # ---- Shared Top-Layer BottomSheet Menu & Modals ----
@@ -778,15 +939,69 @@ func _open_buy_chips_sheet() -> void:
 	_panels.buy()
 
 
-func _do_buy_chips(amount: int) -> void:
+func _dismiss_rebuy() -> void:
+	if _panels and _panels.current == "buy" and _sheet.visible:
+		_sheet.close_sheet(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED:
+		_layout_key.clear()
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_dismiss_rebuy()
+
+
+func can_rebuy() -> bool:
+	return is_visible_in_tree() and not _action_dock._in_background and not GameState.restoring_snapshot \
+		and NetworkClient.is_ws_connected() and not NetworkClient.room_recovering \
+		and not (_sheet.visible and _sheet.closing) and _rebuy_pending.is_empty()
+
+
+func _rebuy_owner() -> Array:
+	return [NetworkClient.connection_id(),GameState.room_code,GameState.my_player_id]
+
+
+func _observe_rebuy() -> void:
+	if _rebuy_pending.is_empty(): return
+	if _rebuy_pending.owner != _rebuy_owner():
+		_rebuy_pending = {}
+		return
+	# Both immediate and next-hand credits increase totalBuyIn. The state and
+	# ACK can arrive in either order. Never infer payment from a stack change.
+	var me := GameState.get_my_seat()
+	if not _rebuy_pending.accepted or int(me.get("totalBuyIn",0)) < _rebuy_pending.target:
+		return
+	var amount: int = _rebuy_pending.amount
+	_rebuy_pending = {}
+	if not _action_dock._in_background:
+		AudioManager.play_sfx("chip")
+		var msg := "已申请补码" if int(me.get("pendingRebuy",0))>0 else "已补充筹码"
+		toast_requested.emit(msg+" "+Style.amount(amount), false)
+
+
+func _do_buy_chips(amount: int, quote: Array, confirm: Button) -> void:
+	if not can_rebuy() or _panels.current != "buy" or not confirm.is_visible_in_tree() or confirm.disabled:
+		return
+	if quote != _panels.rebuy_quote():
+		_dismiss_rebuy()
+		toast_requested.emit("座位或筹码已变化，请重新确认",false)
+		return
+	# Consume the button before starting the drawer animation or yielding.
+	confirm.disabled = true
+	var ticket := {"owner":_rebuy_owner(),"amount":amount,"accepted":false,
+		"target":int(GameState.get_my_seat().totalBuyIn)+amount}
+	_rebuy_pending = ticket
 	_sheet.close_sheet()
 	var res := await NetworkClient.request("room:buyChips", {"amount": amount})
-	if bool(res.get("ok", false)):
-		AudioManager.play_sfx("chip")
-		var msg := "已申请补码" if int(GameState.get_my_seat().get("pendingRebuy",0))>0 else "已补充筹码"
-		toast_requested.emit(msg+" "+Style.amount(amount), false)
-	else:
-		toast_requested.emit(str(res.get("error", "购买失败")), true)
+	if not is_same(ticket,_rebuy_pending) or ticket.owner != _rebuy_owner():
+		return
+	if res.get("ok",false):
+		ticket.accepted = true
+		_observe_rebuy()
+	elif res.has("reqId") or res.get("error")=="发送消息失败":
+		_rebuy_pending = {}
+		toast_requested.emit(str(res.get("error","补码失败")),true)
+	# Ambiguous transport errors stay locked until session recovery.
 
 
 func _do_switch_character(fid: int) -> void:
@@ -871,7 +1086,10 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 		return
 	if street == "showdown":
 		var results = snap.get("showdownResults")
-		_status_lbl.text = _result_line(results if results is Array else [],GameState.get_my_seat(),snap.get("myEvaluatedHand"),snap.seats)
+		if _focus.matches(snap):
+			_status_lbl.text = _focus.headline()
+		else:
+			_status_lbl.text = _result_line(results if results is Array else [],GameState.get_my_seat(),snap.get("myEvaluatedHand"),snap.seats)
 		_status_lbl.add_theme_font_size_override("font_size",14 if _status_lbl.text.length()>16 else 17)
 		_deadline = _next_hand_at_ms
 		_duration = maxi(1,_deadline-_countdown_start)
@@ -898,6 +1116,12 @@ func _update_status_pill(snap: Dictionary, street: String, my_turn_now: bool) ->
 	if actor != null and int(actor) >= 0 and int(actor) < snap.seats.size() and snap.seats[int(actor)] is Dictionary:
 		var player := str(snap.seats[int(actor)].name)
 		_prompt = "轮到你" if my_turn_now else "等待%s行动" % player.left(6)
+		if my_turn_now:
+			var me := GameState.get_my_seat()
+			var price := maxi(0,int(snap.get("currentHighestBet",0))-int(me.get("betThisStreet",0)))
+			var stack := int(me.get("chips",0))
+			if price > 0:
+				_prompt += (" · 跟 " if price < stack else " · 全押 ") + Style.amount(mini(price,stack))
 		_deadline = int(snap.turnDeadline) if snap.get("turnDeadline") != null else 0
 		_duration = int(snap.turnDurationMs) if snap.get("turnDurationMs") != null else 0
 		_time_bar.visible = _deadline > 0 and _duration > 0
@@ -915,11 +1139,17 @@ func _update_clock(now: int) -> void:
 	var seconds := ceili(remaining/1000.0)
 	_time_bar.value = clampf(float(remaining)/_duration,0,1)
 	var urgent := seconds<=5 and GameState.is_my_turn()
-	_time_fill.bg_color = Color("#ff8366") if urgent else Style.GOLD
-	_seconds.add_theme_color_override("font_color",_time_fill.bg_color if urgent else Style.IVORY)
+	# Keep the fill smooth without invalidating the label theme every frame.
+	var fill := Color("#ff8366") if urgent else Style.GOLD
+	if _time_fill.bg_color != fill or not _seconds.has_theme_color_override("font_color"):
+		_time_fill.bg_color = fill
+		_seconds.add_theme_color_override("font_color",fill if urgent else Style.IVORY)
 	_seconds.show()
-	_seconds.text = "%ds" % seconds
-	if seconds != _last_second and seconds in range(1,6) and GameState.is_my_turn():
+	if seconds != _last_second or _seconds.text.is_empty():
+		_seconds.text = "%ds" % seconds
+	if seconds != _last_second and seconds in range(1,6) and GameState.is_my_turn() \
+			and not GameState.is_fast() and not GameState.action_pending() \
+			and not _action_dock._in_background and not NetworkClient.room_recovering:
 		AudioManager.play_sfx("click",-4.0,1.25)
 	_last_second = seconds
 
@@ -985,8 +1215,21 @@ class _BoardSlotPanel extends Control:
 	func reveal(data: Dictionary, four: bool, delay: float) -> void:
 		if pending: return
 		pending = true
-		# A fast street change can arrive while the back is still in flight.
+		# A replay or a burst after reconnect can arrive during the deal.
+		# Godot cannot append to a started Tween. Clearing this slot kills
+		# the flight, so its completion cannot flip a card in a later hand.
+		if motion and motion.is_running() and motion.get_total_elapsed_time() > 0.0:
+			motion.finished.connect(_after_deal.bind(data, four, delay), CONNECT_ONE_SHOT)
+			return
 		if not motion or not motion.is_running(): motion = create_tween()
+		_flip(data, four, delay)
+
+	func _after_deal(data: Dictionary, four: bool, delay: float) -> void:
+		if not pending or not dealt: return
+		motion = create_tween()
+		_flip(data, four, delay)
+
+	func _flip(data: Dictionary, four: bool, delay: float) -> void:
 		motion.tween_method(_set_lift,0.0,1.0,.15).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		motion.tween_callback(card.set_card.bind(data,false,false,false,four))
 		motion.tween_method(_set_lift,1.0,0.0,.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -1056,6 +1299,9 @@ func _context(s: Dictionary, ready: int, empty: bool, wins: Dictionary) -> void:
 			text = " ".join(faces)+"  已向全桌展示"
 		dock.message(text)
 		dock.option("回合日志",_panels.logs)
+		if _focus.count > 1:
+			var swap := dock.option("换赢家",_cycle_winner,"gold")
+			swap.accessibility_name = "切换平分赢家，当前"+_focus.description()
 		dock.option("查看结算",_panels.results.bind(hand),"call")
 	elif me.is_empty():
 		dock.message("选择空位入座" if s.street=="waiting" and empty else "本手已开始，入座后下一手参与" if empty else "座位已满　·　观战中")
@@ -1075,9 +1321,7 @@ func _context(s: Dictionary, ready: int, empty: bool, wins: Dictionary) -> void:
 			message = "等待公共牌发完" if me.status!="allin" else "已全下，等待公共牌发完"
 			if s.street=="turn" and s.pots.size()==2:
 				message = "主池 %d 人　·　边池 %d 人"%[s.pots[0].eligiblePlayerIds.size(),s.pots[1].eligiblePlayerIds.size()]
-		dock.message(message)
-		dock.option("回合日志",_panels.logs)
-		dock.option("底池明细",_panels.pools,"call")
+		dock.message(message, true)
 	elif s.street=="waiting" or me.status=="folded":
 		dock.message("等待房主开始发牌" if s.street=="waiting" else "已弃牌　·　等待本局结束")
 		dock.option("回合日志",_panels.logs)

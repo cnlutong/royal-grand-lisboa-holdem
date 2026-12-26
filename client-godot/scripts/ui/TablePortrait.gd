@@ -8,6 +8,10 @@ var mic_on := false
 var fighter := -1
 var focus_weight := 0.0
 var directions := PackedVector2Array()
+var _points := PackedVector2Array()
+var _uvs := PackedVector2Array()
+var _face_size := Vector2.ZERO
+var _diameter := 0.0
 
 func set_mic(enabled: bool) -> void:
 	if mic_on != enabled:
@@ -15,6 +19,7 @@ func set_mic(enabled: bool) -> void:
 		queue_redraw()
 
 func emphasize(weight: float) -> void:
+	if focus_weight == weight: return
 	focus_weight = weight
 	queue_redraw()
 
@@ -23,6 +28,7 @@ func _init() -> void:
 	for i in 64: directions.append(Vector2.from_angle(TAU*i/64))
 
 func select(id: int, acting: bool) -> void:
+	if fighter == id and highlighted == acting and face != null: return
 	if fighter != id:
 		fighter = id
 		face = Art.portrait(Characters.active_id(id))
@@ -38,9 +44,11 @@ func _draw() -> void:
 		for i in 10:
 			draw_circle(center,radius+4+i,Color(1,.63,.24,.033))
 		draw_arc(center,radius+3,0,TAU,64,Color("#ffc361"),2.6,true)
-	var points := PackedVector2Array()
-	for dir in directions: points.append(center+dir*radius)
-	_draw_face(points,face.atlas)
+	if _diameter != size.x:
+		_diameter = size.x
+		_points.clear()
+		for dir in directions: _points.append(center+dir*radius)
+	_draw_face(face.atlas)
 	draw_arc(center,radius,0,TAU,64,Color("#c6ae88"),1.1,true)
 	if focus_weight>0:
 		draw_arc(center,radius+3,0,TAU,64,Color(1,.74,.36,focus_weight),2.6,true)
@@ -49,10 +57,12 @@ func _draw() -> void:
 	if mic_on:
 		draw_arc(center,radius+2,0,TAU,64,Color("#61edac"),3.0,true)
 
-func _draw_face(points: PackedVector2Array, texture: Texture2D) -> void:
-	var uvs := PackedVector2Array()
+func _draw_face(texture: Texture2D) -> void:
 	var pixels := texture.get_size()
-	if pixels.x <= 0 or pixels.y <= 0: return
-	var scale_uv := Vector2.ONE*minf(pixels.x,pixels.y)*.5/pixels
-	for dir in directions: uvs.append(Vector2(.5,.5)+dir*scale_uv)
-	draw_polygon(points,[Color.WHITE],uvs,texture)
+	if pixels.x <= 0 or pixels.y <= 0 or _points.is_empty(): return
+	if pixels != _face_size:
+		_face_size = pixels
+		_uvs.clear()
+		var scale_uv := Vector2.ONE*minf(pixels.x,pixels.y)*.5/pixels
+		for dir in directions: _uvs.append(Vector2(.5,.5)+dir*scale_uv)
+	draw_polygon(_points,[Color.WHITE],_uvs,texture)

@@ -52,6 +52,15 @@ static func settings(sheet: BottomSheet, open_server: Callable, exit_game: Calla
 	page.line("角色演出","已开启" if AppSettings.high_fx_quality else "已关闭",Style.MUTED,func():
 		CinemaCast.toggle_motion()
 		back.call())
+	page.line("游戏触感","已开启" if AppSettings.haptics_enabled else "已关闭",Style.MUTED,func():
+		AppSettings.haptics_enabled = not AppSettings.haptics_enabled
+		AppSettings.save_settings()
+		back.call())
+	if AppSettings.haptics_enabled:
+		page.line("最后 5 秒轻震","已开启" if AppSettings.hurry_haptics_enabled else "已关闭",Style.MUTED,func():
+			AppSettings.hurry_haptics_enabled = not AppSettings.hurry_haptics_enabled
+			AppSettings.save_settings()
+			back.call())
 	page.line("牌桌风格",TableThemes.get_current().name,Style.MUTED,themes.bind(sheet,back))
 	var deck := "%s · %s" % [AppSettings.CARD_BACKS[AppSettings.card_back].name,
 		AppSettings.CARD_FACES[AppSettings.card_face].name]

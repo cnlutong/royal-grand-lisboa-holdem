@@ -463,13 +463,24 @@ async fn account_lifecycle_and_isolation() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "local concurrency soak, run with cargo test --release --test e2e_ws -- --ignored"]
 async fn simultaneous_tables() {
+    run_concurrent_tables(false).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "local 24-table pacing and ledger soak"]
+async fn mixed_pace_soak() {
+    run_concurrent_tables(true).await;
+}
+
+async fn run_concurrent_tables(mixed: bool) {
     const TABLES: usize = 24;
     let hands: usize = std::env::var("HJXPJ_SOAK_HANDS")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(12);
     assert!(hands >= 2 && hands % 2 == 0);
-    let (url, state) = test_server_with_pacing(false, Some(500)).await;
+    let (url, state) = test_server_with_pacing(mixed, Some(500)).await;
+    state.set_fast_creation_enabled(mixed);
     let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(TABLES + 1));
     let mut tasks = tokio::task::JoinSet::new();
     for n in 0..TABLES {
@@ -477,20 +488,23 @@ async fn simultaneous_tables() {
         let mut b = TestClient::connect(&url).await;
         a.register_login(&format!("host{n}@example.org")).await;
         b.register_login(&format!("guest{n}@example.org")).await;
-        let room = a.request("room:create", json!({
+        let mut create = json!({
             "playerName":"A","avatarId":0,"config":{"maxPlayers":2,
             "initialChips":1000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":30},"bots":0
-        })).await;
-        assert_eq!(room["ok"], true, "{room}");
+        });
+        let fast = mixed && n % 2 == 1;
+        if fast {
+            create["capabilities"] = json!(["fastPaceV1"]);
+            create["config"]["paceMode"] = json!("fast");
+        }
+        let room = a.request("room:create", create).await;
+        assert_eq!(room["ok"], true);
         let code = room["data"]["roomCode"].clone();
-        assert_eq!(
-            b.request(
-                "room:join",
-                json!({"roomCode":code,"playerName":"B","avatarId":1})
-            )
-            .await["ok"],
-            true
-        );
+        let mut join = json!({"roomCode":code,"playerName":"B","avatarId":1});
+        if fast {
+            join["capabilities"] = json!(["fastPaceV1"]);
+        }
+        assert_eq!(b.request("room:join", join).await["ok"], true);
         let gate = barrier.clone();
         tasks.spawn(async move {
             gate.wait().await;
@@ -505,10 +519,24 @@ async fn simultaneous_tables() {
                 } else {
                     &mut b
                 };
-                assert_eq!(
-                    actor.request("game:action", json!({"type":"fold"})).await["ok"],
-                    true
-                );
+                let mut fold = json!({"type":"fold"});
+                if fast {
+                    fold["turnId"] = before["turnId"].clone();
+                }
+                assert_eq!(actor.request("game:action", fold).await["ok"], true);
+                if mixed {
+                    let shown = b
+                        .wait_state(|s| s["handNumber"] == hand && s["presentingSeat"].is_number())
+                        .await;
+                    let mode = if fast {
+                        poker_core::PaceMode::Fast
+                    } else {
+                        poker_core::PaceMode::Normal
+                    };
+                    assert_eq!(shown["config"]["paceMode"], json!(mode));
+                    assert_eq!(shown["presentationDurationMs"], mode.presentation_ms(false));
+                    assert!(shown["actingSeat"].is_null() && shown["turnDeadline"].is_null());
+                }
                 let after = b
                     .wait_state(|s| s["handNumber"] == hand && s["street"] == "showdown")
                     .await;
@@ -535,11 +563,16 @@ async fn simultaneous_tables() {
         });
     }
     assert_eq!(state.room_count().await, TABLES);
+    let start = tokio::time::Instant::now();
     barrier.wait().await;
     while let Some(task) = tasks.join_next().await {
         task.unwrap();
     }
     assert_eq!(state.room_count().await, 0);
+    println!(
+        "mixed={mixed} tables={TABLES} hands/table={hands} elapsed={:?}, all balances reconciled",
+        start.elapsed()
+    );
 }
 
 #[tokio::test]
@@ -943,3 +976,10 @@ async fn heartbeat_repairs_only_missing_personalized_state_and_leave_is_observab
     let probe = player.request("room:current", json!({})).await;
     assert_eq!(probe["data"], json!({"roomCode":null}));
 }
+
+#[path = "e2e_ws/pace.rs"]
+mod pace;
+
+#[cfg(unix)]
+#[path = "e2e_ws/rollback.rs"]
+mod rollback;

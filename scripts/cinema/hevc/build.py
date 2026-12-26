@@ -5,12 +5,27 @@ src=Path(__file__).resolve().parent
 client=src.parents[2]/'client-godot'
 out=client/'build/hevc'
 media=out/'full'
-demo='--reel' in sys.argv
-production=sys.argv[1:]==['--stage-release']
-if not production and sys.argv[1:] not in ([],['--reel']): raise SystemExit('Use --reel or --stage-release')
+args=sys.argv[1:]
+background='--background' in args
+if background:
+    args.remove('--background')
+demo=args==['--reel']
+production=args==['--stage-release']
+if args and not demo and not production:
+    raise SystemExit('Use [--reel] [--background] or --stage-release')
+if background:
+    if sys.platform!='darwin' or production:
+        raise SystemExit('--background is for local macOS test exports only')
+    from background import limit_gradle, seed_stage
+    # Lower the priority of staging, import and the exporter as a unit.
+    if os.environ.get('DP_LOCAL_BACKGROUND')!='1':
+        os.execve('/usr/sbin/taskpolicy',['taskpolicy','-c','utility',sys.executable,*sys.argv],
+                  dict(os.environ,DP_LOCAL_BACKGROUND='1'))
 project=out/'stage'
 project.mkdir(exist_ok=True)
 godot=os.getenv('GODOT',str(Path.home()/'Desktop/Godot.app/Contents/MacOS/Godot'))
+if background:
+    seed_stage(client,project)
 # Only sync the disposable project under build/. Avoid copying private signing material.
 sp.run(['rsync','-a','--delete','--exclude=/build/','--exclude=/.godot/exported/',
         '--exclude=/.godot/export_credentials.cfg','--exclude=/android/build/build/',
@@ -43,6 +58,8 @@ if list((project/'assets').rglob('*.ogv')) or not expected:raise ValueError("Inc
 manifest=project/'assets/voices/hevc.json'
 manifest.write_text(json.dumps(catalog))
 android=project/'android/build'
+if background:
+    limit_gradle(project)
 java=android/'src/main/java/com/godot/game/TableDecoder.java'
 shutil.copyfile(src/'TableDecoder.java',java)
 ndk=Path(os.environ.get('ANDROID_HOME','/opt/homebrew/share/android-commandlinetools'))/'ndk'

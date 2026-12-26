@@ -7,25 +7,26 @@ use rand_chacha::ChaCha20Rng;
 use uuid::Uuid;
 
 use crate::bot::{
-    create_bot_style, decide_bot_action, mark_bot_hand_start, profile_of, update_bot_mood,
-    BotDecisionInput, BotMoodEvent, BotStyle, BOT_NAMES,
+    create_bot_style, create_character_style, decide_bot_action, mark_bot_hand_start, profile_of,
+    update_bot_mood, BotDecisionInput, BotMoodEvent, BotStyle, BOT_NAMES,
 };
 use crate::cards::{create_deck, shuffle_deck};
 use crate::evaluator::evaluate_best_hand;
 use crate::pot::{calculate_pots, PlayerContribution};
 use crate::types::{
-    ActionLogEntry, ActionLogTone, ActionResult, BotLevel, BotStylePick, Card, EvaluatedHand,
-    HandWinnerInfo, LastAction, LastActionType, PlayerActionPayload, PlayerActionType,
-    PlayerStatus, PotView, RoomConfig, RoomSnapshot, SeatPlayerView, SpectatorView, Street,
-    WinnerEntry,
+    ActionLogEntry, ActionLogTone, ActionResult, BotLevel, BotStylePick, BotStyleSource, Card,
+    EvaluatedHand, HandWinnerInfo, LastAction, LastActionType, PaceMode, PlayerActionPayload,
+    PlayerActionType, PlayerStatus, PotView, PresentationCue, RoomConfig, RoomSnapshot,
+    SeatPlayerView, SpectatorView, Street, WinnerEntry,
 };
 
 const DEFAULT_RUNOUT_STEP_MS: u64 = 2200;
-const ACTION_MS: u64 = 2000;
-const BIG_ACTION_MS: u64 = 3000;
+// Deliberately independent of the presentation window in either mode.
+const BOT_OVERLAP_CREDIT_MS: u64 = 2000;
 
 #[derive(Debug, Clone, Copy)]
 struct PresentedAction {
+    cue: Option<PresentationCue>,
     seat: usize,
     duration_ms: u64,
     due: u64,
@@ -123,10 +124,21 @@ fn clean_bot_level(val: Option<&serde_json::Value>) -> BotLevel {
         .unwrap_or(BotLevel::Normal)
 }
 
-fn clean_bot_style(val: Option<&serde_json::Value>) -> BotStylePick {
-    val.and_then(|v| v.as_str())
-        .and_then(BotStylePick::parse_str)
-        .unwrap_or(BotStylePick::Random)
+fn style_for_bot(
+    character_id: u8,
+    level: BotLevel,
+    style: Option<&serde_json::Value>,
+    rng: &mut ChaCha20Rng,
+) -> Result<BotStyle, String> {
+    let pick = match style.and_then(|v| v.as_str()) {
+        Some("character") => {
+            return create_character_style(level, character_id, rng)
+                .ok_or_else(|| "此角色不可用于机器人".into());
+        }
+        Some(value) => BotStylePick::parse_str(value).ok_or("未知机器人牌风")?,
+        None => BotStylePick::Random,
+    };
+    Ok(create_bot_style(level, pick, rng))
 }
 
 fn sanitize_config(raw: RoomConfig) -> RoomConfig {
@@ -151,6 +163,7 @@ fn sanitize_config(raw: RoomConfig) -> RoomConfig {
     let turn_seconds = raw.turn_seconds.min(120);
 
     RoomConfig {
+        pace_mode: raw.pace_mode,
         max_players,
         initial_chips,
         small_blind,
@@ -199,11 +212,13 @@ pub struct PokerRoom {
     turn_timer: Option<TurnTimerState>,
     bot_timer: Option<BotTimerState>,
     pending_action: Option<PresentedAction>,
+    raised_on_street: bool,
     runout_timer_ms: Option<u64>,
     next_hand_timer_ms: Option<u64>,
 
     options: PokerRoomOptions,
     rng: ChaCha20Rng,
+    bot_rng: ChaCha20Rng,
 }
 
 impl PokerRoom {
@@ -245,15 +260,21 @@ impl PokerRoom {
             turn_timer: None,
             bot_timer: None,
             pending_action: None,
+            raised_on_street: false,
             runout_timer_ms: None,
             next_hand_timer_ms: None,
             options,
             rng: ChaCha20Rng::from_entropy(),
+            bot_rng: ChaCha20Rng::from_entropy(),
         }
     }
 
     pub fn with_seed(mut self, seed: u64) -> Self {
         self.rng = ChaCha20Rng::seed_from_u64(seed);
+        // Keep the original synthetic deal stream. Bot decisions, timing and
+        // mood draws must never change subsequent deals.
+        self.bot_rng = self.rng.clone();
+        self.bot_rng.set_stream(1);
         self
     }
 
@@ -629,15 +650,15 @@ impl PokerRoom {
             .values()
             .map(|p| p.name.as_str())
             .collect();
-        let avatar_id = crate::AvatarId::Legacy(self.rng.gen_range(0..crate::AVATAR_COUNT));
+        let avatar_id = crate::AvatarId::Legacy(self.bot_rng.gen_range(0..crate::AVATAR_COUNT));
         // Fill distinct roles first. Larger tables may reuse a role.
         let available: Vec<u8> = (0..CHARACTER_COUNT)
             .filter(|id| !self.players_by_id.values().any(|p| p.character_id == *id))
             .collect();
         let character_id = if available.is_empty() {
-            self.rng.gen_range(0..CHARACTER_COUNT)
+            self.bot_rng.gen_range(0..CHARACTER_COUNT)
         } else {
-            available[self.rng.gen_range(0..available.len())]
+            available[self.bot_rng.gen_range(0..available.len())]
         } as i64;
         let role = BOT_NAMES[character_id as usize];
         let mut name = role.to_owned();
@@ -646,11 +667,12 @@ impl PokerRoom {
             name = format!("{role}·{suffix}");
             suffix += 1;
         }
-        let bot_style = create_bot_style(
+        let bot_style = style_for_bot(
+            character_id as u8,
             clean_bot_level(level),
-            clean_bot_style(style),
-            &mut self.rng,
-        );
+            style,
+            &mut self.bot_rng,
+        )?;
 
         let bot = self.add_player(
             AddPlayerParams {
@@ -681,21 +703,35 @@ impl PokerRoom {
         let Some(bot) = self.players_by_id.get(bot_id) else {
             return ActionResult::err("该玩家不是机器人");
         };
-        if bot.bot.is_none() {
+        let Some(previous) = bot.bot.as_ref() else {
             return ActionResult::err("该玩家不是机器人");
-        }
-        let new_style = create_bot_style(
-            clean_bot_level(level),
-            clean_bot_style(style),
-            &mut self.rng,
-        );
+        };
+        let level = level.map_or(previous.level, |v| clean_bot_level(Some(v)));
+        // A difficulty-only change retains personality, mood and individual variation.
+        let new_style = if style.is_none()
+            || (previous.source == BotStyleSource::Character
+                && style.and_then(|s| s.as_str()) == Some("character"))
+        {
+            let mut retained = previous.clone();
+            retained.set_level(level);
+            retained
+        } else {
+            match style_for_bot(bot.character_id, level, style, &mut self.bot_rng) {
+                Ok(selected) => selected,
+                Err(error) => return ActionResult::err(error),
+            }
+        };
         let log_text = {
             let bot_mut = self.players_by_id.get_mut(bot_id).unwrap();
             let msg = format!(
                 "{} 调整为 {}·{}",
                 bot_mut.name,
                 new_style.level.label_zh(),
-                new_style.style_id.label_zh()
+                if new_style.source == BotStyleSource::Character {
+                    "角色牌风"
+                } else {
+                    new_style.style_id.label_zh()
+                }
             );
             bot_mut.bot = Some(new_style);
             msg
@@ -1007,6 +1043,7 @@ impl PokerRoom {
         self.acted_player_ids.clear();
         self.full_raise_lockout_ids.clear();
         self.current_highest_bet = 0;
+        self.raised_on_street = false;
         self.min_raise_increment = self.config.big_blind;
 
         let seated_ids: Vec<String> = self.seats.iter().filter_map(|s| s.clone()).collect();
@@ -1028,9 +1065,11 @@ impl PokerRoom {
                         bot_style,
                         p.chips,
                         self.config.big_blind,
-                        &mut self.rng,
+                        &mut self.bot_rng,
                     );
-                    if let Some(ev) = event {
+                    if let Some(ev) =
+                        event.filter(|_| bot_style.source != BotStyleSource::Character)
+                    {
                         let lines: &[&str] = match ev {
                             BotMoodEvent::Tilted => {
                                 &["输红了眼", "有点上头了", "脸色不太好看", "把筹码拍得啪啪响"]
@@ -1038,7 +1077,7 @@ impl PokerRoom {
                             BotMoodEvent::Calmed => &["冷静下来了", "深呼吸，回过神来", "不再赌气了"],
                             BotMoodEvent::Hot => &["手感正热", "越打越来劲", "哼起了小曲"],
                         };
-                        let line = lines[self.rng.gen_range(0..lines.len())];
+                        let line = lines[self.bot_rng.gen_range(0..lines.len())];
                         let tone = if ev == BotMoodEvent::Tilted {
                             ActionLogTone::Danger
                         } else {
@@ -1211,6 +1250,7 @@ impl PokerRoom {
         let max_total = snap.bet_this_street + snap.chips;
         let min_raise_to = self.current_highest_bet + self.min_raise_increment;
 
+        let previous_bet = self.current_highest_bet;
         match payload.action_type {
             PlayerActionType::Fold => {
                 let p = self.players_by_id.get_mut(player_id).unwrap();
@@ -1426,14 +1466,29 @@ impl PokerRoom {
             let action = self.players_by_id[player_id].last_action.as_ref().unwrap();
             let big_raise = action.action_type == LastActionType::Raise
                 && action.amount.unwrap_or(0) >= 15 * self.config.big_blind;
-            let duration_ms = if big_raise || action.action_type == LastActionType::Allin {
-                BIG_ACTION_MS
-            } else {
-                ACTION_MS
-            };
+            let duration_ms = self
+                .config
+                .pace_mode
+                .presentation_ms(big_raise || action.action_type == LastActionType::Allin);
+            let cue = (self.config.pace_mode == PaceMode::Fast).then(|| {
+                if action.action_type == LastActionType::Allin {
+                    return PresentationCue::Allin;
+                }
+                match payload.action_type {
+                    PlayerActionType::Fold => PresentationCue::Fold,
+                    PlayerActionType::Check => PresentationCue::Check,
+                    PlayerActionType::Call => PresentationCue::Call,
+                    PlayerActionType::Allin => PresentationCue::Allin,
+                    PlayerActionType::Raise if previous_bet == 0 => PresentationCue::Bet,
+                    PlayerActionType::Raise if self.raised_on_street => PresentationCue::Reraise,
+                    PlayerActionType::Raise => PresentationCue::Raise,
+                }
+            });
+            self.raised_on_street |= previous_bet > 0 && self.current_highest_bet > previous_bet;
             self.clear_turn_timer();
             self.acting_seat = None;
             self.pending_action = Some(PresentedAction {
+                cue,
                 seat: acting_seat,
                 duration_ms,
                 due: now_ms + duration_ms,
@@ -1504,6 +1559,7 @@ impl PokerRoom {
             }
         }
         self.current_highest_bet = 0;
+        self.raised_on_street = false;
         self.min_raise_increment = self.config.big_blind;
         self.acted_player_ids.clear();
         self.full_raise_lockout_ids.clear();
@@ -1844,15 +1900,15 @@ impl PokerRoom {
                 let mut delay = match self.options.fixed_bot_think_ms {
                     Some(ms) => ms,
                     None => {
-                        let mut ms = (800.0 + self.rng.gen::<f64>() * 1400.0) * bot_tempo;
+                        let mut ms = (800.0 + self.bot_rng.gen::<f64>() * 1400.0) * bot_tempo;
                         if new_street {
                             ms += 900.0;
                         }
                         if pressure > 0.4 {
-                            ms += 600.0 + self.rng.gen::<f64>() * 1400.0 * pressure.min(1.5);
+                            ms += 600.0 + self.bot_rng.gen::<f64>() * 1400.0 * pressure.min(1.5);
                         }
-                        if self.rng.gen::<f64>() < 0.06 {
-                            ms += 2000.0 + self.rng.gen::<f64>() * 2500.0;
+                        if self.bot_rng.gen::<f64>() < 0.06 {
+                            ms += 2000.0 + self.bot_rng.gen::<f64>() * 2500.0;
                         }
                         // Most thinking overlaps the preceding performance.
                         // Leave the opening dealer shot time to finish.
@@ -1860,7 +1916,7 @@ impl PokerRoom {
                             if self.acted_player_ids.is_empty() {
                                 ms = ms.max(2200.0);
                             } else {
-                                ms = (ms - ACTION_MS as f64).max(350.0);
+                                ms = (ms - BOT_OVERLAP_CREDIT_MS as f64).max(350.0);
                             }
                         }
                         ms.round() as u64
@@ -1880,13 +1936,9 @@ impl PokerRoom {
         }
     }
 
-    fn run_bot_turn(&mut self, bot_id: &str, now_ms: u64) {
-        let Some(bot) = self.players_by_id.get(bot_id).cloned() else {
-            return;
-        };
-        let Some(ref style) = bot.bot else {
-            return;
-        };
+    fn bot_decision(&mut self, bot_id: &str) -> Option<(PlayerActionPayload, i64)> {
+        let bot = self.players_by_id.get(bot_id)?;
+        let style = bot.bot.as_ref()?;
 
         let to_call = (self.current_highest_bet - bot.bet_this_street).max(0);
         let opponents = self.get_contender_ids().len().saturating_sub(1);
@@ -1895,7 +1947,7 @@ impl PokerRoom {
         } else {
             self.current_highest_bet + self.min_raise_increment
         };
-        let in_position = self.is_last_to_act(&bot);
+        let in_position = self.is_last_to_act(bot);
 
         let payload = decide_bot_action(
             &BotDecisionInput {
@@ -1914,9 +1966,16 @@ impl PokerRoom {
                 style,
                 in_position,
             },
-            &mut self.rng,
+            &mut self.bot_rng,
         );
 
+        Some((payload, to_call))
+    }
+
+    fn run_bot_turn(&mut self, bot_id: &str, now_ms: u64) {
+        let Some((payload, to_call)) = self.bot_decision(bot_id) else {
+            return;
+        };
         let res = self.handle_action(bot_id, payload, now_ms);
         if !res.ok {
             let fallback = self.handle_action(
@@ -2210,6 +2269,7 @@ impl PokerRoom {
             sb_seat: self.sb_seat,
             bb_seat: self.bb_seat,
             presenting_seat: self.pending_action.map(|action| action.seat),
+            presentation_cue: self.pending_action.and_then(|action| action.cue),
             presentation_duration_ms: self.pending_action.map(|action| action.duration_ms),
             acting_seat: self.acting_seat,
             turn_id: self.turn_id,
@@ -2232,3 +2292,10 @@ impl PokerRoom {
         }
     }
 }
+
+// E1 stays out of normal builds, snapshots and the room actor's hot path.
+#[cfg(all(test, feature = "public-equity"))]
+mod public_equity;
+
+#[cfg(test)]
+mod personality_checks;

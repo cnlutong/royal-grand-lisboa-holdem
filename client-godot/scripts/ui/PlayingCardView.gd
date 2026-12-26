@@ -2,6 +2,10 @@ class_name PlayingCardView
 extends PanelContainer
 
 const BOARD_SIZE := Vector2(40,62)
+const DEAL_SIZE := Vector2(24,34)
+# The moving backs use just two immutable panels. Their textures and
+# transforms remain independent, including a skin change during the deal.
+static var _deal_panels := {}
 
 var card_data: Dictionary = {}
 var face_up: bool = false
@@ -47,6 +51,8 @@ func _exit_tree() -> void:
 
 
 func set_card_size(card_size: Vector2) -> void:
+	if card_size == custom_minimum_size and size == card_size:
+		return
 	custom_minimum_size = card_size
 	size = card_size
 	pivot_offset = card_size * 0.5
@@ -61,7 +67,7 @@ func set_card(
 	use_four_color: bool = false,
 	reveal_delay: float = 0.0
 ) -> void:
-	highlighted = is_highlighted
+	highlighted = is_highlighted and data is Dictionary and data.has("rank")
 	dimmed = is_dimmed
 	four_color = use_four_color
 
@@ -78,10 +84,10 @@ func set_card(
 	_last_card_id = new_id
 	_refresh_visual()
 
-	if not face_up or should_flip:
+	if not face_up or should_flip or GameState.is_fast():
 		if _turn: _turn.kill()
 		scale = Vector2.ONE
-	if should_flip and is_inside_tree() and AppSettings.high_fx_quality:
+	if should_flip and is_inside_tree() and GameState.table_motion_enabled():
 		pivot_offset = custom_minimum_size * 0.5
 		scale = Vector2(.04,1)
 		_turn = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
@@ -103,7 +109,8 @@ func _channel() -> int:
 
 func _refresh_visual() -> void:
 	modulate = Color(.78,.78,.78) if dimmed else Color.WHITE
-	var edge := Color("#ffcd75") if highlighted else Color("#e6cca1")
+	var edge := Color("#ffc354") if highlighted else Color("#e6cca1")
+	accessibility_name = ("最佳五张，" if highlighted else "") + Characters.rank_label(int(card_data.rank)) + Characters.suit_symbol(card_data.suit) if face_up else "牌背"
 	var original := _face_id() == "ivory" if face_up else _back_id() in ["tarot","spade"]
 	var paper := Color("#70182a") if original else Color.TRANSPARENT
 	if face_up:
@@ -111,10 +118,28 @@ func _refresh_visual() -> void:
 		if _face_id() == "midnight":
 			paper = NIGHT_PAPERS[_channel()]
 	var border := 2 if highlighted else int(original)
-	var panel := UiTheme.make_panel(paper,edge,maxi(2,roundi(size.x*.09)),border,0,0)
-	panel.shadow_size = 4 if size.x > 30 else 1
+	var radius := maxi(2,roundi(size.x*.09))
+	var depth := 5 if highlighted else (4 if size.x > 30 else 1)
+	# Reuse this card's own panel; the rank and suit are still drawn independently.
+	var current := get_theme_stylebox("panel") as StyleBoxFlat if has_theme_stylebox_override("panel") else null
+	if current and current.bg_color == paper and current.border_color == edge \
+			and current.border_width_left == border and current.corner_radius_top_left == radius \
+			and current.shadow_size == depth:
+		queue_redraw()
+		return
+	var dealing := not face_up and not highlighted and size == DEAL_SIZE
+	if dealing and _deal_panels.has(original):
+		add_theme_stylebox_override("panel", _deal_panels[original])
+		queue_redraw()
+		return
+	var panel := UiTheme.make_panel(paper,edge,radius,border,0,0)
+	panel.shadow_size = depth
 	panel.shadow_color = Color("#00000066")
 	panel.shadow_offset = Vector2(0,2)
+	if highlighted:
+		panel.shadow_color = Color("#ffb22b70")
+		panel.shadow_offset = Vector2.ZERO
+	if dealing: _deal_panels[original] = panel
 	add_theme_stylebox_override("panel",panel)
 	queue_redraw()
 

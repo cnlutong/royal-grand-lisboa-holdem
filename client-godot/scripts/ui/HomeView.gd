@@ -256,28 +256,23 @@ func _start_quick_play(payload: Dictionary) -> void:
 		return
 	_joining = true
 	_refresh_connection_ui()
-	if not await before_create.call(int(payload.characterId)):
+	if not await before_create.call(int(payload.characterId), payload.get("config",{}).get("paceMode","normal")):
 		_joining = false
 		_refresh_connection_ui()
 		return
-	var res := await NetworkClient.request("room:create", payload)
+	var res := await NetworkClient.enter_room("room:create", payload)
 	if not bool(res.get("ok", false)):
 		_joining = false
 		_refresh_connection_ui()
 		toast_requested.emit(str(res.get("error", "快速开局失败")), true)
 		return
-	var data: Dictionary = res.get("data", {})
-	GameState.set_session(
-		str(data.get("roomCode", "")),
-		str(data.get("playerId", "")),
-		str(data.get("reconnectToken", "")),
-		data.get("snapshot", {})
-	)
 	var start := await NetworkClient.request("room:start")
 	_joining = false
 	_refresh_connection_ui()
+	if GameState.room_code != res.data.roomCode or GameState.my_player_id != res.data.playerId:
+		return
 	entered_room.emit(false)
-	AudioManager.play_voice(Characters.DEALER_ID, "welcome", 1.0, true)
+	if not GameState.is_fast(): AudioManager.play_voice(Characters.DEALER_ID, "welcome", 1.0, true)
 	if not start.get("ok", false):
 		toast_requested.emit(str(start.get("error", "发牌失败，请在牌桌重试")), true)
 
@@ -285,7 +280,7 @@ func _start_quick_play(payload: Dictionary) -> void:
 func _on_resume_pressed() -> void:
 	_joining = true
 	_refresh_connection_ui()
-	var res := await NetworkClient.request("room:reconnect", {
+	var res := await NetworkClient.enter_room("room:reconnect", {
 		"roomCode": AppSettings.last_room_code,
 		"reconnectToken": AppSettings.last_reconnect_token,
 	})
@@ -295,17 +290,13 @@ func _on_resume_pressed() -> void:
 		if not NetworkClient.is_ws_connected() or res.get("error","") == "请求超时":
 			toast_requested.emit("连接中断，请稍后重试",true)
 			return
+		if res.get("error","") not in ["房间不存在","房间号不存在或已关闭","重连凭证已失效","房间已关闭"]:
+			toast_requested.emit(str(res.get("error","恢复失败")),true)
+			return
 		AppSettings.clear_session()
 		_refresh_connection_ui()
 		toast_requested.emit("原牌桌已关闭，请重新开桌", true)
 		return
-	var data: Dictionary = res.get("data", {})
-	GameState.set_session(
-		str(data.get("roomCode", "")),
-		str(data.get("playerId", "")),
-		str(data.get("reconnectToken", "")),
-		data.get("snapshot", {})
-	)
 	entered_room.emit(true)
 
 

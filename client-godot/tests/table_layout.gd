@@ -105,14 +105,119 @@ func verify() -> void:
 				if seat._cards[j].face_up:
 					record("card%d-%d"%[i,j],seat._cards[j])
 
+func _mouse_button(point: Vector2, pressed: bool) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = pressed
+	click.position = point
+	get_viewport().push_input(click, true)
+
+
 func tap(point: Vector2) -> void:
-	for pressed in [true, false]:
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.pressed = pressed
-		click.position = point
-		get_viewport().push_input(click, true)
+	_mouse_button(point,true)
+	_mouse_button(point,false)
 	await get_tree().process_frame
+
+
+func verify_runout_row() -> void:
+	await sample(4,"turn",false,2)
+	var s := GameState.snapshot
+	var dock := table._action_dock
+	var row := dock._runout
+	var logs := row.get_child(0) as Button
+	var pools := row.get_child(1) as Button
+	assert(row.is_visible_in_tree() and not dock._options.visible)
+	assert(logs.text == "回合日志" and pools.text == "底池明细")
+	assert(logs.size.y >= 44 and pools.size.y >= 44)
+	var point := pools.get_global_rect().get_center()
+	_mouse_button(point,true)
+	assert(pools.is_pressed())
+	s.pots[0].eligiblePlayerIds = ["0","1"]
+	s.pots[1].eligiblePlayerIds = ["1"]
+	table._on_snapshot_updated(s)
+	_mouse_button(point,false)
+	assert(not table._sheet.visible and not pools.is_pressed())
+	assert(dock._info_lbl.text == "主池 2 人　·　边池 1 人")
+	assert(row.get_child(0) == logs and row.get_child(1) == pools)
+	await tap(point)
+	assert(table._sheet.visible and table._panels.current == "pools")
+	await sample(4,"showdown",false,2)
+	assert(not table._sheet.visible and not row.visible and dock._options.visible)
+	assert(dock._options.get_child(-1).text == "查看结算")
+	pools.pressed.emit()
+	assert(not table._sheet.visible)
+
+	await sample(4,"turn",false,1)
+	s = GameState.snapshot
+	NetworkClient.room_recovering = true
+	NetworkClient.link_changed.emit()
+	table._on_snapshot_updated(s)
+	assert(not row.visible and dock._options.get_child_count() == 0)
+	NetworkClient.confirm_room()
+	assert(not row.visible)
+	table._on_snapshot_updated(s)
+	await get_tree().process_frame
+	await tap(logs.get_global_rect().get_center())
+	assert(table._sheet.visible and table._panels.current == "log")
+	table._sheet.close_sheet(true)
+	_mouse_button(point,true)
+	assert(pools.is_pressed())
+	s.mySeatIndex = null
+	s.seats[3] = null
+	table._on_snapshot_updated(s)
+	_mouse_button(point,false)
+	assert(not table._sheet.visible and not row.visible)
+	var sit := dock._options.get_child(1) as Button
+	assert(sit.text == "选择空位" and not sit.disabled and sit != pools)
+
+
+func verify_layout_reuse() -> void:
+	await sample(4,"waiting",true,0)
+	var s := GameState.snapshot
+	var previous_player_id := GameState.my_player_id
+	var player: Dictionary = s.seats[3]
+	s.seats[2] = null
+	s.seats[3] = null
+	table._status_lbl.text = "第一行"
+	table._on_snapshot_updated(s)
+	var pod := table._seat_pods[3]
+	var sit := pod._empty.get_theme_stylebox("normal")
+	assert(pod._empty.visible and pod._empty.accessibility_name == "入座 4")
+	assert(table._seat_pods[2]._empty.get_theme_stylebox("pressed") == sit)
+	var key := table._layout_key
+	var y := table._status_wrap.position.y
+	s.config.bigBlind = 60
+	table._status_lbl.text = "第一行\n第二行"
+	table._on_snapshot_updated(s)
+	assert(is_same(key,table._layout_key) and pod._empty.get_theme_stylebox("normal") == sit)
+	assert(table._compact_blinds.text == "盲注 10/60")
+	assert(is_equal_approx(table._status_wrap.position.y,y-26))
+	table._status_lbl.text = ""
+
+	GameState.my_player_id = "0"
+	s.hostId = "0"
+	s.mySeatIndex = 0
+	table._on_snapshot_updated(s)
+	var hero := table._seat_pods[0].position
+	assert(hero.x == 213 and table._seat_pods[0]._is_hero)
+	assert(pod._empty.visible and pod._empty.accessibility_name == "添加机器人 4")
+	assert(pod._empty.get_theme_stylebox("normal") != sit)
+	s.mySeatIndex = 1
+	var host: Dictionary = s.seats[0]
+	s.seats[0] = s.seats[1]
+	s.seats[1] = host
+	s.seats[0].seatIndex = 0
+	s.seats[1].seatIndex = 1
+	s.seats[3] = player
+	table._on_snapshot_updated(s)
+	assert(table._seat_pods[1].position == hero and table._seat_pods[0].position != hero)
+	assert(not pod._empty.visible and pod._seat_data.id == player.id)
+	GameState.my_player_id = previous_player_id
+	s.mySeatIndex = null
+	s.seats[3] = null
+	table._on_snapshot_updated(s)
+	assert(table._seat_pods[0].position.x == 188)
+	assert(pod._empty.visible and pod._empty.get_theme_stylebox("normal") == sit)
 
 
 func _ready() -> void:
@@ -185,6 +290,7 @@ func _ready() -> void:
 	table._pot_button.pressed.emit()
 	await sample(9,"showdown",false,3)
 	assert(not table._sheet.visible)
+	await verify_runout_row()
 	table.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	for viewport in [Vector2(430,932),Vector2(430,1050),Vector2(700,932)]:
 		table.size = viewport
@@ -199,5 +305,6 @@ func _ready() -> void:
 					scenario = str([viewport,n,street,watching])
 					await sample(n,street,watching,0 if street=="waiting" else n)
 					verify()
+	await verify_layout_reuse()
 	print("Layout tests: ",failures," failures")
 	get_tree().quit(int(failures>0))

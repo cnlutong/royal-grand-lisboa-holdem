@@ -260,16 +260,65 @@ impl BotStylePick {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BotStyleSource {
+    #[default]
+    Random,
+    Manual,
+    Character,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BotProfile {
     pub level: BotLevel,
     pub style: BotStyleId,
+    #[serde(default)]
+    pub style_source: BotStyleSource,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PaceMode {
+    #[default]
+    Normal,
+    Fast,
+}
+
+impl PaceMode {
+    pub fn presentation_ms(self, critical: bool) -> u64 {
+        let (ordinary, big) = match self {
+            Self::Normal => (2000, 3000),
+            Self::Fast if cfg!(feature = "pace-trial-b") => (1500, 2100),
+            Self::Fast => (1200, 1800),
+        };
+        if critical {
+            big
+        } else {
+            ordinary
+        }
+    }
+}
+
+/// Actual voice cue, independent of how the action was entered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PresentationCue {
+    Fold,
+    Check,
+    Call,
+    Bet,
+    Raise,
+    Reraise,
+    Allin,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RoomConfig {
+    #[serde(default)]
+    pub pace_mode: PaceMode,
     pub max_players: usize,
     pub initial_chips: i64,
     pub small_blind: i64,
@@ -287,6 +336,7 @@ fn default_next_hand_seconds() -> u64 {
 impl Default for RoomConfig {
     fn default() -> Self {
         Self {
+            pace_mode: PaceMode::Normal,
             max_players: 9,
             initial_chips: 2000,
             small_blind: 10,
@@ -407,6 +457,8 @@ pub struct RoomSnapshot {
     pub presenting_seat: Option<usize>,
     #[serde(default)]
     pub presentation_duration_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub presentation_cue: Option<PresentationCue>,
     pub acting_seat: Option<usize>,
     #[serde(default)]
     pub turn_id: u64,
@@ -460,6 +512,8 @@ pub struct CreateRoomPayload {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JoinRoomPayload {
+    #[serde(default)]
+    pub expected_pace_mode: Option<PaceMode>,
     #[serde(default, skip_serializing)]
     pub password: Option<String>,
     pub room_code: String,

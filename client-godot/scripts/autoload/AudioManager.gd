@@ -4,6 +4,14 @@ extends Node
 ## and preloaded table effects on a separate bus.
 
 const VOICES_BASE := "res://assets/voices/"
+const FastLines = preload("res://scripts/fx/FastLines.gd")
+# Per-bank EBU R128 medians in the reviewed set are -24, -20 and -13.7 LUFS.
+# Match at playback only. Player settings and the normal mix stay independent.
+const FAST_TRIM_DB := {5: -4.0, 6: -4.0, Characters.DEALER_ID: -10.0}
+var fast_diagnostics := {}
+var sfx_starts := 0
+var _fast_fade: Tween
+var _fast_last := {}
 
 signal voice_finished(char_id: int, cue: String)
 
@@ -145,6 +153,23 @@ func set_voice_volume(dealer: bool, percent: int) -> void:
 
 
 func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool = true, variant: int = -1, gain_db: float = 0.0, start_sec: float = 0.0) -> float:
+	if GameState.is_fast(): return 0
+	return _play_voice(char_id, cue, chance, interrupt, variant, gain_db, start_sec)
+
+
+func dealer_line_path(cue: String, variant: int) -> String:
+	var cues: Dictionary = _manifest.get("chars",{}).get(str(Characters.DEALER_ID),{})
+	var lines: Array = cues.get(cue,[])
+	if variant < 0 or variant >= lines.size(): return ""
+	return VOICES_BASE + str(lines[variant].get("f",""))
+
+
+func play_dealer_take(cue: String, variant: int, prepared: Dictionary) -> void:
+	if not GameState.is_fast():
+		_play_voice(Characters.DEALER_ID,cue,1.0,false,variant,0.0,0.0,prepared)
+
+
+func _play_voice(char_id: int, cue: String, chance: float, interrupt: bool, variant: int, gain_db: float, start_sec: float, prepared: Dictionary = {}) -> float:
 	var volume := voice_volume(char_id == Characters.DEALER_ID)
 	if AppSettings.muted or not AppSettings.voice_enabled or volume == 0:
 		return 0.0
@@ -167,7 +192,7 @@ func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool 
 	var clip: Dictionary = clips[chosen]
 	var rel_file := str(clip.get("f", ""))
 	var full_path := VOICES_BASE + rel_file
-	if not ResourceLoader.exists(full_path):
+	if not prepared.has(full_path) and not ResourceLoader.exists(full_path):
 		return 0.0
 
 	if _voice_player == null or not is_instance_valid(_voice_player):
@@ -184,11 +209,15 @@ func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool 
 		_current_voice_cue = ""
 		current_voice_text = ""
 
-	var stream: AudioStream = load(full_path)
+	var stream: AudioStream = prepared[full_path] if prepared.has(full_path) else load(full_path)
 	if stream == null:
 		return 0.0
-	_last_variant[key] = chosen
-	_last_played_ms[key] = Time.get_ticks_msec()
+	if GameState.is_fast():
+		# Independent history keeps normal lip-sync cooldowns unchanged.
+		_fast_last[key] = chosen
+	else:
+		_last_variant[key] = chosen
+		_last_played_ms[key] = Time.get_ticks_msec()
 	_voice_player.pitch_scale = 1.0
 	_current_voice_char = char_id
 	_current_voice_cue = cue
@@ -200,6 +229,84 @@ func play_voice(char_id: int, cue: String, chance: float = 1.0, interrupt: bool 
 	var manifest_dur := float(clip.get("d", 1.2))
 	var stream_dur := stream.get_length()
 	return maxf(0.0, (maxf(manifest_dur, stream_dur) if stream_dur > 0.05 else manifest_dur) - start_sec)
+
+
+# Counts only. Never retain player IDs, table codes, or voice chat in diagnostics.
+func fast_event(reason: String) -> void:
+	fast_diagnostics[reason] = int(fast_diagnostics.get(reason, 0)) + 1
+
+
+func _fast_variant(id: int, cue: String) -> int:
+	var clips: Array = _manifest.get("chars", {}).get(str(id), {}).get(cue, [])
+	if id == Characters.DEALER_ID:
+		var idx: int = FastLines.DEALER.get(cue, -1)
+		if idx < 0 or idx >= clips.size() or clips[idx].get("f") != "99/%s-%d.wav" % [cue,idx]:
+			return -1
+		return idx
+	if id < 0 or id >= FastLines.TAKES.size(): return -1
+	var allowed: Array = FastLines.TAKES[id].get(cue, [])
+	var last: int = _fast_last.get("%d|%s" % [id, cue], -1)
+	for i in clips.size():
+		if i != last and clips[i].get("id") in allowed:
+			return i
+	return -1
+
+
+func fast_action_key(snap: Dictionary) -> String:
+	if snap.get("presentingSeat") == null: return ""
+	var index := int(snap.presentingSeat)
+	var seats: Array = snap.get("seats", [])
+	if index < 0 or index >= seats.size() or not seats[index] is Dictionary: return ""
+	var seat: Dictionary = seats[index]
+	return "%s/%s/%s/%s/%s/%s" % [snap.get("roomCode"), snap.get("handNumber"),
+		snap.get("turnId"), index, seat.get("id"), seat.get("characterId")]
+
+
+func fast_line(id: int, cue: String) -> void:
+	if not GameState.is_fast() or GameState.restoring_snapshot or NetworkClient.room_recovering:
+		fast_event("late")
+		return
+	var dealer := id == Characters.DEALER_ID
+	if AppSettings.muted or not AppSettings.voice_enabled or voice_volume(dealer) == 0:
+		fast_event("muted")
+		return
+	# Street and settlement lines are optional. Never queue a dealer announcement.
+	if dealer and (is_voice_playing() or _fast_fade != null):
+		fast_event("busy")
+		return
+	var variant := _fast_variant(id, cue)
+	if variant < 0:
+		fast_event("missing")
+		return
+	if _fast_fade:
+		_fast_fade.kill()
+		_fast_fade = null
+		fast_event("late")
+	if not is_voice_playing():
+		_start_fast(id, cue, variant)
+		return
+	# A fresh action replaces a delayed previous line on the one game voice bus.
+	# Fade only on collision, then recheck the presentation before starting.
+	fast_event("preempted")
+	var action_key := fast_action_key(GameState.snapshot)
+	_fast_fade = create_tween()
+	_fast_fade.tween_property(_voice_player, "volume_db", -60.0, .025)
+	_fast_fade.tween_callback(func():
+		_fast_fade = null
+		stop_all_voices()
+		if not GameState.is_fast() or NetworkClient.room_recovering or action_key != fast_action_key(GameState.snapshot):
+			fast_event("late")
+			return
+		_start_fast(id, cue, variant)
+	)
+
+
+func _start_fast(id: int, cue: String, variant: int) -> void:
+	if AppSettings.muted or not AppSettings.voice_enabled or voice_volume(id == Characters.DEALER_ID) == 0:
+		fast_event("muted")
+		return
+	var seconds := _play_voice(id, cue, 1, true, variant, FAST_TRIM_DB.get(id, 0.0), 0)
+	fast_event("played" if seconds > 0 else "missing")
 
 
 func _next_shuffled_variant(key: String, count: int) -> int:
@@ -246,6 +353,9 @@ func bark(char_id: int, cue: String, chance: float = 0.65, interrupt: bool = tru
 
 
 func stop_all_voices() -> void:
+	if _fast_fade:
+		_fast_fade.kill()
+		_fast_fade = null
 	if _voice_player != null and is_instance_valid(_voice_player):
 		_voice_player.stop()
 	_current_voice_char = -1
@@ -254,7 +364,7 @@ func stop_all_voices() -> void:
 
 
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
-	if AppSettings.muted:
+	if AppSettings.muted or GameState.is_fast():
 		return
 	var bank: Array = _sfx_cache.get(sfx_name, [])
 	if bank.is_empty():
@@ -273,12 +383,13 @@ func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> v
 	player.volume_db = volume_db
 	player.pitch_scale = pitch * UI_PITCH[index] if tone else pitch
 	player.play()
+	if OS.is_debug_build(): sfx_starts += 1
 
 
 var _wager_layers: Tween
 
 func play_wager(cue: String, paid: int) -> void:
-	if AppSettings.muted: return
+	if AppSettings.muted or GameState.is_fast(): return
 	play_sfx(cue)
 	if paid <= 0: return
 	if _wager_layers: _wager_layers.kill()
@@ -291,6 +402,12 @@ func play_wager(cue: String, paid: int) -> void:
 	if heavy:
 		_wager_layers.tween_interval(.06)
 		_wager_layers.tween_callback(play_sfx.bind("chip",-7.0,1.09))
+
+func is_sfx_playing() -> bool:
+	for player in _sfx_pool:
+		if player.playing: return true
+	return false
+
 
 func stop_sfx() -> void:
 	if _wager_layers: _wager_layers.kill()

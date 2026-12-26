@@ -182,5 +182,8 @@ static func fit_label(node: Label, width: float, preferred: int, smallest: int =
 	while px > smallest and measured > width:
 		px -= 1
 		measured = font.get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
-	node.add_theme_font_size_override("font_size",px)
+	# Keep measuring even hidden labels. Reapplying an identical override
+	# invalidates layout for every player on every public snapshot.
+	if not node.has_theme_font_size_override("font_size") or node.get_theme_font_size("font_size") != px:
+		node.add_theme_font_size_override("font_size",px)
 	return measured

@@ -38,7 +38,7 @@ func before_create(actor: int) -> bool:
 
 func play(actor: int, arrive: bool, creating := false) -> bool:
 	stop()
-	if not AppSettings.high_fx_quality or not CinemaCast.has_actor(actor): return false
+	if not GameState.table_motion_enabled() or not CinemaCast.has_actor(actor): return false
 	if arrive and not creating and GameState.is_my_turn(): return false
 	var path := CinemaCast.asset(actor, "room_in.ogv" if arrive else "room_out.ogv")
 	if not Video.has_clip(path): return false
@@ -72,7 +72,8 @@ func stop(proceed := false) -> void:
 	hide()
 	set_process(false)
 	entering = false
-	movie.stop()
+	# Native Theora stops and rewinds inside set_stream().
+	if not (movie is VideoStreamPlayer and OS.has_feature("macos")): movie.stop()
 	movie.stream = null
 	if waiting: entry_finished.emit(proceed)
 
@@ -86,7 +87,7 @@ func _process(delta: float) -> void:
 	if elapsed >= LENGTH:
 		_finish()
 		return
-	if (entering and not _before_create and GameState.is_my_turn()) or not AppSettings.high_fx_quality:
+	if (entering and not _before_create and GameState.is_my_turn()) or not GameState.table_motion_enabled():
 		skip()
 		return
 	if not _before_create: modulate.a = smoothstep(0.0, .15, LENGTH - elapsed)

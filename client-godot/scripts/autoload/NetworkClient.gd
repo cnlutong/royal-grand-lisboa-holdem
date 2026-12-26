@@ -7,6 +7,19 @@ extends Node
 ## - Optional LAN UDP discovery (listens on port 41234 for self-hosted Rust servers)
 
 signal socket_closing
+signal link_changed
+signal capabilities_changed
+
+const FEATURES := ["fastPaceV1", "characterStyleV1"]
+var room_recovering := false
+var slow_network := false
+var _slow_samples := 0
+var _good_samples := 0
+var _pings: Array[int] = []
+var _show_recovered_entry := false
+var _capabilities: Array = []
+var _list_revision := 0
+var _connection_id := 0
 signal signed_out
 signal restoring_login(active: bool)
 signal login_restored
@@ -51,6 +64,50 @@ func _ready() -> void:
 		start_lan_discovery()
 
 
+func supports(feature: String) -> bool:
+	return feature in _capabilities
+
+
+func connection_id() -> int:
+	return _connection_id
+
+
+func _learn_features(data: Dictionary) -> void:
+	var offered: Variant = data.get("capabilities")
+	var known := FEATURES.filter(func(item): return offered is Array and offered.has(item))
+	if known != _capabilities:
+		_capabilities = known
+		capabilities_changed.emit()
+
+
+func _invalidate_link() -> void:
+	_connection_id += 1
+	_list_revision += 1
+	_learn_features({})
+	_pings.clear()
+	_good_samples = 0
+	_slow_samples = 0
+	slow_network = false
+	room_recovering = not GameState.room_code.is_empty()
+	GameState.preview_entry(false)
+	link_changed.emit()
+
+
+func confirm_room() -> void:
+	if room_recovering:
+		room_recovering = false
+		link_changed.emit()
+
+
+func _record_rtt(ms: int) -> void:
+	if ms < 0: return
+	_slow_samples = _slow_samples + 1 if ms >= 350 else 0
+	_good_samples = _good_samples + 1 if ms < 250 else 0
+	if (_slow_samples >= 2 and not slow_network) or (_good_samples >= 2 and slow_network):
+		slow_network = not slow_network
+		link_changed.emit()
+
+
 func _notification(what: int) -> void:
 	# Handle Android / iOS foreground resume cleanly
 	if what == NOTIFICATION_APPLICATION_RESUMED:
@@ -83,6 +140,7 @@ func connect_to(url: String) -> void:
 
 
 func disconnect_from_server() -> void:
+	_invalidate_link()
 	socket_closing.emit()
 	_want_connected = false
 	_reconnecting = false
@@ -93,6 +151,7 @@ func disconnect_from_server() -> void:
 
 
 func _open_socket() -> void:
+	_invalidate_link()
 	socket_closing.emit()
 	_restoring = false
 	_reconnecting = false
@@ -144,7 +203,10 @@ func _process(delta: float) -> void:
 		_ping_timer += delta
 		if _ping_timer >= PING_INTERVAL_SEC:
 			_ping_timer = 0.0
-			var ping := {"type":"ping", "ts":Time.get_ticks_msec()}
+			var ts := Time.get_ticks_msec()
+			_pings.append(ts)
+			if _pings.size() > 3: _pings.pop_front()
+			var ping := {"type":"ping", "ts":ts}
 			if not _restoring and not GameState.room_code.is_empty() and GameState.snapshot.has("stateVersion"):
 				ping["payload"] = {"stateVersion":int(GameState.snapshot.stateVersion)}
 			_send_raw(ping)
@@ -153,6 +215,7 @@ func _process(delta: float) -> void:
 			_ws.close()
 			_state = WebSocketPeer.STATE_CLOSED
 			_fail_all_pending("服务器心跳超时")
+			_invalidate_link()
 			disconnected_from_server.emit("心跳超时，正在重连...")
 			_schedule_reconnect("心跳超时")
 			return
@@ -163,6 +226,7 @@ func _process(delta: float) -> void:
 		var was_open := (_state == WebSocketPeer.STATE_OPEN)
 		_state = WebSocketPeer.STATE_CLOSED
 		_fail_all_pending("连接已断开")
+		_invalidate_link()
 		disconnected_from_server.emit("连接断开" if was_open else "无法连接到服务器")
 		if _want_connected:
 			_schedule_reconnect("连接中断")
@@ -206,6 +270,7 @@ func _write_login(path: String, value: String) -> bool:
 
 
 func set_account(data: Dictionary) -> void:
+	var signed_in: bool = account.is_empty() or account.get("accountId") != data.get("accountId")
 	if data.has("token"):
 		_token = str(data.token)
 		if _write_login(_login_path(), _token) and FileAccess.file_exists(_login_path()+".pending"):
@@ -214,6 +279,8 @@ func set_account(data: Dictionary) -> void:
 		return
 	account = data.duplicate()
 	account.erase("token")
+	if signed_in:
+		_probe_room_features.call_deferred()
 	var owner := AppSettings.server_url + "|" + str(account["accountId"])
 	if owner != AppSettings.session_owner:
 		AppSettings.clear_session()
@@ -225,8 +292,15 @@ func set_account(data: Dictionary) -> void:
 	AppSettings.save_settings()
 
 
+func _probe_room_features() -> void:
+	if not account.is_empty() and is_ws_connected() and not _restoring:
+		await request("room:list")
+
+
 func _clear_account(forget := true) -> void:
+	_invalidate_link()
 	_pending_entry = ""
+	_show_recovered_entry = false
 	_restoring = false
 	if forget:
 		for path in [_login_path(), _login_path() + ".tmp", _login_path()+".pending", _login_path()+".pending.tmp"]:
@@ -251,7 +325,7 @@ func logout() -> Dictionary:
 
 
 func can_request_voice() -> bool:
-	return is_ws_connected() and not _restoring
+	return is_ws_connected() and not _restoring and not room_recovering
 
 
 func is_restoring_login() -> bool:
@@ -293,6 +367,7 @@ func _restore_account() -> void:
 				login_restored.emit()
 			else:
 				await _try_auto_rejoin_if_needed()
+				_probe_room_features.call_deferred()
 		elif res.get("error", "") == "请重新登录":
 			_clear_account()
 		else:
@@ -368,9 +443,13 @@ func _rejoin_async() -> void:
 	if bool(res.get("ok", false)):
 		var data: Dictionary = res["data"]
 		GameState.set_session(code, str(data["playerId"]), str(data["reconnectToken"]), data["snapshot"])
+		if _show_recovered_entry:
+			_show_recovered_entry = false
+			room_entry_recovered.emit()
 	elif res.get("error", "") not in ["房间不存在","房间号不存在或已关闭","重连凭证已失效","房间已关闭"]:
 		_ws.close()
 	else:
+		_show_recovered_entry = false
 		GameState.clear_room()
 		room_restore_failed.emit(str(res.get("error", "原牌桌已关闭")))
 
@@ -388,12 +467,31 @@ func request(msg_type: String, payload: Dictionary = {}) -> Dictionary:
 	if _restoring and msg_type not in ["auth:prepareResume","auth:resume","room:reconnect","room:recoverEntry"]:
 		return {"ok":false,"error":"正在恢复连接，请稍候"}
 	var socket := _ws
+	var connection := _connection_id
+	var session := GameState.session_id
+	var submitted := GameState.turn_key(GameState.snapshot) if msg_type == "game:action" else ""
 	var entering := msg_type in ["room:create","room:join","room:reconnect","room:recoverEntry"]
 	if entering and _enter_request != 0:
 		return {"ok":false,"error":"正在进入牌桌，请稍候"}
+	if msg_type in ["game:action","room:buyChips"] and room_recovering:
+		return {"ok":false,"error":"正在重连，牌局仍在继续"}
 	var new_entry := msg_type in ["room:create","room:join"]
-	if new_entry:
+	if new_entry and not _pending_entry.is_empty():
+		return {"ok":false,"error":"正在确认上一次入桌"}
+	if msg_type == "room:create":
+		if payload.get("config",{}).get("paceMode") == "fast" and not supports("fastPaceV1"):
+			return {"ok":false,"error":"当前服务器暂不支持极速"}
+		if payload.get("botStyle") == "character" and not supports("characterStyleV1"):
+			return {"ok":false,"error":"当前服务器暂不支持角色牌风"}
+	if msg_type in ["room:addBot","room:configureBot"] and payload.get("style") == "character" and not supports("characterStyleV1"):
+		return {"ok":false,"error":"当前服务器暂不支持角色牌风"}
+	if entering or msg_type in ["room:addBot","room:configureBot"]:
 		payload = payload.duplicate()
+		payload["capabilities"] = FEATURES
+	if msg_type == "room:list":
+		_list_revision += 1
+	var revision := _list_revision
+	if new_entry:
 		payload["entryKey"] = Crypto.new().generate_random_bytes(32).hex_encode()
 	_req_seq += 1
 	var req_id := _req_seq
@@ -421,6 +519,10 @@ func request(msg_type: String, payload: Dictionary = {}) -> Dictionary:
 	while not bool(entry["done"]):
 		await get_tree().process_frame
 
+	if connection != _connection_id or socket != _ws:
+		return {"ok":false,"error":"连接已变化，请等待恢复"}
+	if msg_type == "room:list" and revision == _list_revision and entry.result.get("ok",false):
+		_learn_features(entry.result.data)
 	if new_entry and entry.result.has("reqId") and _pending_entry == payload.entryKey:
 		_pending_entry = ""
 	if entering and _enter_request == req_id:
@@ -428,18 +530,57 @@ func request(msg_type: String, payload: Dictionary = {}) -> Dictionary:
 		var result: Dictionary = entry.result
 		if result.get("ok",false):
 			var data: Dictionary = result.data
-			if _enter_snapshot.get("roomCode") == data.roomCode and _enter_snapshot.get("myPlayerId") == data.playerId:
+			if _enter_snapshot.get("roomCode") == data.roomCode and _enter_snapshot.get("myPlayerId") == data.playerId \
+					and int(_enter_snapshot.get("stateVersion",0)) >= int(data.snapshot.get("stateVersion",0)):
 				data.snapshot = _enter_snapshot
 		_enter_snapshot = {}
-	if entry.result.get("error","") == "请求超时" and socket == _ws and is_ws_connected():
+	if entry.result.get("error","") == "请求超时" and session == GameState.session_id and is_ws_connected():
+		# A pushed presentation or later turn has already resolved this action.
+		# Disconnecting here would interrupt the player's next decision.
+		if msg_type == "game:action" and (not GameState.is_my_turn() or submitted != GameState.turn_key(GameState.snapshot)):
+			return entry.result
 		if msg_type == "room:leave":
 			# Check the binding instead of replaying an uncertain leave in the next hand.
 			var probe := await request("room:current")
 			if socket == _ws and probe.get("ok",false) and probe.data.get("roomCode") == null:
 				return {"ok":true}
-		if socket == _ws and msg_type in ["room:leave","room:buyChips","room:sit","room:stand","game:action","room:start"]:
+		if socket == _ws and connection == _connection_id and session == GameState.session_id and msg_type in ["room:leave","room:buyChips","room:sit","room:stand","game:action","room:start"]:
 			_ws.close()
 	return entry["result"]
+
+
+# Success binds this socket. A mismatched reply must never trigger a
+# second buy-in, nor should quick play go on to send room:start.
+func enter_room(kind: String, payload: Dictionary) -> Dictionary:
+	var expected: String = payload.get("expectedPaceMode",payload.get("config",{}).get("paceMode",""))
+	if expected == "fast" and not GameState.is_fast():
+		GameState.preview_entry(true)
+	var connection := _connection_id
+	var result := await request(kind,payload)
+	if connection != _connection_id:
+		return {"ok":false,"error":"连接已变化，请等待恢复"}
+	if not result.get("ok",false):
+		GameState.preview_entry(false)
+		return result
+	var data: Dictionary = result.data
+	var actual: String = data.snapshot.get("config",{}).get("paceMode","normal")
+	GameState.set_session(data.roomCode,data.playerId,data.reconnectToken,data.snapshot)
+	if not expected.is_empty() and expected != actual:
+		_show_recovered_entry = true
+		var probe := await request("room:current")
+		if connection == _connection_id and GameState.room_code == data.roomCode:
+			if probe.get("ok",false) and probe.data.get("roomCode") == data.roomCode:
+				_show_recovered_entry = false
+				room_entry_recovered.emit()
+			elif probe.get("ok",false) and probe.data.get("roomCode") == null:
+				_show_recovered_entry = false
+				GameState.clear_room()
+			else:
+				room_recovering = true
+				link_changed.emit()
+				_ws.close()
+		return {"ok":false,"error":"确认的节奏与服务器不一致，已停止自动开局"}
+	return result
 
 
 func _handle_text_message(txt: String) -> void:
@@ -460,8 +601,17 @@ func _handle_text_message(txt: String) -> void:
 
 	var t := str(msg.get("type", ""))
 	if t == "pong":
+		# A reply may be more than one heartbeat interval behind.
+		if typeof(msg.get("ts")) in [TYPE_FLOAT, TYPE_INT]:
+			var ts := int(msg.ts)
+			if ts in _pings:
+				_pings.erase(ts)
+				_record_rtt(_last_rx_ms - ts)
 		return
 	if t == "room:replaced":
+		_invalidate_link()
+		_fail_all_pending("牌桌已在另一连接恢复")
+		_show_recovered_entry = false
 		_pending_entry = ""
 		GameState.clear_room()
 		_ws.close()
@@ -471,7 +621,8 @@ func _handle_text_message(txt: String) -> void:
 		var snap: Variant = msg.get("payload", {})
 		if snap is Dictionary:
 			if _enter_request != 0:
-				_enter_snapshot = snap
+				if snap.get("roomCode") != _enter_snapshot.get("roomCode") or int(snap.get("stateVersion",0)) >= int(_enter_snapshot.get("stateVersion",0)):
+					_enter_snapshot = snap
 			elif not GameState.room_code.is_empty() and snap.get("roomCode") == GameState.room_code and snap.get("myPlayerId") == GameState.my_player_id:
 				if snap.has("stateVersion") and int(snap.stateVersion) <= int(GameState.snapshot.get("stateVersion",-1)):
 					return
@@ -537,6 +688,7 @@ func delete_account(password: String) -> Dictionary:
 	var owner := AppSettings.session_owner
 	var result := await request("auth:delete", {"password": password})
 	if result.get("ok", false):
+		GameState.flush_results()
 		var history := ConfigFile.new()
 		if history.load(GameState.RESULTS_PATH) == OK and history.has_section(owner):
 			history.erase_section(owner)

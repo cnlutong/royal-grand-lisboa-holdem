@@ -3,9 +3,8 @@ extends Control
 ## Root scene orchestrator:
 ## - True edge-to-edge fullscreen Macau backgrounds with per-view safe-area inset propagation
 ## - Dedicated CanvasLayer stack:
-##   layer 0  : LobbyView / TableView
+##   layer 0  : LobbyView / TableView / TableMotion
 ##   layer 40 : Shared global BottomSheet (always above seats, never overlapped!)
-##   layer 35 : TableMotion (chips, cards and reveals)
 ##   layer 80 : Floating Toast notification banner
 
 var _last_back_ms := -300
@@ -31,6 +30,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_tree()
+	GameState.fast_entry_started.connect(_prepare_fast_entry)
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	if NetworkClient.account.is_empty():
@@ -167,12 +167,10 @@ func _build_tree() -> void:
 		view.visibility_changed.connect(_sync_navigation)
 	_sync_navigation()
 
-	# Layer 35: Table motion below dialogs
-	var tfx_layer := CanvasLayer.new()
-	tfx_layer.layer = 35
-	add_child(tfx_layer)
+	# Keep the same screen coordinates as the table. A separate CanvasLayer
+	# would put flying chips above the price and the decision clock.
 	_table_fx = TableMotion.new()
-	tfx_layer.add_child(_table_fx)
+	add_child(_table_fx)
 
 	_director = FxDirector.new()
 	add_child(_director)
@@ -322,12 +320,25 @@ func _show_lobby() -> void:
 
 
 func _leave_table(actor: int) -> void:
+	var fast := GameState.left_fast
 	_show_home(false)
+	if fast: return
 	if _home.visible and not _transition.play(actor, false) and AppSettings.high_fx_quality:
 		_home._showcase.introduce()
 
 
-func _before_create(actor: int) -> bool:
+func _prepare_fast_entry() -> void:
+	_transition.stop()
+	CinemaCast.cancel()
+	AudioManager.stop_sfx()
+	AudioManager.stop_all_voices()
+	_table_fx.clear()
+
+
+func _before_create(actor: int, mode := "normal") -> bool:
+	if mode == "fast":
+		GameState.preview_entry(true)
+		return true
 	CinemaCast.cancel()
 	AudioManager.stop_all_voices()
 	if actor >= 0: AudioManager.play_voice(actor, "sit", 1.0, false)
@@ -335,10 +346,10 @@ func _before_create(actor: int) -> bool:
 
 
 func _show_table(animate := true) -> void:
-	animate = animate and not _table.visible
+	animate = animate and not _table.visible and not GameState.is_fast()
 	_transition.stop()
 	CinemaCast.cancel()
-	AudioManager.stop_all_voices()
+	if not GameState.is_fast(): AudioManager.stop_all_voices()
 	_sheet.close_sheet(true)
 	_home.visible = false
 	_lobby.visible = false

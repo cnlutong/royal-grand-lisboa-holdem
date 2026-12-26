@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Style := preload("res://scripts/ui/Lounge.gd")
+const Pace := preload("res://scripts/ui/PaceChoice.gd")
 const Page := preload("res://scripts/ui/CinemaPage.gd")
 
 static func password_field(hint: String) -> LineEdit:
@@ -16,6 +17,8 @@ static func password_field(hint: String) -> LineEdit:
 
 static func create(page: Page, lobby: Control) -> void:
 	var body := page.body
+	var pace := Pace.new(lobby._cfg_pace)
+	body.add_child(pace)
 	var password := password_field("房间密码（选填，最多 32 字）")
 	body.add_child(password)
 	page.note("所有人都能看到房间，设置密码后凭密码加入")
@@ -64,16 +67,23 @@ static func create(page: Page, lobby: Control) -> void:
 	for i in lobby.SEAT_OPTS.size():
 		seats.get_child(i+1).pressed.connect(limit)
 	limit.call()
-	for data in [Characters.BOT_LEVELS,Characters.BOT_STYLES]:
-		var level: bool = data == Characters.BOT_LEVELS
-		if not level:
-			body.add_child(Style.label("风格",15))
-		var ids: Array = data.map(func(v): return v.id)
-		Style.options(body,"水平" if level else "",data.map(func(v): return v.label),ids.find(lobby._cfg_bot_level if level else lobby._cfg_bot_style),func(i):
-			if level:
-				lobby._cfg_bot_level = ids[i]
-			else:
-				lobby._cfg_bot_style = ids[i])
+	var levels := Characters.BOT_LEVELS
+	var ids := levels.map(func(v):return v.id)
+	var level := Style.options(body,"水平",levels.map(func(v):return v.label),ids.find(lobby._cfg_bot_level),
+		func(i): lobby._cfg_bot_level = ids[i])
+	var title := Style.label("风格",15)
+	body.add_child(title)
+	var styles := preload("res://scripts/ui/BotStyleChoice.gd").new(body,lobby._cfg_bot_style)
+	styles.selected.connect(func(id): lobby._cfg_bot_style = id)
+	var show_bots := func():
+		level.visible = lobby._cfg_bots > 0
+		title.visible = level.visible
+		styles.visible = level.visible
+		styles.refresh()
+	for row in [bots,seats]:
+		for button in row.get_children():
+			if button is Button: button.pressed.connect(show_bots)
+	show_bots.call()
 	var advanced := Style.button("高级设置","swap",Callable(),15,Style.IVORY)
 	advanced.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	advanced.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -81,7 +91,14 @@ static func create(page: Page, lobby: Control) -> void:
 	var timer := Style.options(body,"思考时间",["不限","20秒","30秒","45秒","60秒"],lobby.TIMER_OPTS.find(lobby._cfg_timer),func(i): lobby._cfg_timer = lobby.TIMER_OPTS[i])
 	var intervals: Array = lobby.INTERVAL_OPTS
 	var interval := Style.options(body, "局间间隔", intervals.map(func(seconds): return "%d秒" % seconds),
-		intervals.find(lobby._cfg_interval), func(i): lobby._cfg_interval = intervals[i])
+		intervals.find(lobby._cfg_interval), func(i):
+			lobby._interval_manual = true
+			lobby._cfg_interval = intervals[i])
+	pace.selected.connect(func(mode):
+		lobby._cfg_pace = mode
+		if not lobby._interval_manual:
+			lobby._cfg_interval = 3 if mode == "fast" else 5
+			interval.get_child(intervals.find(lobby._cfg_interval)+1).button_pressed = true)
 	timer.hide()
 	interval.hide()
 	advanced.pressed.connect(func():
@@ -116,7 +133,7 @@ static func join(page: Page, lobby: Control) -> void:
 	var mode := page.note("",Style.GOLD,16)
 	var detail := page.note("")
 	page.gap(14)
-	var state := {"code":"","revision":0,"busy":false}
+	var state := {"code":"","revision":0,"busy":false,"pace":"","connection":-1,"quote":{}}
 	var password := password_field("请输入房间密码")
 	password.hide()
 	body.add_child(password)
@@ -135,6 +152,8 @@ static func join(page: Page, lobby: Control) -> void:
 			return
 		password.clear()
 		password.hide()
+		state.pace = ""
+		state.connection = NetworkClient.connection_id()
 		state.code = code
 		state.revision += 1
 		var revision: int = state.revision
@@ -155,16 +174,41 @@ static func join(page: Page, lobby: Control) -> void:
 			detail.text = "请核对房号，删除末位后可重新输入"
 			return
 		var data: Dictionary = result.data
-		mode.text = "练习桌" if data.practice else "真人桌　·　入座买入 %s 刀乐" % Style.amount(int(data.initialChips))
-		detail.text = "不影响刀乐余额" if data.practice else "离座时剩余筹码转回刀乐余额"
+		if data.get("roomCode") != state.code or state.connection != NetworkClient.connection_id():
+			mode.text = "连接已变化，请重新确认"
+			return
+		state.quote = data
+		state.pace = data.get("paceMode","normal")
+		if state.pace not in Pace.MODES:
+			mode.text = "请更新后加入此桌"
+			return
+		var cost := Style.amount(int(data.initialChips))
+		mode.text = "%s · %s桌" % [Pace.title(state.pace),"练习" if data.practice else "真人"]
+		detail.text = ("%s 筹码，不影响刀乐余额" if data.practice else "入座买入 %s 刀乐") % cost
+		detail.text += " · 需密码" if data.get("hasPassword",false) else " · 无需密码"
 		if code == AppSettings.last_room_code and not AppSettings.last_reconnect_token.is_empty():
-			mode.text = "返回原桌"
-			detail.text = "不重复买入"
+			mode.text += " · 返回原桌"
+			detail.text = "凭原席位返回 · 不重复买入"
 		elif data.get("hasPassword",false):
 			password.show()
 		enter.disabled = false
 		enter.modulate.a = 1
 		page.scroll.ensure_control_visible.call_deferred(enter)
+	var invalidate := func():
+		if not is_instance_valid(page): return
+		state.revision += 1
+		state.pace = ""
+		password.clear()
+		password.hide()
+		enter.disabled = true
+		enter.modulate.a = .5
+		mode.text = "连接已变化，请重新确认房间"
+		detail.text = ""
+	NetworkClient.socket_closing.connect(invalidate)
+	NetworkClient.disconnected_from_server.connect(invalidate.unbind(1))
+	page.tree_exiting.connect(func():
+		NetworkClient.socket_closing.disconnect(invalidate)
+		NetworkClient.disconnected_from_server.disconnect(invalidate.unbind(1)))
 	_directory(directory, update)
 	for key in ["1","2","3","4","5","6","7","8","9","","0","删除"]:
 		if key == "":
@@ -178,15 +222,16 @@ static func join(page: Page, lobby: Control) -> void:
 		b.get_meta("caption").add_theme_font_size_override("font_size",23)
 		keys.add_child(b)
 	enter.pressed.connect(func():
+		if state.busy or state.pace.is_empty() or state.connection != NetworkClient.connection_id(): return
 		state.busy = true
 		page.back.disabled = true
 		enter.disabled = true
 		enter.get_meta("caption").text = "正在加入…"
-		await lobby._submit_join_room(state.code, password.text.strip_edges())
+		await lobby._submit_join_room(state.code, password.text.strip_edges(),state.quote,state.connection)
 		if is_instance_valid(page):
 			state.busy = false
 			page.back.disabled = false
-			enter.disabled = false
+			enter.disabled = state.pace.is_empty()
 			enter.get_meta("caption").text = "加入房间")
 	page.key_input.connect(func(event: InputEventKey):
 		if password.has_focus():
@@ -235,7 +280,7 @@ static func _directory(panel: VBoxContainer, select: Callable) -> void:
 				kind = "混合" if room.occupied - room.bots > 1 else "人机"
 			elif room.practice:
 				kind = "练习"
-			var caption := "%s　%s　%d/%d 席" % [room.roomCode,kind,room.occupied,room.maxPlayers]
+			var caption := "%s  %s · %s  %d/%d" % [room.roomCode,Pace.title(room.get("paceMode","normal")),kind,room.occupied,room.maxPlayers]
 			if room.hasPassword:
 				caption += "　加密"
 			var row := Style.button(caption,"",select.bind(room.roomCode),15,Style.IVORY)

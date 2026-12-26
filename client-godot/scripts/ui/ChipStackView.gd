@@ -27,12 +27,16 @@ func _init(p_amount := 0, width := 22.0) -> void:
 	set_stack(p_amount,width)
 
 func set_stack(value: int, width := 22.0) -> void:
-	amount = value
-	piles = split_amount(amount)
+	var extent := Vector2(width+4+((width+stack_spacing)*2 if bankroll else 0),width)
+	visible = value > 0
+	if amount == value and chip_w == width and custom_minimum_size == extent:
+		return
+	if amount != value:
+		amount = value
+		piles = split_amount(value)
 	chip_w = width
-	custom_minimum_size = Vector2(chip_w+4+((chip_w+stack_spacing)*2 if bankroll else 0),chip_w)
-	size = custom_minimum_size
-	visible = amount > 0
+	custom_minimum_size = extent
+	size = extent
 	queue_redraw()
 
 func _draw() -> void:

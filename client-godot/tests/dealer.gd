@@ -44,6 +44,12 @@ func _ready() -> void:
 		await get_tree().create_timer(spec.seconds-spec.delay+.04).timeout
 		check(stage.take=="" and stage.room.is_playing(),key+" return")
 	check(wrapped,"room wrap")
+	if OS.has_feature("macos"):
+		for spec in stage.slots.values():
+			var path := AudioManager.dealer_line_path(spec.event,int(spec.variant))
+			check(stage._media.has(path) and stage._media[path] is AudioStream,"prepared "+path)
+			if stage._media.has(path):
+				check(stage._media[path].data == load(path).data,"same voice bytes "+path)
 	stage.perform("deal")
 	stage.perform("river")
 	check(stage.take.begins_with("river"),"interrupt deal")

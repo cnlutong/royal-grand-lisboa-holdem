@@ -4,6 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+# Local, isolated comparison build only. No client-selectable third pace.
+pace-trial-b = []
+public-equity = []
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true

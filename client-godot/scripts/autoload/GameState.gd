@@ -13,6 +13,14 @@ signal showdown_settled(results: Array, snapshot: Dictionary)
 signal my_turn_started(snapshot: Dictionary)
 signal hand_logs_updated
 signal room_left
+signal session_reset
+signal fast_entry_started
+
+var _preview_fast := false
+var left_fast := false
+var session_id := 0
+var restoring_snapshot := false
+var submitted_turn := ""
 
 const MAX_HAND_LOGS := 50
 
@@ -28,24 +36,62 @@ var _logged_my_cards_hand: int = -1
 
 
 func _ready() -> void:
+	set_process(false)
 	NetworkClient.room_state_received.connect(apply_snapshot)
 	showdown_settled.connect(_remember_result)
 
 
+func preview_entry(fast: bool) -> void:
+	_preview_fast = fast and room_code.is_empty()
+	if _preview_fast:
+		fast_entry_started.emit()
+
+
+func is_fast() -> bool:
+	return snapshot.get("config", {}).get("paceMode", "normal") == "fast" or (_preview_fast and room_code.is_empty())
+
+
+func table_motion_enabled() -> bool:
+	return AppSettings.high_fx_quality and not is_fast()
+
+
+func turn_key(snap: Dictionary) -> String:
+	return "%s/%s/%s/%s/%s" % [snap.get("roomCode",room_code), snap.get("handNumber",0),
+		snap.get("street",""), snap.get("mySeatIndex"), snap.get("turnId",-1)]
+
+
+func action_pending() -> bool:
+	return is_my_turn() and not submitted_turn.is_empty() and submitted_turn == turn_key(snapshot)
+
+
 func set_session(code: String, player_id: String, reconnect_token: String, initial_snap: Dictionary) -> void:
-	if code != room_code:
+	restoring_snapshot = true
+	session_id += 1
+	session_reset.emit()
+	_preview_fast = false
+	submitted_turn = ""
+	if code != room_code or player_id != my_player_id:
+		_prev_action_sigs.clear()
+		snapshot = {}
 		hand_logs.clear()
 		_logged_showdown_hand = -1
 		_logged_my_cards_hand = -1
 	room_code = code
 	my_player_id = player_id
 	AppSettings.save_session(code, reconnect_token)
-	_prev_snapshot = {}
-	_prev_action_sigs.clear()
+	NetworkClient.confirm_room()
 	apply_snapshot(initial_snap)
+	restoring_snapshot = false
 
 
 func clear_room() -> void:
+	left_fast = is_fast()
+	_preview_fast = false
+	submitted_turn = ""
+	restoring_snapshot = false
+	session_id += 1
+	session_reset.emit()
+	NetworkClient.confirm_room()
 	room_code = ""
 	my_player_id = ""
 	snapshot = {}
@@ -94,6 +140,8 @@ func apply_snapshot(next_snap: Dictionary) -> void:
 			var prior = old.get("lastAction") if old is Dictionary and old.get("id") == seat.get("id") else null
 			if int(snapshot.get("currentHighestBet", 0)) == 0 or (prior is Dictionary and prior.get("displayType") == "bet" and prior.get("amount") == seat.lastAction.get("amount")):
 				seat.lastAction["displayType"] = "bet"
+	if not submitted_turn.is_empty() and submitted_turn != turn_key(next_snap):
+		submitted_turn = ""
 	snapshot = next_snap
 	if next_snap.has("roomCode"):
 		var next_code := str(next_snap["roomCode"])
@@ -276,6 +324,7 @@ func _emit_diffs(prev: Dictionary, curr: Dictionary) -> void:
 							var old = old_seats[idx]
 							if old is Dictionary and old.get("id") == pid:
 								paid = maxi(0, amt - int(old.get("betThisStreet",0)))
+					if restoring_snapshot: continue
 					player_acted.emit(s, act_type, paid)
 					if act_type == "allin":
 						allin_triggered.emit(s, paid)
@@ -329,7 +378,7 @@ func _emit_diffs(prev: Dictionary, curr: Dictionary) -> void:
 	var acting: Variant = curr.get("actingSeat", null)
 	var prev_acting: Variant = prev.get("actingSeat", null)
 	if my_seat != null and acting != null and int(acting) == int(my_seat):
-		if prev_acting == null or int(prev_acting) != int(my_seat) or prev_street != curr_street:
+		if prev_acting == null or int(prev_acting) != int(my_seat) or turn_key(prev) != turn_key(curr):
 			my_turn_started.emit(curr)
 
 
@@ -358,7 +407,44 @@ func is_my_turn() -> bool:
 const RESULTS_PATH := "user://recent_results.cfg"
 
 
+# Only the macOS writer uses the queue. One worker owns a complete batch,
+# with no Node, live snapshot, settings or shared ConfigFile references.
+var _writing := Thread.new()
+var _pending_results: Array = []
+
+
+func _process(_delta: float) -> void:
+	if _writing.is_alive(): return
+	_writing.wait_to_finish()
+	_start_results()
+
+
+func _start_results() -> void:
+	set_process(false)
+	if _pending_results.is_empty(): return
+	var batch := _pending_results
+	_pending_results = []
+	if _writing.start(_store_results.bind(batch)) == OK:
+		set_process(true)
+	else:
+		_store_results(batch)
+
+
+func flush_results() -> void:
+	# Explicit reads, account erasure and shutdown must see all prior writes.
+	set_process(false)
+	if _writing.is_started(): _writing.wait_to_finish()
+	if not _pending_results.is_empty():
+		_store_results(_pending_results)
+		_pending_results = []
+
+
+func _exit_tree() -> void:
+	flush_results()
+
+
 func recent_results() -> Array:
+	flush_results()
 	var cfg := ConfigFile.new()
 	if cfg.load(RESULTS_PATH) != OK:
 		return []
@@ -371,20 +457,39 @@ func _remember_result(results: Array, current: Dictionary) -> void:
 		return
 	var hand := int(current["handNumber"])
 	var id := str(seat["id"])
-	var cfg := ConfigFile.new()
-	cfg.load(RESULTS_PATH)
-	var owner := AppSettings.session_owner
-	var history: Array = cfg.get_value(owner, "hands", [])
-	for previous in history:
-		if previous["player"] == id and previous["hand"] == hand:
-			return
 	var net := -int(seat.get("totalBetThisHand", 0))
 	for pot in results:
 		for winner in pot["winners"]:
 			if winner["playerId"] == id:
 				net += int(winner["amount"])
-	history.push_front({"player": id, "room": room_code, "hand": hand, "net": net})
-	if history.size() > 10:
-		history.pop_back()
-	cfg.set_value(owner, "hands", history)
-	cfg.save(RESULTS_PATH)
+	var record := {"player": id, "room": room_code, "hand": hand, "net": net}
+	var entry := {"owner":AppSettings.session_owner,"record":record}
+	if OS.has_feature("macos"):
+		_pending_results.append(entry)
+		if not _writing.is_started(): _start_results()
+	else:
+		_store_results([entry])
+
+
+static func _store_results(batch: Array) -> void:
+	var cfg := ConfigFile.new()
+	var status := cfg.load(RESULTS_PATH)
+	if status != OK and (status not in [ERR_FILE_NOT_FOUND, ERR_CANT_OPEN] or FileAccess.file_exists(RESULTS_PATH)):
+		push_warning("Unable to read recent results: "+error_string(status))
+		return
+	var changed := false
+	for entry in batch:
+		var record: Dictionary = entry.record
+		var history: Array = cfg.get_value(entry.owner,"hands",[])
+		var duplicate := false
+		for previous in history:
+			if previous["player"] == record.player and previous["hand"] == record.hand:
+				duplicate = true
+				break
+		if duplicate: continue
+		history.push_front(record)
+		if history.size() > 10: history.pop_back()
+		cfg.set_value(entry.owner,"hands",history)
+		changed = true
+	if changed and cfg.save(RESULTS_PATH) != OK:
+		push_warning("Unable to save recent results")

@@ -8,7 +8,10 @@ const Portrait := preload("res://scripts/ui/TablePortrait.gd")
 var table: Control
 var sheet: BottomSheet
 var current := ""
+const Focus := preload("res://scripts/ui/ShowdownFocus.gd")
 var history := {}
+var _past_focus := Focus.new()
+var _was_my_turn := false
 var room := ""
 var hand := -1
 
@@ -21,12 +24,17 @@ func update(s: Dictionary) -> void:
 	var key := str(s.get("roomCode",""))+"/"+GameState.my_player_id
 	if room != key:
 		history.clear()
+		_past_focus.clear()
 		room = key
+	var mine := GameState.is_my_turn()
+	if sheet.visible and current in ["bot","bots"] and (not GameState.is_host() or (mine and not _was_my_turn)):
+		sheet.close_sheet(true)
+	_was_my_turn = mine
 	if hand != int(s.handNumber):
 		hand = int(s.handNumber)
 		if current in ["results","pools"] and sheet.visible:
 			sheet.close_sheet(true)
-	if s.street == "showdown" and s.get("showdownResults") is Array and not s.showdownResults.is_empty() and not history.has(hand):
+	if s.street == "showdown" and s.get("showdownResults") is Array and not s.showdownResults.is_empty():
 		history[hand] = s.duplicate(true)
 		if history.size() > GameState.MAX_HAND_LOGS:
 			history.erase(history.keys()[0])
@@ -140,8 +148,11 @@ func menu() -> void:
 	var s := GameState.snapshot
 	var title := "练习桌" if s.get("practice",true) else "真人桌"
 	var body := open("menu",title+"　#"+GameState.room_code,525)
-	if s.get("config", {}).has("nextHandSeconds"):
-		pair(body, "局间间隔", "%d 秒" % int(s.config.nextHandSeconds), Style.GOLD)
+	var config: Dictionary = s.get("config", {})
+	pair(body, "牌桌节奏", "极速" if GameState.is_fast() else "正常", Style.GOLD)
+	var seconds := int(config.get("turnSeconds",config.get("actionSeconds",30)))
+	pair(body, "思考时间", "%d 秒" % seconds if seconds > 0 else "不限时")
+	pair(body, "局间间隔", "%d 秒" % int(config.get("nextHandSeconds",5)))
 	var g := grid(body)
 	button(g,"补充筹码",buy).disabled = GameState.get_my_seat().is_empty()
 	button(g,"牌桌风格",func(): Settings.themes(sheet,menu))
@@ -153,13 +164,21 @@ func menu() -> void:
 	if GameState.is_host() and s.get("practice",true) and s.street!="waiting" and s.seats.has(null):
 		button(g,"管理机器人",bots)
 		button(g,"添加机器人",add_bot.bind(-1))
-	for i in 4:
-		var enabled: bool = [table._four_color,not AppSettings.muted,AppSettings.voice_enabled,AppSettings.high_fx_quality][i]
+	var states := [table._four_color,not AppSettings.muted,AppSettings.voice_enabled,AppSettings.high_fx_quality,
+		AppSettings.haptics_enabled,AppSettings.hurry_haptics_enabled]
+	for i in states.size():
+		var enabled: bool = states[i]
 		var state := ("已开启" if enabled else "已关闭")
 		var b := button(body,"",toggle.bind(i))
-		b.custom_minimum_size.y = 36
+		b.custom_minimum_size.y = 44
+		if i == 3 and GameState.is_fast():
+			state = "本桌仅语音"
+			b.disabled = true
+		elif i == 5 and not AppSettings.haptics_enabled:
+			state = "需先开启触感"
+			b.disabled = true
 		b.flat = true
-		var text: String = ["四色牌","游戏声音","游戏语音","角色演出"][i]
+		var text: String = ["四色牌","游戏声音","游戏语音","角色演出","触感反馈","最后 5 秒轻触提醒"][i]
 		b.accessibility_name = text+" "+state
 		for align in [0,2]:
 			var label := Style.label(text if align==0 else state,15,Style.IVORY if align==0 else Style.GOLD)
@@ -184,8 +203,18 @@ func toggle(i: int) -> void:
 			table._on_snapshot_updated(GameState.snapshot)
 		1: AudioManager.set_muted(not AppSettings.muted)
 		2: AudioManager.set_voice_enabled(not AppSettings.voice_enabled)
-		3: CinemaCast.toggle_motion()
+		3:
+			if not GameState.is_fast(): CinemaCast.toggle_motion()
+		4:
+			AppSettings.haptics_enabled = not AppSettings.haptics_enabled
+			AppSettings.save_settings()
+		5:
+			if AppSettings.haptics_enabled:
+				AppSettings.hurry_haptics_enabled = not AppSettings.hurry_haptics_enabled
+				AppSettings.save_settings()
+	var offset := sheet._scroll.scroll_vertical
 	menu()
+	sheet._scroll.set_deferred("scroll_vertical", offset)
 
 func bill(body: Control, limit: int) -> void:
 	var rows := [["玩家","买入","当前","盈亏"]]
@@ -273,15 +302,29 @@ func characters() -> void:
 		content.add_child(Style.label("使用中" if id==active else fighter.title,14,Style.GOLD if id==active else Style.MUTED))
 		for item in content.get_children(): item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func buy(amount := 1000) -> void:
+func rebuy_quote() -> Array:
+	var s := GameState.snapshot
 	var me := GameState.get_my_seat()
-	if me.is_empty():
+	if me.is_empty() or me.get("id") != GameState.my_player_id or not me.has("totalBuyIn") \
+			or s.get("roomCode") != GameState.room_code or s.get("myPlayerId") != GameState.my_player_id:
+		return []
+	var immediate: bool = s.street in ["waiting","showdown"] or me.status in ["busted","waiting_next_hand"]
+	return [NetworkClient.connection_id(),s.roomCode,me.id,s.mySeatIndex,s.handNumber,
+		s.get("practice",true),s.config.bigBlind,me.chips,me.get("pendingRebuy",0),me.totalBuyIn,immediate]
+
+
+func buy(amount := 1000) -> void:
+	var quote := rebuy_quote()
+	if quote.is_empty(): return
+	if not table.can_rebuy():
+		if not sheet.visible: table.toast_requested.emit("正在确认牌桌状态，请稍候",false)
 		return
+	var me := GameState.get_my_seat()
 	var s := GameState.snapshot
 	var body := open("buy","补充筹码",270)
 	line(body,"练习桌 · 不影响刀乐余额" if s.get("practice",true) else "真人桌 · 从刀乐余额扣除",14,Style.MUTED)
 	pair(body,"当前筹码",Style.amount(int(me.chips)))
-	pair(body,"已申请",Style.amount(int(me.pendingRebuy)))
+	pair(body,"已申请",Style.amount(int(me.get("pendingRebuy",0))))
 	line(body,"选择补充金额",14,Style.GOLD)
 	var g := grid(body,4)
 	var immediate: bool = s.street in ["waiting","showdown"] or me.status in ["busted","waiting_next_hand"]
@@ -293,49 +336,103 @@ func buy(amount := 1000) -> void:
 	pair(body,label,signed(amount))
 	var f := footer()
 	button(f,"取消",sheet.close_sheet)
-	var confirm := button(f,"确认补充",table._do_buy_chips.bind(amount),"gold")
+	var confirm := Btn.new("确认补充","gold",15)
+	confirm.custom_minimum_size.y = 46
 	confirm.enable_feedback()
 	confirm.disabled = amount<int(s.config.bigBlind)
+	confirm.pressed.connect(table._do_buy_chips.bind(amount,quote,confirm))
+	f.add_child(confirm)
+
+static func _picked_style(profile: Dictionary) -> String:
+	var source := str(profile.get("styleSource",""))
+	return source if source in ["character","random"] else str(profile.get("style","random"))
+
+
+static func _bot_payload(p: Dictionary, seat_index: int, selected: Dictionary) -> Dictionary:
+	var payload := {"level":selected.level}
+	if p.is_empty():
+		payload.style = selected.style
+		if seat_index >= 0: payload.seatIndex = seat_index
+	else:
+		payload.playerId = p.id
+		# Omission preserves a binding, mood and random variation on new
+		# servers. Legacy servers require the concrete style on every edit.
+		if not p.bot.has("styleSource") or selected.style != _picked_style(p.bot):
+			payload.style = selected.style
+	return payload
+
+
+func _can_manage() -> bool:
+	return GameState.is_host() and GameState.snapshot.get("practice",true) and not NetworkClient.room_recovering
+
 
 func add_bot(index: int) -> void:
-	sheet.close_sheet()
-	table._on_add_bot_requested(index)
+	_edit_bot({}, index, {"level":"normal","style":"random"})
+
 
 func bots() -> void:
-	var body := open("bots","管理机器人",310)
+	if not _can_manage(): return
+	var body := open("bots","管理机器人",390)
 	for p in GameState.snapshot.seats:
-		if p == null:
-			continue
 		if p is Dictionary and p.get("isBot",false):
-			button(body,"%s　%s · %s　›"%[p.name,Characters.bot_level_label(p.bot.level),Characters.bot_style_label(p.bot.style)],bot.bind(p))
-
+			var source := Characters.bot_style_label(_picked_style(p.bot))
+			var label := "%s　%s · %s　›"%[p.name,Characters.bot_level_label(p.bot.level),source]
+			button(body,label,bot.bind(p),"sheet",14)
 	if GameState.snapshot.seats.has(null):
 		var g := grid(body,3)
 		for index in GameState.snapshot.seats.size():
 			if GameState.snapshot.seats[index]==null:
 				button(g,"+ %d 号位"%(index+1),add_bot.bind(index))
 
-func bot(p: Dictionary, draft := {}) -> void:
-	if not GameState.is_host():
-		return
-	var sel: Dictionary = p.bot.duplicate() if draft.is_empty() else draft.duplicate()
-	var body := open("bot","调整机器人",356)
-	var box := row(body,56)
-	var face := Portrait.new()
-	face.custom_minimum_size = Vector2(52,52)
-	face.select(int(p.characterId),false)
-	box.add_child(face)
-	line(box,p.name+"　练习桌",16)
+
+func bot(p: Dictionary) -> void:
+	if not p.get("isBot",false) or not p.get("bot") is Dictionary: return
+	_edit_bot(p, -1, {"level":p.bot.level,"style":_picked_style(p.bot)})
+
+
+func _edit_bot(p: Dictionary, seat_index: int, selected: Dictionary) -> void:
+	if not _can_manage(): return
+	var adding := p.is_empty()
+	var available := NetworkClient.supports("characterStyleV1")
+	var offset := sheet._scroll.scroll_vertical if current=="bot" else 0
+	var body := open("bot","添加机器人" if adding else "调整机器人",482)
+	if adding:
+		line(body,"练习桌 · "+("自动分配空位" if seat_index<0 else "%d 号位"%(seat_index+1)),15)
+	else:
+		var box := row(body,52)
+		var face := Portrait.new()
+		face.custom_minimum_size = Vector2(48,48)
+		face.select(int(p.characterId),false)
+		box.add_child(face)
+		line(box,p.name+" · 当前基础牌风 "+Characters.bot_style_label(str(p.bot.get("style","random"))),15)
 	for key in ["level","style"]:
-		line(body,"水平" if key=="level" else "风格",14,Style.GOLD)
+		line(body,"水平" if key=="level" else "牌风",14,Style.GOLD)
 		var g := grid(body,3 if key=="level" else 2)
 		for opt in (Characters.BOT_LEVELS if key=="level" else Characters.BOT_STYLES):
-			var next := sel.duplicate()
+			var next := selected.duplicate()
 			next[key] = opt.id
-			button(g,opt.label,bot.bind(p,next),"selected" if opt.id==sel[key] else "sheet")
+			var chosen: bool = opt.id==selected[key]
+			var title: String = ("✓ " if chosen else "")+opt.label
+			var character: bool = opt.id=="character"
+			var choice := button(body if character else g,title,_edit_bot.bind(p,seat_index,next),"selected" if chosen else "sheet",15)
+			choice.disabled = character and not available
+	var note := Characters.CHARACTER_STYLE_NOTE
+	if not available:
+		note = "保留已绑定的角色牌风，可调整水平" if selected.style=="character" else "当前服务器暂不支持新增角色牌风"
+	line(body,note,13,Style.MUTED)
 	var f := footer()
-	button(f,"移除",request.bind("room:removeBot",{"playerId":p.id}),"danger")
-	button(f,"保存调整",request.bind("room:configureBot",{"playerId":p.id,"level":sel.level,"style":sel.style}),"gold")
+	if adding:
+		button(f,"取消",sheet.go_back)
+	else:
+		button(f,"移除",request.bind("room:removeBot",{"playerId":p.id}),"danger")
+	var event := "room:addBot" if adding else "room:configureBot"
+	var data := _bot_payload(p,seat_index,selected)
+	var save := button(f,"确认添加" if adding else "保存调整",func():
+		if not sheet.closing and _can_manage():
+			request(event,data),"gold")
+	save.disabled = data.get("style")=="character" and not available
+	sheet._scroll.set_deferred("scroll_vertical", offset)
+
 
 func cards(parent: Control, values: Array, width: int, best := []) -> void:
 	var box := HBoxContainer.new()
@@ -398,10 +495,17 @@ func pools() -> void:
 				names.append(p.name)
 		line(body,"、".join(names),14,Style.MUTED)
 
-func results(number: int, index := 0) -> void:
+func results(number: int, index := -1, advance := false) -> void:
 	if not history.has(number):
 		return
 	var s: Dictionary = history[number]
+	var focus: Focus = table._focus if table._focus.matches(s) else _past_focus
+	var refresh: bool = focus == table._focus and (advance or (index >= 0 and index != focus.pool))
+	focus.select(s,index,advance)
+	if focus.entry.is_empty(): return
+	if refresh:
+		table._on_snapshot_updated(GameState.snapshot)
+	index = focus.pool
 	var pots: Array = s.showdownResults
 	var pot: Dictionary = pots[index]
 	var split: bool = pot.winners.size()>1
@@ -430,32 +534,29 @@ func results(number: int, index := 0) -> void:
 		var tabs := grid(body,2)
 		for j in pots.size():
 			var item: Dictionary = pots[j]
-			button(tabs,item.potLabel+"　"+Style.amount(int(item.potAmount)),results.bind(number,j),"selected" if index==j else "sheet")
+			var label := str(item.get("potLabel","主池" if j==0 else "边池%d"%j))
+			button(tabs,label+"　"+Style.amount(int(item.get("potAmount",0))),results.bind(number,j),"selected" if index==j else "sheet")
 	for item in pots:
 		for w in item.winners:
 			if w.playerId==GameState.my_player_id:
 				won += int(w.amount)
 	var payouts := {}
 	var names := PackedStringArray()
-	var best := []
-	var top: Variant = null
+	var best := focus.best
+	var top: Variant = focus.entry.get("hand")
 	for w in pot.winners:
 		payouts[w.playerId] = int(w.amount)
-		names.append(w.playerName)
-		if w.get("hand") is Dictionary:
-			if top==null:
-				top = w.hand
-			for id in w.hand.bestFiveIds:
-				if not best.has(id):
-					best.append(id)
+		names.append(str(w.get("playerName","赢家")))
 	if split:
 		var n: int = pot.winners.size()
-		var share := int(pot.potAmount)/n
-		var note := "各得 "+Style.amount(share) if int(pot.potAmount)%n==0 else "余筹按座次分配"
-		line(body,"%d 家平分，%s"%[n,note],22,Style.GOLD)
+		var same_share: bool = pot.winners.all(func(w): return w.amount == pot.winners[0].amount)
+		var note := "各得 "+Style.amount(int(pot.winners[0].amount)) if same_share else "余筹按座次分配"
+		line(body,"%d 家平分，%s"%[n,note],19,Style.GOLD)
+		var swap := button(body,"换赢家 · "+focus.caption(),results.bind(number,index,true),"selected",13)
+		swap.accessibility_name = "切换平分赢家，当前"+focus.description()
 	var eligible := []
 	for pool in s.pots:
-		if pool.label==pot.potLabel:
+		if pool.label==focus.label:
 			eligible = pool.eligiblePlayerIds
 			break
 	var summary := "、".join(names)+(" 平分" if split else " 胜出")
@@ -477,12 +578,12 @@ func results(number: int, index := 0) -> void:
 	for p in contenders:
 		var box := row(body,55)
 		var winner := payouts.has(p.id)
-		if p.get("cards") is Array:
-			cards(box,p.cards,30,best if winner and not split else [])
+		if p.get("cards") is Array and (top is Dictionary or p.get("hasShownCards",false)):
+			cards(box,p.cards,30,best if p.id==focus.player else [])
 		var detail := ""
-		if p.get("evaluatedHand") is Dictionary:
-			var category := str(p.evaluatedHand.categoryName)
-			detail = str(p.evaluatedHand.detailName)
+		if top is Dictionary and p.get("evaluatedHand") is Dictionary:
+			var category := str(p.evaluatedHand.get("categoryName",""))
+			detail = Focus.hand_label(p.evaluatedHand)
 			if category not in detail:
 				detail = category+" · "+detail
 		if not winner and p.id in eligible:

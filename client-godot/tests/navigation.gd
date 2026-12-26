@@ -20,6 +20,12 @@ func _ready() -> void:
 	main = load("res://scenes/Main.tscn").instantiate()
 	add_child(main)
 	var sheet: BottomSheet = main._sheet
+	var fx: TableMotion = main._table_fx
+	var table: TableView = main._table
+	check(fx.get_canvas() == table._status_wrap.get_canvas(), "chips and status share stacking order")
+	check(fx.get_global_transform() == Transform2D.IDENTITY, "motion uses screen coordinates")
+	check(table._center_root.z_index < fx.z_index and fx.z_index < table._status_wrap.z_index, "chip flight behind price")
+	check(fx.z_index < table._time_bar.z_index and fx.z_index < table._dock_pad.z_index, "clock and controls above chip flight")
 	check(not get_tree().quit_on_go_back, "Android back must stay in the app")
 	for register in [true, false]:
 		main._auth._mode(register, not register)

@@ -2,8 +2,8 @@ use rand::Rng;
 
 use crate::cards::create_deck;
 use crate::types::{
-    BotLevel, BotProfile, BotStyleId, BotStylePick, Card, PlayerActionPayload, PlayerActionType,
-    Street,
+    BotLevel, BotProfile, BotStyleId, BotStylePick, BotStyleSource, Card, PlayerActionPayload,
+    PlayerActionType, Street,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -31,7 +31,15 @@ pub const BOT_QUIRKS: [BotQuirk; 9] = [
     BotQuirk::SmallBets,
 ];
 
-pub const BOT_NAMES: [&str; 7] = ["郑浩南", "山鸭", "陈瑶", "大润发", "李国荣", "深田很美", "三下有芽"];
+pub const BOT_NAMES: [&str; 7] = [
+    "郑浩南",
+    "山鸭",
+    "陈瑶",
+    "大润发",
+    "李国荣",
+    "深田很美",
+    "三下有芽",
+];
 
 #[derive(Debug, Clone, Default)]
 pub struct BotMood {
@@ -41,8 +49,21 @@ pub struct BotMood {
     pub start_chips: Option<i64>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Personality {
+    Zheng,
+    ShanYa,
+    ChenYao,
+    DaRunFa,
+    Li,
+    Fukada,
+    Yume,
+}
+
 #[derive(Debug, Clone)]
 pub struct BotStyle {
+    pub source: BotStyleSource,
+    personality: Option<Personality>,
     pub level: BotLevel,
     pub style_id: BotStyleId,
     pub tightness: f64,
@@ -150,11 +171,7 @@ pub fn create_bot_style<R: Rng + ?Sized>(
         }
     }
 
-    let level_tilt_mult = match level {
-        BotLevel::Hard => 0.5,
-        BotLevel::Easy => 1.2,
-        BotLevel::Normal => 1.0,
-    };
+    let level_tilt_mult = tilt_multiplier(level);
 
     let tightness = spread(base_tight, 0.03, rng);
     let aggression = clamp01(spread(base_agg, 0.1, rng));
@@ -163,6 +180,12 @@ pub fn create_bot_style<R: Rng + ?Sized>(
     let tempo = 0.7 + rng.gen::<f64>() * 0.7;
 
     BotStyle {
+        source: if style_pick == BotStylePick::Random {
+            BotStyleSource::Random
+        } else {
+            BotStyleSource::Manual
+        },
+        personality: None,
         level,
         style_id,
         tightness,
@@ -173,6 +196,76 @@ pub fn create_bot_style<R: Rng + ?Sized>(
         tempo,
         mood: BotMood::default(),
     }
+}
+
+fn tilt_multiplier(level: BotLevel) -> f64 {
+    match level {
+        BotLevel::Hard => 0.5,
+        BotLevel::Easy => 1.2,
+        BotLevel::Normal => 1.0,
+    }
+}
+
+impl BotStyle {
+    pub(crate) fn set_level(&mut self, level: BotLevel) {
+        self.tilt_prone *= tilt_multiplier(level) / tilt_multiplier(self.level);
+        self.level = level;
+    }
+}
+
+/// Seven bounded profiles. Keep the existing per-bot variation, difficulty,
+/// thinking time and single equity estimate. Invalid ids (including dealer) fail.
+pub fn create_character_style<R: Rng + ?Sized>(
+    level: BotLevel,
+    character_id: u8,
+    rng: &mut R,
+) -> Option<BotStyle> {
+    use BotStylePick::{Aggressive, Solid};
+    use Personality::*;
+    let (personality, base, tightness, aggression, bluff, sensitivity, habit) = match character_id {
+        0 => (Zheng, Solid, 0.05, 0.23, -0.035, 0.38, None),
+        1 => (ShanYa, Aggressive, -0.01, 0.02, 0.01, 0.95, None),
+        2 => (
+            ChenYao,
+            Solid,
+            0.01,
+            -0.06,
+            0.0,
+            0.42,
+            Some(BotQuirk::SmallBets),
+        ),
+        3 => (
+            DaRunFa,
+            Aggressive,
+            0.0,
+            0.03,
+            -0.01,
+            0.56,
+            Some(BotQuirk::BigBets),
+        ),
+        4 => (Li, Solid, 0.0, 0.0, 0.0, 0.025, None),
+        5 => (
+            Fukada,
+            Solid,
+            -0.01,
+            -0.10,
+            -0.01,
+            0.48,
+            Some(BotQuirk::Trapper),
+        ),
+        6 => (Yume, Aggressive, 0.03, -0.13, 0.035, 0.65, None),
+        _ => return None,
+    };
+    let mut style = create_bot_style(level, base, rng);
+    style.source = BotStyleSource::Character;
+    style.personality = Some(personality);
+    style.tightness += tightness;
+    style.aggression = clamp01(style.aggression + aggression);
+    style.bluff = (style.bluff + bluff).clamp(0.01, 0.24);
+    style.tilt_prone = sensitivity * tilt_multiplier(level);
+    style.quirks.clear();
+    style.quirks.extend(habit);
+    Some(style)
 }
 
 pub fn update_bot_mood<R: Rng + ?Sized>(
@@ -218,6 +311,7 @@ pub fn profile_of(style: &BotStyle) -> BotProfile {
     BotProfile {
         level: style.level,
         style: style.style_id,
+        style_source: style.source,
     }
 }
 
@@ -356,9 +450,7 @@ pub fn estimate_equity<R: Rng + ?Sized>(
     let opp = opponents.clamp(1, 8);
     let mut stub: Vec<Card> = create_deck()
         .into_iter()
-        .filter(|c| {
-            !hole_cards.iter().any(|h| h.id == c.id) && !board.iter().any(|b| b.id == c.id)
-        })
+        .filter(|c| !hole_cards.iter().any(|h| h.id == c.id) && !board.iter().any(|b| b.id == c.id))
         .collect();
 
     let sims = (eval_budget / (opp + 1)).max(100);
@@ -453,6 +545,7 @@ pub fn decide_bot_action<R: Rng + ?Sized>(
     let to_call = input.to_call;
     let chips = input.chips;
     let style = input.style;
+    let role = style.personality;
     let current_highest_bet = input.current_highest_bet;
     let min_raise_to = input.min_raise_to;
     let big_blind = input.big_blind;
@@ -478,14 +571,10 @@ pub fn decide_bot_action<R: Rng + ?Sized>(
         0.0
     };
     let aggression = clamp01(
-        style.aggression
-            + mood.heat
-            + mood.tilt * 0.3
-            + heads_up_bully
-            + wobble(rng) * wob * 2.0,
+        style.aggression + mood.heat + mood.tilt * 0.3 + heads_up_bully + wobble(rng) * wob * 2.0,
     );
-    let bluff = (style.bluff * (1.0 + mood.tilt * 1.5) + mood.tilt * 0.05 + heads_up_bully * 0.3)
-        .max(0.0);
+    let bluff =
+        (style.bluff * (1.0 + mood.tilt * 1.5) + mood.tilt * 0.05 + heads_up_bully * 0.3).max(0.0);
 
     let mut equity = estimate_equity(
         input.hole_cards,
@@ -540,6 +629,18 @@ pub fn decide_bot_action<R: Rng + ?Sized>(
         }
         if style.style_id == BotStyleId::Maniac {
             sizing *= 1.3;
+        }
+        if !preflop {
+            match role {
+                Some(Personality::ChenYao) if edge < 0.5 => {
+                    sizing *= if rng.gen::<f64>() < 0.18 { 1.38 } else { 0.86 };
+                }
+                Some(Personality::DaRunFa) => {
+                    sizing *= if rng.gen::<f64>() < 0.12 { 0.72 } else { 1.12 };
+                }
+                Some(Personality::Yume) => sizing *= rng.gen_range(0.74..1.28),
+                _ => {}
+            }
         }
         sizing *= 1.0 + mood.tilt * 0.4;
         if preflop {
@@ -609,7 +710,7 @@ pub fn decide_bot_action<R: Rng + ?Sized>(
     }
 
     let spr = chips as f64 / pot;
-    if hard && !preflop && spr < 1.2 && edge > 0.35 + tightness {
+    if hard && !preflop && spr < 1.2 && edge > 0.35 + tightness && (can_raise || to_call > 0) {
         return PlayerActionPayload {
             action_type: if max_total > current_highest_bet && (can_raise || to_call >= chips) {
                 PlayerActionType::Allin
@@ -620,15 +721,58 @@ pub fn decide_bot_action<R: Rng + ?Sized>(
         };
     }
 
+    // Give position, mid-strength probes and delayed turn pressure distinct
+    // opportunities. No extra speculative raise commits a short stack.
+    if can_raise && spr >= 2.0 && max_total >= 10 * big_blind {
+        let pressure_chance = match role {
+            Some(Personality::ShanYa)
+                if preflop
+                    && input.in_position
+                    && current_highest_bet <= big_blind
+                    && edge > -0.10 =>
+            {
+                (0.32 + edge * 0.65 + mood.tilt * 0.2).clamp(0.0, 0.85)
+            }
+            Some(_) if preflop && current_highest_bet <= big_blind && edge > 0.055 + tightness => {
+                (0.18 + edge + if input.in_position { 0.12 } else { 0.0 }).clamp(0.0, 0.78)
+            }
+            Some(Personality::ChenYao)
+                if !preflop && to_call == 0 && (0.40..0.64).contains(&equity) =>
+            {
+                0.28
+            }
+            Some(Personality::Fukada)
+                if input.street == Street::Turn && to_call > 0 && equity > 0.72 =>
+            {
+                0.58
+            }
+            _ => 0.0,
+        };
+        if pressure_chance > 0.0 && rng.gen::<f64>() < pressure_chance {
+            let target = bet_size(false, rng);
+            let bet = raise_to(target, rng);
+            if bet.action_type == PlayerActionType::Raise {
+                return bet;
+            }
+        }
+    }
+
     if to_call <= 0 {
         if can_raise {
-            let monster = edge > 0.8;
-            let slow_play = (if hard { 0.3 } else { 0.1 })
-                + if has(BotQuirk::Trapper) {
-                    0.35 * habit
-                } else {
-                    0.0
-                };
+            let trap = role == Some(Personality::Fukada) && input.street == Street::Flop;
+            let monster = edge > 0.8 || (trap && equity > 0.74);
+            let slow_play = if trap {
+                0.44
+            } else if role == Some(Personality::Zheng) {
+                0.045
+            } else {
+                (if hard { 0.3 } else { 0.1 })
+                    + if has(BotQuirk::Trapper) {
+                        0.35 * habit
+                    } else {
+                        0.0
+                    }
+            };
             if monster && !preflop && !river && rng.gen::<f64>() < slow_play {
                 return PlayerActionPayload {
                     action_type: PlayerActionType::Check,
@@ -643,10 +787,15 @@ pub fn decide_bot_action<R: Rng + ?Sized>(
                 let sz = bet_size(false, rng);
                 return raise_to(sz, rng);
             }
-            let bluff_chance = bluff * if hard && input.in_position { 3.0 } else { 2.0 };
+            let mut bluff_chance = bluff * if hard && input.in_position { 3.0 } else { 2.0 };
+            if role == Some(Personality::Yume) {
+                bluff_chance = bluff_chance.min(0.38);
+            }
             if !preflop && input.opponents <= 2 && rng.gen::<f64>() < bluff_chance {
-                let sz = bet_size(true, rng);
-                return raise_to(sz, rng);
+                let bet = raise_to(bet_size(true, rng), rng);
+                if role != Some(Personality::Yume) || bet.action_type == PlayerActionType::Raise {
+                    return bet;
+                }
             }
         }
         return PlayerActionPayload {

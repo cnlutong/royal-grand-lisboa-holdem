@@ -56,14 +56,42 @@ public final class TableDecoder {
     public static byte[] pollFrame(int id, int millis) {
         Session s = sessions.get(id);
         if (s == null) return EMPTY;
-        byte[] latest = EMPTY;
-        Frame f;
-        while ((f = s.queue.peek()) != null && f.us <= millis * 1000L + 1000)
-            latest = s.queue.remove().pixels;
-        return latest;
+        return s.frames.poll(millis * 1000L + 1000);
     }
 
-    private static final class Frame {
+    // One codec producer and one Godot consumer per session. The consumer
+    // has copied the Java bytes into a PackedByteArray by the next poll.
+    // Never return the current frame to the producer before that boundary.
+    static final class FrameQueue {
+        final ArrayBlockingQueue<Frame> ready = new ArrayBlockingQueue<>(3);
+        private final ArrayBlockingQueue<byte[]> spare = new ArrayBlockingQueue<>(5);
+        private final int length;
+        private byte[] delivered = EMPTY;
+
+        FrameQueue(int width, int height) {
+            length = width * height * 3 / 2;
+        }
+
+        byte[] acquire() {
+            byte[] pixels = spare.poll();
+            return pixels == null ? new byte[length] : pixels;
+        }
+
+        byte[] poll(long dueUs) {
+            if (delivered != EMPTY) {
+                spare.offer(delivered);
+                delivered = EMPTY;
+            }
+            Frame frame;
+            while ((frame = ready.peek()) != null && frame.us <= dueUs) {
+                if (delivered != EMPTY) spare.offer(delivered);
+                delivered = ready.remove().pixels;
+            }
+            return delivered;
+        }
+    }
+
+    static final class Frame {
         final long us;
         final byte[] pixels;
         Frame(long time, byte[] data) { us = time; pixels = data; }
@@ -98,11 +126,16 @@ public final class TableDecoder {
     }
 
     private static final class Session {
-        final ArrayBlockingQueue<Frame> queue = new ArrayBlockingQueue<>(3);
+        final FrameQueue frames;
         final int width, height, periodMs;
         volatile boolean cancelled, failed, started;
         volatile byte[] pcm = EMPTY;
-        Session(int w, int h, int ms) { width = w; height = h; periodMs = ms; }
+        Session(int w, int h, int ms) {
+            width = w;
+            height = h;
+            periodMs = ms;
+            frames = new FrameQueue(w, h);
+        }
         void error(Exception e) {
             if (!cancelled) {
                 failed = true;
@@ -124,6 +157,7 @@ public final class TableDecoder {
                 codec.configure(format, null, null, 0);
                 codec.start();
                 ByteArrayOutputStream data = new ByteArrayOutputStream();
+                byte[] packet = new byte[4096];
                 MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
                 boolean end = false;
                 while (!cancelled) {
@@ -142,9 +176,9 @@ public final class TableDecoder {
                         if (info.size > 0) {
                             ByteBuffer buf = codec.getOutputBuffer(out);
                             buf.position(info.offset);
-                            byte[] packet = new byte[info.size];
-                            buf.get(packet);
-                            data.write(packet);
+                            if (packet.length < info.size) packet = new byte[info.size];
+                            buf.get(packet, 0, info.size);
+                            data.write(packet, 0, info.size);
                             if (data.size()>8*192000) throw new IllegalStateException("Long AAC track");
                         }
                     } finally { codec.releaseOutputBuffer(out,false); }
@@ -186,6 +220,7 @@ public final class TableDecoder {
                 MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
                 boolean end=false;
                 long base=0, first=-1;
+                byte[] row = new byte[width];
                 while (!cancelled) {
                     if (!end) end=feed(src,codec);
                     int out=codec.dequeueOutputBuffer(info,2000);
@@ -195,13 +230,13 @@ public final class TableDecoder {
                         if (info.size>0) {
                             if (first<0) first=info.presentationTimeUs;
                             try (Image img=codec.getOutputImage(out)) {
-                                frame=new Frame(base+info.presentationTimeUs-first,unpack(img,width,height));
+                                frame=new Frame(base+info.presentationTimeUs-first,unpack(img,width,height,frames.acquire(),row));
                             }
                         }
                     } finally { codec.releaseOutputBuffer(out,false); }
                     if (frame!=null) {
                         started=true;
-                        while (!cancelled && !queue.offer(frame,20,TimeUnit.MILLISECONDS)) {}
+                        while (!cancelled && !frames.ready.offer(frame,20,TimeUnit.MILLISECONDS)) {}
                     }
                     if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0) {
                         if (!started) throw new IllegalStateException("Empty HEVC");
@@ -220,12 +255,10 @@ public final class TableDecoder {
     }
 
     // One R8 texture with full Y above half-width U and V.
-    private static byte[] unpack(Image img,int width,int height) {
+    private static byte[] unpack(Image img,int width,int height,byte[] result,byte[] row) {
         android.graphics.Rect rect=img.getCropRect();
         if (img.getFormat()!=ImageFormat.YUV_420_888 || rect.width()!=width || rect.height()!=height)
             throw new IllegalArgumentException("Unexpected decoder layout");
-        byte[] result=new byte[width*height*3/2];
-        byte[] row=new byte[width];
         for (int i=0;i<3;i++) {
             Image.Plane plane=img.getPlanes()[i];
             ByteBuffer data=plane.getBuffer();

@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 
 use poker_core::{JoinRoomData, PokerRoomOptions, ReconnectPayload, RoomConfig};
@@ -18,6 +18,8 @@ pub struct AppState {
     // Keep only the latest unconfirmed entry per account. The actor rechecks ownership.
     entries: RwLock<HashMap<i64, (String, Instant, ReconnectPayload)>>,
     next_conn_id: AtomicU64,
+    fast_creation: AtomicBool,
+    character_creation: AtomicBool,
 }
 
 impl AppState {
@@ -34,6 +36,10 @@ impl AppState {
             rooms: RwLock::new(HashMap::new()),
             entries: RwLock::new(HashMap::new()),
             next_conn_id: AtomicU64::new(1),
+            fast_creation: AtomicBool::new(std::env::var("HJXPJ_FAST_PACE").as_deref() == Ok("1")),
+            character_creation: AtomicBool::new(
+                std::env::var("HJXPJ_CHARACTER_STYLE").as_deref() == Ok("1"),
+            ),
         })
     }
 
@@ -41,8 +47,37 @@ impl AppState {
         self.next_conn_id.fetch_add(1, Ordering::Relaxed)
     }
 
+    // Creation gates never change admission, timing or recovery for existing rooms.
+    pub fn set_fast_creation_enabled(&self, enabled: bool) {
+        self.fast_creation.store(enabled, Ordering::Release);
+    }
+
+    pub fn set_character_creation_enabled(&self, enabled: bool) {
+        self.character_creation.store(enabled, Ordering::Release);
+    }
+
+    pub(crate) fn character_creation_enabled(&self) -> bool {
+        self.character_creation.load(Ordering::Acquire)
+    }
+
+    pub fn creation_capabilities(&self) -> Vec<&'static str> {
+        let mut capabilities = Vec::new();
+        if self.fast_creation.load(Ordering::Acquire) {
+            capabilities.push("fastPaceV1");
+        }
+        if self.character_creation_enabled() {
+            capabilities.push("characterStyleV1");
+        }
+        capabilities
+    }
+
     pub async fn create_room(&self, config: RoomConfig) -> Result<RoomHandle, String> {
         let mut rooms = self.rooms.write().await;
+        if config.pace_mode == poker_core::PaceMode::Fast
+            && !self.fast_creation.load(Ordering::Acquire)
+        {
+            return Err("极速模式暂不可用，请选择正常模式".into());
+        }
         if rooms.len() >= 512 {
             return Err("牌桌已满，请稍后再试".into());
         }

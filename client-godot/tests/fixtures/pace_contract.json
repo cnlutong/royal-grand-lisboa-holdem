@@ -1,0 +1,10 @@
+{
+  "quickLegacy": {"seats":6,"level":"normal","style":"random"},
+  "legacy": {"type":"room:create","payload":{"playerName":"A","characterId":0,"avatarId":0,"config":{"maxPlayers":6,"initialChips":2000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":30},"bots":5,"botStyle":"random","botLevel":"normal"}},
+  "create": {"type":"room:create","payload":{"playerName":"A","characterId":0,"avatarId":0,"capabilities":["fastPaceV1","characterStyleV1"],"config":{"paceMode":"fast","maxPlayers":6,"initialChips":2000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":30,"nextHandSeconds":3},"bots":5,"botStyle":"random","botLevel":"normal"}},
+  "list": {"reqId":1,"ok":true,"data":{"capabilities":["fastPaceV1","characterStyleV1"],"supportsPassword":true,"rooms":[{"roomCode":"123456","paceMode":"fast"}]}},
+  "quoteLegacy": {"reqId":2,"ok":true,"data":{"roomCode":"123456","practice":true,"initialChips":2000}},
+  "quote": {"reqId":3,"ok":true,"data":{"roomCode":"123456","paceMode":"fast","practice":true,"initialChips":2000}},
+  "state": {"type":"room:state","payload":{"roomCode":"123456","config":{"paceMode":"fast","turnSeconds":30,"nextHandSeconds":3},"street":"preflop","handNumber":1,"stateVersion":7,"turnId":2,"actingSeat":null,"presentingSeat":1,"presentationDurationMs":1200,"presentationCue":"call"}},
+  "reject": {"reqId":4,"ok":false,"error":"此桌为极速模式，请更新后加入"}
+}

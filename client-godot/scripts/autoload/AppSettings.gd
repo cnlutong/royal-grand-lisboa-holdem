@@ -47,6 +47,8 @@ var voice_enabled: bool = true
 var dealer_volume := 100
 var character_volume := 100
 var high_fx_quality: bool = true
+var haptics_enabled := true
+var hurry_haptics_enabled := false
 
 # Reconnect credentials persisted across mobile background/restart
 var session_owner := ""
@@ -92,6 +94,8 @@ func load_settings() -> void:
 	voice_enabled = bool(cfg.get_value("audio", "voice_enabled", voice_enabled))
 	dealer_volume = clampi(int(cfg.get_value("audio", "dealer_volume", 100)), 0, 100)
 	character_volume = clampi(int(cfg.get_value("audio", "character_volume", 100)), 0, 100)
+	haptics_enabled = bool(cfg.get_value("feedback", "haptics", true))
+	hurry_haptics_enabled = bool(cfg.get_value("feedback", "hurry", false))
 	high_fx_quality = bool(cfg.get_value("graphics", "high_fx_quality", high_fx_quality))
 	session_owner = str(cfg.get_value("session", "owner", ""))
 	last_room_code = str(cfg.get_value("session", "last_room_code", ""))
@@ -99,6 +103,10 @@ func load_settings() -> void:
 
 
 func save_settings() -> void:
+	_write_settings(false)
+
+
+func _write_settings(check_unchanged: bool) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("profile", "player_name", player_name)
 	cfg.set_value("profile", "avatar_id", avatar_id)
@@ -112,10 +120,22 @@ func save_settings() -> void:
 	cfg.set_value("audio", "voice_enabled", voice_enabled)
 	cfg.set_value("audio", "dealer_volume", dealer_volume)
 	cfg.set_value("audio", "character_volume", character_volume)
+	cfg.set_value("feedback", "haptics", haptics_enabled)
+	cfg.set_value("feedback", "hurry", hurry_haptics_enabled)
 	cfg.set_value("graphics", "high_fx_quality", high_fx_quality)
 	cfg.set_value("session", "owner", session_owner)
 	cfg.set_value("session", "last_room_code", last_room_code)
 	cfg.set_value("session", "last_reconnect_token", last_reconnect_token)
+	# Repeated room teardown can run during a draw. Only coalesce an
+	# already empty session when *all* persisted fields are identical.
+	# Always commit a real token removal or account change synchronously.
+	if check_unchanged:
+		var file := FileAccess.open(SETTINGS_PATH,FileAccess.READ)
+		if file:
+			var text := cfg.encode_to_text()
+			var same := file.get_length() == text.to_utf8_buffer().size() and file.get_as_text() == text
+			file.close()
+			if same: return
 	cfg.save(SETTINGS_PATH)
 
 
@@ -147,6 +167,7 @@ func save_session(room_code: String, reconnect_token: String) -> void:
 
 
 func clear_session() -> void:
+	var already_clear := OS.has_feature("macos") and last_room_code.is_empty() and last_reconnect_token.is_empty()
 	last_room_code = ""
 	last_reconnect_token = ""
-	save_settings()
+	_write_settings(already_clear)

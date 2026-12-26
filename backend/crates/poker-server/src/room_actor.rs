@@ -17,6 +17,7 @@ use poker_core::Street;
 #[serde(rename_all = "camelCase")]
 pub struct RoomSummary {
     pub room_code: String,
+    pace_mode: poker_core::PaceMode,
     practice: bool,
     initial_chips: i64,
     max_players: usize,
@@ -53,6 +54,7 @@ pub type ClientTx = mpsc::Sender<String>;
 #[derive(Clone)]
 pub struct RoomHandle {
     pub room_code: String,
+    pub(crate) pace_mode: poker_core::PaceMode,
     pub summary: watch::Receiver<Option<RoomSummary>>,
     tx: mpsc::UnboundedSender<(Option<u64>, RoomCommand)>,
 }
@@ -77,6 +79,55 @@ pub struct BoundSession {
     pub tx: ClientTx,
 }
 
+#[derive(Clone, Copy)]
+pub struct StyleAccess {
+    pub(crate) capable: bool,
+    pub(crate) enabled: bool,
+}
+
+impl StyleAccess {
+    pub(crate) fn check(
+        self,
+        choice: Option<&serde_json::Value>,
+        bound: bool,
+    ) -> Result<(), &'static str> {
+        let selecting = choice.is_some_and(|value| value == "character");
+        if (selecting || bound) && !self.capable {
+            return Err("角色牌风需要更新客户端后调整");
+        }
+        if selecting && !bound && !self.enabled {
+            return Err("角色牌风暂不可用，请选择其他牌风");
+        }
+        if !selecting
+            && choice.is_some_and(|value| {
+                value
+                    .as_str()
+                    .and_then(poker_core::BotStylePick::parse_str)
+                    .is_none()
+            })
+        {
+            return Err("未知机器人牌风");
+        }
+        Ok(())
+    }
+}
+
+/// Terms the player saw in the lobby. Older clients omit these fields.
+#[derive(Default)]
+pub struct JoinQuote {
+    pub(crate) practice: Option<bool>,
+    pub(crate) initial_chips: Option<i64>,
+}
+
+impl JoinQuote {
+    fn stale(&self, room: &PokerRoom) -> bool {
+        self.practice.is_some_and(|p| p != room.practice)
+            || self
+                .initial_chips
+                .is_some_and(|n| n != room.config.initial_chips)
+    }
+}
+
 pub enum RoomCommand {
     VoiceTicket {
         player_id: String,
@@ -93,11 +144,13 @@ pub enum RoomCommand {
     },
     Join {
         payload: JoinRoomPayload,
+        quote: JoinQuote,
         session: BoundSession,
         reply: oneshot::Sender<Result<JoinRoomData, String>>,
     },
     Reconnect {
         reconnect_token: String,
+        quote: JoinQuote,
         session: BoundSession,
         reply: oneshot::Sender<Result<JoinRoomData, String>>,
     },
@@ -130,6 +183,7 @@ pub enum RoomCommand {
         reply: oneshot::Sender<ActionResult>,
     },
     ConfigureBot {
+        access: StyleAccess,
         player_id: String,
         payload: ConfigureBotPayload,
         reply: oneshot::Sender<ActionResult>,
@@ -231,6 +285,7 @@ pub(crate) fn spawn_room_actor(
                 let (occupied, bots) = room.seat_counts();
                 RoomSummary {
                     room_code: room.room_code.clone(),
+                    pace_mode: room.config.pace_mode,
                     practice: room.practice,
                     initial_chips: room.config.initial_chips,
                     max_players: room.config.max_players,
@@ -331,13 +386,16 @@ pub(crate) fn spawn_room_actor(
                                 .clamp(0, (room.config.max_players.saturating_sub(1)) as i64)
                                 as usize;
                             for _ in 0..bot_count {
-                                let _ = room.add_bot(
+                                if let Err(error) = room.add_bot(
                                     &host.id,
                                     None,
                                     payload.bot_level.as_ref(),
                                     payload.bot_style.as_ref(),
                                     now,
-                                );
+                                ) {
+                                    let _ = reply.send(Err(error));
+                                    return;
+                                }
                             }
                             owners.insert(host.id.clone(),session.account_id);
                             conns.insert(host.id.clone(), session);
@@ -351,7 +409,13 @@ pub(crate) fn spawn_room_actor(
                             }));
                         }
 
-                        RoomCommand::Join { payload, session, reply } => {
+                        // Check the actual room before either reserving chips or replacing a socket.
+                        RoomCommand::Join { quote, reply, .. }
+                        | RoomCommand::Reconnect { quote, reply, .. } if quote.stale(&room) => {
+                            let _ = reply.send(Err("牌桌类型或初始筹码已变化，请重新确认".into()));
+                            continue;
+                        }
+                        RoomCommand::Join { payload, session, reply, .. } => {
                             if owners.is_empty() {
                                 let _ = reply.send(Err("房间已关闭".into()));
                                 continue;
@@ -416,7 +480,7 @@ pub(crate) fn spawn_room_actor(
                             should_broadcast = true;
                         }
 
-                        RoomCommand::Reconnect { reconnect_token, session, reply } => {
+                        RoomCommand::Reconnect { reconnect_token, session, reply, .. } => {
                             let owned = owners.iter().any(|(pid,id)| *id == session.account_id &&
                                 room.get_player(pid).is_some_and(|p| p.reconnect_token == reconnect_token));
                             if !owned {
@@ -527,7 +591,16 @@ pub(crate) fn spawn_room_actor(
                             let _ = reply.send(res);
                         }
 
-                        RoomCommand::ConfigureBot { player_id, payload, reply } => {
+                        RoomCommand::ConfigureBot { player_id, payload, access, reply } => {
+                            // Inspect the current binding inside the actor. A legacy host
+                            // cannot silently turn another client's binding into a preset.
+                            let bound = room.get_player(&payload.player_id)
+                                .and_then(|p| p.bot.as_ref())
+                                .is_some_and(|bot| bot.source == poker_core::BotStyleSource::Character);
+                            if let Err(error) = access.check(payload.style.as_ref(), bound) {
+                                let _ = reply.send(ActionResult::err(error));
+                                continue;
+                            }
                             let res = room.configure_bot(
                                 &player_id,
                                 &payload.player_id,
@@ -669,6 +742,7 @@ pub(crate) fn spawn_room_actor(
     });
 
     RoomHandle {
+        pace_mode: config.pace_mode,
         room_code,
         tx,
         summary,

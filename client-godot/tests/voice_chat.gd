@@ -20,9 +20,14 @@ func _ready() -> void:
 	add_child(guest)
 	await _login(NetworkClient,"a")
 	await _login(guest,"b")
-	var room := await NetworkClient.request("room:create",{"playerName":"Host","avatarId":1,"characterId":1,"config":{"maxPlayers":9,"initialChips":1000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":30,"nextHandSeconds":10},"bots":0})
+	var payload := {"playerName":"Host","avatarId":1,"characterId":1,"config":{"maxPlayers":9,"initialChips":1000,"smallBlind":10,"bigBlind":20,"ante":0,"turnSeconds":30,"nextHandSeconds":10},"bots":0}
+	if OS.get_environment("DP_VOICE_PACE_FAST") == "1":
+		await NetworkClient.request("room:list")
+		payload.config.paceMode = "fast"
+	var room := await NetworkClient.request("room:create",payload)
 	assert(room.ok,str(room.get("error","create")))
 	GameState.apply_snapshot(room.data.snapshot)
+	assert(GameState.is_fast() == (OS.get_environment("DP_VOICE_PACE_FAST") == "1"))
 	if OS.get_environment("DP_VOICE_OUTAGE") == "1":
 		while not VoiceChat._retry_at: await get_tree().process_frame
 		assert(not VoiceChat.transmitting and not VoiceChat._track)

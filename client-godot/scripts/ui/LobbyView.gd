@@ -39,6 +39,8 @@ var _cfg_seats: int = 6
 var _cfg_bots: int = 3
 var _cfg_timer: int = 30
 var _cfg_interval := 5
+var _cfg_pace := "normal"
+var _interval_manual := false
 var _cfg_bot_level: String = "normal"
 var _cfg_bot_style: String = "random"
 
@@ -87,6 +89,9 @@ func _update_side_padding() -> void:
 func open_create_room_sheet() -> void:
 	_selected_char = AppSettings.character_id
 	_selected_avatar = AppSettings.avatar_id
+	_cfg_pace = "normal"
+	_interval_manual = false
+	_cfg_interval = 5
 	Forms.create(_sheet.open_page("创建房间",0),self)
 
 
@@ -415,14 +420,18 @@ func _submit_create_room(password := "") -> void:
 	_selected_avatar = AppSettings.avatar_id
 	var b: Dictionary = BLIND_OPTS[_cfg_blind_idx]
 	var actual_bots := mini(_cfg_bots, _cfg_seats - 1)
-	if not await before_create.call(_selected_char):
+	if actual_bots > 0 and _cfg_bot_style == "character" and not NetworkClient.supports("characterStyleV1"):
+		toast_requested.emit("当前服务器暂不支持角色牌风，请重新选择",true)
 		return
-	var res := await NetworkClient.request("room:create", {
+	if not await before_create.call(_selected_char,_cfg_pace):
+		return
+	var res := await NetworkClient.enter_room("room:create", {
 		"password": password,
 		"playerName": _effective_name(),
 		"avatarId": _selected_avatar,
 		"characterId": _selected_char,
 		"config": {
+			"paceMode": _cfg_pace,
 			"maxPlayers": _cfg_seats,
 			"initialChips": maxi(int(b["bb"]) * 5, _cfg_chips),
 			"smallBlind": int(b["sb"]),
@@ -433,30 +442,29 @@ func _submit_create_room(password := "") -> void:
 		},
 		"bots": actual_bots,
 		"botLevel": _cfg_bot_level,
-		"botStyle": _cfg_bot_style,
+		"botStyle": _cfg_bot_style if actual_bots > 0 else "random",
 	})
 	if not bool(res.get("ok", false)):
 		toast_requested.emit(str(res.get("error", "创建房间失败")), true)
 		return
-	var data: Dictionary = res.get("data", {})
-	GameState.set_session(
-		str(data.get("roomCode", "")),
-		str(data.get("playerId", "")),
-		str(data.get("reconnectToken", "")),
-		data.get("snapshot", {})
-	)
 	entered_room.emit(false)
-	AudioManager.play_voice(Characters.DEALER_ID, "welcome", 1.0, true)
+	if not GameState.is_fast(): AudioManager.play_voice(Characters.DEALER_ID, "welcome", 1.0, true)
 	if not GameState.snapshot.get("config", {}).has("nextHandSeconds"):
 		toast_requested.emit("当前服务器暂不支持自定义局间间隔", false)
 
 
-func _submit_join_room(code: String, password := "") -> void:
+func _submit_join_room(code: String, password: String, quote: Dictionary, connection: int) -> void:
 	if not await _save_changes():
 		return
 	_selected_char = AppSettings.character_id
 	_selected_avatar = AppSettings.avatar_id
+	if connection != NetworkClient.connection_id():
+		toast_requested.emit("连接已变化，请重新确认房间",true)
+		return
 	var payload := {
+		"expectedPaceMode": quote.get("paceMode","normal"),
+		"expectedPractice": quote.practice,
+		"expectedInitialChips": int(quote.initialChips),
 		"roomCode": code,
 		"password": password,
 		"playerName": _effective_name(),
@@ -466,15 +474,8 @@ func _submit_join_room(code: String, password := "") -> void:
 	if code == AppSettings.last_room_code and not AppSettings.last_reconnect_token.is_empty():
 		payload["reconnectToken"] = AppSettings.last_reconnect_token
 
-	var res := await NetworkClient.request("room:join", payload)
+	var res := await NetworkClient.enter_room("room:join", payload)
 	if not bool(res.get("ok", false)):
 		toast_requested.emit(str(res.get("error", "加入房间失败")), true)
 		return
-	var data: Dictionary = res.get("data", {})
-	GameState.set_session(
-		str(data.get("roomCode", "")),
-		str(data.get("playerId", "")),
-		str(data.get("reconnectToken", "")),
-		data.get("snapshot", {})
-	)
 	entered_room.emit(true)

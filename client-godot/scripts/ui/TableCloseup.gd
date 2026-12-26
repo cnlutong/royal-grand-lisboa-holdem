@@ -58,6 +58,9 @@ func begin(id: int, event: String, seat: Dictionary, portrait: Control, take: St
 		action.text = {"T07":"小注","C02":"大注","C07":"巨赢","T14":"惊讶","T16":"回神"}.get(take.left(3),action.text)
 
 func present(frame: Texture2D, weight: float) -> void:
+	if GameState.is_fast():
+		clear()
+		return
 	if image.texture != frame:
 		image.texture = frame
 		image.material.set_shader_parameter("aspect", float(frame.get_width()) / maxf(1,frame.get_height()))
