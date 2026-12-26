@@ -2,6 +2,14 @@
 
 [计划首页](README.md) · [用例与通过标准](03-verification.md) · [团队分工](04-delivery.md)
 
+## 2026-12-26 生产更新 · Android 1.1.0 Beta 11（30）
+
+提交 75a04d52、cd8a293f。整合启动画面、大厅和设置动效、建房与快速练习界面及滑动选中反馈。官网和 www 已切到 30，沿用强更策略。无服务端代码变更，未重启游戏服。
+
+按要求快速发布，仅复核启动和更新入口（age、android_update 2/2）、签名包、官网及连接。Godot 导出结束时仍记录 shutdown_adb_on_exit 编辑器设置未初始化，ADB 重连后覆盖安装成功。OnePlus 29→30，首次安装时间保留。签名包、源站、手机 SHA-256 均为 ecb2d582f29d6330cb3eb1d952162e5e2ef377c53ed74bb1c81af3f7d4bd9a63。公网两域首页及版本清单匹配，APK 前 4096 字节一致，HTTPS 和 WSS 正常。未做全量回归、真机试玩或性能测试。
+
+[本机记录](../../../client-godot/build/beta11-ops/) 含 build.log、gate.log、ranges.log、device.log、final-check.log。保留旧版下载和上一站点，必要时将官网 current 指回 android-29-0430b22136c5e397b859235c9992c7e344b37c2a91301150709731a0c14c19e5 并复核清单。已升级客户端修复需更高版本码。
+
 ## 2026-12-26 生产更新 · Android 1.1.0 Beta 10（29）
 
 官网直接从 27 切至 29，最低版本码 29。28 是已推送并在连接手机上安装的中间版本，未将官网强更切至 28。提交 4fc09aae、1fa66867、df3d245a、f3a11544。授权范围包括官网强更、手机覆盖安装和生产开关。
