@@ -17,13 +17,17 @@ static func password_field(hint: String) -> LineEdit:
 
 static func create(page: Page, lobby: Control) -> void:
 	var body := page.body
+	page.prepare_form()
+	body.add_theme_constant_override("separation",7)
 	var pace := Pace.new(lobby._cfg_pace)
 	body.add_child(pace)
-	var password := password_field("房间密码（选填，最多 32 字）")
+	var password := password_field("房间密码（选填）")
 	body.add_child(password)
-	page.note("所有人都能看到房间，设置密码后凭密码加入")
-	var hint := Style.label("",14,Style.MUTED)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var privacy := Style.help_text("加密房间仍在列表中显示")
+	privacy.visible = false
+	password.text_changed.connect(func(value): privacy.visible = not value.strip_edges().is_empty())
+	body.add_child(privacy)
+	var hint := Style.help_text()
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page.footer.add_child(hint)
 	var submit := Style.action("创建房间",Callable(),true)
@@ -41,27 +45,33 @@ static func create(page: Page, lobby: Control) -> void:
 	page.footer.add_child(submit)
 	body.add_child(Style.label("牌桌规则",14,Style.GOLD))
 	var refresh := func():
-		hint.text = "练习桌 · 不影响刀乐余额" if lobby._cfg_bots else "真人桌 · 入座买入 %s 刀乐，离座返还余额" % Style.amount(lobby._cfg_chips)
-	Style.options(body,"初始筹码",["1K","2K","5K","10K"],lobby.CHIPS_OPTS.find(lobby._cfg_chips),func(i):
+		hint.text = "练习桌 · 不扣刀乐" if lobby._cfg_bots else "真人桌 · 买入 %s 刀乐，离座返还余额" % Style.amount(lobby._cfg_chips)
+	Style.form_options(body,"初始筹码",["1K","2K","5K","10K"],lobby.CHIPS_OPTS.find(lobby._cfg_chips),func(i):
 		lobby._cfg_chips = lobby.CHIPS_OPTS[i]
 		refresh.call())
-	Style.options(body,"盲注",lobby.BLIND_OPTS.map(func(v): return "%d/%d"%[v.sb,v.bb]),lobby._cfg_blind_idx,func(i): lobby._cfg_blind_idx = i)
-	Style.options(body,"前注",["无","5","10","20"],lobby.ANTE_OPTS.find(lobby._cfg_ante),func(i): lobby._cfg_ante = lobby.ANTE_OPTS[i])
-	var seats := Style.options(body,"最大人数",["2人","6人","8人","9人"],lobby.SEAT_OPTS.find(lobby._cfg_seats),func(i): lobby._cfg_seats = lobby.SEAT_OPTS[i])
-	page.gap(1)
-	body.add_child(Style.label("机器人设置",14,Style.GOLD))
-	var bots := Style.options(body,"数量",["无","1","2","3","5","8"],lobby.BOT_OPTS.find(lobby._cfg_bots),func(i):
+	var blinds := Style.form_options(body,"盲注",lobby.BLIND_OPTS.map(func(v): return "%d/%d"%[v.sb,v.bb]),lobby._cfg_blind_idx,func(i): lobby._cfg_blind_idx = i)
+	var fit_blinds := func():
+		for b in blinds.get_children().slice(1):
+			b.add_theme_font_size_override("font_size",13 if blinds.size.x < 310 else 15)
+	blinds.resized.connect(fit_blinds)
+	fit_blinds.call()
+	Style.form_options(body,"前注",["无","5","10","20"],lobby.ANTE_OPTS.find(lobby._cfg_ante),func(i): lobby._cfg_ante = lobby.ANTE_OPTS[i])
+	var seats := Style.form_options(body,"最大人数",["2人","6人","8人","9人"],lobby.SEAT_OPTS.find(lobby._cfg_seats),func(i): lobby._cfg_seats = lobby.SEAT_OPTS[i])
+	body.add_child(Style.label("机器人数量",14,Style.GOLD))
+	var bots := Style.form_options(body,"",["无","1","2","3","5","8"],lobby.BOT_OPTS.find(lobby._cfg_bots),func(i):
 		lobby._cfg_bots = lobby.BOT_OPTS[i]
 		refresh.call())
+	seats.name = "Seats"
+	bots.name = "BotCount"
 	var limit := func():
 		for i in lobby.BOT_OPTS.size():
-			var b := bots.get_child(i+1) as Button
+			var b := bots.get_child(i) as Button
 			b.disabled = lobby.BOT_OPTS[i] >= lobby._cfg_seats
 		if lobby._cfg_bots >= lobby._cfg_seats:
 			for i in range(lobby.BOT_OPTS.size()-1,-1,-1):
 				if lobby.BOT_OPTS[i] < lobby._cfg_seats:
 					lobby._cfg_bots = lobby.BOT_OPTS[i]
-					bots.get_child(i+1).button_pressed = true
+					bots.get_child(i).button_pressed = true
 					break
 		refresh.call()
 	for i in lobby.SEAT_OPTS.size():
@@ -69,9 +79,9 @@ static func create(page: Page, lobby: Control) -> void:
 	limit.call()
 	var levels := Characters.BOT_LEVELS
 	var ids := levels.map(func(v):return v.id)
-	var level := Style.options(body,"水平",levels.map(func(v):return v.label),ids.find(lobby._cfg_bot_level),
+	var level := Style.form_options(body,"对手难度",levels.map(func(v):return v.label),ids.find(lobby._cfg_bot_level),
 		func(i): lobby._cfg_bot_level = ids[i])
-	var title := Style.label("风格",15)
+	var title := Style.label("对手牌风",14,Style.GOLD)
 	body.add_child(title)
 	var styles := preload("res://scripts/ui/BotStyleChoice.gd").new(body,lobby._cfg_bot_style)
 	styles.selected.connect(func(id): lobby._cfg_bot_style = id)
@@ -84,13 +94,13 @@ static func create(page: Page, lobby: Control) -> void:
 		for button in row.get_children():
 			if button is Button: button.pressed.connect(show_bots)
 	show_bots.call()
-	var advanced := Style.button("高级设置","swap",Callable(),15,Style.IVORY)
+	var advanced := Style.button("高级设置","swap",Callable(),16,Style.IVORY)
 	advanced.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	advanced.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	body.add_child(advanced)
-	var timer := Style.options(body,"思考时间",["不限","20秒","30秒","45秒","60秒"],lobby.TIMER_OPTS.find(lobby._cfg_timer),func(i): lobby._cfg_timer = lobby.TIMER_OPTS[i])
+	var timer := Style.form_options(body,"思考时间",["不限","20秒","30秒","45秒","60秒"],lobby.TIMER_OPTS.find(lobby._cfg_timer),func(i): lobby._cfg_timer = lobby.TIMER_OPTS[i])
 	var intervals: Array = lobby.INTERVAL_OPTS
-	var interval := Style.options(body, "局间间隔", intervals.map(func(seconds): return "%d秒" % seconds),
+	var interval := Style.form_options(body, "局间间隔", intervals.map(func(seconds): return "%d秒" % seconds),
 		intervals.find(lobby._cfg_interval), func(i):
 			lobby._interval_manual = true
 			lobby._cfg_interval = intervals[i])
@@ -103,11 +113,15 @@ static func create(page: Page, lobby: Control) -> void:
 	interval.hide()
 	advanced.pressed.connect(func():
 		timer.visible = not timer.visible
+		advanced.text = "收起高级设置" if timer.visible else "高级设置"
 		interval.visible = timer.visible
 		if timer.visible:
 			await page.get_tree().process_frame
-			if is_instance_valid(page) and page.visible:
-				page.scroll.ensure_control_visible(interval))
+			if is_instance_valid(page) and page.visible and interval.visible:
+				var scroll := page.scroll
+				var overflow := interval.get_global_rect().end.y - scroll.get_global_rect().end.y
+				if overflow > 0:
+					scroll.glide_to(scroll.scroll_vertical + ceili(overflow)))
 
 static func join(page: Page, lobby: Control) -> void:
 	var body := page.body
@@ -126,7 +140,7 @@ static func join(page: Page, lobby: Control) -> void:
 		var line := StyleBoxFlat.new()
 		line.bg_color = Color.TRANSPARENT
 		line.border_width_bottom = 2
-		line.border_color = Style.GOLD
+		line.border_color = Style.GOLD if i == 0 else Style.LINE
 		digit.add_theme_stylebox_override("normal",line)
 		digits.add_child(digit)
 	page.gap(16)
@@ -158,7 +172,14 @@ static func join(page: Page, lobby: Control) -> void:
 		state.revision += 1
 		var revision: int = state.revision
 		for i in 6:
-			digits.get_child(i).text = code[i] if i < code.length() else ""
+			var digit: Label = digits.get_child(i)
+			var next := code[i] if i < code.length() else ""
+			var line := digit.get_theme_stylebox("normal") as StyleBoxFlat
+			line.border_color = Style.GOLD if i <= code.length() else Style.LINE
+			if digit.text != next:
+				digit.text = next
+				if next:
+					Style.Motion.reveal(digit,0)
 		enter.disabled = true
 		enter.modulate.a = .5
 		mode.text = ""

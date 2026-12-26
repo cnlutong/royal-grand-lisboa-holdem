@@ -18,7 +18,9 @@ var _avatar_badge: AvatarBadge
 var _options: HBoxContainer
 var _art := preload("res://scripts/ui/CinemaArt.gd").new()
 var _stage := preload("res://scripts/ui/CinemaStage.gd").new(_art)
-var _swipe_origin := 0.0
+var _swipe_origin := Vector2.ZERO
+var _swipe_peak := 0.0
+var _nameplate := VBoxContainer.new()
 var _count := Style.label("",14,Style.MUTED)
 var _save: Button
 var _saving := false
@@ -118,6 +120,9 @@ func sync_name() -> void:
 
 
 func on_entered_lobby() -> void:
+	Style.Motion.reveal(_pad,18)
+	_hero_dragging = false
+	_nameplate.position.x = 0
 	sync_name()
 	_selected_char = AppSettings.character_id
 	_selected_avatar = AppSettings.avatar_id
@@ -170,7 +175,7 @@ func _build_ui() -> void:
 	header.add_child(_count)
 	page.add_child(_stage)
 	_stage.gui_input.connect(_on_stage_gui_input)
-	var info := VBoxContainer.new()
+	var info := _nameplate
 	info.mouse_filter = MOUSE_FILTER_IGNORE
 	info.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	info.offset_top = -86
@@ -199,6 +204,7 @@ func _build_ui() -> void:
 	for fighter in Characters.FIGHTERS:
 		var id := int(fighter.id)
 		var b := Button.new()
+		Style.Motion.bind_press(b,b)
 		b.mouse_filter = MOUSE_FILTER_PASS
 		b.accessibility_name = fighter.name
 		b.custom_minimum_size = Vector2(0,76)
@@ -263,15 +269,27 @@ func _commit() -> void:
 
 
 func _on_stage_gui_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseMotion and _hero_dragging:
+		var travel: Vector2 = ev.position - _swipe_origin
+		_swipe_peak = maxf(_swipe_peak,travel.length())
+		if not Style.Motion.reduced():
+			_nameplate.position.x = clampf(travel.x*.38,-20,32) if absf(travel.x) > absf(travel.y) else 0
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed:
-			_swipe_origin = ev.position.x
+			_swipe_peak = 0
+			_swipe_origin = ev.position
+			if _nameplate.has_meta(&"reveal_motion"):
+				_nameplate.get_meta(&"reveal_motion").kill()
+				_nameplate.modulate.a = 1
 			_hero_dragging = true
 		else:
-			var dx: float = ev.position.x - _swipe_origin
-			if _hero_dragging and absf(dx) > 42:
-				_select_fighter(wrapi(_selected_char + (1 if dx < 0 else -1),0,Characters.FIGHTERS.size()),true)
-			elif _hero_dragging and absf(dx) < 10:
+			var delta_pos: Vector2 = ev.position - _swipe_origin
+			var dx := delta_pos.x
+			Style.Motion.channel(_nameplate,&"reveal_motion").tween_property(_nameplate,"position:x",0.0,.18)
+			if _hero_dragging and absf(dx) > maxf(42,absf(delta_pos.y)):
+				var step := 1 if dx < 0 else -1
+				_select_fighter(wrapi(_selected_char + step,0,Characters.FIGHTERS.size()),true,step)
+			elif _hero_dragging and maxf(_swipe_peak,delta_pos.length()) < 10:
 				if CinemaCast.target == _stage:
 					CinemaCast.dismiss_preview()
 					_action_badge_lbl.text = ""
@@ -293,7 +311,10 @@ func go_back() -> void:
 		back_to_home_requested.emit()
 
 
-func _select_fighter(fid: int, play_fx: bool) -> void:
+func _select_fighter(fid: int, play_fx: bool, direction := 0) -> void:
+	if play_fx:
+		var forward := direction > 0 if direction else fid > _selected_char
+		Style.Motion.reveal(_nameplate,22 if forward else -18)
 	_selected_char = fid
 	_stage.select(fid,true)
 	if play_fx: _stage.introduce()

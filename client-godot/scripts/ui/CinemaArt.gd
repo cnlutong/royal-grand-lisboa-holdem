@@ -14,6 +14,7 @@ var live := false
 var frame: Texture2D
 var opacity := 0.0
 var account_view := false
+var harbour_footer := false
 
 static func tile(sheet: Texture2D, columns: int, index: int) -> AtlasTexture:
 	var texture := AtlasTexture.new()
@@ -80,6 +81,14 @@ func picture_rect() -> Rect2:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),BASE)
+	if harbour_footer and size.y > 540:
+		# Fade the lobby skyline into unused space below its two toggles.
+		var band := minf(size.y*.46,size.x/MACAU.get_size().aspect())
+		var crop := Vector2(size.x,band) * (MACAU.get_width()/size.x)
+		var top := size.y-band
+		draw_texture_rect_region(MACAU,Rect2(0,top,size.x,band),Rect2(Vector2(0,(MACAU.get_height()-crop.y)*.5),crop),Color(1,1,1,.48))
+		_fade(top,top+band*.5,BASE,Color(BASE,0))
+		_fade(top+band*.65,size.y,Color(BASE,0),Color(BASE,.6))
 	if not picture or size.x < 1:
 		return
 	var rect := picture_rect()

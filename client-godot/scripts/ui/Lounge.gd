@@ -1,6 +1,7 @@
 ## Shared front-of-house artwork, typography and controls.
 extends RefCounted
 
+const Motion := preload("res://scripts/ui/LoungeMotion.gd")
 const GOLD := Color("#f5ce90")
 const IVORY := Color("#f8f2e7")
 const MUTED := Color("#b6beba")
@@ -54,7 +55,7 @@ static func label(text: String, px: int, color := IVORY, font: Font = null) -> L
 	return l
 
 
-static func button(text: String, symbol: String, cb: Callable, px := 16, color := GOLD) -> Button:
+static func button(text: String, symbol: String, cb: Callable, px := 16, color := GOLD, animate_face := true) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(44, 44)
@@ -68,6 +69,8 @@ static func button(text: String, symbol: String, cb: Callable, px := 16, color :
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	tint_button(b, color)
+	if animate_face:
+		Motion.bind_press(b,b)
 	b.pressed.connect(func(): AudioManager.play_sfx("click"))
 	if cb.is_valid():
 		b.pressed.connect(cb)
@@ -86,7 +89,7 @@ static func tint_button(b: Button, color: Color) -> void:
 
 
 static func action(text: String, cb: Callable, primary := false, symbol := "") -> Button:
-	var b := button("", "", cb)
+	var b := button("", "", cb,16,GOLD,false)
 	b.accessibility_name = text
 	b.custom_minimum_size.y = 54
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -114,6 +117,7 @@ static func action(text: String, cb: Callable, primary := false, symbol := "") -
 	caption.name = "Caption"
 	row.add_child(caption)
 	b.set_meta("caption", caption)
+	Motion.bind_press(b,plate)
 	b.button_down.connect(func(): plate.modulate = Color(0.83,0.8,0.77))
 	b.button_up.connect(func(): plate.modulate = Color.WHITE)
 	return b
@@ -140,6 +144,58 @@ static func input(field: LineEdit) -> void:
 	field.add_theme_color_override("font_color", IVORY)
 	for state in ["normal","focus"]:
 		field.add_theme_stylebox_override(state,UiTheme.make_panel(Color("#131e1b"),GOLD if state == "focus" else LINE,6,1,12,8))
+
+const Slide := preload("res://scripts/ui/SelectionSlide.gd")
+const OPTION_EDGE := Color("#202b27")
+
+
+# Draw one recessed surface for the whole choice, independent of its hit targets.
+static func choice_surface(row: Container, first: Button) -> void:
+	var surface := UiTheme.make_panel(Color("#121e1a"),Color.TRANSPARENT,9,0,0,0)
+	row.draw.connect(func():
+		var x := first.position.x
+		row.draw_style_box(surface,Rect2(x,0,row.size.x-x,row.size.y)))
+	row.sort_children.connect(row.queue_redraw)
+	var highlight := UiTheme.make_panel(SELECTED,Color("#bf9c65"),7,1,0,0)
+	highlight.set_expand_margin_all(-3)
+	Slide.new(row,highlight)
+
+
+static func choice_style(item: Button) -> void:
+	item.custom_minimum_size.y = 44
+	var clear := UiTheme.make_panel(Color.TRANSPARENT,Color.TRANSPARENT,0,0,0,0)
+	var hover := UiTheme.make_panel(Color("#ffffff0b"),Color.TRANSPARENT,7,0,0,0)
+	# Inset only the ink so the full segment remains tappable.
+	hover.set_expand_margin_all(-3)
+	item.add_theme_stylebox_override("normal",clear)
+	item.add_theme_stylebox_override("disabled",clear)
+	item.add_theme_stylebox_override("hover",hover)
+	item.add_theme_color_override("font_color",Color("#c9d1cc"))
+	for state in ["pressed","hover_pressed"]:
+		item.add_theme_stylebox_override(state,clear)
+		item.add_theme_color_override("font_"+state+"_color",GOLD)
+
+
+static func form_options(parent: Container, title: String, names: Array, selected: int, changed: Callable) -> HBoxContainer:
+	var row := options(parent,title,names,selected,changed)
+	row.add_theme_constant_override("separation",0)
+	if title:
+		var caption := row.get_child(0) as Label
+		caption.custom_minimum_size.x = 77
+		caption.add_theme_font_size_override("font_size",16)
+		if names.size() >= 5:
+			var fit_caption := func():
+				var narrow := row.size.x < 77 + 44*names.size()
+				caption.custom_minimum_size.x = 56 if narrow else 77
+				caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if narrow else TextServer.AUTOWRAP_OFF
+				caption.add_theme_font_size_override("font_size",13 if narrow else 16)
+			row.resized.connect(fit_caption)
+			fit_caption.call()
+	choice_surface(row,row.get_child(0 if title.is_empty() else 1))
+	for item in row.get_children():
+		if item is Button: choice_style(item)
+	return row
+
 
 static func options(parent: Container, title: String, names: Array, selected: int, changed: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -189,6 +245,16 @@ static func fit_label(node: Label, width: float, preferred: int, smallest: int =
 	return measured
 
 
+const HELP := Color("#9aa9a2")
+
+
+static func help_text(text := "") -> Label:
+	var item := label(text,12,HELP)
+	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return item
+
+
 static func switch_row(parent: Container, title: String, enabled: bool) -> Button:
 	var control := button(title,"",Callable(),16,IVORY)
 	control.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -197,12 +263,26 @@ static func switch_row(parent: Container, title: String, enabled: bool) -> Butto
 	control.add_theme_color_override("font_pressed_color",IVORY)
 	control.button_pressed = enabled
 	parent.add_child(control)
+	var track := UiTheme.make_panel(Color.TRANSPARENT,Color.TRANSPARENT,14,0,0,0)
+	var progress := [float(enabled)]
+	# A page change can free the switch before deferred persistence feedback runs.
+	var target: WeakRef = weakref(control)
+	control.toggled.connect(func(_on: bool):
+		var current := target.get_ref() as Button
+		if not current: return
+		var update := func(value: float):
+			progress[0] = value
+			current.queue_redraw()
+		var on := current.button_pressed
+		if not current.is_inside_tree() or Motion.reduced():
+			update.call(float(on))
+			return
+		Motion.channel(current,&"switch_motion").tween_method(update,progress[0],float(on),.18), CONNECT_DEFERRED)
 	control.draw.connect(func():
-		var on := control.button_pressed
 		var x := control.size.x - 50
 		var y := control.size.y * .5
-		var track := Color("#dcb273") if on else Color("#42504a")
-		control.draw_style_box(UiTheme.make_panel(track,Color.TRANSPARENT,14,0,0,0),Rect2(x,y-14,48,28))
-		control.draw_circle(Vector2(x+(34 if on else 14),y),11,Color.WHITE,true,-1,true))
+		track.bg_color = Color("#42504a").lerp(Color("#dcb273"),progress[0])
+		control.draw_style_box(track,Rect2(x,y-14,48,28))
+		control.draw_circle(Vector2(x+14+20*progress[0],y),11,Color.WHITE,true,-1,true))
 	control.accessibility_name = title
 	return control

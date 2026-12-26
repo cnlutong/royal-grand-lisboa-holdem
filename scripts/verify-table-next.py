@@ -17,7 +17,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "client-godot"
 DEFAULTS = """
-quick_play table_defaults frame_rate scroll_edge wager board_flip showdown_flip table_layout table_motion table_pilot table_playback
+quick_play table_defaults frame_rate scroll_edge selection_slide wager board_flip showdown_flip table_layout table_motion table_pilot table_playback
 table_sound dealer room_transition cast navigation pace_contract pace_guard
 action_intent action_wire fast_table fast_audio turn_haptics interrupt_voice voice_mix showdown_focus
 table_link table_readability public_equity bot_table

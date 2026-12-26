@@ -258,6 +258,9 @@ func _sync_navigation() -> void:
 
 
 func _select_section(index: int) -> void:
+	if index >= 2 and _navigation.active == index and _sheet.page:
+		_sheet.page.scroll.glide_to(0)
+		return
 	if index == 0:
 		if _lobby.visible:
 			_show_home()

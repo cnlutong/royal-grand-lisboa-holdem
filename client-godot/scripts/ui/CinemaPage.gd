@@ -13,6 +13,8 @@ var heading: Label
 var back: Button
 var scroll := preload("res://scripts/ui/EdgeScroll.gd").new()
 var nav_index := -1
+var category_strip: HBoxContainer
+var compact_form := false
 var index: int
 var insets := Vector4i.ZERO
 
@@ -50,6 +52,35 @@ func _init(title: String, image: int, close: Callable) -> void:
 	column.add_child(footer)
 	resized.connect(layout)
 
+func prepare_form() -> void:
+	compact_form = true
+	layout()
+	var divider_line := ColorRect.new()
+	divider_line.color = Style.LINE
+	divider_line.custom_minimum_size.y = 1
+	var column := scroll.get_parent()
+	column.add_child(divider_line)
+	column.move_child(divider_line,footer.get_index())
+	var inset := Control.new()
+	inset.custom_minimum_size.y = 10
+	column.add_child(inset)
+	column.move_child(inset,footer.get_index())
+	footer.add_theme_constant_override("separation",8)
+
+
+func add_categories(tabs: HBoxContainer) -> void:
+	category_strip = tabs
+	var slot := Control.new()
+	slot.name = "TabBar"
+	slot.custom_minimum_size.y = 48
+	var column := scroll.get_parent()
+	column.add_child(slot)
+	column.move_child(slot,scroll.get_index())
+	slot.add_child(tabs)
+	tabs.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	layout()
+
+
 func layout() -> void:
 	var side := UiTheme.centered_side_pad(size.x,Style.EDGE,520)
 	pad.add_theme_constant_override("margin_left",maxi(side,insets.z+12))
@@ -57,8 +88,18 @@ func layout() -> void:
 	var top := maxi(22,insets.x+4)
 	pad.add_theme_constant_override("margin_top",top)
 	var bottom := Navigation.content_margin(insets.y) if nav_index >= 0 else maxi(32, insets.y + 10)
+	if compact_form:
+		bottom = maxi(16,insets.y+10)
+	if category_strip:
+		# Extend only the tab strip through the text gutters. Keep the safe area clear.
+		category_strip.offset_left = insets.z - maxi(side,insets.z+12)
+		category_strip.offset_right = maxi(side,insets.w+12) - insets.w
 	pad.add_theme_constant_override("margin_bottom", bottom)
 	var height := clampf(size.y-top-maxi(32,insets.y+10)-686,116,190)
+	if category_strip:
+		height = clampf((size.y-top-bottom)*.17,116,162)
+	elif compact_form and index >= 0:
+		height = clampf((size.y-top-bottom)*.14,112,136)
 	header.custom_minimum_size.y = height if index >= 0 else 68
 	if index >= 0:
 		art.banner(index,height+top+30)

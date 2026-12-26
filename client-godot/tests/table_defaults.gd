@@ -30,18 +30,22 @@ func _ready() -> void:
 	add_child(lobby)
 	var previous_fx := AppSettings.high_fx_quality
 	var prefs := settings()
+	await get_tree().create_timer(.32).timeout
 	assert(not prefs._choices.fast.button_pressed and not prefs._choices.character.button_pressed)
-	for size in [Vector2(320,740),Vector2(375,667),Vector2(720,960),Vector2(430,932)]:
+	for size in [Vector2(320,568),Vector2(320,740),Vector2(375,667),Vector2(720,960),Vector2(430,932)]:
 		sheet.size = size
 		for i in 5: await get_tree().process_frame
 		assert(prefs.size.x == sheet.page.scroll.size.x)
 		assert(not sheet.page.scroll.get_v_scroll_bar().is_visible_in_tree())
-		var tabs := sheet.page.scroll.get_parent().get_node("Categories") as Control
+		var tabs := sheet.page.category_strip as Control
 		var bounds := tabs.get_global_rect()
 		sheet.page.scroll.scroll_vertical = 2000
 		await get_tree().process_frame
 		assert(bounds == tabs.get_global_rect())
-		if size.y < 750: assert(sheet.page.scroll.scroll_vertical > 0)
+		assert(bounds.position.x==0 and bounds.size.x==size.x)
+		for tab in tabs.get_children(): assert(absf(tab.size.x-size.x/3)<1.1)
+		if size.y == 568: assert(sheet.page.scroll.scroll_vertical > 0)
+		assert(sheet.page.body.get_global_rect().end.y <= sheet.page.scroll.get_global_rect().end.y + 1)
 		sheet.page.scroll.scroll_vertical = 0
 		for button in prefs._choices.values():
 			assert(button.size.y>=44 and button.size.x>=180)

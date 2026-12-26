@@ -36,6 +36,7 @@ var _hero_name_lbl := Style.label("", 41, Style.IVORY, UiTheme.font_brush())
 var _joining := false
 var _hero_dragging := false
 var _hero_drag_moved := false
+var _touch_origin := Vector2.ZERO
 
 
 func bind_sheet(sheet: BottomSheet) -> void:
@@ -179,6 +180,7 @@ func _open_settings(tab := 0) -> void:
 
 
 func on_entered_home(introduce := true) -> void:
+	Style.Motion.reveal(_pad,-18)
 	var fid := AppSettings.character_id
 	var f := Characters.get_fighter(fid)
 	_profile_avatar.set_avatar(AppSettings.avatar_id, 42.0)
@@ -216,13 +218,14 @@ func _on_stage_input(event: InputEvent) -> void:
 			if mb.pressed:
 				_hero_dragging = true
 				_hero_drag_moved = false
+				_touch_origin = mb.position
 			else:
 				if _hero_dragging and not _hero_drag_moved:
 					_trigger_hero_taunt()
 				_hero_dragging = false
 	elif event is InputEventMouseMotion and _hero_dragging:
 		var mm := event as InputEventMouseMotion
-		if absf(mm.relative.x) > 1.5:
+		if mm.position.distance_to(_touch_origin) > 10:
 			_hero_drag_moved = true
 
 

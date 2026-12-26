@@ -22,6 +22,12 @@ var _scroll: ScrollContainer
 var _body: VBoxContainer
 var _footer_box: VBoxContainer
 var _tween: Tween
+var _carrier := Control.new()
+var _hidden_fraction := 1.0
+var _dragging := false
+var _drag_start := 0.0
+var _drag_offset := 0.0
+var _reduced := false
 var _bottom_inset: int = 16
 
 
@@ -50,15 +56,14 @@ func _build_ui() -> void:
 	_backdrop.color = Color(0, 0, 0, 0.69)
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	_backdrop.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.pressed:
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
 			go_back()
 	)
 	add_child(_backdrop)
 
-	var anchor := Control.new()
-	anchor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(anchor)
+	_carrier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_carrier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_carrier)
 
 	_sheet_panel = PanelContainer.new()
 	_sheet_panel.anchor_left = 0.0
@@ -76,7 +81,8 @@ func _build_ui() -> void:
 	_sheet_style.shadow_size = 12
 	_sheet_style.shadow_offset = Vector2(0, -4)
 	_sheet_panel.add_theme_stylebox_override("panel", _sheet_style)
-	anchor.add_child(_sheet_panel)
+	_carrier.add_child(_sheet_panel)
+	_sheet_panel.resized.connect(_place_drawer)
 
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 8)
@@ -86,10 +92,20 @@ func _build_ui() -> void:
 	# Header
 	var hdr := HBoxContainer.new()
 	hdr.add_theme_constant_override("separation", 8)
-	hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hdr.mouse_filter = Control.MOUSE_FILTER_STOP
+	hdr.gui_input.connect(_drag_header)
+	# The grabber occupies the panel margin just above the header.
+	_sheet_panel.gui_input.connect(func(event: InputEvent):
+		if _dragging or (event is InputEventMouseButton and event.position.y <= _sheet_style.content_margin_top):
+			_drag_header(event))
+	if not Style.Motion.reduced():
+		hdr.draw.connect(func():
+			var center := Vector2(hdr.size.x*.5,-4)
+			hdr.draw_line(center-Vector2(17,0),center+Vector2(17,0),Color(Style.MUTED,.65),3,true))
 	outer.add_child(hdr)
 
 	_title_lbl = Label.new()
+	_title_lbl.mouse_filter = MOUSE_FILTER_IGNORE
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title_lbl.add_theme_font_override("font",UiTheme.font_ui())
@@ -101,7 +117,8 @@ func _build_ui() -> void:
 	var close_btn := Button.new()
 	close_btn.text = "×"
 	close_btn.accessibility_name = "关闭"
-	close_btn.custom_minimum_size = Vector2(36, 36)
+	close_btn.custom_minimum_size = Vector2(44, 44)
+	Style.Motion.bind_press(close_btn,close_btn)
 	close_btn.focus_mode = Control.FOCUS_NONE
 	UiTheme.style_button(close_btn, Color.TRANSPARENT, Color.TRANSPARENT, UiTheme.BONE, 18, 22)
 	close_btn.pressed.connect(go_back)
@@ -141,6 +158,7 @@ func go_back() -> void:
 
 
 func open_page(title: String, image: int, return_to := Callable(), section := -1) -> Page:
+	var same_page := page != null and page.heading.text == title
 	close_sheet(true)
 	_backdrop.hide()
 	_sheet_panel.hide()
@@ -152,6 +170,10 @@ func open_page(title: String, image: int, return_to := Callable(), section := -1
 	move_child(page, 0) # Keep the drawer and its backdrop above the page.
 	page.layout()
 	show()
+	if same_page:
+		Style.Motion.reveal(page.scroll,0)
+	else:
+		Style.Motion.reveal(page.pad,22)
 	return page
 
 
@@ -182,21 +204,57 @@ func open_sheet(title: String, max_h: float = 520.0, keep_page := false) -> VBox
 	_sheet_panel.offset_right = -side_pad
 
 	visible = true
-	if _tween and _tween.is_valid():
-		_tween.kill()
-	if replacing:
-		_backdrop.modulate.a = 1.0
-		_sheet_panel.offset_top = 0.0
-		_sheet_panel.offset_bottom = 0.0
-		return _body
-	_backdrop.modulate.a = 0.0
-	_sheet_panel.offset_top = 420.0
-	_sheet_panel.offset_bottom = 420.0
-	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(_backdrop, "modulate:a", 1.0, 0.16)
-	_tween.tween_property(_sheet_panel, "offset_top", 0.0, 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	_tween.tween_property(_sheet_panel, "offset_bottom", 0.0, 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_dragging = false
+	_reduced = Style.Motion.reduced()
+	if not replacing:
+		_hidden_fraction = 1.0
+		_backdrop.modulate.a = 0.0
+		_place_drawer()
+	_animate_drawer(false)
 	return _body
+
+
+func _place_drawer() -> void:
+	# Move the parent so Container minimum size and keyboard layout stay independent.
+	_carrier.position.y = 0.0 if _reduced else (_sheet_panel.size.y + 16) * _hidden_fraction
+	_sheet_panel.modulate.a = 1.0 - _hidden_fraction if _reduced else 1.0
+
+
+func _set_fraction(value: float) -> void:
+	_hidden_fraction = value
+	_place_drawer()
+
+
+func _animate_drawer(out: bool) -> void:
+	FrameRate.boost(350)
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_parallel()
+	_tween.tween_property(_backdrop,"modulate:a",0.0 if out else 1.0,.15)
+	var slide := _tween.tween_method(_set_fraction,_hidden_fraction,1.0 if out else 0.0,
+		.16 if out or _reduced else .28)
+	slide.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN if out else Tween.EASE_OUT)
+
+
+func _drag_header(event: InputEvent) -> void:
+	if closing or _reduced:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_dragging = true
+			_drag_start = event.global_position.y
+			_drag_offset = _carrier.position.y
+			_tween.kill()
+		elif _dragging:
+			_dragging = false
+			if event.global_position.y - _drag_start > minf(96,_sheet_panel.size.y*.28):
+				go_back()
+			else:
+				_animate_drawer(false)
+	elif _dragging and event is InputEventMouseMotion:
+		var travel := maxf(0,_drag_offset + event.global_position.y - _drag_start)
+		_set_fraction(minf(1,travel / (_sheet_panel.size.y + 16)))
+		_backdrop.modulate.a = 1.0 - _hidden_fraction
 
 
 func confirm(title: String, hint: String, accept: String, action: Callable, cancel: String, back := Callable()) -> void:
@@ -241,12 +299,8 @@ func close_sheet(immediate: bool = false) -> void:
 
 func _slide_out() -> void:
 	closing = true
-	if _tween and _tween.is_valid():
-		_tween.kill()
-	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(_backdrop, "modulate:a", 0.0, 0.14)
-	_tween.tween_property(_sheet_panel, "offset_top", 420.0, 0.16).set_ease(Tween.EASE_IN)
-	_tween.tween_property(_sheet_panel, "offset_bottom", 420.0, 0.16).set_ease(Tween.EASE_IN)
+	_dragging = false
+	_animate_drawer(true)
 	_tween.chain().tween_callback(func():
 		if page:
 			_backdrop.hide()

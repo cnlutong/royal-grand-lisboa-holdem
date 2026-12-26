@@ -2,6 +2,7 @@ extends ScrollContainer
 ## A non-interactive light on the viewport edge. No spacer or content movement.
 var _edge := Node2D.new()
 var _animation: Tween
+var _scroll_tween: Tween
 var _spread := 0.0
 var _dragging := false
 var _intent_until := 0
@@ -10,12 +11,14 @@ var _hit := false
 
 
 func _init() -> void:
+	set_process_input(false)
 	vertical_scroll_mode = SCROLL_MODE_SHOW_NEVER
 	_edge.name = "BottomLight"
 	_edge.hide()
 	_edge.draw.connect(_draw_edge)
 	add_child(_edge)
 	scroll_started.connect(func():
+		_stop_glide()
 		_dragging = true
 		_hit = false)
 	scroll_ended.connect(func(): _dragging = false)
@@ -25,7 +28,34 @@ func _init() -> void:
 	resized.connect(_reset)
 
 
+func glide_to(target: int) -> void:
+	_stop_glide()
+	if DisplayServer.accessibility_should_reduce_animation() == 1:
+		scroll_vertical = target
+	elif target != scroll_vertical:
+		set_process_input(true)
+		_scroll_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_scroll_tween.tween_property(self,"scroll_vertical",target,.24)
+		_scroll_tween.finished.connect(set_process_input.bind(false))
+
+
+# Buttons inside the list may consume gui_input before it reaches the scroll.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag or event is InputEventPanGesture:
+		_stop_glide()
+	elif (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		_stop_glide()
+
+
+func _stop_glide() -> void:
+	set_process_input(false)
+	if _scroll_tween:
+		_scroll_tween.kill()
+		_scroll_tween = null
+
+
 func _reset() -> void:
+	_stop_glide()
 	_dragging = false
 	_intent_until = 0
 	_hit = false

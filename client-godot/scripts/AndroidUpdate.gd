@@ -1,14 +1,16 @@
 extends VBoxContainer
 
 signal allowed
+signal checking
+signal decision_needed
 
 const SITE := "https://hjxpj.win"
 const Style := preload("res://scripts/ui/Lounge.gd")
 var _request := HTTPRequest.new()
 var _title := Style.label("", 26, Style.GOLD)
 var _notice := Style.label("", 16, Style.IVORY)
-var _download := Style.action("下载 APK", _open_download, true)
-var _skip := Style.action("稍后再说", _continue_if_optional)
+var _download := Style.action("下载更新", _open_download, true)
+var _skip := Style.action("稍后", _continue_if_optional)
 var _retry := Style.action("重新检查", check)
 var _release := {}
 
@@ -59,8 +61,9 @@ func _ready() -> void:
 
 
 func check() -> void:
+	checking.emit()
 	_release = {}
-	_title.text = "正在检查版本…"
+	_title.text = "检查更新…"
 	_notice.text = ""
 	_download.hide()
 	_skip.hide()
@@ -78,16 +81,18 @@ func _on_response(result: int, status: int, _headers: PackedStringArray, body: P
 	elif _release.get("current", false):
 		allowed.emit()
 	else:
+		decision_needed.emit()
 		_download.show()
 		_skip.visible = not _release.required
 		_retry.visible = _release.required
-		_title.text = "必须更新才能继续" if _release.required else "发现新版本"
-		_notice.text = "最新版本 · %s\n下载完成后，打开 APK 安装更新。" % _release.name
+		_title.text = "请更新后继续" if _release.required else "新版本"
+		_notice.text = "%s" % _release.name
 
 
 func _failed() -> void:
-	_title.text = "暂时无法检查版本"
-	_notice.text = "请检查网络连接，重试后进入游戏。"
+	decision_needed.emit()
+	_title.text = "检查更新失败"
+	_notice.text = ""
 	_download.hide()
 	_skip.hide()
 	_retry.show()

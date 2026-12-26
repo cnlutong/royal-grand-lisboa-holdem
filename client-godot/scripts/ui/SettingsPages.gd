@@ -22,19 +22,37 @@ static func _watch_status(label: Label) -> void:
 
 
 static func settings(sheet: BottomSheet, open_server: Callable, exit_game: Callable, return_to := Callable(), tab := 0) -> void:
+	var origin := Rect2()
+	if sheet.page and sheet.page.category_strip:
+		var previous = sheet.page.category_strip.get_meta(Style.Slide.KEY)
+		origin = previous.rect
 	var page := sheet.open_page("设置",3,return_to)
 	var back := settings.bind(sheet,open_server,exit_game,return_to,tab)
 	page.menu_spacing()
-	var column := page.scroll.get_parent()
-	var tabs := Style.options(column,"",["游戏设置","大厅设置","全局设置"],tab,func(index):
-		if index != tab: settings(sheet,open_server,exit_game,return_to,index))
+	page.compact_form = true
+	var tabs := HBoxContainer.new()
 	tabs.name = "Categories"
-	column.move_child(tabs,page.scroll.get_index())
-	for b in tabs.get_children(): b.custom_minimum_size.y = 46
+	tabs.add_theme_constant_override("separation",0)
+	var titles := ["游戏设置","大厅设置","全局设置"]
+	for i in titles.size():
+		var active := i == tab
+		var change := settings.bind(sheet,open_server,exit_game,return_to,i)
+		var button := Style.button(titles[i],"",change if not active else Callable(),16,Style.GOLD if active else Style.MUTED)
+		button.accessibility_name = titles[i] + ("，已选择" if active else "")
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(button)
+	var track := UiTheme.make_panel(Color("#101a17"),Style.LINE,0,0,0,0)
+	track.border_width_bottom = 1
+	tabs.draw.connect(func(): tabs.draw_style_box(track,Rect2(Vector2.ZERO,tabs.size)))
+	var bar := UiTheme.make_panel(Color("#25231b"),Style.GOLD,0,0,0,0)
+	bar.border_width_bottom = 2
+	Style.Slide.new(tabs,bar,tabs.get_child(tab),origin)
+	page.add_categories(tabs)
 	match tab:
 		0: _game(page,sheet,back)
 		1: _hall(page)
 		2: _global(page,open_server,exit_game)
+	page.gap(18)
 
 
 static func _game(page: Page, sheet: BottomSheet, back: Callable) -> void:
@@ -61,18 +79,20 @@ static func _game(page: Page, sheet: BottomSheet, back: Callable) -> void:
 
 
 static func _hall(page: Page) -> void:
-	page.section("角色互动")
-	Style.switch_row(page.body,"进入大厅时播放角色介绍",AppSettings.hall_intro).toggled.connect(func(on):
+	page.art.harbour_footer = true
+	page.art.queue_redraw()
+	page.gap(12)
+	Style.switch_row(page.body,"自动播放角色介绍",AppSettings.hall_intro).toggled.connect(func(on):
 		AppSettings.hall_intro = on
 		AppSettings.save_settings())
-	page.note("关闭后仍可轻点角色，单独播放介绍。")
-	page.gap(14)
 	page.divider()
-	page.section("大厅背景")
 	Style.switch_row(page.body,"雨景与闪电",AppSettings.hall_weather).toggled.connect(func(on):
 		AppSettings.hall_weather = on
 		AppSettings.save_settings())
-	page.note("需同时开启全局设置中的角色演出。")
+	if not AppSettings.high_fx_quality:
+		page.body.add_child(Style.help_text("需在全局设置中开启「角色演出」"))
+		page.gap(10)
+	page.divider()
 
 
 static func _global(page: Page, open_server: Callable, exit_game: Callable) -> void:
@@ -85,10 +105,11 @@ static func _global(page: Page, open_server: Callable, exit_game: Callable) -> v
 	page.body.add_child(preload("res://scripts/ui/FrameRateOptions.gd").new())
 	Style.switch_row(page.body,"角色演出",AppSettings.high_fx_quality).toggled.connect(func(on):
 		if on != AppSettings.high_fx_quality: CinemaCast.toggle_motion())
-	page.note("极速桌始终跳过桌内演出。")
 	page.divider()
 	page.section("连接")
 	_watch_status(page.line(_server_title(),"",Style.GOLD,open_server))
+	page.gap(22)
+	page.footer.reparent(page.body,false)
 	page.footer.add_child(Style.action("退出游戏", exit_game))
 
 
@@ -98,7 +119,7 @@ static func voice_sliders(parent: VBoxContainer) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		parent.add_child(row)
-		row.add_child(Style.label(title, 15))
+		row.add_child(Style.label(title, 16))
 		var slider := HSlider.new()
 		slider.accessibility_name = title
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL

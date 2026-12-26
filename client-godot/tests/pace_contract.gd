@@ -41,9 +41,19 @@ func _ready() -> void:
 	assert(launched==1)
 	q = open_quick()
 	assert(q.selection==fast and q.saved.size()==2)
+	assert(not q._choices.style.note.visible)
+	assert(q._save.get_parent()==sheet.page.header)
+	for button in [q._choices.seats.get_child(0),q._pace.row.get_child(1),q._choices.style.get_child(0)]:
+		var normal: StyleBoxFlat = button.get_theme_stylebox("normal")
+		var pressed: StyleBoxFlat = button.get_parent().get_meta(&"selection_slide").ink
+		assert(button.get_theme_stylebox("pressed").bg_color.a == 0)
+		assert(normal.bg_color.a==0 and normal.border_width_left==0)
+		assert(absf(normal.border_color.get_luminance()-normal.bg_color.get_luminance()) < .05)
+		assert(pressed.border_color.get_luminance() > pressed.bg_color.get_luminance()+.25)
 	for viewport in [Vector2(320,740),Vector2(375,667),Vector2(430,932),Vector2(720,960)]:
 		sheet.size = viewport
 		for i in 4: await get_tree().process_frame
+		assert(not q._save.get_global_rect().intersects(sheet.page.back.get_global_rect()))
 		assert(q._start.get_global_rect().end.y<=viewport.y and q.size.x<=sheet.page.scroll.size.x)
 		assert(q._pace.row.get_child(2).size.y >= 44 and q._pace.row.get_child(2).button_pressed)
 		assert("极速" in q._hint.text and "思考时间不变" in q._pace.note.text)
@@ -56,7 +66,7 @@ func _ready() -> void:
 	assert(q._start.disabled and q.saved.size()==2)
 	NetworkClient._learn_features(data.list.data)
 	q._choices.style.select("character")
-	assert(q.payload().botStyle=="character")
+	assert(q.payload().botStyle=="character" and q._choices.style.note.visible)
 	q._toggle_saved()
 	NetworkClient._learn_features({"capabilities":["fastPaceV1"]})
 	q = open_quick()
@@ -73,6 +83,25 @@ func _ready() -> void:
 	var pace := body.get_child(0) as Pace
 	for i in 4: await get_tree().process_frame
 	assert(pace.mode=="normal" and lobby._cfg_interval==5)
+	NetworkClient._learn_features({})
+	assert(pace.note.visible and "暂不可用" in pace.note.text)
+	NetworkClient._learn_features(data.list.data)
+	assert(not pace.note.visible)
+	var password := body.get_child(1) as LineEdit
+	var privacy := body.get_child(2) as Label
+	assert(not privacy.visible)
+	password.text_changed.emit("test")
+	assert(privacy.visible)
+	password.text_changed.emit("")
+	assert(not privacy.visible)
+	var bots := body.get_node("BotCount")
+	assert(bots.get_child_count()==6)
+	bots.get_child(0).pressed.emit()
+	assert(lobby._cfg_bots==0)
+	bots.get_child(3).pressed.emit()
+	assert(lobby._cfg_bots==3)
+	body.get_node("Seats").get_child(1).pressed.emit()
+	assert(lobby._cfg_bots==1 and bots.get_child(1).button_pressed and bots.get_child(2).disabled)
 	pace.row.get_child(2).pressed.emit()
 	assert(lobby._cfg_interval==3)
 	pace.row.get_child(1).pressed.emit()
@@ -82,6 +111,13 @@ func _ready() -> void:
 	assert(lobby._cfg_interval==10 and lobby._cfg_timer==30)
 	pace.row.get_child(1).pressed.emit()
 	assert(lobby._cfg_interval==10)
+	body.get_child(-3).pressed.emit()
+	await get_tree().create_timer(.4).timeout # Wait for the advanced section to glide into view.
+	for row in [bots,body.get_node("Seats"),body.get_child(-1),body.get_child(-2)]:
+		for item in row.get_children():
+			if item is Label: assert(item.get_line_count()==1)
+			else: assert(item.size.x>=44 and item.size.y>=44)
+	assert(body.get_child(-1).get_global_rect().end.y<=sheet.page.scroll.get_global_rect().end.y+1)
 	lobby.open_join_room_sheet()
 	NetworkClient.socket_closing.emit()
 	sheet.close_sheet(true)

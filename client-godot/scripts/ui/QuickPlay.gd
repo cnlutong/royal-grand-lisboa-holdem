@@ -5,7 +5,7 @@ const Style := preload("res://scripts/ui/Lounge.gd")
 const Page := preload("res://scripts/ui/CinemaPage.gd")
 const Pace := preload("res://scripts/ui/PaceChoice.gd")
 const SIZES := [2, 4, 6, 9]
-const TITLES := ["1V1", "4 人局", "6 人局", "9 人局"]
+const TITLES := ["2 人", "4 人", "6 人", "9 人"]
 const DEFAULT := {"seats": 4, "level": "normal", "style": "random", "paceMode": "normal"}
 
 var selection := DEFAULT.duplicate()
@@ -16,38 +16,44 @@ var _pace: Pace
 var _busy := false
 var _saved_list := VBoxContainer.new()
 var _save := Style.button("", "", _toggle_saved)
-var _hint := Style.label("", 14, Style.MUTED)
-var _start := Style.action("一键开始", Callable(), true, "play")
+var _hint := Style.help_text()
+var _start := Style.action("开始练习", Callable(), true, "play")
 
 
 func setup(page: Page, account_key: String, launch: Callable) -> void:
 	_path = "user://quick_play_%s.cfg" % account_key.sha256_text()
 	_load_plans()
 	Defaults.apply(account_key,selection)
+	page.prepare_form()
 	page.body.add_child(self)
 	add_theme_constant_override("separation", 10)
-	add_child(Style.label("选择人数", 14, Style.GOLD))
-	_choices.seats = Style.options(self, "", TITLES, SIZES.find(selection.seats),
+	add_child(Style.label("牌桌人数", 14, Style.GOLD))
+	_choices.seats = Style.form_options(self, "", TITLES, SIZES.find(selection.seats),
 		func(i): _change("seats", SIZES[i]))
+	add_child(Style.label("牌桌节奏",14,Style.GOLD))
 	_pace = Pace.new(selection.paceMode)
+	_pace.row.get_child(0).hide()
 	add_child(_pace)
 	_pace.selected.connect(func(mode): _change("paceMode",mode))
 	NetworkClient.capabilities_changed.connect(_refresh)
-	_bot_options("level", "人机难度", Characters.BOT_LEVELS)
-	add_child(Style.label("人机类型", 14, Style.GOLD))
+	_bot_options("level", "对手难度", Characters.BOT_LEVELS)
+	add_child(Style.label("对手牌风", 14, Style.GOLD))
 	var styles := preload("res://scripts/ui/BotStyleChoice.gd").new(self,selection.style)
 	_choices.style = styles
 	styles.selected.connect(func(id): _change("style",id))
-	add_child(_save)
+	_save.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_save.add_theme_font_size_override("font_size",14)
+	_save.custom_minimum_size = Vector2(80,44)
+	page.header.add_child(_save)
+	_save.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT,PRESET_MODE_MINSIZE)
 	add_child(_saved_list)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page.footer.add_child(_hint)
 	page.footer.add_child(_start)
 	_start.pressed.connect(func():
 		if _busy or _start.disabled: return
 		_busy = true
 		page.back.disabled = true
+		_save.disabled = true
 		page.scroll.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 		_start.disabled = true
 		_start.get_meta("caption").text = "正在开局…"
@@ -55,6 +61,7 @@ func setup(page: Page, account_key: String, launch: Callable) -> void:
 		if is_instance_valid(page):
 			page.scroll.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 			page.back.disabled = false
+			_save.disabled = false
 			_busy = false
 			_refresh())
 	_refresh()
@@ -63,7 +70,7 @@ func setup(page: Page, account_key: String, launch: Callable) -> void:
 func _bot_options(key: String, title: String, options: Array) -> void:
 	add_child(Style.label(title, 14, Style.GOLD))
 	var names := options.map(func(item): return item.label)
-	_choices[key] = Style.options(self, "", names, _index(options, selection[key]),
+	_choices[key] = Style.form_options(self, "", names, _index(options, selection[key]),
 		func(i): _change(key, options[i].id))
 
 
@@ -136,20 +143,19 @@ func _title(plan: Dictionary) -> String:
 
 
 func _refresh(stored := true) -> void:
-	_save.text = "从我的方案移除" if saved.has(selection) else "保存为快速开始方案"
+	_save.text = "移除方案" if saved.has(selection) else "保存方案"
 	var blocked: bool = selection.paceMode == "fast" and not NetworkClient.supports("fastPaceV1")
 	var unsupported: bool = selection.style == "character" and not NetworkClient.supports("characterStyleV1")
 	_start.disabled = blocked or unsupported or _busy
 	_start.modulate.a = .5 if _start.disabled else 1.0
-	_hint.text = "%s · %d 人桌 · 2,000 筹码 · 盲注 10/20\n练习不影响刀乐余额" % [Pace.title(selection.paceMode),selection.seats]
-	if unsupported: _hint.text = "角色牌风暂不可用，请选择其他风格"
-	if blocked: _hint.text = "极速暂不可用，请切回正常"
+	_hint.text = "%s · 2,000 筹码 · 盲注 10/20 · 不扣刀乐" % Pace.title(selection.paceMode)
+	if unsupported or blocked: _hint.text = "请更换不可用的选项"
 	_hint.modulate = Color.WHITE
 	if not stored:
-		_hint.text = "本机保存失败，请检查存储空间后重试"
+		_hint.text = "保存失败，请检查存储空间"
 		_hint.modulate = Color("#ff8078")
-	_start.accessibility_name = "一键开始 · " + _title(selection)
-	_start.get_meta("caption").text = "一键开始 · " + Pace.title(selection.paceMode) if not _busy else "正在开局…"
+	_start.accessibility_name = "开始练习 · " + _title(selection)
+	_start.get_meta("caption").text = "开始练习" if not _busy else "正在开局…"
 	for child in _saved_list.get_children():
 		_saved_list.remove_child(child)
 		child.queue_free()
@@ -162,7 +168,7 @@ func _refresh(stored := true) -> void:
 			Style.GOLD if active else Style.IVORY)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_stylebox_override("normal", UiTheme.make_panel(
-			Style.SELECTED if active else Style.SURFACE, Style.GOLD if active else Style.LINE, 5, 1, 0, 0))
+			Style.SELECTED if active else Style.SURFACE, Style.GOLD if active else Style.OPTION_EDGE, 5, 1, 0, 0))
 		_saved_list.add_child(button)
 
 
